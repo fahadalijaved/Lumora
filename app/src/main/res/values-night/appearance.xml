@@ -1,0 +1,4 @@
+<resources>
+    <bool name="lumora_light_bars">false</bool>
+    <color name="lumora_window">#FF1B120B</color>
+</resources>

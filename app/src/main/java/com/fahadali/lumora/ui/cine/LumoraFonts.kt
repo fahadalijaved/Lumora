@@ -10,10 +10,8 @@ import androidx.core.content.res.ResourcesCompat
 import com.fahadali.lumora.R
 
 /**
- * Lumora's bundled face (docs/M3E_MIGRATION.md "Type"): Roboto Flex at 400 / 500 / 600 / 700
- * (res/font/roboto_flex.xml), for Compose ([family]) and for the View text that is left
- * ([typeface]: CineType, the cine_styles appearances, avatar letters, channel initials). Never
- * Samsung's One UI Sans.
+ * The app font used by Compose and View text. Lumora keeps its original Roboto Flex and
+ * rounded headings by default. The other two options use one family throughout.
  *
  * A Typeface from res/font needs a Context, and some callers have none (a drawable's draw, an
  * object's field): [init] is called with the first one that comes (every activity's create via
@@ -21,6 +19,23 @@ import com.fahadali.lumora.R
  * in, and nothing caches the stand-in.
  */
 object LumoraFonts {
+    const val KEY = "lumora_font"
+    const val DEFAULT = "lumora"
+    const val SYSTEM = "system"
+    const val GOOGLE = "google"
+    private val choice = androidx.compose.runtime.mutableStateOf(DEFAULT)
+    val selected: String get() = choice.value
+
+    @Synchronized
+    fun select(context: Context, name: String) {
+        val option = name.takeIf { it == SYSTEM || it == GOOGLE } ?: DEFAULT
+        base = when (option) {
+            SYSTEM -> Typeface.DEFAULT
+            GOOGLE -> ResourcesCompat.getFont(context, R.font.google_sans_flex)
+            else -> ResourcesCompat.getFont(context, R.font.roboto_flex)
+        } ?: Typeface.DEFAULT
+        choice.value = option
+    }
 
     @Volatile
     private var base: Typeface? = null
@@ -28,15 +43,11 @@ object LumoraFonts {
     /** Loads the face once (cheap after the first call). Safe on any thread. */
     fun init(context: Context) {
         if (base != null) return
-        val face = try {
-            ResourcesCompat.getFont(context.applicationContext ?: context, R.font.roboto_flex)
-        } catch (_: Exception) {
-            null
-        }
-        if (face != null) base = face
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        select(context, prefs.getString(KEY, DEFAULT) ?: DEFAULT)
     }
 
-    /** The Roboto Flex family, or null before [init]. */
+    /** The active View family, or null before [init]. */
     fun baseOrNull(): Typeface? = base
 
     /**
@@ -54,7 +65,20 @@ object LumoraFonts {
     }
 
     /** The same face for Compose: the M3 type scale (LumoraTheme) and any text style of a page. */
-    val family: FontFamily = FontFamily(
+    val family: FontFamily get() = when (selected) {
+        SYSTEM -> FontFamily.Default
+        GOOGLE -> googleSans
+        else -> roboto
+    }
+
+    private val googleSans = FontFamily(
+        Font(R.font.google_sans_flex_regular, FontWeight.Normal),
+        Font(R.font.google_sans_flex_medium, FontWeight.Medium),
+        Font(R.font.google_sans_flex_semibold, FontWeight.SemiBold),
+        Font(R.font.google_sans_flex_bold, FontWeight.Bold),
+    )
+
+    private val roboto = FontFamily(
         Font(R.font.roboto_flex_regular, FontWeight.Normal),
         Font(R.font.roboto_flex_medium, FontWeight.Medium),
         Font(R.font.roboto_flex_semibold, FontWeight.SemiBold),
@@ -67,7 +91,7 @@ object LumoraFonts {
      * [HeaderFace.ROBOTO_FLEX]. Compose only: View text stays on [typeface]. Which face the app uses
      * is `LumoraHeaders.FACE` (ui/m3e/LumoraTheme.kt), nothing here.
      */
-    fun headerFamily(face: HeaderFace): FontFamily = when (face) {
+    fun headerFamily(face: HeaderFace): FontFamily = if (selected != DEFAULT) family else when (face) {
         HeaderFace.BRICOLAGE -> bricolage
         HeaderFace.UNBOUNDED -> unbounded
         HeaderFace.SYNE -> syne
@@ -81,7 +105,7 @@ object LumoraFonts {
      * Home mood titles fitted to one line). Null when the font can't be read (the caller falls back).
      */
     fun headerTypeface(context: Context, face: HeaderFace, weight: Int): Typeface? {
-        if (face == HeaderFace.ROBOTO_FLEX) {
+        if (selected != DEFAULT || face == HeaderFace.ROBOTO_FLEX) {
             init(context)
             return typeface(weight)
         }
