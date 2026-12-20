@@ -67,7 +67,7 @@ object SettingsKeys {
     val PROFILE_BUTTON = Str("profile_button_position", "top", R.array.profile_button_entries, R.array.profile_button_values)
 
     // ── Playback ──
-    val STREMIO_RESUME_MODE = Str("stremio_resume_mode", "ask", R.array.stremio_resume_entries, R.array.stremio_resume_values)
+    val STREMIO_RESUME_MODE = Str("stremio_resume_mode", "last", R.array.stremio_resume_entries, R.array.stremio_resume_values)
     val RESUME_PLAYBACK = Bool("resume_playback", true)
     val AUTOPLAY_NEXT = Bool("autoplay_next", true)
     val ASK_STILL_WATCHING = Bool("ask_still_watching", true)

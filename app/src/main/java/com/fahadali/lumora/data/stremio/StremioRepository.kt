@@ -1009,8 +1009,8 @@ class StremioRepository(
         lastTorrentOnly = false
         // Last time's source is only taken again when the user still allows its kind (a remembered
         // torrent never starts the on-device engine once torrents are off: the TV has them off).
-        val torrentsOk = !SourcePrefs.torrentsBlocked(prefs, metered())
-        fun allowed(s: StreamItem) = s.playable && (torrentsOk || !s.torrent)
+        val mobile = metered()
+        fun allowed(s: StreamItem) = SourcePrefs.automatic(prefs, s, mobile)
         val targets = targets("stream", type, id).mapNotNull { (a, useId) -> useId?.let { a to it } }
         if (targets.isEmpty()) return@coroutineScope PickOutcome(null, addons = 0, failed = 0, empty = 0)
 
@@ -1053,11 +1053,14 @@ class StremioRepository(
                         }?.let { return@coroutineScope outcome(it) }
                     }
                 }
-                if (graceFrom == 0L && pool.any { it.playable }) graceFrom = System.nanoTime()
+                if (graceFrom == 0L && items?.any { allowed(it) && it.key() !in exclude } == true) graceFrom = System.nanoTime()
             }
             // As the user ranks them (Settings > Playback > Sources): no camera copies, within the
             // quality cap, pinned addons first, then best first.
-            outcome(SourcePrefs.rank(prefs, pool, profileId, metered()).firstOrNull { it.key() !in exclude })
+            val best = SourcePrefs.rank(prefs, pool, profileId, mobile).firstOrNull { it.key() !in exclude }
+            outcome(best).copy(needsChoice = best == null && pool.any {
+                it.playable && it.key() !in exclude && !(it.torrent && SourcePrefs.torrentsBlocked(prefs, mobile)) && !allowed(it)
+            })
         } finally {
             workers.forEach { it.cancel() }
             answers.close()
@@ -1119,6 +1122,8 @@ class StremioRepository(
         }
         writeMemory(snapshot)
     }
+
+    fun recallAllowed(key: String) = recall(key)?.takeIf { SourcePrefs.automatic(prefs, it, metered()) }
 
     fun recall(key: String): StreamItem? = synchronized(memoryLock) { memory()[key] }
 
@@ -1631,7 +1636,7 @@ data class SearchOutcome(val items: List<MetaPreview>, val asked: Int, val faile
  * every addon answered (the remembered source came back, or the grace after the first playable
  * answer ran out), so failed + empty never says how many had sources.
  */
-data class PickOutcome(val stream: StreamItem?, val addons: Int, val failed: Int, val empty: Int) {
+data class PickOutcome(val stream: StreamItem?, val addons: Int, val failed: Int, val empty: Int, val needsChoice: Boolean = false) {
     /** Every stream addon failed: offline, or the addons are down (a Retry, not "no sources"). */
     val allFailed: Boolean get() = addons > 0 && failed == addons
 }
