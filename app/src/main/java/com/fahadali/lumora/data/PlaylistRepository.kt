@@ -574,6 +574,7 @@ class PlaylistRepository(
      * A cancelled search is NOT remembered (CLAUDE.md "Coroutines"): it is asked again next time.
      */
     suspend fun heroPrint(ch: ChannelEntity): PrintCheck.Print? {
+        printProbe("ask | " + ch.name + " | " + ch.url)
         printCache[ch.url]?.let { return it.value }
         val key = Stremio.parseKey(ch.url)
             ?: return PrintCheck.ofText(ch.name).also { printCache[ch.url] = Optional(it) }
@@ -599,6 +600,10 @@ class PlaylistRepository(
             android.util.Log.w("Lumora", "print: no sources for " + id, e)
         }
         val print = PrintCheck.of(infos)
+        printProbe(
+            ch.name + " | " + id + " | " + (PerfLog.now() - began) + "ms | " + answers + " answers | " +
+                infos.size + " sources | " + (print?.label ?: "none"),
+        )
         PerfLog.log(
             "print " + id + " " + (PerfLog.now() - began) + "ms " + answers + " answers " +
                 infos.size + " sources -> " + (print?.let { it.label + (if (it.cam) " (cam)" else "") } ?: "none"),
@@ -611,6 +616,21 @@ class PlaylistRepository(
 
     /** A remembered answer, "nothing" included (a plain null would mean "not asked yet"). */
     private class Optional<T>(val value: T?)
+
+    /**
+     * Debug builds only: every print search, one line, in `cache/print-probe.txt` (newest last,
+     * the file kept small). This phone's One UI hides an app's own logcat, so a build being tested
+     * on it can still be read with `run-as <pkg> cat cache/print-probe.txt`. Never in a release.
+     */
+    private fun printProbe(line: String) {
+        if (!com.fahadali.lumora.BuildConfig.DEBUG) return
+        try {
+            val f = java.io.File(context.cacheDir, "print-probe.txt")
+            if (f.length() > 64_000) f.delete()
+            f.appendText(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + " " + line + "\n")
+        } catch (_: Exception) {
+        }
+    }
 
     /** The backdrop the hero already found for a title this session (an Xtream film's resume card). */
     fun cachedHeroBackdrop(url: String): String? = heroCache[url]?.backdrop
