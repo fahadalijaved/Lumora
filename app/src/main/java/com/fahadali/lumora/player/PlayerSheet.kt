@@ -345,6 +345,7 @@ class PlayerSheet(
         val action: CharSequence? = null,
         /** A source's words over its name, said as meta text ("4K · HDR · 5.1"); in priority order. */
         val badges: List<CharSequence> = emptyList(),
+        val filename: String? = null,
     )
 
     enum class RowKind {
@@ -1457,7 +1458,18 @@ class PlayerSheet(
                 { PlayingMark(ink) }
             } else null,
             colors = rowColors(),
-        ) { Text(head, color = ink, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+        ) {
+            Column {
+                Text(head, color = ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                r.filename?.let { name ->
+                    var expanded by remember(r.key, name) { mutableStateOf(false) }
+                    TextButton(onClick = { expanded = !expanded }) {
+                        Text(stringResource(if (expanded) R.string.hide_source_filename else R.string.source_filename))
+                    }
+                    if (expanded) Text(name, color = ink, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
     }
 
     /** A source's stats line, the seeders' mark drawn as a Material Symbols person in the line's own ink. */

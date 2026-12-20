@@ -104,6 +104,10 @@ object SourcePrefs {
     fun torrentsBlocked(p: SharedPreferences, metered: Boolean) =
         !p.getBoolean(KEY_TORRENTS, TORRENTS_DEFAULT) || (metered && p.getBoolean(KEY_TORRENTS_WIFI_ONLY, false))
 
+    fun activeFilterCount(p: SharedPreferences): Int =
+        p.getStringSet(KEY_HIDE, emptySet()).orEmpty().size + excludedWords(p).size +
+            (if (maxBytes(p) != null) 1 else 0)
+
     private fun maxBytes(p: SharedPreferences): Long? =
         p.getString(KEY_MAX_SIZE, "any")?.toLongOrNull()?.takeIf { it > 0 }?.let { it * 1_000_000_000L }
 
