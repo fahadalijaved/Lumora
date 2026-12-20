@@ -890,7 +890,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
             // Resume movies / episodes where they were left: a little earlier after a break
             // (SmartResume), and after a few days away a recap first.
             val pending = pendingSeekMs?.also { pendingSeekMs = null }
-            val stored = if (pending == null && channel.kind != Kind.LIVE && settings.resumePlayback) repo.progressFor(owner(channel), channel.url) else null
+            // Only the initial, explicitly resumed item overrides the autoplay preference.
+            val explicitResume = intent.getBooleanExtra(EXTRA_RESUME, false)
+            intent.removeExtra(EXTRA_RESUME)
+            val stored = if (pending == null && channel.kind != Kind.LIVE && (explicitResume || settings.resumePlayback)) repo.progressFor(owner(channel), channel.url) else null
             val away = stored?.let { System.currentTimeMillis() - it.updatedAt } ?: 0L
             val resumeAt = pending ?: stored?.positionMs?.let { if (settings.smartResume) SmartResume.adjust(it, away) else it }
             // How long the title ran last time: a "source" far shorter than that is an error clip.
@@ -1917,6 +1920,12 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
         if (s == null || !s.playable) {
             // Zapped away, or another source picked, while the addons answered: not what's on screen.
             if (token != playToken) return null
+            if (outcome?.needsChoice == true) {
+                showBuffering(false)
+                showStatus(getString(R.string.r2p_choose_a_source))
+                showSources(choosing = true)
+                return null
+            }
             showNoSource(ch, type, id, outcome, token)
             return null
         }
@@ -2137,7 +2146,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
             val metered = app.isMetered()
             fun info(s: StreamItem) = infos.getOrPut(s) { com.fahadali.lumora.data.stremio.StreamInfo.of(s) }
             val all = results.values.flatten().filter { it.playable }.map { it to info(it) }
-            val (visible, hidden) = if (showHidden) all to 0 else com.fahadali.lumora.data.stremio.SourcePrefs.visible(prefs, all, metered)
+            val (visible, hidden) = com.fahadali.lumora.data.stremio.SourcePrefs.visible(prefs, all, metered, reveal = showHidden)
             val counts = visible.groupingBy { it.first.addonName }.eachCount()
             if (addonFilter != null && (counts[addonFilter] ?: 0) == 0) addonFilter = null
             val byAddon = visible.filter { addonFilter == null || it.first.addonName == addonFilter }
@@ -5604,8 +5613,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
             dy != 0 -> {
                 val on = dy < 0
                 sessionSubs = on
-                // Kept for the next titles too (Settings), not this session only.
-                settings.rememberSubtitles(on, if (on) textLanguage() else null)
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !on).build()
                 showBanner(getString(if (on) R.string.gesture_subs_on else R.string.gesture_subs_off))
@@ -6837,6 +6844,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
         private const val EXTRA_LINK_MANIFEST = "link_manifest"
         private const val EXTRA_QUEUE_TITLES = "queue_titles"
         private const val EXTRA_QUEUE_SUBTITLES = "queue_subtitles"
+        private const val EXTRA_RESUME = "explicit_resume"
         private const val EXTRA_START_INDEX = "start_index"
         private const val EXTRA_FRESH = "fresh_pick"
         private const val EXTRA_QUEUE_POSTERS = "queue_posters"
@@ -6935,8 +6943,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
             streams: Map<String, StreamItem> = emptyMap(),
             /** Pick the start item's source afresh (ignore the one remembered for it). */
             fresh: Boolean = false,
+            resume: Boolean = false,
         ) = Intent(context, PlayerActivity::class.java)
                 .putExtra(EXTRA_FRESH, fresh)
+                .putExtra(EXTRA_RESUME, resume)
                 .putExtra(EXTRA_QUEUE_STREAMS, items.map { q -> streams[q.url]?.let { com.google.gson.Gson().toJson(it) }.orEmpty() }.toTypedArray())
                 .putExtra(EXTRA_PLAYLIST_ID, playlistId)
                 .putExtra(EXTRA_QUEUE_URLS, items.map { it.url }.toTypedArray())

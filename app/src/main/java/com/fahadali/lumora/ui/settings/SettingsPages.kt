@@ -42,7 +42,6 @@ internal fun PlaybackPage(env: SettingsEnv, host: SettingsHost) {
     val p = env.prefs
     SettingsPage(title = stringResource(R.string.pref_cat_playback)) {
         group("main") {
-            if (stremio) listPref(env, host, SettingsKeys.STREMIO_RESUME_MODE, R.string.pref_stremio_resume)
             switchPref(env, SettingsKeys.RESUME_PLAYBACK, R.string.pref_resume, R.string.pref_resume_summary)
             switchPref(env, SettingsKeys.AUTOPLAY_NEXT, R.string.pref_autoplay, R.string.pref_autoplay_summary)
             // "Still watching?" after three untouched episodes: only while the next one plays by itself.
@@ -70,6 +69,7 @@ internal fun PlaybackPage(env: SettingsEnv, host: SettingsHost) {
             // How a source is chosen (Stremio only).
             header(env.s(R.string.pref_cat_sources), "sources")
             group("sources") {
+                listPref(env, host, SettingsKeys.STREMIO_RESUME_MODE, R.string.pref_stremio_resume)
                 listPref(env, host, SettingsKeys.SOURCE_PLAY_MODE, R.string.pref_source_play)
                 listPref(env, host, SettingsKeys.SOURCE_MAX_QUALITY, R.string.pref_source_quality)
                 switchPref(env, SettingsKeys.SOURCE_HIDE_CAM, R.string.pref_source_hide_cam, R.string.pref_source_hide_cam_summary)

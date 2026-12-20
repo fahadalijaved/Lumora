@@ -65,24 +65,7 @@ object CineType {
     /** Roles whose views drop the font padding: one-line labels that must sit exactly centred. */
     private val TIGHT = setOf(Role.CHIP, Role.OVERLINE, Role.LABEL)
 
-    private val faces = HashMap<Int, Typeface>()
-
-    /**
-     * Roboto Flex at [weight] (100..900), cached per weight. On API 28+ the nearest weight the
-     * bundled family has (400 / 500 / 600 / 700); on API 26-27, 600 and up is BOLD and the rest
-     * NORMAL. Before [LumoraFonts] is initialised (no activity created yet) the system sans stands
-     * in, uncached, so the real face is used from then on.
-     */
-    fun typeface(weight: Int): Typeface {
-        val w = weight.coerceIn(1, 1000)
-        if (LumoraFonts.baseOrNull() == null) return LumoraFonts.typeface(w)
-        synchronized(faces) {
-            faces[w]?.let { return it }
-            val face = LumoraFonts.typeface(w)
-            faces[w] = face
-            return face
-        }
-    }
+    fun typeface(weight: Int): Typeface = LumoraFonts.typeface(weight)
 
     /**
      * Gives [tv] the [role]: its size in sp, typeface (weight), letter spacing, capitals, tabular

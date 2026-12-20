@@ -587,7 +587,7 @@ private fun ChannelsPage(
     // Live TV's cards (round 2 critics): over the field the live rows are the field's own colour
     // lifted a tone (LumoraFieldTints, as Live TV's and Edit categories' rows), never the scheme's
     // near-neutral surfaceContainerHigh beside the tab's tinted cards. Off: the scheme's containers.
-    val fieldRoles = if (living) (pageFieldPalette ?: ArtPalette.system(activity)).pageDark else null
+    val fieldRoles = if (living) (pageFieldPalette ?: ArtPalette.system(activity)).page(com.fahadali.lumora.ui.m3e.isNight()) else null
     val tints = remember(fieldRoles) { fieldRoles?.let { LumoraFieldTints.of(it) } }
     val rest = if (living) Color.Transparent else cs.surface
     // What covers the list (loading, cover, messages): the page colour, or nothing over the field

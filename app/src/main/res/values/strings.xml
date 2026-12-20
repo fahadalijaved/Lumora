@@ -241,8 +241,8 @@
     <string name="pref_cat_playback">Playback</string>
     <string name="pref_cat_streams">Streams</string>
     <string name="pref_aspect">Default video size (unfolded)</string>
-    <string name="pref_resume">Resume where you left off</string>
-    <string name="pref_resume_summary">Movies and episodes continue from your last position</string>
+    <string name="pref_resume">Resume from saved position</string>
+    <string name="pref_resume_summary">Automatically continue movies and episodes. Resume always uses your saved position.</string>
     <string name="pref_autoplay">Autoplay next episode</string>
     <string name="pref_autoplay_summary">Start the next episode when one ends</string>
     <string name="pref_subtitles">Show subtitles</string>
@@ -374,6 +374,7 @@
         <item quantity="other">%d addons from your Stremio account</item>
     </plurals>
     <string name="all_sources">All</string>
+    <string name="only_camera_recordings">Only camera recordings available</string>
     <string name="stremio_show_torrents">Show them anyway</string>
     <plurals name="stremio_torrents_hidden">
         <item quantity="one">%d torrent-only result hidden. Lumora plays direct links: turn on a debrid service in that addon to play these.</item>
@@ -399,7 +400,7 @@
     <string name="resume_choice_pick">Pick again</string>
     <string name="pref_stremio_sync">Sync Continue watching with Stremio</string>
     <string name="pref_stremio_sync_summary">Resume points and your Library go to (and come from) this profile\'s Stremio account</string>
-    <string name="pref_stremio_resume">When continuing a title</string>
+    <string name="pref_stremio_resume">Source when resuming</string>
     <string-array name="stremio_resume_entries">
         <item>Ask every time</item>
         <item>Use the last source</item>
@@ -444,8 +445,8 @@
     <string name="download_done">Downloaded: %1$s</string>
     <string name="gesture_play">Playing</string>
     <string name="gesture_pause">Paused</string>
-    <string name="gesture_subs_on">Subtitles on</string>
-    <string name="gesture_subs_off">Subtitles off</string>
+    <string name="gesture_subs_on">Subtitles on for this session</string>
+    <string name="gesture_subs_off">Subtitles off for this session</string>
     <string name="boost">Brightness boost</string>
     <string name="boost_on">Boost %1$s</string>
     <string name="boost_off">Boost off</string>
