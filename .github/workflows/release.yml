@@ -103,4 +103,12 @@ jobs:
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Lumora ${GITHUB_REF_NAME#v}" --generate-notes
+        run: |
+          # Notes written for this tag (.github/release-notes/v1.2.3.md) if there are any; the
+          # generated commit list is the fallback, which is no way to introduce a release.
+          NOTES=".github/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Lumora ${GITHUB_REF_NAME#v}" --notes-file "$NOTES"
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Lumora ${GITHUB_REF_NAME#v}" --generate-notes
+          fi
