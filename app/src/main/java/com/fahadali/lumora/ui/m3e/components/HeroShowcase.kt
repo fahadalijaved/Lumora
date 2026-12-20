@@ -69,6 +69,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.WavyProgressIndicatorDefaults
+import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.material3.carousel.CarouselItemScope
 import androidx.compose.material3.carousel.CarouselState
 import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
@@ -129,6 +130,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -145,6 +148,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -455,11 +459,19 @@ class HeroShowcaseState(
     }
 }
 
-/** A small LRU of decoded backdrops (main thread only). */
+/** A source smaller than the requested card is already at its best for that request. */
+@Immutable
+internal class HeroBackdrop(val bitmap: ImageBitmap, val requested: IntSize) {
+    fun covers(target: IntSize): Boolean =
+        (bitmap.width >= target.width && bitmap.height >= target.height) ||
+            (requested.width >= target.width && requested.height >= target.height)
+}
+
+/** One decode per URL, retained across resizes and replaced when a larger one arrives. */
 internal class HeroArtCache(private val max: Int) {
-    private val map = LinkedHashMap<String, ImageBitmap>(8, 0.75f, true)
-    operator fun get(url: String): ImageBitmap? = map[url]
-    operator fun set(url: String, b: ImageBitmap) {
+    private val map = LinkedHashMap<String, HeroBackdrop>(8, 0.75f, true)
+    operator fun get(url: String): HeroBackdrop? = map[url]
+    operator fun set(url: String, b: HeroBackdrop) {
         map[url] = b
         while (map.size > max) map.remove(map.keys.first())
     }
@@ -678,9 +690,8 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     val cardPx = with(density) { s.cardHeightDp.dp.roundToPx() }
     // The overlay is exactly as wide as the card the carousel laid out (its sizes' width until then).
     val cardW = with(density) { if (state.cardWidthPx > 0) state.cardWidthPx.toDp() else s.cardWidthDp.dp }
-    Box(Modifier.fillMaxWidth()) {
-        // The bloom behind the card in the middle (W4-MOTION): drawn first, under the cards.
-        HeroBloom(state, items, carousel, Modifier.matchParentSize())
+    val bloom = remember { HeroBloom() }
+    Box(Modifier.fillMaxWidth().heroBloom(bloom, peek, items)) {
         HorizontalCenteredHeroCarousel(
             state = carousel,
             modifier = Modifier
@@ -720,6 +731,7 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
             HeroCard(
                 item = items[p.mod(n)],
                 page = p,
+                bloom = bloom,
                 index = p.mod(n),
                 n = n,
                 state = state,
@@ -758,129 +770,63 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
 }
 
 /**
- * The hero's bloom (W4-MOTION): a soft light behind the card in the middle, in that title's glow
- * colour (PaletteStore.cached, else the page's glow, which the host points at the title), drawn with
- * the glow's own halo mask ([drawLumoraHalo]: nine slices of one alpha-8 mask, never a blur). When
- * the card in the middle changes, the old light slides out the way the cards go and fades while the
- * new one slides in from the other side and fades up, on the carousel's default spatial spring; once
- * it lands it is still (one draw, nothing per frame). Animations off or power saver: it snaps.
+ * Material clips each carousel item to its rectangular mask. Paint outside that clip on the
+ * carousel host, but let each mounted card own its light, including its live mask and position.
+ * Reading both at draw time follows the item's layer translation even during a reversed drag.
  */
-@Composable
-private fun HeroBloom(state: HeroShowcaseState, items: List<HeroItem>, carousel: CarouselState, modifier: Modifier) {
-    val n = items.size
-    val ctx = LocalContext.current
-    val page = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
-    val pageGlow = rememberUpdatedState(page.toArgb())
-    val latest by rememberUpdatedState(items)
-    val bloom = remember { HeroBloomState() }
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val living = remember { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(ctx) }
-    LaunchedEffect(carousel, n) {
-        var last = -1
-        snapshotFlow { carousel.currentItem }
-            .distinctUntilChanged()
-            // Latest: a change while one runs starts from where the light is now.
-            .collectLatest { p ->
-                val key = latest.getOrNull(p.mod(n))?.paletteKey?.takeIf { living }
-                val first = last < 0
-                val dir = if (p > last) 1f else -1f
-                // The strip's jump back to its middle shows the same card: the light stays.
-                val same = !first && p.mod(n) == last.mod(n)
-                last = p
-                if (same) return@collectLatest
-                if (first) {
-                    bloom.fromKey = key
-                    bloom.toKey = key
-                    bloom.t.snapTo(1f)
-                } else {
-                    bloom.fromKey = bloom.toKey
-                    bloom.toKey = key
-                    bloom.dir = dir
-                    if (HeroBloomPower.saver(ctx)) {
-                        bloom.t.snapTo(1f)
-                    } else {
-                        bloom.t.snapTo(0f)
-                        bloom.t.animateTo(1f, spec)
-                    }
-                }
-            }
+private class HeroBloom {
+    var host by mutableStateOf<LayoutCoordinates?>(null)
+    val cards = mutableStateMapOf<Int, Card>()
+
+    class Card(val info: CarouselItemDrawInfo) {
+        var coordinates by mutableStateOf<LayoutCoordinates?>(null)
     }
-    val paint = remember { android.graphics.Paint() }
-    val dst = remember { android.graphics.RectF() }
-    val density = LocalDensity.current
-    val radius = with(density) { HeroCardRadius.toPx() }
-    val reach = with(density) { HeroBloomReach.toPx() }
-    Box(
-        modifier.drawBehind {
-            val cardW = state.cardWidthPx.takeIf { it > 0 }?.toFloat() ?: state.sizes.cardWidthDp.dp.toPx()
-            // Never wider than the card the carousel shows in the middle: the page minus its inset,
-            // a peek and a gap on each side. The sizes' card width (before the carousel has measured
-            // its mask) can be the whole page, and the halo's bright rim then ran edge to edge behind
-            // the peeks as a straight-edged band, a box of light instead of a halo (round 1 critics).
-            val sz = state.sizes
-            val visible = size.width - 2f * (sz.edgeDp + sz.peekDp + sz.gapDp).dp.toPx()
-            val w = min(cardW, if (visible > 0f) visible else size.width)
-            val h = size.height
-            if (w <= 0f || h <= 0f) return@drawBehind
-            val left = (size.width - w) / 2f
-            val t = bloom.t.value
-            val slide = w * BLOOM_SLIDE
-            val fallback = pageGlow.value
-            drawIntoCanvas { c ->
-                val canvas = c.nativeCanvas
-                if (t < 1f) {
-                    val old = bloomColor(bloom.fromKey, fallback)
-                    canvas.save()
-                    canvas.translate(left - bloom.dir * slide * t, 0f)
-                    drawLumoraHalo(canvas, w, h, radius, reach, old, BLOOM_LEVEL * (1f - t).coerceIn(0f, 1f), paint, dst)
-                    canvas.restore()
-                }
-                val now = bloomColor(bloom.toKey, fallback)
-                canvas.save()
-                canvas.translate(left + bloom.dir * slide * (1f - t), 0f)
-                drawLumoraHalo(canvas, w, h, radius, reach, now, BLOOM_LEVEL * t.coerceIn(0f, 1f), paint, dst)
-                canvas.restore()
-            }
-        },
-    )
 }
 
-/** The bloom's two lights: the one leaving ([fromKey]) and the one arriving ([toKey]), [t] of the way. */
-@Stable
-private class HeroBloomState {
-    var fromKey: String? by mutableStateOf(null)
-    var toKey: String? by mutableStateOf(null)
-    var dir by mutableFloatStateOf(0f)
-    val t = Animatable(1f)
+@Composable
+private fun Modifier.heroBloom(bloom: HeroBloom, peek: Dp, items: List<HeroItem>): Modifier {
+    val ctx = LocalContext.current
+    val living = remember(ctx) { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(ctx) }
+    val page = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
+    val paint = remember { android.graphics.Paint() }
+    val dst = remember { android.graphics.RectF() }
+    return onPlaced { bloom.host = it }.drawBehind {
+        val host = bloom.host?.takeIf { it.isAttached } ?: return@drawBehind
+        val radius = HeroCardRadius.toPx()
+        val reach = HeroBloomReach.toPx()
+        drawIntoCanvas { c ->
+            val canvas = c.nativeCanvas
+            for ((pageIndex, card) in bloom.cards) {
+                val coords = card.coordinates?.takeIf { it.isAttached } ?: continue
+                val mask = card.info.maskRect.visibleIn(coords.size.width.toFloat(), coords.size.height.toFloat())
+                if (mask.isEmpty) continue
+                val strength = if (items.size == 1) 1f else heroBloomFraction(mask.width, peek.toPx(), card.info.maxSize)
+                if (strength <= 0f) continue
+                val origin = host.localPositionOf(coords, mask.topLeft)
+                val key = if (living) items[pageIndex.mod(items.size)].paletteKey else null
+                val color = bloomColor(key, page.toArgb())
+                canvas.save()
+                canvas.translate(origin.x, origin.y)
+                drawLumoraHalo(canvas, mask.width, mask.height, radius, reach, color, BLOOM_LEVEL * strength, paint, dst)
+                canvas.restore()
+            }
+        }
+    }
 }
+
+/** A peek is unlit. The two moving cards trade light as their visible widths change. */
+internal fun heroBloomFraction(width: Float, peek: Float, full: Float): Float =
+    if (full <= peek) 0f else ((width - peek) / (full - peek)).coerceIn(0f, 1f)
 
 /** A title's glow (its cached palette), else the page's [fallback]. */
 private fun bloomColor(key: String?, fallback: Int): Int =
     key?.let { com.fahadali.lumora.ui.lumen.PaletteStore.cached(it)?.art?.glow } ?: fallback
-
-/** Power saver, read at most every 2 s (a binder call), only when the card in the middle changes. */
-private object HeroBloomPower {
-    private var at = 0L
-    private var saver = false
-
-    fun saver(c: Context): Boolean {
-        val now = android.os.SystemClock.uptimeMillis()
-        if (at == 0L || now - at > 2_000L) {
-            at = now
-            saver = c.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
-        }
-        return saver
-    }
-}
 
 /** How far the bloom reaches out of the card. */
 private val HeroBloomReach = 30.dp
 
 /** The bloom's strength (a share of the glow's peak): a soft light, under a selected poster's. */
 private const val BLOOM_LEVEL = 0.75f
-
-/** How far the bloom slides on a change, as a share of the card's width. */
-private const val BLOOM_SLIDE = 0.22f
 
 /** [key]'s place in [items] (0: not there, or none asked for). */
 private fun anchorIndex(key: String?, items: List<HeroItem>): Int =
@@ -903,6 +849,7 @@ private fun nearestPage(cur: Int, i: Int, n: Int, count: Int): Int {
 private fun CarouselItemScope.HeroCard(
     item: HeroItem,
     page: Int,
+    bloom: HeroBloom,
     index: Int,
     n: Int,
     state: HeroShowcaseState,
@@ -941,15 +888,22 @@ private fun CarouselItemScope.HeroCard(
     // W5-HERO: the mask is an analytic round rect ([HeroMaskShape]: Outline.Rounded, the layer's
     // fast round-rect clip), never a Path, and one shape per mask rect ([HeroMaskShapes]).
     val info = carouselItemDrawInfo
-    val masks = remember { HeroMaskShapes() }
+    val light = remember(info) { HeroBloom.Card(info) }
+    DisposableEffect(bloom, page, light) {
+        bloom.cards[page] = light
+        onDispose { bloom.cards.remove(page) }
+    }
+    val radius = with(density) { HeroCardRadius.toPx() }
+    val currentMask = remember(info, radius) { HeroMaskShapes(info, radius) }
     Box(
         Modifier
             .fillMaxSize()
+            .onPlaced { light.coordinates = it }
             .graphicsLayer {
                 val current = carousel.currentItem
                 val moving = carousel.isScrollInProgress
-                val mask = info.maskRect
-                this.shape = masks.of(mask, HeroCardRadius.toPx())
+                val mask = currentMask()
+                this.shape = mask
                 clip = true
                 // The overlay's width: the card in the middle's MASK at rest, the card actually
                 // drawn. Every item is laid out wider than that (the large keyline's size before
@@ -957,12 +911,12 @@ private fun CarouselItemScope.HeroCard(
                 // outside the card, over the gap and the left peek, unfolded (round 3 critics).
                 // Written only when it changes (at rest, never per frame of a swipe).
                 if (page == current && !moving) {
-                    val w = mask.width.coerceAtMost(size.width).roundToInt()
+                    val w = mask.rect.width.coerceAtMost(size.width).roundToInt()
                     if (w > 0 && state.cardWidthPx != w) state.cardWidthPx = w
                 }
             }
             // Lumora's glow, inward from the edge (the mask clips anything outside it).
-            .lumoraGlow(shape, press, halo = HeroGlowReach, inner = true)
+            .lumoraGlow(shape, press, halo = HeroGlowReach, inner = true, currentShape = currentMask)
             .background(scheme.surfaceContainerHighest)
             .combinedClickable(
                 interactionSource = press,
@@ -985,7 +939,7 @@ private fun CarouselItemScope.HeroCard(
  * from the cache (no fade).
  */
 @Immutable
-private class HeroArt(val backdrop: ImageBitmap?, val standIn: ImageBitmap?, val instant: Boolean)
+private class HeroArt(val backdrop: HeroBackdrop?, val standIn: ImageBitmap?, val instant: Boolean)
 
 /** A backdrop slower than this gets the poster's blurred stand-in under it meanwhile. */
 private const val STAND_IN_AFTER_MS = 250L
@@ -1002,31 +956,36 @@ private fun rememberHeroArt(item: HeroItem, wPx: Int, hPx: Int, cache: HeroArtCa
     val ctx = LocalContext.current
     val backdrop = item.backdrop?.takeIf { it.isNotBlank() }
     val poster = item.poster?.takeIf { it.isNotBlank() }
-    var art by remember(backdrop, poster) {
+    val target = IntSize(wPx.coerceAtLeast(1), hPx.coerceAtLeast(1))
+    // Keep the current picture on screen through a resize, even if the upgrade fails.
+    var art by remember(backdrop, poster, cache) {
         mutableStateOf(HeroArt(backdrop?.let { cache[it] }, standIn = null, instant = true))
     }
     val done by rememberUpdatedState(onDone)
-    LaunchedEffect(backdrop, poster) {
-        if (art.backdrop != null) {
+    LaunchedEffect(backdrop, poster, cache, target) {
+        val previous = art.backdrop
+        if (previous?.covers(target) == true) {
             done(backdrop)
             return@LaunchedEffect
         }
         coroutineScope {
-            val standIn = poster?.let { url ->
+            val standIn = poster?.takeIf { previous == null && art.standIn == null }?.let { url ->
                 launch {
                     delay(STAND_IN_AFTER_MS)
                     val p = loadHeroArt(ctx, url, 32, 48)
                     if (p != null && art.backdrop == null) art = HeroArt(null, p, instant = false)
                 }
             }
-            val b = backdrop?.let { loadHeroArt(ctx, it, wPx, hPx) }
-            if (b != null) {
-                standIn?.cancel()
-                cache[backdrop] = b
-                art = HeroArt(b, art.standIn, instant = false)
+            val bitmap = backdrop?.let { loadHeroArt(ctx, it, target.width, target.height) }
+            standIn?.cancel()
+            if (bitmap != null) {
+                val loaded = HeroBackdrop(bitmap, target)
+                cache[backdrop] = loaded
+                art = HeroArt(loaded, art.standIn, instant = previous != null)
+                done(backdrop)
+            } else if (previous != null) {
                 done(backdrop)
             } else {
-                standIn?.cancel()
                 if (art.standIn == null && poster != null) {
                     loadHeroArt(ctx, poster, 32, 48)?.let { art = HeroArt(null, it, instant = false) }
                 }
@@ -1060,7 +1019,7 @@ private fun HeroArtLayer(art: HeroArt) {
         // The stand-in sits back: it is only a wash of the title's colours.
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
     }
-    val bmp = art.backdrop ?: return
+    val bmp = art.backdrop?.bitmap ?: return
     val motion = MaterialTheme.motionScheme
     val alpha = remember(bmp) { Animatable(if (art.instant) 1f else 0f) }
     val fade = motion.slowEffectsSpec<Float>()
@@ -1894,6 +1853,10 @@ private val DashOn = 22.dp
 private val DashOff = 6.dp
 private val DashGap = 5.dp
 
+/** The art and its outer light use the same bounds, including a mask wider than its item. */
+private fun Rect.visibleIn(width: Float, height: Float): Rect =
+    if (left >= 0f && top >= 0f && right <= width && bottom <= height) this else intersect(0f, 0f, width, height)
+
 /**
  * A carousel card's mask: [rect] (the carousel's mask for the card, as it is now) with the card's
  * corners ([radiusPx], at most half the mask's shorter side: a narrow neighbour's mask is a pill, as
@@ -1904,22 +1867,23 @@ private val DashGap = 5.dp
  */
 internal data class HeroMaskShape(val rect: Rect, val radiusPx: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val l = max(rect.left, 0f)
-        val t = max(rect.top, 0f)
-        val r = min(rect.right, size.width)
-        val b = min(rect.bottom, size.height)
-        if (r <= l || b <= t) return Outline.Rectangle(Rect.Zero)
-        val radius = min(radiusPx, min(r - l, b - t) / 2f).coerceAtLeast(0f)
-        return Outline.Rounded(RoundRect(l, t, r, b, CornerRadius(radius)))
+        val mask = rect.visibleIn(size.width, size.height)
+        if (mask.isEmpty) return Outline.Rectangle(Rect.Zero)
+        val radius = min(radiusPx, min(mask.width, mask.height) / 2f).coerceAtLeast(0f)
+        return Outline.Rounded(RoundRect(mask.left, mask.top, mask.right, mask.bottom, CornerRadius(radius)))
     }
 }
 
 /** One card's mask shape, made again only when the mask's rect changes (nothing made at rest). */
-private class HeroMaskShapes {
+private class HeroMaskShapes(
+    private val info: CarouselItemDrawInfo,
+    private val radiusPx: Float,
+) : () -> HeroMaskShape {
     private var last: HeroMaskShape? = null
 
-    fun of(rect: Rect, radiusPx: Float): HeroMaskShape {
-        last?.let { if (it.rect == rect && it.radiusPx == radiusPx) return it }
+    override fun invoke(): HeroMaskShape {
+        val rect = info.maskRect
+        last?.let { if (it.rect == rect) return it }
         return HeroMaskShape(rect, radiusPx).also { last = it }
     }
 }
