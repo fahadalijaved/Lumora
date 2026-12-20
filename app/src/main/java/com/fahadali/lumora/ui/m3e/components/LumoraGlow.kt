@@ -559,6 +559,7 @@ private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifi
         // No title colour: the page's when it is a colour, else the theme's accent (never the grey
         // and white "not known"), and no rim.
         titled = false
+        if (k != null) return LumoraGlowDefaults.UNKNOWN_DARK
         if (page != 0 && chroma(page) >= MIN_CHROMA) return page
         if (accent != 0) return accent
         return if (page != 0) page else LumoraGlowDefaults.UNKNOWN_DARK

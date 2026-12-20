@@ -47,6 +47,7 @@ class DetailsUi {
      * The poster, decoded tiny and made soft once (LumoraSoftArt): only ever the blurred wash under
      * the hero until a backdrop comes.
      */
+    var posterCover by mutableStateOf<ImageBitmap?>(null)
     var poster by mutableStateOf<ImageBitmap?>(null)
     var titleMode by mutableStateOf(TitleMode.HELD)
     var logo by mutableStateOf<ImageBitmap?>(null)

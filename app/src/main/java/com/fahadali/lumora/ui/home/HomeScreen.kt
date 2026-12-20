@@ -68,6 +68,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -118,7 +120,6 @@ import com.fahadali.lumora.ui.m3e.components.LumoraLiveTile
 import com.fahadali.lumora.ui.m3e.components.LumoraLoading
 import com.fahadali.lumora.ui.m3e.components.LumoraRowHeader
 import com.fahadali.lumora.ui.m3e.components.LumoraPlaceholder
-import com.fahadali.lumora.ui.m3e.components.LumoraGlowDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraPosterTile
 import com.fahadali.lumora.ui.m3e.components.LumoraRankedTile
 import com.fahadali.lumora.ui.m3e.components.LumoraTileDefaults
@@ -495,7 +496,15 @@ internal fun HomeScreen(ui: HomeUi, host: HomeHost, activity: Activity?) {
     val scrolling = rememberListScrolling(list)
 
     CompositionLocalProvider(LocalPlaceholderPulse provides pulse, LocalListScrolling provides scrolling) {
-        Box(Modifier.fillMaxSize().shellBarScroll(activity)) {
+        val surface = MaterialTheme.colorScheme.surface
+        val neutral = Color(surface.green, surface.green, surface.green)
+        Box(Modifier.fillMaxSize().shellBarScroll(activity).drawBehind {
+            val first = list.layoutInfo.visibleItemsInfo.firstOrNull()
+            val bottom = if (ui.heroShown && first?.index == 0) (first.offset + first.size).toFloat() else 0f
+            if (bottom <= 0f) drawRect(neutral)
+            else drawRect(Brush.verticalGradient(listOf(Color.Transparent, neutral),
+                startY = bottom * 0.7f, endY = bottom))
+        }) {
             PullToRefreshBox(
                 isRefreshing = ui.refreshing,
                 onRefresh = host::refresh,
@@ -1056,7 +1065,7 @@ private fun Tile(row: HomeRow, card: HomeCard, index: Int, tile: DpSize, ui: Hom
                     pillAccent = look.chipAccent,
                     progress = look.progress,
                     description = look.description,
-                    glowRest = LumoraGlowDefaults.ROW_REST,
+                    glowRest = 0f,
                 )
                 // The footer: where you are, with Details at its end (one height on every card).
                 // 4dp under the card, then the 44dp line (48dp in all, as before): the info button
@@ -1129,7 +1138,7 @@ private fun Tile(row: HomeRow, card: HomeCard, index: Int, tile: DpSize, ui: Hom
                         rating = look.rating,
                         ticked = look.ticked,
                         newEpisode = look.newEpisode,
-                        glowRest = LumoraGlowDefaults.ROW_REST,
+                        glowRest = 0f,
                     )
                 }
                 else -> {
@@ -1154,7 +1163,7 @@ private fun Tile(row: HomeRow, card: HomeCard, index: Int, tile: DpSize, ui: Hom
                         decodeWidth = tile.width,
                         description = look.description,
                         statusPill = look.pill,
-                        glowRest = LumoraGlowDefaults.ROW_REST,
+                        glowRest = 0f,
                     )
                 }
             }

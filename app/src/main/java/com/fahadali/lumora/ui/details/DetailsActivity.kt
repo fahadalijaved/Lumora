@@ -493,7 +493,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
 
     /**
      * The poster, decoded tiny and made soft once (LumoraSoftArt: no blur pass, every API level):
-     * the blurred wash until (unless) a backdrop comes. Its file lands in Coil's disk cache on the
+     * a wash under the sharp poster or backdrop. Its file lands in Coil's disk cache on the
      * way, which is what the palette and the field read.
      */
     private fun loadPoster(url: String?) {
@@ -504,6 +504,12 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             posterLoaded = true
             ui.poster = soft
             artArrived(backdrop = null)
+            delay(500)
+            if (!hasBackdrop) {
+                val width = (resources.displayMetrics.widthPixels / 2).coerceIn(1, 720)
+                val cover = fetch(u, width, width * 3 / 2)
+                if (!hasBackdrop) ui.posterCover = cover?.first?.asImageBitmap()
+            }
         }
     }
 
@@ -519,7 +525,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         perf("wall asked: backdrop")
         val w = resources.displayMetrics.widthPixels.coerceAtMost(BACKDROP_MAX_PX)
         lifecycleScope.launch {
-            val r = fetch(art, w, w * 9 / 16)
+            val r = fetch(art, w, w * 4 / 5)
             if (r == null) {
                 // No backdrop after all: the wash stays; a later url can still win.
                 if (artShown == art) artShown = null
@@ -528,6 +534,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             if (artShown != art || hasBackdrop) return@launch
             hasBackdrop = true
             ui.backdrop = r.first.asImageBitmap()
+            ui.posterCover = null
             perf("wall shown: backdrop (${r.second})")
             artArrived(backdrop = art)
         }
@@ -535,7 +542,11 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
 
     /** A picture through the app's image loader (its own pool for MetaHub), or null. */
     private suspend fun fetch(url: String, w: Int, h: Int): Pair<Bitmap, String>? = try {
-        val req = ImageRequest.Builder(this).data(url).size(w.coerceAtLeast(1), h.coerceAtLeast(1)).precision(Precision.INEXACT).build()
+        val req = ImageRequest.Builder(this).data(url)
+            .size(w.coerceAtLeast(1), h.coerceAtLeast(1))
+            .scale(coil3.size.Scale.FILL)
+            .precision(Precision.INEXACT)
+            .build()
         (imageLoader.execute(req) as? SuccessResult)?.let { it.image.toBitmap() to it.dataSource.name }
     } catch (e: CancellationException) {
         throw e
@@ -1997,7 +2008,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
                 else -> 0
             },
             progress = st.fraction,
-            label = getString(R.string.download),
+            label = if (season == 0) getString(R.string.r2d_download_specials) else getString(R.string.download_season_short, season),
             description = description,
         )
     }
