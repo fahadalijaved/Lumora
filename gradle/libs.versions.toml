@@ -1,5 +1,5 @@
 [versions]
-agp = "9.3.3"
+agp = "9.5.3"
 ksp = "2.3.9"
 lifecycle = "2.11.0"
 room = "2.8.4"
@@ -21,7 +21,7 @@ window = "1.5.1"
 profileinstaller = "1.4.1"
 # Material 3 Expressive in Compose (2026-10-28). Same set XGram ships: the BOM maps material3
 # to 1.4.0, which has no Expressive APIs, so material3 and the core Compose libraries are pinned.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 compose-bom = "2026.09.00"
 compose-core = "1.13.0-beta02"
 compose-material3 = "1.5.0-beta01"
