@@ -9,6 +9,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/fahadalijaved/Lumora/releases/latest"><img src="https://img.shields.io/github/v/release/fahadalijaved/Lumora?include_prereleases&label=download&color=FFA64A" alt="Download"></a>
+  <a href="https://github.com/fahadalijaved/Lumora/actions/workflows/debug.yml"><img src="https://img.shields.io/github/actions/workflow/status/fahadalijaved/Lumora/debug.yml?branch=main&label=build" alt="Build"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-F0506E" alt="Android 8.0+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-C8407A" alt="GPL-3.0"></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/phone-home.jpg" width="24%" alt="Home">
   <img src="docs/screenshots/phone-movie.jpg" width="24%" alt="Movie page">
   <img src="docs/screenshots/phone-series.jpg" width="24%" alt="Series page">
@@ -61,39 +68,80 @@
 
 ## Download
 
-GitHub Actions builds Lumora:
+Grab the latest APKs from **[Releases](https://github.com/fahadalijaved/Lumora/releases/latest)**:
 
-- **Debug build**: every push to `main` builds the phone and TV debug APKs (signed with the team's
-  debug key, so they install over earlier debug builds). Open the latest run under Actions and
-  download `lumora-debug-<run>`.
-- **Release build**: push a tag like `v0.2.0` and the signed release APKs (`Lumora-0.2.0-phone.apk`,
-  `Lumora-0.2.0-tv.apk`) are published as a GitHub Release. "Run workflow" builds them without a Release.
+| APK | For |
+| --- | --- |
+| `Lumora-<version>-phone.apk` | phones, tablets and Folds (Android 8.0+) |
+| `Lumora-<version>-tv.apk` | Android TV and Google TV (Android 8.0+) |
 
-Licensed under GPL-3.0 (see `LICENSE`).
+Lumora is a personal project, early and moving fast: expect rough edges, and please
+[open an issue](https://github.com/fahadalijaved/Lumora/issues) when something breaks.
+Fresh debug builds of every commit are attached to the runs under
+[Actions](https://github.com/fahadalijaved/Lumora/actions/workflows/debug.yml) (needs a GitHub login).
 
-## Build
+## Getting started
 
-Needs JDK 21+ and Android SDK platform 37.1 (Compose 1.13.0-beta02 asks for it). Every dependency comes from Google's Maven and Maven
-Central: no GitHub Packages credentials (old `gpr.user` / `gpr.token` lines in `local.properties`
-are no longer read and can be dropped).
+1. **Phone:** open Lumora and add a source: an M3U link or file, an Xtream Codes login, or
+   *Sign in with Stremio* to bring over your addons (or install any addon by its link).
+2. **TV:** open Lumora on the TV and scan the QR code with your phone to type playlists and
+   addon links on the phone instead of with the remote.
+3. Optional: connect Trakt or Simkl in Settings to sync what you watch.
+
+## Build it yourself
+
+Needs JDK 21+ and Android SDK platform 37.1 (Compose 1.13 asks for it). Every dependency comes
+from Google's Maven and Maven Central.
 
 ```
 ./gradlew :app:assemblePhoneDebug :app:assembleTvDebug
 ./gradlew :app:testPhoneDebugUnitTest :app:testTvDebugUnitTest
 ```
 
-## Next
+- Release builds (`assemblePhoneRelease`, `assembleTvRelease`) are signed when a
+  `keystore.properties` next to `settings.gradle.kts` names your key (`storeFile`, `storePassword`,
+  `keyAlias`, `keyPassword`).
+- Trakt and Simkl need your own app keys in `local.properties`: `trakt.clientId`,
+  `trakt.clientSecret`, `simkl.clientId`. Without them those rows say "Not set up in this build".
+- CI: `.github/workflows/debug.yml` builds both debug APKs on every push; pushing a `v*` tag runs
+  `release.yml`, which publishes the signed APKs as a GitHub Release.
 
-- The TV app at NuvioTV's level: a screen-by-screen redesign
-- An optional libmpv playback engine
-
-## Layout
+## Project layout
 
 ```
-data/m3u        M3U parser
-data/db         Room entities + DAOs (playlists, channels, favorites)
-data/           PlaylistRepository (download → temp file → transactional import)
-ui/             phone screens (Compose, Material 3 Expressive; the kit is ui/m3e/components)
-src/tv          the Android TV app (its own screens, player and theme)
-player/         PlayerActivity, GestureLayer, StreamSourceFactory (headers + DRM)
+app/src/main          the phone app and everything shared
+  data/               playlists, Room database, M3U parser, Xtream, XMLTV guide, Stremio,
+                      torrents, downloads, Trakt / Simkl, subtitles, skip segments
+  player/             the phone player (Media3, gestures, headers + DRM, Chromecast)
+  multiview/          several channels at once
+  ui/                 phone screens in Compose; the shared kit is ui/m3e/components
+app/src/tv            the Android TV app: its own screens, player, theme and banner
+app/src/test*         unit and screenshot tests (Robolectric)
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. Keep the phone and TV apps separate (TV changes go in
+`app/src/tv`), keep the phone app dark and Material 3 Expressive, and add a test for what you fix.
+
+## Disclaimer
+
+Lumora is a player. It doesn't provide, host or link to any channels, movies or shows, and it
+comes with no playlists or addons. You are responsible for the sources you add and for having the
+right to watch what they offer. Lumora isn't affiliated with Stremio, Trakt, Simkl or any IPTV
+provider.
+
+## Credits
+
+Built with [Jetpack Compose](https://developer.android.com/compose) and Material 3 Expressive,
+[Media3 / ExoPlayer](https://github.com/androidx/media) with
+[Jellyfin's FFmpeg decoder](https://github.com/jellyfin/jellyfin-androidx-media),
+[libtorrent4j](https://github.com/aldenml/libtorrent4j), [Coil](https://github.com/coil-kt/coil),
+[OkHttp](https://github.com/square/okhttp) and Room. Metadata from the
+[Stremio addon protocol](https://github.com/Stremio/stremio-addon-sdk) (Cinemeta), skip times from
+IntroDB and [AniSkip](https://aniskip.com), subtitles from [OpenSubtitles](https://www.opensubtitles.com).
+Fonts: Google Sans Flex, Roboto Flex and Bricolage Grotesque (SIL Open Font License).
+
+## License
+
+[GPL-3.0](LICENSE) © fahadalijaved
