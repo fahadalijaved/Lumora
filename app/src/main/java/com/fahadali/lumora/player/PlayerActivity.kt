@@ -2166,7 +2166,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
             fun item(k: String): PlayerSheet.LiveRow {
                 val (s, i) = keyed.getValue(k)
                 val (badges, text) = sourceLabel(s, i)
-                return PlayerSheet.LiveRow(k, text, checked = playing != null && s.sameAs(playing), badges = badges)
+                return PlayerSheet.LiveRow(k, text, checked = playing != null && s.sameAs(playing), badges = badges,
+                    filename = (s.filename ?: i.title).takeIf { it != i.displayTitle })
             }
             val rows = ArrayList<PlayerSheet.LiveRow>()
             kept.forEach { rows += item(it) }
@@ -2405,7 +2406,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
         if (i.cached == true) badges += getString(R.string.sources_instant)
         if (s.torrent) badges += "P2P"
         val stats = listOfNotNull(i.size, i.seeds?.let { PlayerSheet.SEEDS_MARK + it }, s.addonName).joinToString("   ")
-        val text = if (stats.isNotBlank()) i.title + "\n" + stats else i.title
+        val text = if (stats.isNotBlank()) i.displayTitle + "\n" + stats else i.displayTitle
         return badges to text
     }
 

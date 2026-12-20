@@ -42,7 +42,14 @@ data class StreamInfo(
     /** A torrent with fewer than [HEALTHY_SEEDS] seeders (unknown counts as fine): slow to start, may stall. */
     val lowSeeds: Boolean get() = seeds != null && seeds < HEALTHY_SEEDS
 
+    // Keep the episode and release group. The badges already identify quality and format.
+    val displayTitle: String
+        get() = if (quality == null && tags.isEmpty()) title else
+            RELEASE_TOKEN.replace(title, " ").replace(SEPARATORS, " ").trim().ifEmpty { title }
+
     companion object {
+        private val RELEASE_TOKEN = Regex("""(?i)(?<![a-z0-9])(?:2160p|1080p|720p|480p|4k|blu[ .-]?ray|web[ .-]?dl|webrip|remux|hdr10[+]?|hdr|atmos)(?![a-z0-9])""")
+        private val SEPARATORS = Regex("""[ ._]+""")
         private val SIZE = Regex("""(\d+(?:[.,]\d+)?)\s*(TB|GB|MB|GiB|MiB)""", RegexOption.IGNORE_CASE)
         private val SEEDS = Regex("""👤\s*(\d+)""")
         private val FOURK = Regex("""\b(4k|uhd)\b""")
