@@ -163,6 +163,7 @@ import coil3.size.Scale
 import coil3.toBitmap
 import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.cine.CineSizes
+import com.fahadali.lumora.ui.m3e.LumoraTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -1079,6 +1080,7 @@ private fun HeroArtLayer(art: HeroArt) {
  */
 @Composable
 private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
+    // Near-black: the card composes in a DARK scheme whatever the app's theme is ([HeroCardContent]).
     val deep = MaterialTheme.colorScheme.surfaceContainerLowest
     Box(
         Modifier
@@ -1270,7 +1272,15 @@ private fun HeroOverlay(state: HeroShowcaseState, items: List<HeroItem>, moving:
         // with: with an unchanged contentKey it keeps handing the content the value it started
         // with, so anything that lands after the card is up (an extra, a print) never showed.
         val live = items.firstOrNull { it.key == shownItem.key } ?: shownItem
-        HeroCardContent(live, state, cardW, active = !moving, actions = actions, fade = fade)
+        // The card is ALWAYS dark, whatever the app's theme (2026-12-21). Everything on it is drawn
+        // over artwork: a title's logo is white with a transparent background (MetaHub's are, and
+        // they are not ours to change), and the title, meta line and progress are white over the
+        // picture. In a light scheme the scrim went pale and took all of them with it. The same
+        // door the player uses over video - LumoraTheme(dark = true) - keeps the scrim, the text
+        // and the buttons agreeing with each other; the page around the hero stays light.
+        LumoraTheme(dark = true) {
+            HeroCardContent(live, state, cardW, active = !moving, actions = actions, fade = fade)
+        }
     }
 }
 
