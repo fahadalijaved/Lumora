@@ -559,7 +559,7 @@ private class SourcesSession(
             allFailed -> activity.getString(R.string.sources_unreachable)
             playable.isEmpty() -> activity.getString(R.string.sources_none_found)
             // What the list can show (camera copies stay out of the count while hidden).
-            else -> (if (showCam) playable.size else SourcePrefs.visible(prefs, playable, metered).first.size)
+            else -> (SourcePrefs.visible(prefs, playable, metered, reveal = showCam).first.size)
                 .let { n -> activity.resources.getQuantityString(R.plurals.stremio_sources, n, n) }
         }
         // One chip per addon that has something to show.
@@ -597,9 +597,9 @@ private class SourcesSession(
         val everything = visible.filterKeys { filter == null || it == filter }.values.flatten()
             .map { it to info(it) }
             .filter { quality == null || it.second.resolution == quality }
-        // Camera copies left out unless that's all there is; THE best order, with the pinned
+        // Camera copies left out until explicitly revealed; THE best order, with the pinned
         // addons first only when that switch is on (the list always did it, the picks didn't).
-        val (pool, cams) = if (showCam) everything to 0 else SourcePrefs.visible(prefs, everything, metered)
+        val (pool, cams) = SourcePrefs.visible(prefs, everything, metered, reveal = showCam)
         // Torrents left out by the torrent rules (off, or Wi-Fi only on mobile data): said below.
         val blockedTorrents = SourcePrefs.torrentsLeftOut(prefs, everything, metered)
         val pins = if (prefs.getBoolean(SourcePrefs.KEY_PREFER_PINNED, true)) favorites.toSet() else emptySet()
@@ -665,7 +665,8 @@ private class SourcesSession(
             // Camera copies and the user's filters (Source filters): shown again on a tap.
             rows += SRow.Note(
                 "note:cams",
-                activity.resources.getQuantityString(R.plurals.sources_filtered_hidden, cams, cams),
+                if (pool.isEmpty() && answered >= total) activity.getString(R.string.only_camera_recordings)
+                else activity.resources.getQuantityString(R.plurals.sources_filtered_hidden, cams, cams),
                 activity.getString(R.string.stremio_show_torrents),
             ) { showCam = true; render() }
         }

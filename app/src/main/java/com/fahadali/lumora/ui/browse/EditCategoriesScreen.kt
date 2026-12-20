@@ -164,7 +164,8 @@ internal fun EditCategoriesScreen(playlistId: Long, kind: String, onBack: () -> 
         // Live TV's cards (round 2 critics): the rows are the field's colour lifted a tone, the
         // lifted row a tone more, never the scheme's grey-brown surfaceContainerHigh over the field.
         val field = shown.takeIf { living }
-        val tints = remember(field) { field?.let { LumoraFieldTints.of(it.pageDark) } }
+        val nightMode = com.fahadali.lumora.ui.m3e.isNight()
+        val tints = remember(field, nightMode) { field?.let { LumoraFieldTints.of(it.page(nightMode)) } }
         Box(Modifier.fillMaxSize()) {
             if (living) PageField(shown)
             // One tree whichever palette is in use: the page keeps its state when the real one arrives.
@@ -173,7 +174,7 @@ internal fun EditCategoriesScreen(playlistId: Long, kind: String, onBack: () -> 
                 // page's light): the bar's Back and Search discs, the search field, the long-press
                 // menu and the rows all wear the field's tints, never #3F322B discs over red rows.
                 CompositionLocalProvider(LocalLumoraFieldTints provides tints) {
-                    EditCategoriesContent(playlistId, kind, living, field?.let { Color(it.pageDark.deep).copy(alpha = 1f) }, onBack)
+                    EditCategoriesContent(playlistId, kind, living, field?.let { Color(it.page(nightMode).deep).copy(alpha = 1f) }, onBack)
                 }
             }
         }

@@ -111,6 +111,22 @@ android {
         }
     }
 
+    /**
+     * Android Lint, as a GATE on new problems rather than a wall of old ones. The first run on this
+     * codebase found 121 errors and 330 warnings (2026-12-20), all of them pre-existing: failing a
+     * build on those teaches everyone to ignore the check. `lint-baseline.xml` records exactly that
+     * set, so lint passes on what is already here and fails on anything NEW.
+     *
+     * To refresh the baseline after fixing a batch: delete the file and run `:app:lintPhoneDebug`
+     * once (it writes a new one), then commit it. Never add to it to silence a problem you added.
+     */
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        warningsAsErrors = false
+        checkDependencies = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21

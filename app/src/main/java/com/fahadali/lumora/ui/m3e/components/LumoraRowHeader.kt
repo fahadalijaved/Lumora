@@ -193,8 +193,8 @@ object LumoraRowHeaderDefaults {
     val PressShape = RoundedCornerShape(16.dp)
 
     /** Ink white (DESIGN_ONE_SYSTEM 1): the title and the chevron. */
-    val Ink: Color = Color.White
+    val Ink: Color @Composable get() = MaterialTheme.colorScheme.onSurface
 
     /** Secondary ink, white 70%: the line under the title and worded actions. */
-    val SecondaryInk: Color = Color.White.copy(alpha = 0.7f)
+    val SecondaryInk: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 }

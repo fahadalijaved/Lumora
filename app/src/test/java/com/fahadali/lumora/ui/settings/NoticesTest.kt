@@ -245,6 +245,7 @@ class NoticesTest {
         val FONT_NOTICES = mapOf(
             "roboto_flex" to "roboto-flex",
             "google_sans_rounded" to "google-sans-flex",
+            "google_sans_flex" to "google-sans-flex",
             "bricolage_grotesque" to "bricolage-grotesque",
             "syne" to "syne",
             "unbounded" to "unbounded",

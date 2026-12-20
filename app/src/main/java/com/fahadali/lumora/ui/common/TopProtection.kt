@@ -218,7 +218,7 @@ class TopProtectionView(context: Context) : View(context) {
         // Lumen.follow re-attaches itself on every attach: once is enough. During the host's 600 ms
         // fade the colour is taken in visible steps ([COLOR_STEP] in a channel) and on its last frame.
         com.fahadali.lumora.ui.lumen.Lumen.follow(this) { f ->
-            val c = f?.let { it.pageDark.deep or OPAQUE } ?: 0
+            val c = f?.let { com.fahadali.lumora.ui.lumen.Lumen.pageOf(context, it).deep or OPAQUE } ?: 0
             if (c == lumenDeep) return@follow
             val last = f == null || f.t >= 1f || lumenDeep == 0 || c == 0
             if (!last && channelDelta(c, lumenDeep) < COLOR_STEP) return@follow

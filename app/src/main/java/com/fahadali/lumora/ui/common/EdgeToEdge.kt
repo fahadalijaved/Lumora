@@ -115,10 +115,10 @@ class EdgeToEdge private constructor(
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
-        // Lumora is dark only (2026-10-29): light status and gesture-bar icons, always.
+        val light = (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_NO
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
         }
 
         val content = activity.findViewById<FrameLayout>(android.R.id.content)
@@ -175,6 +175,9 @@ class EdgeToEdge private constructor(
         if (on == overArt || !::top.isInitialized) return
         overArt = on
         top.setOverArt(on)
+        val window = activity.window
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
+            !on && (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_NO
     }
 
     /** The desk's stage used to say so; the desk is gone (W2-SHELL). Kept for its last callers. */
