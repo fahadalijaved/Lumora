@@ -493,7 +493,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
 
     /**
      * The poster, decoded tiny and made soft once (LumoraSoftArt: no blur pass, every API level):
-     * the blurred wash until (unless) a backdrop comes. Its file lands in Coil's disk cache on the
+     * a wash under the sharp poster or backdrop. Its file lands in Coil's disk cache on the
      * way, which is what the palette and the field read.
      */
     private fun loadPoster(url: String?) {
@@ -542,7 +542,11 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
 
     /** A picture through the app's image loader (its own pool for MetaHub), or null. */
     private suspend fun fetch(url: String, w: Int, h: Int): Pair<Bitmap, String>? = try {
-        val req = ImageRequest.Builder(this).data(url).size(w.coerceAtLeast(1), h.coerceAtLeast(1)).precision(Precision.INEXACT).build()
+        val req = ImageRequest.Builder(this).data(url)
+            .size(w.coerceAtLeast(1), h.coerceAtLeast(1))
+            .scale(coil3.size.Scale.FILL)
+            .precision(Precision.INEXACT)
+            .build()
         (imageLoader.execute(req) as? SuccessResult)?.let { it.image.toBitmap() to it.dataSource.name }
     } catch (e: CancellationException) {
         throw e

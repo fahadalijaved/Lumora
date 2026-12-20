@@ -1140,8 +1140,7 @@ private fun Hero(ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
             Crossfade(ui.backdrop != null, animationSpec = motion.slowEffectsSpec(), label = "art") { real ->
                 val bmp = if (real) ui.backdrop else ui.poster
                 if (bmp != null) {
-                    // The poster is only ever the soft stand-in (CLAUDE.md "Artwork"): the
-                    // activity decodes it tiny and makes it soft once, off the main thread
+                    // Behind the poster cover, use a wash decoded once off the main thread
                     // (LumoraSoftArt), and it is drawn scaled up with filtering. No blur pass, on
                     // every API level. Cropped a little above the middle: where a crop is
                     // vertical (the portrait stand-in, a box wider than the art) the faces stay.

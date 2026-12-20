@@ -504,7 +504,7 @@ private const val LOOPS = 1_000
  *   into the theme's deepest surface. Over the card in the middle, ONE overlay ([HeroOverlay],
  *   driven by the focus, never by a page's own composition): an eyebrow, the logo (or the name),
  *   the meta line, the resume line and a still LinearWavyProgressIndicator, then an M3E
- *   ButtonGroup: Play / Resume / Episodes (filled, with Lumora's glow at rest) and My List and
+ *   ButtonGroup: Play / Resume / Episodes (filled) and My List and
  *   Details as tonal icon buttons. It steps back while the cards move and the next title's rise in.
  * - The theme is the page's (LumoraTheme follows the activity's LumenHost): the host points the
  *   page at the card in the middle, so its buttons, eyebrow and dashes take that title's colours.
@@ -1150,12 +1150,7 @@ private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
     )
 }
 
-/**
- * How far above the overlay the scrim ramps in. Round 1 critics: at 120dp a backdrop's printed
- * title (MetaHub's Spider-Man) still read in full right above our logo; 190dp with a deeper middle
- * sinks it while the top of the picture stays clear. Round 3: still read at 190dp; 220dp, near
- * solid in its lower half.
- */
+/** Leave the top of a compact backdrop visible above the title and controls. */
 private val ScrimRamp = 148.dp
 
 /** The top share of the card the ramp never climbs into (round 2 critics: artwork-first). */
@@ -1655,7 +1650,7 @@ private fun rememberLogoOf(urls: List<String>, onShown: (String) -> Unit): LogoS
     return if (logo.failed && more) LogoState(null, false) else logo
 }
 
-/** Play / Resume / Episodes (filled, glowing at rest), My List and Details (tonal icons). */
+/** Play / Resume / Episodes (filled), My List and Details (tonal icons). */
 @Composable
 private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: HeroShowcaseActions) {
     val h = when {
