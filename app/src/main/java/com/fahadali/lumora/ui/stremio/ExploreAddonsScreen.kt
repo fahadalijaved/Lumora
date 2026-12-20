@@ -817,7 +817,7 @@ private fun DetailsPane(
  * pane it simply runs it).
  */
 @Composable
-private fun ColumnScope.DetailsBody(
+private fun DetailsBody(
     e: ExploreAddon,
     action: ExploreList.Action,
     busy: Boolean,
