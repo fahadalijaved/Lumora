@@ -33,13 +33,19 @@ object LumoraPrefs {
     /** Living art: colours come from what you're watching (off: the system palette, no field). */
     fun livingArt(c: Context): Boolean = prefs(c).getBoolean(KEY_LIVING_ART, true)
 
-    /** Breathing backdrop (off: the field holds still). Its switch depends on Living art. */
+    private val glowOverride = androidx.compose.runtime.mutableStateOf<Boolean?>(null)
+    fun glow(c: Context): Boolean = glowOverride.value ?: prefs(c).getBoolean("lumora_glow", true)
+    fun setGlow(c: Context, on: Boolean) {
+        prefs(c).edit { putBoolean("lumora_glow", on) }
+        glowOverride.value = on
+    }
+
     fun breathing(c: Context): Boolean = prefs(c).getBoolean(KEY_BREATHING, true)
 
     /** Trailers play by themselves: true for "On Wi-Fi" (the default), false for "Never". */
     fun trailers(c: Context): Boolean = prefs(c).getString(KEY_TRAILERS, TRAILERS_WIFI) != TRAILERS_NEVER
 
-    /** Cover screen Home: true for "Remote" (the default), false for "Classic". */
+    /** Cover screen Home: true for "Remote" when selected, false for the default "Classic". */
     fun remoteHome(c: Context): Boolean = prefs(c).getString(KEY_COVER_HOME, COVER_CLASSIC) == COVER_REMOTE
 
     /** Show Tonight (the card's "Hide Tonight" turns it off). */

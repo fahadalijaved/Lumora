@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahadali.lumora.app
 import com.fahadali.lumora.ui.settings.SettingsActivity
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,19 +28,35 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], application = ScreensApp::class, qualifiers = "w384dp-h896dp-port-night-450dpi")
 class SettingsScreenTest {
-    private fun render(page: SettingsActivity.Page) {
+    private fun render(page: SettingsActivity.Page, mode: String = "dark") {
         Screens.watchdog("settings_${page.name.lowercase()}", 300)
         Screens.seedStremioProfile()
         val intent = Intent(ApplicationProvider.getApplicationContext(), SettingsActivity::class.java).putExtra("page", page.name)
         ActivityScenario.launch<SettingsActivity>(intent).use { scenario ->
             Screens.settle(2500)
-            scenario.onActivity { Screens.capture(it, "settings_${page.name.lowercase()}_cover_dark") }
+            scenario.onActivity { Screens.capture(it, "settings_${page.name.lowercase()}_cover_$mode") }
         }
     }
 
     @Test fun main() = render(SettingsActivity.Page.MAIN)
     @Test fun sources() = render(SettingsActivity.Page.SOURCES)
     @Test fun appearance() = render(SettingsActivity.Page.APPEARANCE)
+
+    @Test fun appearanceLightGoogleSans() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val fonts = com.fahadali.lumora.ui.cine.LumoraFonts
+        val theme = com.fahadali.lumora.data.ThemePrefs
+        try {
+            theme.set(context, com.fahadali.lumora.data.ThemePrefs.Mode.LIGHT)
+            com.fahadali.lumora.ui.settings.SettingsKeys.FONT.set(context.app.settings.prefs, fonts.GOOGLE)
+            fonts.select(context, fonts.GOOGLE)
+            render(SettingsActivity.Page.APPEARANCE, "light_google")
+        } finally {
+            fonts.select(context, fonts.DEFAULT)
+            com.fahadali.lumora.ui.settings.SettingsKeys.FONT.set(context.app.settings.prefs, fonts.DEFAULT)
+            theme.set(context, com.fahadali.lumora.data.ThemePrefs.Mode.DARK)
+        }
+    }
     @Test fun playback() = render(SettingsActivity.Page.PLAYBACK)
     @Test fun subtitles() = render(SettingsActivity.Page.SUBTITLES)
     @Test fun downloads() = render(SettingsActivity.Page.DOWNLOADS)

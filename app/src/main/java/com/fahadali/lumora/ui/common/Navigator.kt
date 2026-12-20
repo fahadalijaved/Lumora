@@ -134,7 +134,7 @@ object Navigator {
         val key = Stremio.parseKey(p.url)
         val activity = context as? AppCompatActivity
         if (key == null || activity == null) {
-            start(context, PlayerActivity.queueIntent(context, pid, listOf(item), 0))
+            start(context, PlayerActivity.queueIntent(context, pid, listOf(item), 0, resume = true))
             return
         }
         // Stremio: last time's link may have died since; use it (it starts at once, and the player

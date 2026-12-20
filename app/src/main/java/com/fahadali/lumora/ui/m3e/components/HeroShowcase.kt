@@ -793,6 +793,7 @@ private class HeroBloom {
 @Composable
 private fun Modifier.heroBloom(bloom: HeroBloom, peek: Dp, items: List<HeroItem>): Modifier {
     val ctx = LocalContext.current
+    if (!com.fahadali.lumora.ui.lumen.LumoraPrefs.glow(ctx)) return this
     val living = remember(ctx) { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(ctx) }
     val page = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
     val paint = remember { android.graphics.Paint() }

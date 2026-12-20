@@ -309,9 +309,10 @@ class LumoraNavigationBar(
         val motion = MaterialTheme.motionScheme
         // The bar's fill (the page deep, see barFillOf) is NOT read here: it changes on every
         // LumenHost frame of a palette fade, and only the draw below reads it (W5-NAVPILL).
-        val rest = Color(ShellPalette.tabRest(true))
-        val ink = Color(ShellPalette.tabSelected(true))
-        val glowColor = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
+        val rest = Color(ShellPalette.tabRest(com.fahadali.lumora.ui.m3e.isNight()))
+        val ink = Color(ShellPalette.tabSelected(com.fahadali.lumora.ui.m3e.isNight()))
+        val glowColor = if (com.fahadali.lumora.ui.lumen.LumoraPrefs.glow(androidx.compose.ui.platform.LocalContext.current))
+            LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary else Color.Unspecified
         // The M3E active indicator: a tonal pill in the page's accent (the theme's primary, seeded
         // from the title palette, the neutral seed's warm tone without one) over the bar's own fill
         // (round 3 critics: the faint glow alone was the only cue; round 4: the glow fell back to a
@@ -958,9 +959,10 @@ class LumoraNavigationBar(
         // TV and the categories) it draws nothing: one surface. Elsewhere one flat fill in the page's
         // deep colour (the breathing field's base), no wash, no gradient edge.
         // The fill (the page deep, per LumenHost frame) is read only in the drawBehind below.
-        val rest = Color(ShellPalette.tabRest(true))
-        val ink = Color(ShellPalette.tabSelected(true))
-        val glowColor = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
+        val rest = Color(ShellPalette.tabRest(com.fahadali.lumora.ui.m3e.isNight()))
+        val ink = Color(ShellPalette.tabSelected(com.fahadali.lumora.ui.m3e.isNight()))
+        val glowColor = if (com.fahadali.lumora.ui.lumen.LumoraPrefs.glow(androidx.compose.ui.platform.LocalContext.current))
+            LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary else Color.Unspecified
         // See-through, as the bar's: over the rail's own fill (or the page's field under it).
         val indicator = MaterialTheme.colorScheme.primary.copy(alpha = INDICATOR_ALPHA)
         val density = LocalDensity.current

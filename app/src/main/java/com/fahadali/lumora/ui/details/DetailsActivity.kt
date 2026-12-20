@@ -1285,7 +1285,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         playAction = {
             val season = seasonNumbers.indexOf(target.season)
             if (season >= 0 && season != selectedSeason) pickSeason(season, user = false)
-            playEpisode(target)
+            playEpisode(target, resume = inProgress != null)
         }
     }
 
@@ -1302,7 +1302,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             }
             return
         }
-        beforeXtreamPlay { startActivity(PlayerActivity.queueIntent(this, channel.playlistId, listOf(item), 0)) }
+        beforeXtreamPlay { startActivity(PlayerActivity.queueIntent(this, channel.playlistId, listOf(item), 0, resume = true)) }
     }
 
     private fun moviePlay(): ResumeChoice.Play? {
@@ -1342,16 +1342,16 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             ?: series?.episodes?.get(ep.season) ?: currentEpisodes())
             .filter { it == ep || !AirDates.upcoming(it.airDate) }
 
-    private fun playEpisode(ep: Episode) {
+    private fun playEpisode(ep: Episode, resume: Boolean = false) {
         val eps = showQueue(ep)
         val queue = queueItems(eps)
         val at = eps.indexOf(ep)
         if (stremio != null) {
             val play = episodePlay(ep) ?: return
-            if (progress[queue[at].url] == null) ResumeChoice.pick(this, play) else ResumeChoice.ask(this, play)
+            if (progress[queue[at].url] == null) ResumeChoice.pick(this, play) else ResumeChoice.ask(this, play, resume)
             return
         }
-        beforeXtreamPlay { startActivity(PlayerActivity.queueIntent(this, channel.playlistId, queue, at)) }
+        beforeXtreamPlay { startActivity(PlayerActivity.queueIntent(this, channel.playlistId, queue, at, resume = resume)) }
     }
 
     /** Playing from an Xtream account while its one-connection download runs: ask first. */
