@@ -643,9 +643,22 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             // Opened from an addon "Install" link: go straight to that, no platform question.
             val fromLink = intent?.data?.scheme.equals("stremio", true)
             if (!fromLink && settings.prefs.getBoolean(KEY_ASK_SOURCE, true)) {
-                chooser.show()
-                // The chooser is the first screen: nothing to wait for behind the splash.
-                releaseSplashNow()
+                // Keep explicit launch choices and PIN gates synchronous. A cold empty StateFlow
+                // is not a first run, so wait for Room before skipping the default chooser.
+                if (settings.prefs.contains(KEY_ASK_SOURCE) || (lastWasStremio() && lastProfileLocked())) {
+                    chooser.show()
+                    releaseSplashNow()
+                } else lifecycleScope.launch {
+                    val only = raw.first { it != null }?.singleOrNull()
+                    if (only == null || only.id != settings.activePlaylistId) {
+                        chooser.show()
+                        releaseSplashNow()
+                    } else if (only.isStremio && (app.profileLock.isLocked(only.id) ||
+                            settings.prefs.getBoolean(KEY_ASK_PROFILE, false))) {
+                        profilePicker.show()
+                        releaseSplashNow()
+                    }
+                }
             } else if (lastWasStremio() && (lastProfileLocked() || (!fromLink && settings.prefs.getBoolean(KEY_ASK_PROFILE, false)))) {
                 // A family phone: "Who's watching?" at every start, without the IPTV / Stremio question.
                 // And a locked profile never opens without its PIN, whatever those two settings say

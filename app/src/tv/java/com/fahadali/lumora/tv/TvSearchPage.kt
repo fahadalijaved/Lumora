@@ -404,7 +404,11 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
         job?.cancel()
         waiting = false
         renderPills()
-        status(if (pills.hasFocus()) act.getString(R.string.tv_r1_pages_recent_hint) else startHint(), hint = true)
+        status(when {
+            lastQuery.isNotBlank() && lastQuery.length < MIN_QUERY -> act.getString(R.string.search_too_short)
+            pills.hasFocus() -> act.getString(R.string.tv_r1_pages_recent_hint)
+            else -> startHint()
+        }, hint = true)
         val p = act.active.value ?: return
         val k = "${p.id}:${p.updatedAt}"
         val ready = popular?.takeIf { it.first == k }?.second
