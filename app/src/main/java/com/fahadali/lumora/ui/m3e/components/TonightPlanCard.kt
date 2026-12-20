@@ -240,7 +240,7 @@ private fun TonightButtons(state: TonightCardState, onPlay: () -> Unit, onBedtim
                         .lumoraGlow(
                             CircleShape,
                             src,
-                            rest = LumoraGlowDefaults.ACTION_REST,
+                            rest = 0f,
                             halo = LumoraGlowDefaults.HaloAction,
                             rim = false,
                         )
@@ -303,7 +303,7 @@ private fun Thumb(row: TonightRow, press: MutableInteractionSource) {
                 backdrop = row.art.takeIf { !row.tiny },
                 poster = row.art.takeIf { row.tiny },
                 // Lit at rest in its title's colour (round 4: the thumb showed no ring), as Home's row tiles.
-                rest = LumoraGlowDefaults.ROW_REST,
+                rest = 0f,
                 halo = LumoraGlowDefaults.HaloSmall,
             )
             .clip(shape)

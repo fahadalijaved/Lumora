@@ -62,7 +62,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -1152,6 +1156,10 @@ private fun Hero(ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
                             .then(if (m.artCapped) Modifier else parallax),
                     )
                 }
+                if (!real) ui.posterCover?.let {
+                    Image(it, contentDescription = null, contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth().fillMaxHeight(0.78f).padding(top = 12.dp))
+                }
             }
             }
             }
@@ -1657,7 +1665,7 @@ private fun ActionGroup(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place:
  * spatial spring, read in layout (no recomposition per frame).
  */
 @Composable
-private fun ActionRow(actions: List<Action>, h: Dp, ui: DetailsUi) {
+private fun ActionRow(available: List<Action>, h: Dp, ui: DetailsUi) {
     val base = MaterialTheme.typography.labelMedium
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -1665,6 +1673,25 @@ private fun ActionRow(actions: List<Action>, h: Dp, ui: DetailsUi) {
     val shortSample = stringResource(R.string.w6p_download_percent, 100)
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        var open by remember { mutableStateOf(false) }
+        val capacity = (maxWidth.value / (82f * density.fontScale.coerceAtLeast(1f))).toInt().coerceAtLeast(2)
+        val overflow = if (available.size <= capacity) emptyList() else
+            available.sortedBy { listOf("share", "trailer", "watched", "list", "download").indexOf(it.key) }
+                .take(available.size - capacity + 1)
+        val actions = if (overflow.isEmpty()) available else {
+            val more = Action("more", stringResource(R.string.cine_title_more), stringResource(R.string.more_options),
+                Icons.Rounded.MoreVert, false, false, { open = true })
+            Box(Modifier.align(Alignment.BottomEnd)) {
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    overflow.asReversed().forEach { action ->
+                        DropdownMenuItem(text = { Text(action.description) },
+                            leadingIcon = { Icon(action.icon, contentDescription = null) },
+                            onClick = { open = false; action.onClick() })
+                    }
+                }
+            }
+            (available - overflow.toSet()) + more
+        }
         val gapPx = with(density) { ButtonGroupDefaults.ConnectedSpaceBetween.roundToPx() }
         val room = if (constraints.hasBoundedWidth) (constraints.maxWidth - gapPx * (actions.size - 1)).coerceAtLeast(0) else 0
         val labels = actions.map { it.label }

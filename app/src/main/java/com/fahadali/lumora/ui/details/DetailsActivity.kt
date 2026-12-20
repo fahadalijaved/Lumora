@@ -504,6 +504,12 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             posterLoaded = true
             ui.poster = soft
             artArrived(backdrop = null)
+            delay(500)
+            if (!hasBackdrop) {
+                val width = (resources.displayMetrics.widthPixels / 2).coerceIn(1, 720)
+                val cover = fetch(u, width, width * 3 / 2)
+                if (!hasBackdrop) ui.posterCover = cover?.first?.asImageBitmap()
+            }
         }
     }
 
@@ -519,7 +525,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         perf("wall asked: backdrop")
         val w = resources.displayMetrics.widthPixels.coerceAtMost(BACKDROP_MAX_PX)
         lifecycleScope.launch {
-            val r = fetch(art, w, w * 9 / 16)
+            val r = fetch(art, w, w * 4 / 5)
             if (r == null) {
                 // No backdrop after all: the wash stays; a later url can still win.
                 if (artShown == art) artShown = null
@@ -528,6 +534,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             if (artShown != art || hasBackdrop) return@launch
             hasBackdrop = true
             ui.backdrop = r.first.asImageBitmap()
+            ui.posterCover = null
             perf("wall shown: backdrop (${r.second})")
             artArrived(backdrop = art)
         }
@@ -1997,7 +2004,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
                 else -> 0
             },
             progress = st.fraction,
-            label = getString(R.string.download),
+            label = if (season == 0) getString(R.string.r2d_download_specials) else getString(R.string.download_season_short, season),
             description = description,
         )
     }

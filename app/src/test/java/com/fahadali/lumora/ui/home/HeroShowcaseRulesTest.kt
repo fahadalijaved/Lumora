@@ -85,8 +85,8 @@ class HeroShowcaseRulesTest {
         val s = HeroShowcaseSizes.of(384, 896f, 16f)
         assertEquals(24f, s.peekDp, 0.01f)
         assertEquals(320f, s.cardWidthDp, 0.01f)
-        // The old hero's 555dp budget less the status bar's reserve and the chip line.
-        assertEquals(447.5f, s.cardHeightDp, 0.5f)
+        // Leave room for the shelf below without entering compact mode.
+        assertEquals(384f, s.cardHeightDp, 0.5f)
         assertFalse(s.compact)
         assertFalse(s.wide)
         assertTrue(s.footerDp > 0f)

@@ -185,6 +185,8 @@
     <string name="added_favorite">Added to favorites</string>
     <string name="action_remove_continue">Remove from Continue watching</string>
     <string name="action_resume">Resume</string>
+    <string name="hero_show_title">Show %1$s</string>
+    <string name="download_season_short">Download S%1$d</string>
     <string name="action_details">Details</string>
 <string name="action_watch">Watch</string>
     <string name="channels">Channels</string>

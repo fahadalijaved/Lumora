@@ -318,7 +318,7 @@ object HeroShowcaseSizes {
     const val STATUS_RESERVE_DP = 40f
     const val MIN_CARD_DP = 180f
     const val GAP_DP = 8f
-    const val MAX_ASPECT = 1.45f
+    const val MAX_ASPECT = 1.2f
 
     /** The card in the middle is never wider than this (unfolded: wider peeks instead). */
     const val MAX_CARD_DP = 620f
@@ -670,7 +670,14 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     val focusedKey = items[page.mod(n)].key
     val scrolling = carousel.isScrollInProgress
     val pulled by remember { derivedStateOf { state.stretchPx > 0f } }
-    val canRun = loops && state.autoAdvance && !state.held && !scrolling && !pulled &&
+    val manager = LocalContext.current.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+    var exploring by remember(manager) { mutableStateOf(manager.isTouchExplorationEnabled) }
+    DisposableEffect(manager) {
+        val listener = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { exploring = it }
+        manager.addTouchExplorationStateChangeListener(listener)
+        onDispose { manager.removeTouchExplorationStateChangeListener(listener) }
+    }
+    val canRun = loops && !exploring && state.autoAdvance && !state.held && !scrolling && !pulled &&
         state.menu == null && state.artReady[focusedKey] == true
     LaunchedEffect(canRun, page) {
         if (!canRun) return@LaunchedEffect
@@ -826,7 +833,7 @@ private fun bloomColor(key: String?, fallback: Int): Int =
 private val HeroBloomReach = 30.dp
 
 /** The bloom's strength (a share of the glow's peak): a soft light, under a selected poster's. */
-private const val BLOOM_LEVEL = 0.75f
+private const val BLOOM_LEVEL = 0.16f
 
 /** [key]'s place in [items] (0: not there, or none asked for). */
 private fun anchorIndex(key: String?, items: List<HeroItem>): Int =
@@ -868,7 +875,8 @@ private fun CarouselItemScope.HeroCard(
         state.artReady[item.key] = true
         actions.onArtShown(item, backdrop)
     }
-    val openLabel = stringResource(R.string.action_details)
+    val centered = page == carousel.currentItem
+    val openLabel = if (centered) stringResource(R.string.action_details) else stringResource(R.string.hero_show_title, item.title)
     val moreLabel = stringResource(R.string.m3e_hero_more)
     val slide = if (n > 1) stringResource(R.string.cine_hero_slide, index + 1, n) else null
     val print = item.print?.let { stringResource(if (it.cam) R.string.hero_print_cam_spoken else R.string.hero_print_spoken, it.label) }
@@ -922,13 +930,26 @@ private fun CarouselItemScope.HeroCard(
                 interactionSource = press,
                 indication = ripple(),
                 onClickLabel = openLabel,
-                onLongClickLabel = moreLabel,
+                onLongClickLabel = moreLabel.takeIf { centered },
                 onClick = { if (page == carousel.currentItem) actions.onOpen(now()) else onPeekTap() },
-                onLongClick = { if (page == carousel.currentItem) actions.onLongPress(now()) },
+                onLongClick = if (centered) ({ actions.onLongPress(now()) }) else null,
             )
             .semantics { contentDescription = described },
     ) {
         HeroArtLayer(art)
+        if (art.backdrop == null && item.poster != null) {
+            // A tiny wash can appear immediately. Keep a full poster legible if the backdrop fails.
+            val ctx = LocalContext.current
+            var cover by remember(item.poster, wPx, hPx) { mutableStateOf<ImageBitmap?>(null) }
+            LaunchedEffect(item.poster, wPx, hPx) {
+                if (!item.backdrop.isNullOrBlank()) delay(500)
+                cover = loadHeroArt(ctx, item.poster ?: return@LaunchedEffect, wPx / 2, hPx * 2 / 3)
+            }
+            cover?.let {
+                Image(it, null, contentScale = ContentScale.Fit, alignment = Alignment.TopCenter,
+                    modifier = Modifier.fillMaxWidth().height((s.cardHeightDp * 0.6f).dp).padding(top = 8.dp))
+            }
+        }
         HeroScrim(s.wide, state)
     }
 }
@@ -1135,7 +1156,7 @@ private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
  * sinks it while the top of the picture stays clear. Round 3: still read at 190dp; 220dp, near
  * solid in its lower half.
  */
-private val ScrimRamp = 220.dp
+private val ScrimRamp = 148.dp
 
 /** The top share of the card the ramp never climbs into (round 2 critics: artwork-first). */
 private const val SCRIM_CLEAR_TOP = 0.4f
@@ -1689,7 +1710,7 @@ private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: 
                         .weight(1f)
                         .height(h)
                         .animateWidth(src)
-                        .lumoraGlow(shapes.shape, src, rest = LumoraGlowDefaults.ACTION_REST, halo = HeroPlayReach, rim = false),
+                        .lumoraGlow(shapes.shape, src, rest = 0f, halo = HeroPlayReach, rim = false),
                 ) {
                     FittedPlayContent(
                         if (item.playOpens) Icons.AutoMirrored.Rounded.List else Icons.Rounded.PlayArrow,
@@ -1712,7 +1733,7 @@ private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: 
                     interactionSource = src,
                     modifier = Modifier.size(h).animateWidth(src),
                 ) {
-                    Icon(if (item.listed) Icons.Rounded.Check else Icons.Rounded.Add, contentDescription = list)
+                    Icon(if (item.listed) LumoraIcons.inMyList else LumoraIcons.myList, contentDescription = list)
                 }
             },
             menuContent = { m -> DropdownMenuItem(text = { Text(list) }, onClick = { m.dismiss(); actions.onList(item) }) },

@@ -1276,7 +1276,7 @@ class LumoraNavigationBar(
         /** The glow oval under the selected icon (dp) and its strength at the middle. */
         const val GLOW_W = 56
         const val GLOW_H = 36
-        const val GLOW_ALPHA = 0.42f
+        const val GLOW_ALPHA = 0.10f
 
         /** The soft fade from the bar's fill up into the page (dp), drawn by the bar's own draw. */
         const val BAR_FADE = 24
