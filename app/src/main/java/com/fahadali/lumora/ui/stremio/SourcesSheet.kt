@@ -89,7 +89,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
@@ -792,6 +792,7 @@ private fun SourcesContent(session: SourcesSession, title: String, state: SheetS
             )
             Spacer(Modifier.width(8.dp))
             SortButton(session)
+            FilterButton(session)
         }
         AnimatedVisibility(
             ui.chipsShown,
@@ -917,7 +918,7 @@ private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFo
                 }
                 if (text.isNotEmpty()) {
                     IconButton(onClick = { text = ""; session.heldByUser = false }, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = null, tint = cs.onSurfaceVariant)
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_source_search), tint = cs.onSurfaceVariant)
                     }
                 } else {
                     Spacer(Modifier.size(width = 10.dp, height = 40.dp))
@@ -927,10 +928,27 @@ private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFo
     )
 }
 
-/** Sort (Best / Largest / Most seeders, kept for next time) and the way to the filters. */
+@Composable
+private fun FilterButton(session: SourcesSession) {
+    var count by remember(session) { mutableStateOf(SourcePrefs.activeFilterCount(session.prefs)) }
+    DisposableEffect(session) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+            if (key?.startsWith("source_") == true && key != SourcePrefs.KEY_SORT) {
+                count = SourcePrefs.activeFilterCount(prefs)
+                session.resort()
+            }
+        }
+        session.prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { session.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    TextButton(onClick = { SettingsActivity.open(session.activity, SettingsActivity.Page.SOURCE_FILTERS) }) {
+        Text(stringResource(R.string.source_filter_count, count))
+    }
+}
+
+/** Sort order is kept for next time. */
 @Composable
 private fun SortButton(session: SourcesSession) {
-    val activity = session.activity
     var open by remember { mutableStateOf(false) }
     Box {
         FilledTonalIconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) {
@@ -954,16 +972,6 @@ private fun SortButton(session: SourcesSession) {
                     leadingIcon = { RadioButton(selected = key == now, onClick = null) },
                 )
             }
-            HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.sources_filters)) },
-                onClick = {
-                    open = false
-                    SettingsActivity.open(activity, SettingsActivity.Page.SOURCE_FILTERS)
-                    session.resort()
-                },
-                leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null) },
-            )
         }
     }
 }
@@ -1119,7 +1127,7 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
                     FilledIconButton(onClick = { session.tap(s, view) }, modifier = Modifier.size(40.dp)) {
                         Icon(
                             if (session.downloadMode) Icons.Rounded.Download else Icons.Rounded.PlayArrow,
-                            contentDescription = null,
+                            contentDescription = stringResource(if (session.downloadMode) R.string.download else R.string.play),
                         )
                     }
                 }

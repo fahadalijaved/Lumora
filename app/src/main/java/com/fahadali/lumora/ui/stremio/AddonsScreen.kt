@@ -250,6 +250,16 @@ private fun AddonsPage(shell: PlaylistHost) {
             }
         }
 
+        val providers = addonsNow.count { addon -> addon.manifest.resources.any { it.name == "stream" } }
+        if (providers == 0) {
+            group("missing_streams") {
+                pageLink("find_streams", res.getString(R.string.addon_missing_streams),
+                    res.getString(R.string.addon_find_streams), Icons.Rounded.Explore, IconStyle.TONAL, Tone.PRIMARY) {
+                    context.startActivity(ExploreAddonsActivity.intent(context, profileId))
+                }
+            }
+        }
+
         // ── The account ──
         val email = stremio.accountEmail
         group("account") {
@@ -281,29 +291,16 @@ private fun AddonsPage(shell: PlaylistHost) {
             }
         }
 
-        // ── Explore, add, reload ──
+        // ── Explore and add ──
         group("manage") {
             // Opens its own page: Settings' page row, chevron and all.
-            pageLink("explore", res.getString(R.string.r2acc_explore_title), res.getString(R.string.r2acc_explore_row_summary),
+            if (providers > 0) pageLink("explore", res.getString(R.string.r2acc_explore_title), res.getString(R.string.r2acc_explore_row_summary),
                 Icons.Rounded.Explore, IconStyle.TONAL, Tone.PRIMARY) {
                 context.startActivity(ExploreAddonsActivity.intent(context, profileId))
             }
             // With a parental PIN set, the install dialog asks it itself (R3-05).
             link("add", res.getString(R.string.addon_add), null, Icons.Rounded.Add, IconStyle.TONAL, Tone.PRIMARY) {
                 pasteInstall(activity, profileId)
-            }
-            link("reload", res.getString(R.string.addons_reload), null, Icons.Rounded.Refresh, IconStyle.TONAL, Tone.PRIMARY) {
-                AddonsFragment.reload(context)
-            }
-            val have = stremio.addons.value.map { it.manifestUrl }.toSet()
-            if (Stremio.DEFAULT_ADDONS.any { it !in have }) {
-                link("restore", res.getString(R.string.addons_restore), null, Icons.Rounded.Restore, IconStyle.TONAL, Tone.PRIMARY) {
-                    scope.launch {
-                        stremio.restoreDefaults()
-                        AddonsFragment.reload(context)
-                        host.snack(res.getString(R.string.addons_restored))
-                    }
-                }
             }
         }
 
@@ -356,6 +353,21 @@ private fun AddonsPage(shell: PlaylistHost) {
             }
         }
         description(res.getString(R.string.addons_note_builtin))
+        group("maintenance") {
+            link("reload", res.getString(R.string.addons_reload), null, Icons.Rounded.Refresh, IconStyle.TONAL, Tone.PRIMARY) {
+                AddonsFragment.reload(context)
+            }
+            val have = stremio.addons.value.map { it.manifestUrl }.toSet()
+            if (Stremio.DEFAULT_ADDONS.any { it !in have }) {
+                link("restore", res.getString(R.string.addons_restore), null, Icons.Rounded.Restore, IconStyle.TONAL, Tone.PRIMARY) {
+                    scope.launch {
+                        stremio.restoreDefaults()
+                        AddonsFragment.reload(context)
+                        host.snack(res.getString(R.string.addons_restored))
+                    }
+                }
+            }
+        }
     }
 }
 

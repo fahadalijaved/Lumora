@@ -150,6 +150,12 @@
     <string name="subs_searching">Searching subtitles…</string>
     <string name="opensubtitles_need_key">Add your free OpenSubtitles API key in Settings › Subtitles to search subtitles online (create one at opensubtitles.com › API consumers).</string>
     <string name="opensubtitles">OpenSubtitles</string>
+    <string name="addon_missing_streams">No stream addons installed</string>
+    <string name="addon_find_streams">You can browse titles. Explore addons that provide streams to start watching.</string>
+    <string name="clear_source_search">Clear source search</string>
+    <string name="source_filter_count">Filters (%1$d)</string>
+    <string name="source_filename">File name</string>
+    <string name="hide_source_filename">Hide file name</string>
     <string name="clear">Clear</string>
     <string name="search_hint_short">Search channels, movies, series</string>
     <string name="account_info">Account</string>

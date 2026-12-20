@@ -82,6 +82,12 @@ class StreamInfoTest {
         assertEquals(0, hidden)
     }
 
+    @Test fun presentationKeepsTheEpisodeAndLeavesTheSourceIntact() {
+        val info = StreamInfo.of(link("4K", "Film.S01E05.2160p.BluRay.Group"))
+        assertEquals("Film S01E05 Group", info.displayTitle)
+        assertEquals("Film.S01E05.2160p.BluRay.Group", info.title)
+    }
+
     @Test fun theOrderKeepsTheSortContract() {
         // Torrents, direct links and app links mixed: TimSort throws if the order isn't consistent.
         val mixed = (1..60).map { n ->
