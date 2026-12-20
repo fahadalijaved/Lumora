@@ -56,6 +56,16 @@ android {
         rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
     signingConfigs {
+        // CI: the team's shared debug key (secret DEBUG_KEYSTORE_B64), so every CI debug build
+        // updates the last one. Locally the default ~/.android/debug.keystore is used.
+        System.getenv("LUMORA_DEBUG_KEYSTORE")?.takeIf { File(it).exists() }?.let { ks ->
+            getByName("debug") {
+                storeFile = File(ks)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         if (!keystoreProps.isEmpty) create("release") {
             storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
             storePassword = keystoreProps.getProperty("storePassword")

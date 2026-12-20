@@ -58,8 +58,8 @@ jobs:
             echo "keyPassword=$RELEASE_KEY_PASSWORD"
           } > keystore.properties
           if [ -n "$DEBUG_KEYSTORE_B64" ]; then
-            mkdir -p ~/.android
-            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+            echo "LUMORA_DEBUG_KEYSTORE=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
           fi
           {
             echo "sdk.dir=$ANDROID_HOME"
@@ -83,7 +83,7 @@ jobs:
 
       - name: Clean up signing files
         if: always()
-        run: rm -f keystore.properties "$RUNNER_TEMP/lumora-upload.jks" ~/.android/debug.keystore
+        run: rm -f keystore.properties "$RUNNER_TEMP/lumora-upload.jks" "$RUNNER_TEMP/debug.keystore"
 
       - uses: actions/upload-artifact@v4
         with:
