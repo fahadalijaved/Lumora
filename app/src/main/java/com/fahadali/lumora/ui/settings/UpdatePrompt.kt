@@ -1,0 +1,176 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package com.fahadali.lumora.ui.settings
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.fahadali.lumora.R
+import com.fahadali.lumora.data.update.Updates
+import com.fahadali.lumora.ui.m3e.components.LumoraDialogMainAction
+import com.fahadali.lumora.ui.m3e.settings.FormDialog
+import java.io.File
+
+/** The dialog key of the update prompt (Settings › About). */
+internal const val UPDATE_DIALOG_KEY = "update"
+
+/**
+ * Where the update is, as About draws it. The page holds one of these; everything the row's second
+ * line and the prompt say is read from it, so the two can never disagree.
+ */
+@Immutable
+internal sealed interface UpdateUi {
+    /** Nothing asked yet this visit. */
+    data object Idle : UpdateUi
+
+    /** Asking GitHub. */
+    data object Checking : UpdateUi
+
+    /** Asked, and this is the newest there is. */
+    data object UpToDate : UpdateUi
+
+    /** The ask failed (no network, GitHub said no). */
+    data object Failed : UpdateUi
+
+    /** A newer release, and the file built for this phone. */
+    data class Found(val release: Updates.Release, val asset: Updates.Asset) : UpdateUi
+
+    data class Downloading(val release: Updates.Release, val done: Long, val total: Long) : UpdateUi
+
+    /** Downloaded and its SHA-256 checked: waiting for the system's install dialog. */
+    data class Ready(val release: Updates.Release, val file: File) : UpdateUi
+
+    /** The download failed or didn't match the release's SHA256SUMS. */
+    data class DownloadFailed(val release: Updates.Release, val asset: Updates.Asset) : UpdateUi
+}
+
+/**
+ * What's new in the release that was found, and the one button that downloads and installs it.
+ * While it downloads the same dialog shows how far along it is; the download can be left and come
+ * back to, because the file is kept and only checked again (Updates.download).
+ */
+@Composable
+internal fun UpdatePrompt(
+    state: UpdateUi,
+    onDownload: () -> Unit,
+    onInstall: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val release = when (state) {
+        is UpdateUi.Found -> state.release
+        is UpdateUi.Downloading -> state.release
+        is UpdateUi.Ready -> state.release
+        is UpdateUi.DownloadFailed -> state.release
+        else -> null
+    } ?: return
+    FormDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.update_dialog_title, release.version)) },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                when (state) {
+                    is UpdateUi.Downloading -> {
+                        val total = state.total
+                        Text(
+                            if (total > 0) {
+                                stringResource(R.string.update_downloading_of, mb(state.done), mb(total))
+                            } else {
+                                stringResource(R.string.update_downloading)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Box(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                            if (total > 0) {
+                                LinearProgressIndicator(
+                                    progress = { (state.done.toFloat() / total).coerceIn(0f, 1f) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            } else {
+                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+
+                    is UpdateUi.Ready -> Text(
+                        stringResource(R.string.update_ready),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+
+                    is UpdateUi.DownloadFailed -> Text(
+                        stringResource(R.string.update_download_failed),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+
+                    else -> Unit
+                }
+                if (release.notes.isNotBlank() && state !is UpdateUi.Downloading) {
+                    Text(
+                        release.notes,
+                        Modifier
+                            .padding(top = if (state is UpdateUi.Found) 0.dp else 16.dp)
+                            .heightIn(max = 320.dp)
+                            .verticalScroll(rememberScrollState()),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            when (state) {
+                is UpdateUi.Found -> LumoraDialogMainAction(
+                    label = stringResource(R.string.update_download_and_install),
+                    onClick = onDownload,
+                )
+
+                is UpdateUi.Ready -> LumoraDialogMainAction(
+                    label = stringResource(R.string.update_install),
+                    onClick = onInstall,
+                )
+
+                is UpdateUi.DownloadFailed -> LumoraDialogMainAction(
+                    label = stringResource(R.string.update_try_again),
+                    onClick = onDownload,
+                )
+
+                is UpdateUi.Downloading -> Box(Modifier.padding(horizontal = 12.dp)) { LoadingIndicator() }
+                else -> Unit
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(if (state is UpdateUi.Downloading) R.string.update_hide else R.string.update_later))
+            }
+        },
+    )
+}
+
+/** "24.9 MB", the way a download reads. */
+private fun mb(bytes: Long): String = "%.1f MB".format(bytes / 1_048_576.0)
+
+/** The second line of About's "Check for updates" row. */
+@Composable
+internal fun updateRowSummary(state: UpdateUi, env: SettingsEnv): String = when (state) {
+    UpdateUi.Checking -> env.s(R.string.update_checking)
+    UpdateUi.UpToDate -> env.s(R.string.update_up_to_date)
+    UpdateUi.Failed -> env.s(R.string.update_check_failed)
+    is UpdateUi.Found -> env.s(R.string.update_available, state.release.version)
+    is UpdateUi.Downloading -> env.s(R.string.update_downloading)
+    is UpdateUi.Ready -> env.s(R.string.update_ready_short, state.release.version)
+    is UpdateUi.DownloadFailed -> env.s(R.string.update_download_failed_short)
+    UpdateUi.Idle -> env.s(R.string.update_check_summary)
+}

@@ -533,4 +533,32 @@
     <string name="settings_pin_hint">4 to 8 digits</string>
     <!-- The recap's tonal choice, short enough for one line beside Play on the 384dp cover screen (round 4). -->
     <string name="recap_replay_short">Replay 2 min</string>
+    <!-- In-app updates (Settings > About; data/update/Updates) -->
+    <string name="update_check">Check for updates</string>
+    <string name="update_check_summary">Download and install the newest Lumora</string>
+    <string name="update_checking">Checking\u2026</string>
+    <string name="update_up_to_date">You have the newest version</string>
+    <string name="update_check_failed">Couldn\'t check. Try again when you\'re online.</string>
+    <string name="update_available">Lumora %1$s is available</string>
+    <string name="update_downloading">Downloading\u2026</string>
+    <string name="update_downloading_of">Downloading %1$s of %2$s</string>
+    <string name="update_ready">Downloaded and checked. Your phone will ask you to install it.</string>
+    <string name="update_ready_short">Lumora %1$s is ready to install</string>
+    <string name="update_download_failed">The download didn\'t finish, or the file didn\'t match what the release says it should be. Nothing was installed.</string>
+    <string name="update_download_failed_short">The download failed</string>
+    <string name="update_dialog_title">Lumora %1$s</string>
+    <string name="update_download_and_install">Download and install</string>
+    <string name="update_install">Install</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_later">Later</string>
+    <string name="update_hide">Hide</string>
+    <string name="update_auto">Check automatically</string>
+    <string name="update_auto_summary">Once a day on Wi\u2011Fi. Nothing is downloaded or installed without you.</string>
+    <string name="update_channel">Updates</string>
+    <string name="update_channel_desc">A quiet notice when a new version of Lumora is out</string>
+    <string name="update_notif_title">Lumora %1$s is out</string>
+    <string name="update_notif_text">Open Settings \u203a About to see what\'s new and install it.</string>
+    <string name="update_install_not_allowed">Lumora needs permission to install apps. Allow it in the phone\'s settings and try again.</string>
+    <string name="update_install_failed">The update couldn\'t be installed.</string>
+    <string name="update_install_signature">This build can\'t be updated to a release build: they are signed with different keys. Install the release APK yourself once, and updates will work from then on.</string>
 </resources>

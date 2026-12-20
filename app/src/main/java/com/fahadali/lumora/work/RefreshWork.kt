@@ -214,6 +214,9 @@ object RefreshScheduler {
         // The daily subscription look (R2-13) doesn't wait for a refresh: that can be late, Wi-Fi
         // only or switched off. Phone app only (it cancels itself on the TV).
         ExpiryWork.schedule(context)
+        // The daily look for a new Lumora (Settings > About > Check automatically). Unmetered only;
+        // off cancels it, so nothing asks GitHub.
+        UpdateWork.schedule(context)
         val settings = context.app.settings
         val wm = WorkManager.getInstance(context)
         val hours = settings.autoRefreshHours

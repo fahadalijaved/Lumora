@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.fahadali.lumora.ui.settings
 
 import android.content.Intent
@@ -7,15 +9,26 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
 import com.fahadali.lumora.BuildConfig
 import com.fahadali.lumora.R
 import com.fahadali.lumora.Relock
 import com.fahadali.lumora.data.download.Downloads
+import com.fahadali.lumora.data.update.UpdateInstaller
+import com.fahadali.lumora.data.update.Updates
 import com.fahadali.lumora.ui.downloads.DownloadsActivity
+import com.fahadali.lumora.work.UpdateWork
+import kotlinx.coroutines.launch
 import com.fahadali.lumora.ui.m3e.settings.ActionSheet
 import com.fahadali.lumora.ui.m3e.settings.SettingsHost
 import com.fahadali.lumora.ui.m3e.settings.SettingsPage
@@ -316,13 +329,111 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
     host.version
     val appName = env.s(R.string.app_name)
     val licenceKey = noticeKey(Notices.APP_LICENCE, appName)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Lumora updates itself from its GitHub releases (data/update/Updates): nobody has to open a
+    // browser and pick the right file. The page holds where the update is; the row's second line
+    // and the prompt both read it, so they can never disagree.
+    var update by remember { mutableStateOf<UpdateUi>(UpdateUi.Idle) }
+    var autoUpdate by remember { mutableStateOf(Updates.autoCheck(context)) }
+
+    fun check() {
+        if (update is UpdateUi.Checking || update is UpdateUi.Downloading) return
+        scope.launch {
+            update = UpdateUi.Checking
+            val release = Updates.latest(context)
+            if (release == null) {
+                update = UpdateUi.Failed
+                return@launch
+            }
+            Updates.markChecked(context)
+            if (!Updates.isNewer(release.version)) {
+                update = UpdateUi.UpToDate
+                return@launch
+            }
+            val asset = Updates.assetFor(release)
+            if (asset == null) {
+                update = UpdateUi.Failed
+                return@launch
+            }
+            Updates.markTold(context, release.version)
+            update = UpdateUi.Found(release, asset)
+            host.open(UPDATE_DIALOG_KEY)
+        }
+    }
+
+    fun download(release: Updates.Release, asset: Updates.Asset) {
+        scope.launch {
+            update = UpdateUi.Downloading(release, 0L, asset.size)
+            // The progress comes from the download thread, a chunk at a time: only every 1% is
+            // written to the state, so a 26 MB file doesn't ask for 400 recompositions.
+            var step = -1L
+            val file = Updates.download(context, release, asset) { done, total ->
+                val mark = if (total > 0) done * 100 / total else done
+                if (mark != step) {
+                    step = mark
+                    update = UpdateUi.Downloading(release, done, total)
+                }
+            }
+            if (file == null) {
+                update = UpdateUi.DownloadFailed(release, asset)
+                return@launch
+            }
+            update = UpdateUi.Ready(release, file)
+            // Straight to the system's "Update this app?" dialog: the user asked for this already.
+            UpdateInstaller.start(context, file, release.version)
+        }
+    }
+
     SettingsPage(title = stringResource(R.string.settings_about)) {
         group("about") {
             info("version", appName, env.s(R.string.pref_version, BuildConfig.VERSION_NAME))
+            action(
+                "check_update",
+                env.s(R.string.update_check),
+                updateRowSummary(update, env),
+                enabled = update !is UpdateUi.Checking && update !is UpdateUi.Downloading,
+                trailing = if (update is UpdateUi.Checking) ({ LoadingIndicator() }) else null,
+            ) {
+                when (val now = update) {
+                    is UpdateUi.Found -> host.open(UPDATE_DIALOG_KEY)
+                    is UpdateUi.Ready -> host.open(UPDATE_DIALOG_KEY)
+                    is UpdateUi.DownloadFailed -> host.open(UPDATE_DIALOG_KEY)
+                    else -> check()
+                }
+            }
+            switch(
+                Updates.KEY_AUTO,
+                env.s(R.string.update_auto),
+                env.s(R.string.update_auto_summary),
+                checked = autoUpdate,
+            ) { on ->
+                autoUpdate = on
+                Updates.setAutoCheck(context, on)
+                UpdateWork.schedule(context)
+            }
             // Lumora's own licence (a notice) and the libraries' (a page): worded apart, never twins.
             // Both open something to read: the same chevron.
             pageLink("license", env.s(R.string.about_app_licence), env.s(R.string.pref_license_summary)) { host.open(licenceKey) }
             pageLink("licences", env.s(R.string.licences), env.s(R.string.licences_summary)) { env.open(SettingsActivity.Page.LICENCES) }
+        }
+        dialog(UPDATE_DIALOG_KEY) {
+            UpdatePrompt(
+                state = update,
+                onDownload = {
+                    when (val now = update) {
+                        is UpdateUi.Found -> download(now.release, now.asset)
+                        is UpdateUi.DownloadFailed -> download(now.release, now.asset)
+                        else -> Unit
+                    }
+                },
+                onInstall = {
+                    (update as? UpdateUi.Ready)?.let { ready ->
+                        scope.launch { UpdateInstaller.start(context, ready.file, ready.release.version) }
+                    }
+                },
+                onDismiss = { host.dismiss() },
+            )
         }
         // What is kept and what is sent: paragraphs under their headers, not crammed into a row.
         header(env.s(R.string.pref_privacy), "privacy")

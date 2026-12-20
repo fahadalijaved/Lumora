@@ -1,0 +1,303 @@
+package com.fahadali.lumora.data.update
+
+import android.content.Context
+import android.os.Build
+import android.util.Log
+import androidx.preference.PreferenceManager
+import com.fahadali.lumora.BuildConfig
+import com.fahadali.lumora.app
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Request
+import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
+
+/**
+ * Lumora updates itself: the app asks GitHub for the newest release, downloads the APK built for
+ * THIS phone's architecture and hands it to the system installer ([UpdateInstaller]). Nobody has to
+ * open a browser and find the right file (the owner, 2026-12-20: "we can't be going back and forth
+ * to github").
+ *
+ * What it reads is the Releases API of [REPO], which needs no key and no account: `tag_name` is the
+ * version, `body` is what's new, and `assets` are the files the release workflow uploaded
+ * (`Lumora-<v>-<abi>.apk`, the universal `Lumora-<v>.apk` and `SHA256SUMS`). Only a release that is
+ * published, not a draft and not a pre-release, is ever offered.
+ *
+ * Three rules it keeps:
+ *  - **The right file.** [assetFor] takes the first of [Build.SUPPORTED_ABIS] the release has a file
+ *    for, so an arm64 phone downloads 26 MB instead of the 61 MB universal APK. The universal one is
+ *    the fallback when a release has no file for this phone's architecture.
+ *  - **The file we asked for.** The release's own `SHA256SUMS` is read first, and a download whose
+ *    digest doesn't match it is deleted and refused ([download]). An APK is the whole app: it is
+ *    checked before it is offered to the installer, never after.
+ *  - **Nothing about the user leaves the phone.** The only request is an unauthenticated GET to
+ *    api.github.com with the app's own name as the User-Agent. No id, no installation id, nothing.
+ *
+ * The work files live in `cacheDir/updates` (internal storage, like a download in progress: see
+ * Downloads.dir and the FUSE note in CLAUDE.md), and the folder is emptied of anything that isn't
+ * the APK being offered.
+ */
+object Updates {
+
+    private const val TAG = "Lumora"
+
+    /** Where releases come from. The repo is public: the API needs no key. */
+    const val REPO = "fahadalijaved/Lumora"
+    private const val API = "https://api.github.com/repos/$REPO/releases/latest"
+
+    /** Settings › About › Check automatically (on unless turned off). Exported with the settings. */
+    const val KEY_AUTO = "updates_auto"
+
+    /** Local state: when the last look happened, and which version was offered last. */
+    private const val KEY_LAST_CHECK = "updates_last_check"
+    private const val KEY_TOLD = "updates_told_version"
+
+    /** A look at GitHub is never made more often than this (the daily worker aside). */
+    private val MIN_GAP_MS = TimeUnit.HOURS.toMillis(6)
+
+    /** One release, as the app cares about it. */
+    data class Release(
+        /** The tag, e.g. "v0.1.0". */
+        val tag: String,
+        /** The tag without its "v", e.g. "0.1.0": what [isNewer] compares. */
+        val version: String,
+        /** The release notes, as written (Markdown). */
+        val notes: String,
+        val assets: List<Asset>,
+        /** The release's page, for "Open on GitHub". */
+        val pageUrl: String,
+    )
+
+    data class Asset(val name: String, val url: String, val size: Long)
+
+    // ── Asking ───────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * The newest published release, or null (no network, no release yet, a draft only). Never
+     * throws except on cancellation.
+     */
+    suspend fun latest(context: Context): Release? = withContext(Dispatchers.IO) {
+        try {
+            val request = Request.Builder()
+                .url(API)
+                .header("Accept", "application/vnd.github+json")
+                // The app's own name and version. Nothing identifies the phone or the person.
+                .header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME}")
+                .build()
+            context.app.http.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    Log.w(TAG, "update check: GitHub answered ${response.code}")
+                    return@withContext null
+                }
+                val body = response.body?.string() ?: return@withContext null
+                parse(JSONObject(body))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.w(TAG, "update check failed", e)
+            null
+        }
+    }
+
+    internal fun parse(json: JSONObject): Release? {
+        if (json.optBoolean("draft") || json.optBoolean("prerelease")) return null
+        val tag = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return null
+        val assets = ArrayList<Asset>()
+        val array = json.optJSONArray("assets")
+        for (i in 0 until (array?.length() ?: 0)) {
+            val a = array?.optJSONObject(i) ?: continue
+            val name = a.optString("name").takeIf { it.isNotBlank() } ?: continue
+            val url = a.optString("browser_download_url").takeIf { it.isNotBlank() } ?: continue
+            assets.add(Asset(name, url, a.optLong("size")))
+        }
+        return Release(
+            tag = tag,
+            version = tag.removePrefix("v"),
+            notes = json.optString("body").trim(),
+            assets = assets,
+            pageUrl = json.optString("html_url"),
+        )
+    }
+
+    // ── Which file, and is it newer ──────────────────────────────────────────────────────────────
+
+    /**
+     * The APK built for THIS phone: the first of [Build.SUPPORTED_ABIS] the release carries, else
+     * the universal one. Null: the release has no APK at all.
+     */
+    fun assetFor(release: Release): Asset? {
+        val apks = release.assets.filter { it.name.endsWith(".apk", ignoreCase = true) }
+        if (apks.isEmpty()) return null
+        for (abi in Build.SUPPORTED_ABIS) {
+            apks.firstOrNull { it.name.contains("-$abi.", ignoreCase = true) }?.let { return it }
+        }
+        // The universal APK is the one with no architecture in its name (Lumora-<v>.apk).
+        return apks.firstOrNull { asset ->
+            Build.SUPPORTED_ABIS.none { asset.name.contains("-$it.", ignoreCase = true) }
+        } ?: apks.first()
+    }
+
+    /** [version] is a later version than the one running. Anything unreadable answers false. */
+    fun isNewer(version: String): Boolean = compare(version, BuildConfig.VERSION_NAME) > 0
+
+    /**
+     * Two dotted versions, the way people read them: 0.2.0 is after 0.1.9, and 0.1.10 after 0.1.9.
+     * A part that isn't a number stops the comparison (0.1.0-beta is not newer than 0.1.0).
+     */
+    internal fun compare(a: String, b: String): Int {
+        val left = parts(a)
+        val right = parts(b)
+        for (i in 0 until maxOf(left.size, right.size)) {
+            val l = left.getOrElse(i) { 0 }
+            val r = right.getOrElse(i) { 0 }
+            if (l != r) return l.compareTo(r)
+        }
+        return 0
+    }
+
+    private fun parts(v: String): List<Int> =
+        v.trim().removePrefix("v").split('.').map { part ->
+            part.takeWhile { it.isDigit() }.toIntOrNull() ?: return@map 0
+        }
+
+    // ── Downloading ──────────────────────────────────────────────────────────────────────────────
+
+    /** Where an update is downloaded: internal storage, never a FUSE path (see CLAUDE.md). */
+    fun dir(context: Context): File = File(context.cacheDir, "updates").apply { mkdirs() }
+
+    /**
+     * Downloads [asset] and gives back the file, or null if anything went wrong (the file is deleted
+     * then). [onProgress] is called with bytes so far and the total, off the main thread.
+     *
+     * The release's `SHA256SUMS` is read first when it has one: a file whose digest doesn't match is
+     * deleted and this answers null. An APK that will be installed as the app itself is never
+     * offered unchecked.
+     */
+    suspend fun download(
+        context: Context,
+        release: Release,
+        asset: Asset,
+        onProgress: (Long, Long) -> Unit = { _, _ -> },
+    ): File? = withContext(Dispatchers.IO) {
+        val dir = dir(context)
+        // Only ever one update in the folder.
+        dir.listFiles()?.forEach { if (it.name != asset.name) it.delete() }
+        val file = File(dir, asset.name)
+        try {
+            val want = sha256Of(context, release, asset.name)
+            if (file.isFile && want != null && digest(file) == want) return@withContext file
+            file.delete()
+            val request = Request.Builder()
+                .url(asset.url)
+                .header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME}")
+                .build()
+            context.app.http.newCall(request).execute().use { response ->
+                val body = response.body
+                if (!response.isSuccessful || body == null) {
+                    Log.w(TAG, "update download: ${response.code}")
+                    return@withContext null
+                }
+                val total = body.contentLength().takeIf { it > 0 } ?: asset.size
+                body.byteStream().use { input ->
+                    file.outputStream().use { out ->
+                        val buffer = ByteArray(1 shl 16)
+                        var done = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            out.write(buffer, 0, read)
+                            done += read
+                            onProgress(done, total)
+                        }
+                    }
+                }
+            }
+            if (want != null && digest(file) != want) {
+                Log.w(TAG, "update download: SHA-256 does not match the release's SHA256SUMS")
+                file.delete()
+                return@withContext null
+            }
+            file.takeIf { it.isFile && it.length() > 0 }
+        } catch (e: CancellationException) {
+            file.delete()
+            throw e
+        } catch (e: Throwable) {
+            Log.w(TAG, "update download failed", e)
+            file.delete()
+            null
+        }
+    }
+
+    /** The digest the release's SHA256SUMS gives for [name], or null (no such file in the release). */
+    private fun sha256Of(context: Context, release: Release, name: String): String? {
+        val sums = release.assets.firstOrNull { it.name.equals("SHA256SUMS", ignoreCase = true) } ?: return null
+        return try {
+            val request = Request.Builder()
+                .url(sums.url)
+                .header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME}")
+                .build()
+            context.app.http.newCall(request).execute().use { response ->
+                val text = response.takeIf { it.isSuccessful }?.body?.string() ?: return null
+                text.lineSequence()
+                    .map { it.trim().split(Regex("\\s+")) }
+                    .firstOrNull { it.size >= 2 && it.last().removePrefix("*") == name }
+                    ?.first()
+                    ?.lowercase()
+            }
+        } catch (e: Throwable) {
+            Log.w(TAG, "update: couldn't read SHA256SUMS", e)
+            null
+        }
+    }
+
+    private fun digest(file: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(1 shl 16)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                md.update(buffer, 0, read)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Everything downloaded is thrown away (after an install, or when the update is dismissed). */
+    fun clear(context: Context) {
+        runCatching { dir(context).listFiles()?.forEach { it.delete() } }
+    }
+
+    // ── Settings and local state ─────────────────────────────────────────────────────────────────
+
+    private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
+
+    /** Settings › About › Check automatically. */
+    fun autoCheck(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO, true)
+
+    fun setAutoCheck(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_AUTO, on).apply()
+    }
+
+    /** When the last look at GitHub happened (0: never). */
+    fun lastCheck(context: Context): Long = prefs(context).getLong(KEY_LAST_CHECK, 0L)
+
+    fun markChecked(context: Context) {
+        prefs(context).edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+    }
+
+    /** True while the daily worker should hold off (a look was made not long ago). */
+    fun checkedRecently(context: Context): Boolean =
+        System.currentTimeMillis() - lastCheck(context) < MIN_GAP_MS
+
+    /** The version the user has already been told about, so one release is announced once. */
+    fun told(context: Context): String? = prefs(context).getString(KEY_TOLD, null)
+
+    fun markTold(context: Context, version: String) {
+        prefs(context).edit().putString(KEY_TOLD, version).apply()
+    }
+}

@@ -117,8 +117,9 @@ class SettingsActivity : AppCompatActivity(), PlaylistHost, M3eNoticeHost {
     companion object {
         private const val EXTRA_PAGE = "page"
 
-        fun intent(activity: Activity, page: Page): Intent =
-            Intent(activity, SettingsActivity::class.java).putExtra(EXTRA_PAGE, page.name)
+        /** A Context, not an Activity: the update notice opens About from the app's own context. */
+        fun intent(context: android.content.Context, page: Page): Intent =
+            Intent(context, SettingsActivity::class.java).putExtra(EXTRA_PAGE, page.name)
 
         /** Opens [page] with the system's page transition. */
         fun open(activity: Activity, page: Page) = activity.startActivity(intent(activity, page))

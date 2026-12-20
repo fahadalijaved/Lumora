@@ -63,6 +63,7 @@ jobs:
             com.fahadali.lumora.work.RefreshWorker \
             com.fahadali.lumora.work.ExpiryWorker \
             com.fahadali.lumora.work.NewEpisodeWorker \
+            com.fahadali.lumora.work.UpdateWorker \
             'com.fahadali.lumora.work.EpisodeReminders$EpisodeReminderWorker' \
             'com.fahadali.lumora.work.Reminders$ReminderWorker' \
             com.fahadali.lumora.ui.widget.OnNowWidgetWorker; do

@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lumora updates itself from its GitHub releases (data/update/Updates): the phone's own
+         "Update this app?" dialog does every install, and "Install unknown apps" is asked for
+         only when an update is actually ready. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Android 16: a reminder's countdown can be a Live Update (the system's promoted notifications). -->
@@ -64,6 +68,12 @@
         <activity android:name=".ui.home.EditRowsActivity" />
         <activity android:name=".ui.stremio.ExploreAddonsActivity" />
         <activity android:name=".ui.browse.EditCategoriesActivity" />
+
+        <!-- The install session's answer (data/update/UpdateInstallReceiver): only the system's own
+             PendingIntent reaches it, so it is never exported. -->
+        <receiver
+            android:name=".data.update.UpdateInstallReceiver"
+            android:exported="false" />
 
         <!-- The On now widget (favourite channels: now / next). -->
         <receiver
