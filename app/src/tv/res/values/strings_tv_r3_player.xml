@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 3, R3-11: the TV player's controls (labelled pills, the header, More), the remote's
+     other keys (CC, channel numbers) and the wiring of R3-09's parts and R3-10's panels. Words the
+     parts and panels already have (Episodes, Audio & subtitles, Next episode, the Sources status)
+     are reused from their own files. -->
+<resources>
+    <!-- The last pill under the seek bar: everything that isn't used often (quality, speed, picture
+         shape, sleep timer, stream info, cast). Also the title of its panel. -->
+    <string name="tv_r3pl_more">More</string>
+    <!-- Live TV's pill: the channel playing isn't / is one of your favourites. -->
+    <string name="tv_r3pl_favourite">Favourite</string>
+    <string name="tv_r3pl_unfavourite">Unfavourite</string>
+    <!-- More › the picture's shape (Fit, Zoom, Stretch, 16:9, 4:3). -->
+    <string name="tv_r3pl_picture_shape">Picture shape</string>
+    <!-- A speed in More and its list: "1.25x". -->
+    <string name="tv_r3pl_speed">%1$sx</string>
+    <!-- Read out for the header's stream badges: "Playing in 4K, HDR10, 5.1". -->
+    <string name="tv_r3pl_badges_desc">Playing in %1$s</string>
+    <!-- Live TV: number keys typed a channel that isn't in the list. -->
+    <string name="tv_r3pl_no_channel">No channel %1$s</string>
+    <!-- Read out for the number being typed: "Channel 12". -->
+    <string name="tv_r3pl_channel_number_desc">Channel %1$s</string>
+    <!-- The remote's CC key. "Subtitles on · English"; nothing to show. -->
+    <string name="tv_r3pl_subs_on">Subtitles on · %1$s</string>
+    <string name="tv_r3pl_subs_none">No subtitles for this one</string>
+    <!-- A subtitle track's detail line in Audio & subtitles. -->
+    <string name="tv_r3pl_sdh">SDH</string>
+    <string name="tv_r3pl_forced">Forced</string>
+    <!-- The line under the seek bar while the remote is on it. -->
+    <string name="tv_r3pl_seek_hint">Left / right to move · hold to go faster · OK pauses</string>
+    <!-- The same line while the scrub marker moves: "+2:30 · OK jumps there · Back cancels". -->
+    <string name="tv_r3pl_scrub_hint">%1$s · OK jumps there · Back cancels</string>
+    <!-- Sources in the player, while the addons answer: "Sources · 2 of 5 addons". -->
+    <string name="tv_r3pl_sources_asking">Sources · %1$d of %2$d addons</string>
+    <!-- Sources in the player, once they have answered: "12 sources". -->
+    <plurals name="tv_r3pl_sources_n">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+</resources>

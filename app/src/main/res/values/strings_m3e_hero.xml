@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The M3E hero showcase at the top of Home, Movies and Series (ui/m3e/components/HeroShowcase.kt). -->
+<resources>
+    <!-- TalkBack: what a long-press on the hero's card does (its menu). -->
+    <string name="m3e_hero_more">More options</string>
+    <!-- The eyebrow over the Now item when it comes from Tonight's plan. -->
+    <string name="m3e_hero_tonight">Tonight</string>
+    <!-- The eyebrow over the Now item when it is the title last watched. Not "Continue watching":
+         the first row under the card is headed that, and the same words twice on the first screen
+         read as repetition (round 3 critics). Not "Up next" either: the card's time line says that
+         when the length isn't known. -->
+    <string name="m3e_hero_now_resume">Pick up where you left off</string>
+</resources>

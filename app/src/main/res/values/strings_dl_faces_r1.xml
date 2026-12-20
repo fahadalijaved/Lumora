@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Downloads, design round 1: the title page's Download action in words of what a tap does, and
+     Library's Downloads section (its one-line summary in the pill's grammar, the rows it leaves out). -->
+<resources>
+    <!-- A film's failed download whose link expired (or was an error clip / went): a tap shows the title's sources. One short line under the icon. -->
+    <string name="dlr1_face_new_source">New source</string>
+    <!-- A film's download the user paused, on the title page's action. -->
+    <string name="dlr1_face_paused">Paused</string>
+    <!-- Library's Downloads line: how many are downloading and how far together ("2 downloading (41%)"), the shell pill's "2 downloading". -->
+    <plurals name="dlr1_lib_downloading">
+        <item quantity="one">%1$d downloading (%2$d%%)</item>
+        <item quantity="other">%1$d downloading (%2$d%%)</item>
+    </plurals>
+    <!-- Library's Downloads section: the last row, when more downloads are there than rows shown; it opens Downloads. -->
+    <plurals name="dlr1_lib_more">
+        <item quantity="one">%d more in Downloads</item>
+        <item quantity="other">%d more in Downloads</item>
+    </plurals>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-05: TV pages (hero, search with recents and voice, Settings › Playback, About, Library). -->
+<resources>
+    <!-- Search: the line under the field before anything is typed (replaces tv_search_start, which promised a voice button). -->
+    <string name="tv_r1_pages_search_start_voice">Press OK to type, or select the mic to speak</string>
+    <string name="tv_r1_pages_search_start">Press OK to type</string>
+    <!-- The voice recogniser heard nothing (or was closed). -->
+    <string name="tv_r1_pages_voice_missed">Didn\'t catch that. Select the mic to try again.</string>
+    <!-- Hint on the recent-search pills. -->
+    <string name="tv_r1_pages_recent_hint">Hold OK on one to remove it</string>
+
+    <!-- Settings › Profile -->
+    <string name="tv_r1_pages_ask_profile">Ask who\'s watching at start</string>
+    <string name="tv_r1_pages_ask_profile_on">On · the profile picker opens every time</string>
+    <string name="tv_r1_pages_ask_profile_off">Off · Lumora opens the profile you used last</string>
+
+    <!-- Settings › Playback -->
+    <string name="tv_r1_pages_subtitles_on">On · subtitles in your language come on by themselves</string>
+    <string name="tv_r1_pages_subtitles_off">Off · turn them on from the player any time</string>
+    <string name="tv_r1_pages_subs_auto">Addon subtitles automatically</string>
+    <string name="tv_r1_pages_subs_auto_on">On · when the video has none in your language, the best one from your addons is added</string>
+    <string name="tv_r1_pages_subs_auto_off">Off · choose them in the player\'s subtitles panel</string>
+    <string name="tv_r1_pages_lang_tv">TV language (%1$s)</string>
+
+    <!-- Settings › About panel -->
+    <string name="tv_r1_pages_about_value">Version %1$s · privacy and licences</string>
+    <string name="tv_r1_pages_about_title">About Lumora</string>
+    <string name="tv_r1_pages_version">Version %1$s</string>
+    <string name="tv_r1_pages_privacy">IPTV logins are kept on this TV, and in its backup if backup is on. Your Stremio sign-in key stays on this TV only; your Stremio password is never stored.</string>
+    <string name="tv_r1_pages_app_licence">Lumora</string>
+    <string name="tv_r1_pages_scroll_hint">Up and down to scroll · Back to close</string>
+
+    <!-- Library with nothing in it -->
+    <string name="tv_r1_pages_library_empty">Your library is empty</string>
+    <string name="tv_r1_pages_library_empty_hint">Hold OK on a film or series and choose My List. What you start watching shows up here too.</string>
+</resources>

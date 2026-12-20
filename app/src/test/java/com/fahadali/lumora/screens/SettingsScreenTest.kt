@@ -1,0 +1,111 @@
+package com.fahadali.lumora.screens
+
+import android.app.Activity
+import android.content.Intent
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahadali.lumora.ui.settings.SettingsActivity
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Every Compose Settings page (Material 3 Expressive, Roboto Flex), cover screen, dark, with a
+ * Stremio profile. Appearance has no Liquid glass row, and there is no Liquid glass page any more.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], application = ScreensApp::class, qualifiers = "w384dp-h896dp-port-night-450dpi")
+class SettingsScreenTest {
+    private fun render(page: SettingsActivity.Page) {
+        Screens.watchdog("settings_${page.name.lowercase()}", 300)
+        Screens.seedStremioProfile()
+        val intent = Intent(ApplicationProvider.getApplicationContext(), SettingsActivity::class.java).putExtra("page", page.name)
+        ActivityScenario.launch<SettingsActivity>(intent).use { scenario ->
+            Screens.settle(2500)
+            scenario.onActivity { Screens.capture(it, "settings_${page.name.lowercase()}_cover_dark") }
+        }
+    }
+
+    @Test fun main() = render(SettingsActivity.Page.MAIN)
+    @Test fun sources() = render(SettingsActivity.Page.SOURCES)
+    @Test fun appearance() = render(SettingsActivity.Page.APPEARANCE)
+    @Test fun playback() = render(SettingsActivity.Page.PLAYBACK)
+    @Test fun subtitles() = render(SettingsActivity.Page.SUBTITLES)
+    @Test fun downloads() = render(SettingsActivity.Page.DOWNLOADS)
+    @Test fun parental() = render(SettingsActivity.Page.PARENTAL)
+    @Test fun about() = render(SettingsActivity.Page.ABOUT)
+    @Test fun subtitleStyle() = render(SettingsActivity.Page.SUBTITLE_STYLE)
+    /**
+     * Open-source licences: the top of the list (Libraries), further down (the rest of the libraries,
+     * then Fonts), its end, and one library's notice (its licence text in full, reflowed).
+     */
+    @Test fun licences() {
+        Screens.watchdog("settings_licences", 300)
+        Screens.seedStremioProfile()
+        val intent = Intent(ApplicationProvider.getApplicationContext(), SettingsActivity::class.java)
+            .putExtra("page", SettingsActivity.Page.LICENCES.name)
+        ActivityScenario.launch<SettingsActivity>(intent).use { scenario ->
+            Screens.settle(2500)
+            scenario.onActivity { Screens.capture(it, "settings_licences_cover_dark") }
+            scenario.onActivity { scrollList(it, 0.75f) }
+            Screens.settle(800)
+            scenario.onActivity { Screens.captureNow(it, "settings_licences_cover_dark_2") }
+            scenario.onActivity { scrollList(it, 10f) }
+            Screens.settle(800)
+            scenario.onActivity { Screens.captureNow(it, "settings_licences_cover_dark_3") }
+            scenario.onActivity { a ->
+                nodes(a).firstOrNull { n -> n.config.getOrNull(SemanticsActions.ScrollToIndex) != null }
+                    ?.config?.getOrNull(SemanticsActions.ScrollToIndex)?.action?.invoke(0)
+            }
+            Screens.settle(800)
+            scenario.onActivity { a ->
+                val row = nodes(a).firstOrNull { n ->
+                    n.config.getOrNull(SemanticsActions.OnClick) != null &&
+                        n.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == "MaterialKolor" }
+                }
+                checkNotNull(row) { "no MaterialKolor row on the licences page" }
+                row.config[SemanticsActions.OnClick].action?.invoke()
+            }
+            Screens.settle(1500)
+            scenario.onActivity { Screens.captureWindows(it, "settings_licences_notice_cover_dark") }
+        }
+    }
+
+    /** The page's list scrolled by [screens] screen heights (its biggest vertical scroller). */
+    private fun scrollList(a: Activity, screens: Float) {
+        val list = nodes(a, merged = false).filter { n ->
+            n.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null &&
+                n.config.getOrNull(SemanticsActions.ScrollBy) != null
+        }.maxByOrNull { it.boundsInWindow.width * it.boundsInWindow.height }
+        checkNotNull(list) { "no list on the licences page" }
+        list.config[SemanticsActions.ScrollBy].action?.invoke(0f, a.resources.displayMetrics.heightPixels * screens)
+    }
+
+    /** The Compose nodes of the activity's window (merged: a row is one node with its words). */
+    private fun nodes(a: Activity, merged: Boolean = true): List<SemanticsNode> {
+        val out = ArrayList<SemanticsNode>()
+        fun walk(v: View) {
+            if (!v.isShown) return
+            if (v is ViewRootForTest) {
+                v.measureAndLayoutForTest()
+                out += v.semanticsOwner.getAllSemanticsNodes(mergingEnabled = merged)
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(a.window.decorView)
+        return out
+    }
+
+    @Test fun sourceFilters() = render(SettingsActivity.Page.SOURCE_FILTERS)
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R3-15: the TV Sources page (addons that didn't answer, an episode not out yet) and Continue watching's Remove. -->
+<resources>
+    <!-- An addon tab whose addon didn't answer (timed out, unreachable). OK on it asks that addon again. -->
+    <string name="tv_r3src_tab_failed">%1$s  ·  didn\'t answer ↻</string>
+    <!-- The same tab while that addon is being asked again. -->
+    <string name="tv_r3src_tab_retrying">%1$s  ·  asking again…</string>
+    <!-- The row in the list for an addon that didn't answer. -->
+    <string name="tv_r3src_note_failed">%1$s didn\'t answer. Press OK to ask it again.</string>
+    <!-- The same row while it is being asked again. -->
+    <string name="tv_r3src_note_retrying">Asking %1$s again…</string>
+    <!-- Asked again, it answered, but with nothing for this title. -->
+    <string name="tv_r3src_note_nothing">%1$s answered this time, but has nothing for this title.</string>
+    <!-- Every addon failed. -->
+    <string name="tv_r3src_all_failed">Couldn\'t reach your addons</string>
+    <string name="tv_r3src_note_all_failed">None of your addons answered. Check the TV\'s connection, then press OK to try again.</string>
+    <!-- Every addon failed and they are being asked again. -->
+    <string name="tv_r3src_asking_again">Asking your addons again…</string>
+    <!-- Every addon answered, with nothing. -->
+    <string name="tv_r3src_none_found">No sources found</string>
+    <!-- The profile has no addon that serves streams for this kind of title. -->
+    <string name="tv_r3src_no_addons">No stream addon for this title</string>
+    <!-- The status line: "12 sources · 1 addon didn't answer". -->
+    <string name="tv_r3src_status_join">%1$s  ·  %2$s</string>
+    <plurals name="tv_r3src_status_failed">
+        <item quantity="one">%d addon didn\'t answer</item>
+        <item quantity="other">%d addons didn\'t answer</item>
+    </plurals>
+    <plurals name="tv_r3src_status_retrying">
+        <item quantity="one">asking %d addon again…</item>
+        <item quantity="other">asking %d addons again…</item>
+    </plurals>
+    <!-- An episode that hasn't aired yet: "Airs Fri, 14 Nov". No addon is asked. -->
+    <string name="tv_r3src_airs">Airs %1$s</string>
+    <string name="tv_r3src_note_airs">Not out yet. Its sources usually turn up once it airs. Press OK to ask the addons anyway.</string>
+    <!-- Continue watching's Remove couldn't be saved. -->
+    <string name="tv_r3src_remove_failed">Couldn\'t remove it. Try again.</string>
+</resources>

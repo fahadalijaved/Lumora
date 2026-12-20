@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-A: skip intro, recap and credits. -->
+<resources>
+    <string name="skip_intro">Skip intro</string>
+    <string name="skip_recap">Skip recap</string>
+    <string name="intro_skipped">Intro skipped</string>
+    <string name="recap_skipped">Recap skipped</string>
+    <string name="pref_skip_auto">Skip intros automatically</string>
+</resources>

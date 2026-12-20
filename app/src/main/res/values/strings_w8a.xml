@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W8-A: Even sound (player Audio panel › Sound, Settings › Playback › Sound). -->
+<resources>
+    <string name="sound">Sound</string>
+    <string name="sound_tracks">Tracks</string>
+    <string name="sound_off">Off</string>
+    <string name="sound_off_detail">The mix as it comes</string>
+    <string name="sound_auto">Auto</string>
+    <string name="sound_auto_speaker">On the speaker now: clear voices, calmer peaks. Headphones get the full mix</string>
+    <string name="sound_auto_headphones">On headphones now: the full mix. The speaker gets clear voices and calmer peaks</string>
+    <string name="sound_dialogue">Dialogue</string>
+    <string name="sound_dialogue_detail">Voices up, music and effects down</string>
+    <string name="sound_night">Night</string>
+    <string name="sound_night_detail">Loud scenes calmer, quiet ones clearer</string>
+    <string name="sound_level">Level live channels</string>
+    <string name="sound_level_on">On: every channel at the same loudness</string>
+    <string name="sound_level_off">Off</string>
+    <string name="sound_now">Sound: %1$s</string>
+    <string name="sound_level_now_on">Live channels levelled (each learnt in its first 20 seconds)</string>
+    <string name="sound_level_now_off">Channel levelling off</string>
+
+    <string name="pref_cat_sound">Sound</string>
+    <string name="pref_even_sound">Even sound</string>
+    <string name="pref_level_channels">Level live channels</string>
+    <string name="pref_level_channels_summary">Quiet and loud channels play at the same loudness, learnt in each channel\'s first 20 seconds</string>
+    <string-array name="even_sound_entries">
+        <item>@string/sound_off</item>
+        <item>Auto: clear voices on the speaker</item>
+        <item>@string/sound_dialogue</item>
+        <item>@string/sound_night</item>
+    </string-array>
+    <string-array name="even_sound_values" translatable="false">
+        <item>off</item>
+        <item>auto</item>
+        <item>dialogue</item>
+        <item>night</item>
+    </string-array>
+</resources>

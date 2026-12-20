@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library tab's Compose view (its saved state, the list's scroll, comes back after a fold). -->
+    <item name="m3l_library_compose" type="id" />
+</resources>

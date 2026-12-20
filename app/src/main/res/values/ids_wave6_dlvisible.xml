@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-DLVISIBLE: the download pill's ComposeView (a fixed id, as the FAB's). -->
+<resources>
+    <item name="shell_download_pill_compose" type="id" />
+</resources>

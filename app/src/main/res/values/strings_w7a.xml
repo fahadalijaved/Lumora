@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W7-A: live rescue (failover, From the start, Events now). -->
+<resources>
+    <string name="live_switched">That feed stopped: switched to %1$s</string>
+    <string name="from_start">From the start</string>
+    <string name="back_to_live">Back to live</string>
+    <string name="from_start_subtitle">%1$s · from the start</string>
+    <string name="backup_channel">Backup channel…</string>
+    <string name="backup_for">If %1$s stops, switch to</string>
+    <string name="backup_none">No backup</string>
+    <string name="backup_set">Backup: %1$s</string>
+    <string name="events_now">Events now</string>
+    <plurals name="event_feeds">
+        <item quantity="one">%d feed</item>
+        <item quantity="other">%d feeds</item>
+    </plurals>
+    <string name="event_watch_feeds">Watch feeds side by side</string>
+    <string name="event_minutes_in">%1$d′ in</string>
+    <string name="event_at">at %1$s</string>
+</resources>

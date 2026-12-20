@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora L-04: moods, Tonight and the cover remote's parts (docs/DESIGN_IDENTITY.md "As built"
+     F.8, G.1 - G.7). English; the app is Lumora in everything a user sees. -->
+<resources>
+    <!-- The six moods (G.1). -->
+    <string name="lumora_mood_tense">Tense</string>
+    <string name="lumora_mood_cosy">Cosy</string>
+    <string name="lumora_mood_mind">Mind-bending</string>
+    <string name="lumora_mood_laugh">Laugh</string>
+    <string name="lumora_mood_epic">Epic</string>
+    <string name="lumora_mood_short">Short &amp; sweet</string>
+
+    <!-- The mood row's title: "Tense tonight" after 17:00, else "Tense picks". -->
+    <string name="lumora_mood_row_tonight">%1$s tonight</string>
+    <string name="lumora_mood_row_picks">%1$s picks</string>
+    <!-- The mood row failed (Cinematic 4.12), with Try again. -->
+    <string name="lumora_mood_failed">Couldn\'t load %1$s picks</string>
+    <string name="lumora_mood_try_again">Try again</string>
+
+    <!-- TalkBack on a dial chip: "Tense, mood, 1 of 6" (the selected state is read by itself). -->
+    <string name="lumora_mood_a11y">%1$s, mood, %2$d of %3$d</string>
+
+    <!-- Tonight (G.5). -->
+    <string name="lumora_tonight_you_have">You have %1$s</string>
+    <string name="lumora_tonight_ends">ends %1$s</string>
+    <plurals name="lumora_tonight_episodes">
+        <item quantity="one">%1$d episode of %2$s</item>
+        <item quantity="other">%1$d episodes of %2$s</item>
+    </plurals>
+    <!-- "S2 E4" and "S2 E4–E6" (an en dash). -->
+    <string name="lumora_tonight_episode_one">S%1$d E%2$d</string>
+    <string name="lumora_tonight_episode_range">S%1$d E%2$d–E%3$d</string>
+    <string name="lumora_tonight_short">Time for something short</string>
+    <string name="lumora_tonight_bedtime">I go to bed at…</string>
+    <string name="lumora_tonight_hide">Hide Tonight</string>
+    <string name="lumora_tonight_hidden">Tonight hidden</string>
+    <string name="lumora_tonight_undo">Undo</string>
+    <string name="lumora_tonight_more">Tonight options</string>
+    <string name="lumora_tonight_play">Play</string>
+    <!-- Durations: "1h 40m", "2h", "40m". -->
+    <string name="lumora_duration_hm">%1$dh %2$dm</string>
+    <string name="lumora_duration_h">%1$dh</string>
+    <string name="lumora_duration_m">%1$dm</string>
+    <!-- A line's parts, joined: "1h 56m · ends 23:40". -->
+    <string name="lumora_dot_join">%1$s · %2$s</string>
+
+    <!-- The bedtime picker (a One UI time picker in a dialog that survives a fold). -->
+    <string name="lumora_bedtime_title">I go to bed at</string>
+    <string name="lumora_bedtime_default">Default</string>
+
+    <string name="lumora_now_details">Details</string>
+
+
+    <!-- Because you watched, titled by mood (G.7): "More tense thrillers like Sicario". -->
+    <string name="lumora_because_template">More %1$s like %2$s</string>
+    <string name="lumora_phrase_thriller_movie">tense thrillers</string>
+    <string name="lumora_phrase_thriller_series">tense thriller series</string>
+    <string name="lumora_phrase_horror_movie">chilling horror films</string>
+    <string name="lumora_phrase_horror_series">chilling horror series</string>
+    <string name="lumora_phrase_scifi_mystery_movie">mind-bending sci-fi</string>
+    <string name="lumora_phrase_scifi_mystery_series">mind-bending sci-fi series</string>
+    <string name="lumora_phrase_crime_movie">gripping crime stories</string>
+    <string name="lumora_phrase_crime_series">gripping crime series</string>
+    <string name="lumora_phrase_scifi_movie">big sci-fi</string>
+    <string name="lumora_phrase_scifi_series">sci-fi series</string>
+    <string name="lumora_phrase_romcom_movie">romcoms</string>
+    <string name="lumora_phrase_romcom_series">romantic comedies</string>
+    <string name="lumora_phrase_comedy_movie">feel-good comedies</string>
+    <string name="lumora_phrase_comedy_series">comedies</string>
+    <string name="lumora_phrase_romance_movie">love stories</string>
+    <string name="lumora_phrase_romance_series">romance series</string>
+    <string name="lumora_phrase_fantasy_movie">epic fantasy</string>
+    <string name="lumora_phrase_fantasy_series">fantasy series</string>
+    <string name="lumora_phrase_war_movie">war epics</string>
+    <string name="lumora_phrase_war_series">war series</string>
+    <string name="lumora_phrase_adventure_movie">big adventures</string>
+    <string name="lumora_phrase_adventure_series">adventure series</string>
+    <string name="lumora_phrase_animation_movie">animated adventures</string>
+    <string name="lumora_phrase_animation_series">animated series</string>
+    <string name="lumora_phrase_family_movie">family favourites</string>
+    <string name="lumora_phrase_family_series">family series</string>
+    <string name="lumora_phrase_documentary_movie">eye-opening documentaries</string>
+    <string name="lumora_phrase_documentary_series">docuseries</string>
+    <string name="lumora_phrase_mystery_movie">mysteries</string>
+    <string name="lumora_phrase_mystery_series">mystery series</string>
+    <string name="lumora_phrase_drama_movie">gripping dramas</string>
+    <string name="lumora_phrase_drama_series">drama series</string>
+    <string name="lumora_phrase_action_movie">high-octane action</string>
+    <string name="lumora_phrase_action_series">action series</string>
+
+</resources>

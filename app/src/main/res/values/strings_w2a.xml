@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-A: watch state per profile, Continue watching. -->
+<resources>
+    <!-- An episode with no season (anime): "E5". -->
+    <string name="episode_only">E%1$d</string>
+</resources>

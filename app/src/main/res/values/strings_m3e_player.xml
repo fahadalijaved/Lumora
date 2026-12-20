@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone player's on-video controls and tabletop deck in M3E (player/controls). -->
+<resources>
+    <!-- Play / pause: what a tap does now (the button follows what was asked for, not a rebuffer). -->
+    <string name="m3p_play">Play</string>
+    <string name="m3p_pause">Pause</string>
+</resources>

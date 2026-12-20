@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App sections. Bottom bar tabs: home, live, search, library, settings.
+         The rest are opened from inside a tab (Movies/Series categories from Home,
+         Guide from Live, Playlists from Settings, search results via the Search tab). -->
+    <item name="nav_home" type="id" />
+    <item name="nav_live" type="id" />
+    <item name="nav_search" type="id" />
+    <item name="nav_library" type="id" />
+    <item name="nav_settings" type="id" />
+    <item name="nav_movies" type="id" />
+    <item name="nav_series" type="id" />
+    <item name="nav_guide" type="id" />
+    <item name="nav_playlists" type="id" />
+    <item name="nav_addons" type="id" />
+    <item name="nav_search_results" type="id" />
+    <item name="nav_movie_categories" type="id" />
+    <item name="nav_series_categories" type="id" />
+    <item name="floating_bar_hider" type="id" />
+    <item name="focus_ring_saved" type="id" />
+    <item name="focus_trap_saved" type="id" />
+    <!-- Settings sub-pages -->
+    <item name="nav_set_sources" type="id" />
+    <item name="nav_set_appearance" type="id" />
+    <item name="nav_set_playback" type="id" />
+    <item name="nav_set_subtitles" type="id" />
+    <item name="nav_set_downloads" type="id" />
+    <item name="nav_set_parental" type="id" />
+    <item name="nav_set_about" type="id" />
+</resources>

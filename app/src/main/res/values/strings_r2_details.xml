@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-15 (the phone title page): episodes you can read and find, series downloads,
+     people, genre pills, new-episode notifications and reminders. -->
+<resources>
+    <!-- P26: the field over a long season's episodes (talk shows, anime). -->
+    <string name="r2d_find_episode">Find an episode</string>
+    <string name="r2d_find_none">No episode matches</string>
+    <!-- Read out for the field's clear button. -->
+    <string name="r2d_find_clear">Clear</string>
+
+    <!-- P24: an episode row's download button, read out. -->
+    <string name="r2d_download_episode">Download episode %1$d</string>
+    <string name="r2d_downloading_percent">Downloading, %1$d%%</string>
+    <string name="r2d_download_paused_percent">Download paused, %1$d%%</string>
+    <string name="r2d_download_waiting">Waiting to download</string>
+    <string name="r2d_download_failed">Download failed. Open Downloads</string>
+
+    <!-- P24: the Download action of a series (the selected season), read out. -->
+    <string name="r2d_download_season">Download season %1$d</string>
+    <string name="r2d_download_specials">Download the specials</string>
+    <string name="r2d_downloading_season">Downloading season %1$d, %2$d%%</string>
+    <string name="r2d_downloading_specials">Downloading the specials, %1$d%%</string>
+    <string name="r2d_season_downloaded">Season %1$d downloaded</string>
+    <string name="r2d_specials_downloaded">Specials downloaded</string>
+    <!-- P24: the question before a season download: "Download season 2?" / "8 episodes". -->
+    <string name="r2d_season_ask">Download season %1$d?</string>
+    <string name="r2d_specials_ask">Download the specials?</string>
+    <!-- The Download action tapped before the episodes are in. -->
+    <string name="r2d_episodes_loading">The episodes are still loading</string>
+    <plurals name="r2d_season_ask_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <string name="r2d_season_ask_metered">You\'re on mobile data.</string>
+    <string name="r2d_season_ask_wifi">You\'re on mobile data. They\'ll download on Wi-Fi.</string>
+    <!-- P24: after a season download started (with View). -->
+    <plurals name="r2d_season_downloading">
+        <item quantity="one">Downloading %d episode</item>
+        <item quantity="other">Downloading %d episodes</item>
+    </plurals>
+    <!-- P24: the episodes of a season download no addon had a source for. -->
+    <plurals name="r2d_season_no_source">
+        <item quantity="one">%d episode had no source</item>
+        <item quantity="other">%d episodes had no source</item>
+    </plurals>
+
+    <!-- P3: the per-show switch under the actions (series in My List or being watched). -->
+    <string name="r2d_notify_title">Notify me about new episodes</string>
+    <string name="r2d_notify_summary">When a new episode comes out</string>
+    <string name="r2d_notify_on">We\'ll let you know when a new episode is out</string>
+
+    <!-- P17: a genre pill under the title, read out ("Browse Sci-Fi"). -->
+    <string name="r2d_genre_browse">Browse %1$s</string>
+
+    <!-- P18: a cast photo, read out: "Timothée Chalamet, Paul Atreides". -->
+    <string name="r2d_cast_member">%1$s, %2$s</string>
+</resources>

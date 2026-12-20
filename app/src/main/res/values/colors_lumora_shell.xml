@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shell's own Lumora colours (W1-SHELL-DIALOGS). One file for both modes: Lumora is always
+     dark, so there is no values-night copy. -->
+<resources>
+    <!-- Lumora's page deep with no title on show: the neutral palette's dark page deep
+         (ArtPalette.system().page(dark = true).deep, the warm graphite seed at L 0.19). The launch
+         splash and the loading curtain sit on it, so the splash hands over to the curtain and the
+         breathing field without a light flash (the old system page colour was white when the system
+         was light). SplashColorTest keeps it equal to the palette: retune ArtPalette, update this. -->
+    <color name="lumora_page_deep">#FF1B120B</color>
+    <!-- Lumora's neutral (ArtPalette.NEUTRAL_SEED, the warm graphite seed): Theme.Lumora's colorPrimary /
+         colorAccent / colorControlActivated, so accentColor() on the phone (FocusRing, ThemeColors) is
+         never One UI blue. The TV pins its own accent (themes_tv.xml). -->
+    <color name="lumora_neutral">#FF7D756F</color>
+</resources>

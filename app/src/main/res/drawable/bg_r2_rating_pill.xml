@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R2 tile badges (P69): the rating pill, bottom-start ("★ 8.5" in white). 6dp corners
+     (cine_radius_chip). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#99000000" />
+    <corners android:radius="@dimen/cine_radius_chip" />
+</shape>

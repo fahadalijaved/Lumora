@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-06 (Downloads): Wi-Fi only, delete watched, next episode, the queue's notices,
+     show cards and the show view. -->
+<resources>
+    <!-- Settings › Downloads (res/xml/settings_downloads.xml). -->
+    <string name="r2dl_pref_wifi_only">Download on Wi-Fi only</string>
+    <string name="r2dl_pref_wifi_only_summary">On mobile data, downloads wait. They carry on when you open Lumora on Wi-Fi.</string>
+    <string name="r2dl_pref_cat_smart">Smart downloads</string>
+    <string name="r2dl_pref_delete_watched">Delete watched downloads</string>
+    <string name="r2dl_pref_delete_watched_summary">A film or episode you\'ve finished leaves the phone a day later. Your resume points and ticks stay.</string>
+    <string name="r2dl_pref_next_episode">Download the next episode</string>
+    <string name="r2dl_pref_next_episode_summary">Stremio shows: finish a downloaded episode and the next one downloads on Wi-Fi, from the same source (up to 2 ahead).</string>
+
+    <!-- Why a queued download hasn't started (its row in Downloads). -->
+    <string name="r2dl_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="r2dl_waiting_account">Waiting · one download at a time from this account</string>
+    <string name="r2dl_download_now">Download now</string>
+    <string name="r2dl_download_now_title">Download on mobile data?</string>
+    <string name="r2dl_download_now_message">%1$s downloads now, on mobile data. Your other downloads keep waiting for Wi-Fi.</string>
+    <string name="r2dl_downloading_mobile">Downloading on mobile data</string>
+    <!-- A finished link of a few MB: the addon's error video, not the film. -->
+    <string name="r2dl_err_clip">That source was a short error clip · tap to choose another source</string>
+
+    <!-- The shade: "waiting for Wi-Fi" while the queue can't carry on by itself. -->
+    <plurals name="r2dl_waiting_title">
+        <item quantity="one">%d download waiting for Wi-Fi</item>
+        <item quantity="other">%d downloads waiting for Wi-Fi</item>
+    </plurals>
+    <string name="r2dl_waiting_text">They carry on when you open Lumora on Wi-Fi.</string>
+
+    <!-- One notice when a batch has finished (a season), and the shade group's summary. -->
+    <plurals name="r2dl_done_show">
+        <item quantity="one">%1$d episode of %2$s downloaded</item>
+        <item quantity="other">%1$d episodes of %2$s downloaded</item>
+    </plurals>
+    <plurals name="r2dl_done_episodes">
+        <item quantity="one">%d episode downloaded</item>
+        <item quantity="other">%d episodes downloaded</item>
+    </plurals>
+    <plurals name="r2dl_done_n">
+        <item quantity="one">%d download finished</item>
+        <item quantity="other">%d downloads finished</item>
+    </plurals>
+    <!-- Delete watched downloads, while Downloads is open. -->
+    <plurals name="r2dl_removed_watched">
+        <item quantity="one">Removed %d watched download</item>
+        <item quantity="other">Removed %d watched downloads</item>
+    </plurals>
+
+    <!-- The Downloads page: a show's card and its view. -->
+    <plurals name="r2dl_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <string name="r2dl_watched_n">%1$d watched</string>
+    <string name="r2dl_show_page">Show page</string>
+    <string name="r2dl_delete_watched">Delete watched</string>
+    <plurals name="r2dl_delete_watched_q">
+        <item quantity="one">Delete %d watched episode?</item>
+        <item quantity="other">Delete %d watched episodes?</item>
+    </plurals>
+    <string name="r2dl_delete_watched_message">They leave this phone. Your resume points and ticks stay.</string>
+    <!-- An episode with no name of its own, under its season's heading. -->
+    <string name="r2dl_episode_untitled">Episode %1$d</string>
+    <!-- Read out for a film's info button. -->
+    <string name="r2dl_film_info">About %1$s</string>
+    <!-- The empty page's one action: back to the app's pages. -->
+    <string name="r2dl_find_something">Find something to watch</string>
+</resources>

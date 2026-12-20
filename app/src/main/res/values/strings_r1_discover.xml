@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 1, batch R1-11: Discover (phone), the poster grid's footer, Browse's My List card. -->
+<resources>
+    <!-- Filter chips: "Popular · Cinemeta" (the catalog, then the addon it comes from). -->
+    <string name="discover_source_label">%1$s · %2$s</string>
+    <string name="discover_all_genres">All genres</string>
+    <string name="discover_all_years">All years</string>
+    <string name="discover_genre">Genre</string>
+    <string name="discover_year">Year</string>
+
+    <!-- The grid's states. %1$s: a genre, a year or a catalog ("Sci-Fi", "2024", "Popular"). -->
+    <string name="discover_empty">Nothing in %1$s here</string>
+    <string name="discover_empty_hint">Try another genre or catalog.</string>
+    <string name="discover_empty_year_hint">Try another year.</string>
+    <string name="discover_pick_year">Pick a year</string>
+    <string name="discover_error">Couldn\'t reach your addons</string>
+    <string name="discover_error_hint">Check your connection, then try again.</string>
+    <string name="discover_no_sources">Nothing to browse</string>
+    <string name="discover_try_again">Try again</string>
+    <string name="discover_load_more_failed">Couldn\'t load more</string>
+    <string name="discover_loading_more">Loading more</string>
+    <string name="discover_end">That\'s everything in %1$s</string>
+
+    <!-- Browse: the films / series favourites card (live channels keep Favorites). -->
+    <string name="browse_my_list">My List</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-06: the TV grid ("See all" from a row) and the category browser (IPTV Movies / Series). -->
+<resources>
+    <!-- Sort pills over the grid. Stremio rows have no "added" date, so they don't get Newest. -->
+    <string name="tv_r1_grid_sort_default">Default</string>
+    <string name="tv_r1_grid_sort_newest">Newest</string>
+    <string name="tv_r1_grid_sort_top">Top rated</string>
+    <string name="tv_r1_grid_sort_az">A–Z</string>
+
+    <!-- Category browser: under the kind ("Movies") above the column of categories. -->
+    <string name="tv_r1_grid_categories">Categories</string>
+    <string name="tv_r1_grid_all_movies">All movies</string>
+    <string name="tv_r1_grid_all_series">All series</string>
+
+    <!-- Next to the grid's title. -->
+    <plurals name="tv_r1_grid_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <plurals name="tv_r1_grid_channels">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channels</item>
+    </plurals>
+
+    <!-- Empty and error states (where the grid would be). -->
+    <string name="tv_r1_grid_empty">Nothing here</string>
+    <string name="tv_r1_grid_empty_hint">This category has no titles right now.</string>
+    <string name="tv_r1_grid_empty_favorites">Hold OK on a poster or channel and choose Add to favorites to keep it here.</string>
+    <string name="tv_r1_grid_error">Couldn\'t load these titles</string>
+    <string name="tv_r1_grid_error_hint">Something went wrong while reading them. Try again in a moment.</string>
+    <!-- At the end of the grid when the next page failed. -->
+    <string name="tv_r1_grid_more_error">Couldn\'t load more</string>
+</resources>

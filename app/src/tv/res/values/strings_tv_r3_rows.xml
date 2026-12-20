@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R3-12: the TV rows (Top 10, the genre pills), the genre grid, and the hero's callout line. Prefix tv_r3_rows_. -->
+<resources>
+    <!-- ── The callout line under the hero's meta line (one at a time) ── -->
+
+    <!-- A season and episode, short: "S1 E3". -->
+    <string name="tv_r3_rows_episode">S%1$d E%2$d</string>
+    <!-- An episode without a season (anime): "E12". -->
+    <string name="tv_r3_rows_episode_only">E%1$d</string>
+    <!-- Time left of what is being watched. -->
+    <string name="tv_r3_rows_minutes_left">%1$d min left</string>
+    <string name="tv_r3_rows_hours_left">%1$d h %2$d min left</string>
+    <!-- A started episode: "Resume S1 E3 · 23 min left". %1$s: the episode, %2$s: the time left. -->
+    <string name="tv_r3_rows_resume_episode">Resume %1$s · %2$s</string>
+    <!-- A started film: "Resume · 23 min left". -->
+    <string name="tv_r3_rows_resume">Resume · %1$s</string>
+    <!-- The next episode, nothing of it played yet: "Up next · S1 E4". -->
+    <string name="tv_r3_rows_up_next">Up next · %1$s</string>
+    <!-- A show with an episode out in the last week, or the next one within two weeks: "New episode · Fri 31 Oct". -->
+    <string name="tv_r3_rows_new_episode">New episode · %1$s</string>
+    <!-- Not out yet: "Premieres Fri 14 Nov". -->
+    <string name="tv_r3_rows_premieres">Premieres %1$s</string>
+    <!-- Days next to today, instead of a date. -->
+    <string name="tv_r3_rows_today">Today</string>
+    <string name="tv_r3_rows_tomorrow">Tomorrow</string>
+    <string name="tv_r3_rows_yesterday">Yesterday</string>
+    <!-- A Top 10 title: "#3 in Movies". %1$d: its place, %2$s: tv_r3_rows_in_movies / _in_series. -->
+    <string name="tv_r3_rows_rank">#%1$d %2$s</string>
+    <!-- A Top 10 title whose row has no label. -->
+    <string name="tv_r3_rows_rank_alone">#%1$d in the Top 10</string>
+    <string name="tv_r3_rows_in_movies">in Movies</string>
+    <string name="tv_r3_rows_in_series">in Series</string>
+    <!-- After a tick drawn before it. -->
+    <string name="tv_r3_rows_watched">Watched</string>
+    <string name="tv_r3_rows_in_my_list">In My List</string>
+    <!-- A show's status. -->
+    <string name="tv_r3_rows_ended">Ended</string>
+    <string name="tv_r3_rows_cancelled">Cancelled</string>
+
+    <!-- ── The genre pills at the top of Stremio Movies / Series ── -->
+
+    <!-- The first pill: opens every genre. -->
+    <string name="tv_r3_rows_all_genres">All genres ›</string>
+    <!-- The panel it opens. -->
+    <string name="tv_r3_rows_movie_genres">Movie genres</string>
+    <string name="tv_r3_rows_series_genres">Series genres</string>
+    <!-- Under the panel's title. -->
+    <string name="tv_r3_rows_genres_hint">Pick one to see its titles.</string>
+    <!-- A genre grid's heading: "Sci-Fi · Movies". -->
+    <string name="tv_r3_rows_genre_title">%1$s · %2$s</string>
+
+    <!-- ── The genre grid ── -->
+
+    <!-- Its order pills. -->
+    <string name="tv_r3_rows_sort_popular">Popular</string>
+    <string name="tv_r3_rows_sort_top">Top rated</string>
+    <string name="tv_r3_rows_sort_new">New</string>
+    <!-- Nothing in this order: "No Sci-Fi titles here". -->
+    <string name="tv_r3_rows_genre_empty">No %1$s titles here</string>
+    <string name="tv_r3_rows_genre_empty_all">No titles here</string>
+    <string name="tv_r3_rows_genre_empty_hint">This list has none right now. Another order may have some.</string>
+    <!-- The pill that switches to another order: "Try Top rated". -->
+    <string name="tv_r3_rows_try">Try %1$s</string>
+    <!-- The addons didn't answer. -->
+    <string name="tv_r3_rows_genre_error">Couldn\'t load %1$s</string>
+    <string name="tv_r3_rows_genre_error_all">Couldn\'t load these titles</string>
+    <string name="tv_r3_rows_genre_error_hint">Your addons didn\'t answer. Check the connection, then try again.</string>
+    <!-- No installed addon lists this genre in any order. -->
+    <string name="tv_r3_rows_genre_none">No addon lists %1$s titles</string>
+    <string name="tv_r3_rows_genre_none_all">No addon lists these titles</string>
+    <string name="tv_r3_rows_genre_none_hint">Add an addon with genre lists, like Cinemeta, on your phone.</string>
+</resources>

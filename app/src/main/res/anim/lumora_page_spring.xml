@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 Expressive's default spatial spring (damping 0.8, stiffness 380) over 460 ms, sampled:
+     the page transitions' "spring feel" (W4-MOTION; SectionMotion.SPATIAL is the same curve). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:pathData="M 0,0 L 0.0417,0.0571 L 0.0833,0.1864 L 0.1250,0.3421 L 0.1667,0.4960 L 0.2083,0.6331 L 0.2500,0.7465 L 0.2917,0.8353 L 0.3333,0.9012 L 0.3750,0.9477 L 0.4167,0.9787 L 0.4583,0.9980 L 0.5000,1.0088 L 0.5417,1.0138 L 0.5833,1.0152 L 0.6250,1.0143 L 0.6667,1.0124 L 0.7083,1.0100 L 0.7500,1.0077 L 0.7917,1.0056 L 0.8333,1.0039 L 0.8750,1.0025 L 0.9167,1.0015 L 0.9583,1.0008 L 1.0000,1.0000" />

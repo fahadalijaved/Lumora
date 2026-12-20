@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 3, R3-03: the phone's ONE copy for episode codes and time left (ui/cine/CineCopy,
+     docs/DESIGN_CINEMATIC.md 14.6, 2 and 3), and the new lines on Home and Library. The shared
+     strings (episode_short, minutes_left, ResumeLabels' words) stay as they are: the TV app uses
+     them. The owner was asked which forms he wants and hasn't answered; these are the forms most of
+     the phone app already showed. The other choice of each is here too, and one switch in CineCopy
+     (EPISODE_DOTTED, MINUTES_SPELLED) moves the whole phone app to it. -->
+<resources>
+    <!-- An episode, short: "S2 E8". -->
+    <string name="r3_copy_episode">S%1$d E%2$d</string>
+    <!-- The other choice: "S2 · E8" (CineCopy.EPISODE_DOTTED). -->
+    <string name="r3_copy_episode_dotted">S%1$d · E%2$d</string>
+    <!-- An episode with no season (anime): "E8". -->
+    <string name="r3_copy_episode_only">E%1$d</string>
+
+    <!-- Time LEFT, short: under an hour, whole hours, hours and minutes ("23m left", "2h left",
+         "1h 51m left"). Under a minute is "1m left". -->
+    <string name="r3_copy_left_minutes">%1$dm left</string>
+    <string name="r3_copy_left_hours">%1$dh left</string>
+    <string name="r3_copy_left_hours_minutes">%1$dh %2$dm left</string>
+    <!-- The other choice: "23 min left", "2 h left", "1 h 51 min left" (CineCopy.MINUTES_SPELLED). -->
+    <string name="r3_copy_left_minutes_long">%1$d min left</string>
+    <string name="r3_copy_left_hours_long">%1$d h left</string>
+    <string name="r3_copy_left_hours_minutes_long">%1$d h %2$d min left</string>
+
+    <!-- The same, read out (TalkBack): "23 minutes left", "1 hour left", "1 hour 51 minutes left". -->
+    <plurals name="r3_copy_spoken_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="r3_copy_spoken_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <!-- %1$s: "23 minutes", "1 hour", "1 hour 51 minutes". -->
+    <string name="r3_copy_spoken_left">%1$s left</string>
+    <!-- %1$s: the hours ("1 hour"), %2$s: the minutes ("51 minutes"). -->
+    <string name="r3_copy_spoken_hours_minutes">%1$s %2$s</string>
+
+    <!-- The Play pill of something being watched (the Home hero): "Resume · 23m left". -->
+    <string name="r3_copy_resume">Resume · %1$s</string>
+    <!-- The same, read out: "Resume, 23 minutes left". -->
+    <string name="r3_copy_resume_spoken">Resume, %1$s</string>
+
+
+    <!-- Library's Downloads card: downloads that wait for Wi-Fi (Settings › Downloads › Wi-Fi only,
+         on mobile data). They aren't counted as downloading. -->
+    <plurals name="r3_home_downloads_waiting_wifi">
+        <item quantity="one">%d waiting for Wi-Fi</item>
+        <item quantity="other">%d waiting for Wi-Fi</item>
+    </plurals>
+    <!-- Two parts of the Downloads card's line: "Downloading 1 · 40%" and "2 waiting for Wi-Fi". -->
+    <string name="r3_home_downloads_pair">%1$s · %2$s</string>
+    <!-- Two parts of a Coming up card's line: the episode ("S5 E1") and its title. -->
+    <string name="r3_home_episode_line">%1$s · %2$s</string>
+    <!-- Home: a catalog row whose addon didn't answer the last refresh (it keeps its old titles),
+         when the row has no line of its own to add it to (with one: r1_data_catalog_stale). -->
+    <string name="r3_home_stale">Couldn\'t update</string>
+</resources>

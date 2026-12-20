@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-10: the data layer's own words (row names the import makes, refresh errors). -->
+<resources>
+    <!-- B14: a genre row the import makes from the addon's Popular catalog: "Popular in Crime". -->
+    <string name="r1_data_popular_in">Popular in %1$s</string>
+    <!-- B14: the same from a catalog with another name: "Featured in Crime". -->
+    <string name="r1_data_catalog_in">%1$s in %2$s</string>
+
+    <!-- B8: no catalog answered a refresh (offline, or every addon down). Shown after "Error: ". -->
+    <string name="r1_data_catalogs_unreachable">Couldn\'t reach your addons. Check the connection and try again.</string>
+
+    <!-- B13: titles taken out of the Stremio Library elsewhere left My List at the last sync. -->
+    <plurals name="r1_data_library_removed">
+        <item quantity="one">%d title was removed from My List on another device</item>
+        <item quantity="other">%d titles were removed from My List on another device</item>
+    </plurals>
+</resources>

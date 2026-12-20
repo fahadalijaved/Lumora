@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explore addons in Material 3 Expressive (W1-EXPLORE). The page's other words are the r2acc_* ones. -->
+<resources>
+    <!-- The search field's hint in the top bar. -->
+    <string name="m3e_explore_search_hint">Search addons</string>
+    <!-- Read out while the addon lists load. -->
+    <string name="m3e_explore_loading">Loading addons</string>
+</resources>

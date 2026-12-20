@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 1, batch R1-14: phone search (honest failures, local results first, browse before typing). -->
+<resources>
+    <!-- Before typing (P29). Stremio: the profile's first catalog row ("Popular" in Cinemeta). -->
+    <string name="search_popular_now">Popular right now</string>
+    <!-- IPTV without ratings or dates: simply the first titles of the playlist. -->
+    <string name="search_from_playlist">From your playlist</string>
+    <!-- Stremio: the genres the addon's catalog knows; a tap opens Discover on that genre. -->
+    <string name="search_browse_genres">Browse by genre</string>
+    <!-- IPTV: pinned categories first, then the biggest; a tap opens the category. -->
+    <string name="search_browse_categories">Browse categories</string>
+
+    <!-- B7: every addon failed, or one did and nothing was found. -->
+    <string name="search_try_again">Try again</string>
+    <!-- One addon didn't answer. %1$s: its name ("Cinemeta"). -->
+    <string name="search_addon_no_answer">%1$s didn\'t answer</string>
+    <!-- Several addons didn't answer. -->
+    <plurals name="search_addons_no_answer">
+        <item quantity="one">%d addon didn\'t answer</item>
+        <item quantity="other">%d addons didn\'t answer</item>
+    </plurals>
+    <!-- No installed addon has a search catalog: only titles already on the phone are found. -->
+    <string name="search_no_search_addons">None of your addons can search. Add one (Cinemeta can) in Settings › Sources.</string>
+</resources>

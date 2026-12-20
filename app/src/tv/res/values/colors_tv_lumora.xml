@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV's View-era accent in Lumora's colours (TV wave 1, W1-SHARED): what accentColor() and the
+     theme's control colour give the View screens until each one moves to Compose (where the scheme's
+     roles take over). Lumora's warm light (LUMORA_LIGHT_SEED, ui/m3e/components/LumoraEmptyState.kt:
+     its HCT hue and chroma), held at the HCT TONE of the One UI blue each one replaces, so every
+     View-era contrast stays exactly where it was (white labels on the Play / sort pills, accent text
+     and bars on the dark page): only the hue becomes Lumora's. Lumora's graphite read as disabled;
+     the amber at tone 80 would put the pills' white labels under 2:1.
+     Computed with com.materialkolor.hct.Hct and pinned: TvThemeColorsTest re-computes both. -->
+<resources>
+    <!-- colorPrimary / colorAccent (accentColor()): the seed's hue and chroma at tone 54. -->
+    <color name="tv_lumora_accent">#FFAF752E</color>
+    <!-- colorControlActivated and the default horizontal bar's progress: the same at tone 61. -->
+    <color name="tv_lumora_control">#FFC3873F</color>
+</resources>

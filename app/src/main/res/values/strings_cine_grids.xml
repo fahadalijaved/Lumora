@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-05: the grids, More like this, the trailers, the quick look, the person sheet
+     and Discover's filters. -->
+<resources>
+    <!-- Person sheet: the line under a cast member's name, "Actor · 12 titles" (the count joins it
+         through r2t_person_role_count once the addons have answered). -->
+    <string name="cine_grids_actor">Actor</string>
+
+    <!-- Quick look: the Play pill of a series with nothing started (it opens the title's page, on
+         its episodes). -->
+    <string name="cine_grids_quick_episodes">Episodes</string>
+    <!-- Quick look: the row under the story that opens the full page. A series. -->
+    <string name="cine_grids_details_series">Details &amp; episodes</string>
+    <!-- The same row for a film. -->
+    <string name="cine_grids_details_film">Details &amp; more</string>
+
+</resources>

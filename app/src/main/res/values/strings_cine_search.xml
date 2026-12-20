@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-09 (Search, docs/DESIGN_CINEMATIC.md 5.4): the idle header, the Type / Genre
+     / Year chips, the numbered Popular list and the honest empty states. -->
+<resources>
+    <!-- The idle page's big title (DISPLAY_L), over the search field. -->
+    <string name="cine_search_title">Find something.</string>
+
+    <!-- The three dropdown chips under the field, before they hold a value. -->
+    <string name="cine_search_type">Type</string>
+    <string name="cine_search_genre">Genre</string>
+    <string name="cine_search_year">Year</string>
+
+    <!-- The Year filter's decades: "2020s". %1$d: the decade's first year. -->
+    <string name="cine_search_decade">%1$ds</string>
+    <!-- Everything released before 1990. -->
+    <string name="cine_search_decade_older">Older</string>
+
+    <!-- Section overline over the recent searches (shown in capitals). -->
+    <string name="cine_search_recent">Recent</string>
+    <!-- Read out on the "Clear" text button beside RECENT. -->
+    <string name="cine_search_clear_recents">Clear recent searches</string>
+    <!-- Read out on a recent search's ×. %1$s: the search. -->
+    <string name="cine_search_remove_recent">Remove %1$s</string>
+
+    <!-- The numbered list's meta line leads with the kind: "Series · 2021 · ★ 7.7". -->
+    <string name="cine_search_kind_movie">Movie</string>
+    <string name="cine_search_kind_series">Series</string>
+
+    <!-- No results (docs 4.12). %1$s: what was typed. -->
+    <string name="cine_search_no_results_for">No results for “%1$s”</string>
+    <string name="cine_search_no_results_hint_person">Try another spelling, or a person\'s name.</string>
+    <string name="cine_search_no_results_hint">Try another spelling.</string>
+
+    <!-- The filters leave nothing of what was found. %1$s: the genre, %2$s: the decade ("2010s"). -->
+    <string name="cine_search_filter_none_both">No %1$s titles from the %2$s</string>
+    <!-- The genre with the "Older" decade. %1$s: the genre. -->
+    <string name="cine_search_filter_none_both_older">No older %1$s titles</string>
+    <!-- %1$s: the genre. -->
+    <string name="cine_search_filter_none_genre">No %1$s titles</string>
+    <!-- %1$s: the decade ("2010s"). -->
+    <string name="cine_search_filter_none_decade">No titles from the %1$s</string>
+    <string name="cine_search_filter_none_older">No older titles</string>
+    <string name="cine_search_filter_none_hint">Try another genre or year.</string>
+    <!-- The one action under that: both filters off. -->
+    <string name="cine_search_clear_filters">Clear filters</string>
+
+    <!-- Not text: the tag key under which the activity's content view keeps its SearchPill. -->
+    <item name="cine_search_pill" type="id" />
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-POLISH: the title page's download face and the download entry points' words. -->
+<resources>
+    <!-- A film's failed download, read out on its action: %1$s is why (e.g. "Link expired · tap to choose another source"). -->
+    <string name="w6p_download_failed_desc">Download failed. %1$s</string>
+    <!-- A film's download on its way, on its action when "Downloading" can't fit even shrunk (a large font size): %1$d is its percent. -->
+    <string name="w6p_download_percent">%1$d%%</string>
+    <!-- A season's download notice with a second part: "Downloading 5 episodes · 2 episodes had no source". -->
+    <string name="w6p_notice_join">%1$s · %2$s</string>
+    <!-- A season's download, at once after the first episode's source was picked: "Added to Downloads · finding sources for 9 more episodes". -->
+    <plurals name="w6p_season_finding">
+        <item quantity="one">finding a source for %d more episode</item>
+        <item quantity="other">finding sources for %d more episodes</item>
+    </plurals>
+</resources>

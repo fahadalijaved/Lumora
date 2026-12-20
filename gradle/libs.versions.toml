@@ -1,0 +1,85 @@
+[versions]
+agp = "9.3.3"
+ksp = "2.3.9"
+lifecycle = "2.11.0"
+room = "2.8.4"
+media3 = "1.9.0"
+okhttp = "4.12.0"
+coil = "3.3.0"
+junit = "4.13.2"
+gson = "2.11.0"
+paging = "3.3.6"
+work = "2.10.0"
+core = "1.19.1"
+appcompat = "1.7.1"
+fragment = "1.8.9"
+recyclerview = "1.4.0"
+preference = "1.2.1"
+window = "1.5.1"
+# Installs the app's baseline profile (app/src/main/baseline-prof.txt) on sideloaded builds too (W5).
+# Already transitive through Compose; pinned so the version is ours.
+profileinstaller = "1.4.1"
+# Material 3 Expressive in Compose (2026-10-28). Same set XGram ships: the BOM maps material3
+# to 1.4.0, which has no Expressive APIs, so material3 and the core Compose libraries are pinned.
+kotlin = "2.4.21"
+compose-bom = "2026.09.00"
+compose-core = "1.13.0-beta02"
+compose-material3 = "1.5.0-beta01"
+# Pinned at 1.13.0 (W1-KIT, 2026-10-29): the version the app has shipped with since then (it came
+# with the Samsung design library, gone in W3); keep it, so nothing downgrades androidx.activity under Compose.
+activity-compose = "1.13.0"
+material-kolor = "5.0.1"
+# Material Symbols for the Compose screens (Icons.Rounded via LumoraIcons).
+compose-material-icons = "1.7.8"
+
+[libraries]
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core" }
+appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragment" }
+recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+preference-ktx = { group = "androidx.preference", name = "preference-ktx", version.ref = "preference" }
+lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+media3-exoplayer-hls = { group = "androidx.media3", name = "media3-exoplayer-hls", version.ref = "media3" }
+media3-exoplayer-dash = { group = "androidx.media3", name = "media3-exoplayer-dash", version.ref = "media3" }
+media3-datasource-okhttp = { group = "androidx.media3", name = "media3-datasource-okhttp", version.ref = "media3" }
+media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
+media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+# Unit tests only: a real local HTTP server for the downloader (W6-DLFIX).
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
+coil = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+coil-svg = { group = "io.coil-kt.coil3", name = "coil-svg", version.ref = "coil" }
+paging-runtime = { group = "androidx.paging", name = "paging-runtime-ktx", version.ref = "paging" }
+# LazyPagingItems for Compose lists (Live TV, Search, the guide). Same version as paging-runtime.
+paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
+room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
+work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+window = { group = "androidx.window", name = "window", version.ref = "window" }
+profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
+compose-ui = { group = "androidx.compose.ui", name = "ui", version.ref = "compose-core" }
+compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics", version.ref = "compose-core" }
+compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "compose-core" }
+compose-animation = { group = "androidx.compose.animation", name = "animation", version.ref = "compose-core" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "compose-material3" }
+compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling", version.ref = "compose-core" }
+compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview", version.ref = "compose-core" }
+activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
+lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "compose-material-icons" }
+material-kolor = { group = "com.materialkolor", name = "material-kolor", version.ref = "material-kolor" }
+kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

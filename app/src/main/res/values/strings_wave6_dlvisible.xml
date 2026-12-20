@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-DLVISIBLE: downloads you can see (the shell's pill, Library's Downloads section, the Downloads page). -->
+<resources>
+    <!-- A download's speed: %1$s is a size ("5.2 MB"). -->
+    <string name="dlv_speed">%1$s/s</string>
+    <!-- A failed download's button when its link can't come back (a Stremio title has other sources). -->
+    <string name="dlv_choose_another">Choose another source</string>
+
+    <!-- The shell's pill: one download on its way, %1$d its percent. -->
+    <string name="dlv_pill_downloading">Downloading · %1$d%%</string>
+    <!-- The shell's pill: one download on its way, size not known yet. -->
+    <string name="dlv_pill_downloading_plain">Downloading</string>
+    <!-- The shell's pill: several on their way (%1$d of them), %2$d their percent together. -->
+    <plurals name="dlv_pill_downloading_n">
+        <item quantity="one">%1$d downloading · %2$d%%</item>
+        <item quantity="other">%1$d downloading · %2$d%%</item>
+    </plurals>
+    <plurals name="dlv_pill_downloading_n_plain">
+        <item quantity="one">%1$d downloading</item>
+        <item quantity="other">%1$d downloading</item>
+    </plurals>
+    <!-- The shell's pill when all there is waits for Wi-Fi (Download on Wi-Fi only, on mobile data). -->
+    <plurals name="dlv_pill_waiting_wifi">
+        <item quantity="one">%1$d waiting for Wi-Fi</item>
+        <item quantity="other">%1$d waiting for Wi-Fi</item>
+    </plurals>
+    <!-- The shell's pill, for a few seconds after a download with no name failed. A named one says
+         dlfix_couldnt_download ("Couldn't download X", the notice's words) with download_view after
+         it. A finished one is Downloads' own notice. -->
+    <string name="dlv_pill_failed">Download failed</string>
+    <!-- Read out on the pill: %1$s is what it says. -->
+    <string name="dlv_pill_desc">Downloads: %1$s</string>
+    <!-- The pill's tap, read out. -->
+    <string name="dlv_pill_open">Open Downloads</string>
+
+    <!-- Library: the Downloads section of a profile with none. -->
+    <string name="dlv_lib_nothing_yet">Downloads · nothing yet</string>
+    <!-- Library's Downloads line: failed ones first, then paused ones. -->
+    <plurals name="dlv_lib_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <plurals name="dlv_lib_paused">
+        <item quantity="one">%1$d paused</item>
+        <item quantity="other">%1$d paused</item>
+    </plurals>
+    <!-- A Library download row read out: %1$s its title, %2$s what it is doing. -->
+    <string name="dlv_lib_row_desc">%1$s, %2$s</string>
+    <!-- The file of a finished download is gone (Library's Play). -->
+    <string name="dlv_missing">The file is gone from this phone</string>
+</resources>

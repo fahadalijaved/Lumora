@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The PIN dialog's field label. -->
+    <string name="m3e_pin_label">PIN</string>
+    <!-- "Who's watching?" while a profile opens: the same words as the loading curtain. -->
+    <string name="start_profile_loading_title">Loading your profile</string>
+    <string name="start_profile_loading_hint">Getting your shows ready</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-G (search). New wording only; existing keys are never edited. -->
+<resources>
+    <!-- Every addon failed: that is not the same as "nothing matched". -->
+    <string name="search_addons_unreachable">Couldn\'t reach your addons</string>
+    <string name="search_addons_unreachable_hint">Check your connection and try again.</string>
+</resources>

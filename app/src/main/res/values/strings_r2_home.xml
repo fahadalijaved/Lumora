@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-14 (phone Home): Top 10, Continue-watching cards, live cards, row menus, the
+     subscription notice. Prefix r2h_. -->
+<resources>
+    <!-- Top 10 (P2): Cinemeta's Popular, shown with big rank numbers. -->
+    <string name="r2h_top10_movies">Top 10 movies</string>
+    <string name="r2h_top10_series">Top 10 series</string>
+    <!-- The hero's meta line starts with this for a Top 10 title: "#3 in Movies". -->
+    <string name="r2h_rank_movies">#%1$d in Movies</string>
+    <string name="r2h_rank_series">#%1$d in Series</string>
+    <!-- Read out for a Top 10 card: "Number 3, The Matrix". -->
+    <string name="r2h_rank_card">Number %1$d, %2$s</string>
+
+    <!-- Posters without titles under them (P67), read out: "The Matrix, IMDb 8.7". -->
+    <string name="r2h_poster_imdb">%1$s, IMDb %2$s</string>
+    <string name="r2h_poster_rated">%1$s, rated %2$s</string>
+
+    <!-- Continue watching (P9, P3). -->
+    <!-- The info button at the end of a card's footer: "Details, Breaking Bad". -->
+    <string name="r2h_resume_details">Details, %1$s</string>
+    <!-- Leads a card's line for a new episode of a show you follow: "New episode · S2 · E8". -->
+    <string name="r2h_new_episode">New episode</string>
+
+    <!-- Live channel cards (P10), read out: "BBC One, now The News at Six". -->
+    <string name="r2h_live_now">%1$s, now %2$s</string>
+
+    <!-- A row title's long-press (P11). -->
+    <string name="r2h_row_hide">Hide row</string>
+    <string name="r2h_row_hidden">%1$s hidden</string>
+
+    <!-- The subscription notice under the hero (P47; IPTV, Xtream). -->
+    <plurals name="r2h_expiry_soon">
+        <item quantity="one">Your subscription ends in %d day</item>
+        <item quantity="other">Your subscription ends in %d days</item>
+    </plurals>
+    <string name="r2h_expiry_expired">Your subscription has expired</string>
+    <!-- Under it: "My Line · Ends 28 Oct 2026". -->
+    <string name="r2h_expiry_ends_on">%1$s · Ends %2$s</string>
+    <string name="r2h_expiry_renew">%1$s · Renew it with your provider to keep watching</string>
+    <string name="r2h_expiry_details">Details</string>
+    <string name="r2h_expiry_dismiss">Dismiss</string>
+</resources>

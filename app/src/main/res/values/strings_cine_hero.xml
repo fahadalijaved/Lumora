@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-03: the Home hero (now the M3E HeroShowcase: its meta line and slide read out). -->
+<resources>
+
+    <!-- The year chip, read out. %1$s: the year ("2016", or a run such as "2016–2021"). -->
+    <string name="cine_hero_released">Released %1$s</string>
+    <!-- The rating chip, read out. %1$s: the score ("8.0", "7"). -->
+    <string name="cine_hero_rated">Rated %1$s</string>
+    <!-- The progress dashes under the buttons, read out. %1$d: the slide on show, %2$d: how many. -->
+    <string name="cine_hero_slide">Slide %1$d of %2$d</string>
+</resources>

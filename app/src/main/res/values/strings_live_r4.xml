@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live TV / Movies / Series categories: the group of categories with no provider prefix (Kids, "4K | Movies"). -->
+    <string name="live_group_other">Other</string>
+</resources>

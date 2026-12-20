@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-08 (phone player): the Sources panel, the no-source card, Subtitles at once,
+     the Episodes panel, the post-play picks and the seek bar. -->
+<resources>
+    <!-- An episode in plain words: "S1 · E4", or "E4" when there's no season (anime). -->
+    <string name="r2p_episode_se">S%1$d · E%2$d</string>
+    <string name="r2p_episode_e">E%1$d</string>
+
+    <!-- Sources panel (P55). Later answers collect under this row while a finger holds the list. -->
+    <plurals name="r2p_sources_more">
+        <item quantity="one">%1$d more · Re-sort</item>
+        <item quantity="other">%1$d more · Re-sort</item>
+    </plurals>
+    <string name="r2p_sources_none_yet">No sources for this one yet</string>
+    <plurals name="r2p_sources_some_failed">
+        <item quantity="one">%1$d addon didn\'t answer</item>
+        <item quantity="other">%1$d addons didn\'t answer</item>
+    </plurals>
+    <string name="r2p_no_stream_addon">No stream addon for this title</string>
+    <!-- Read out for an addon's chip while it's still being asked. -->
+    <string name="r2p_sources_asking_addon">Asking %1$s</string>
+
+    <!-- The no-source card (P56). -->
+    <string name="r2p_card_comes_out">%1$s comes out %2$s</string>
+    <string name="r2p_card_none_for">No sources for %1$s yet</string>
+    <string name="r2p_card_pick_one">Choose a source for %1$s</string>
+    <string name="r2p_choose_source">Choose source</string>
+    <string name="r2p_other_episodes">Other episodes</string>
+    <string name="r2p_play_best">Play the best source</string>
+    <!-- The loading cover while the Sources panel is open for an episode (long-press › Choose source). -->
+    <string name="r2p_choose_a_source">Choose a source</string>
+
+    <!-- Subtitles (P57): the pill opens the list at once, with these three chips. -->
+    <string name="r2p_subs_this_video">This video</string>
+    <string name="r2p_subs_online">Online</string>
+    <string name="r2p_subs_more">More</string>
+    <!-- "English · Online": the addons' subtitles; "English · Added": a file the user added. -->
+    <string name="r2p_subs_online_row">%1$s · Online</string>
+    <string name="r2p_subs_added_row">%1$s · Added</string>
+    <string name="r2p_subs_sync_row">Sync · %1$s</string>
+    <string name="r2p_subs_none_in_video">No subtitles in this video</string>
+    <string name="r2p_subs_looking">Looking for subtitles online…</string>
+    <string name="r2p_subs_looking_lang">Looking online for %1$s…</string>
+    <string name="r2p_subs_none_online">No subtitles online for this one</string>
+    <string name="r2p_subs_none_in_lang">No %1$s subtitles online</string>
+    <plurals name="r2p_subs_all_languages">
+        <item quantity="one">All languages (%1$d)</item>
+        <item quantity="other">All languages (%1$d)</item>
+    </plurals>
+
+    <!-- Episodes panel (P58): "42 min · 12 Oct". -->
+    <string name="r2p_minutes">%1$d min</string>
+    <string name="r2p_hours_minutes">%1$d h %2$d min</string>
+
+    <!-- Post-play picks (P59): at a film's (or a show's last episode's) credits. -->
+    <string name="r2p_because_you_watched">Because you watched</string>
+    <string name="r2p_back_to_details">Back to details</string>
+    <string name="r2p_post_play_close">Close the suggestions</string>
+
+    <!-- Seek bar (P60). -->
+    <string name="r2p_ends_at">Ends %1$s</string>
+    <string name="r2p_show_time_left">Show time left</string>
+    <string name="r2p_show_total_time">Show total time</string>
+</resources>

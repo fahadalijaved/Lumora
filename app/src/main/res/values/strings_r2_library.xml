@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-10: Library as a hub of pictures (P39, P3, P4, P71) and the Watched history page (P41). -->
+<resources>
+    <!-- Library sections (the others reuse Home's and the episode pages' names). -->
+    <string name="r2l_watched">Watched</string>
+
+    <!-- A wide card or a tile, read out: "The Bear, S2 · E8 · Out yesterday". -->
+    <string name="r2l_card_desc">%1$s, %2$s</string>
+    <!-- A new-episode card with more than one new episode, read out: "The Bear, 3 new episodes, S2 · E8". -->
+    <string name="r2l_new_card_desc">%1$s, %2$s, %3$s</string>
+    <string name="r2l_reminder_set_desc">Reminder on</string>
+
+    <!-- Downloads card -->
+    <string name="r2l_downloads_active">Downloading %1$d · %2$d%%</string>
+    <plurals name="r2l_downloads_done">
+        <item quantity="one">%d downloaded</item>
+        <item quantity="other">%d downloaded</item>
+    </plurals>
+    <plurals name="r2l_downloads_saved">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+
+    <!-- Nothing in any section -->
+    <string name="r2l_empty_title">Your library is empty</string>
+    <string name="r2l_empty_hint">Add titles to My List or start watching</string>
+    <string name="r2l_browse_channels">Browse channels</string>
+
+    <!-- The Watched history page -->
+    <string name="r2l_history_title">Watch history</string>
+    <string name="r2l_this_week">This week</string>
+    <string name="r2l_this_month">This month</string>
+    <string name="r2l_earlier">Earlier</string>
+    <!-- "Film · 12 Oct" -->
+    <string name="r2l_film">Film</string>
+    <string name="r2l_series">Series</string>
+    <string name="r2l_remove_history">Remove from history</string>
+    <string name="r2l_removed_history">Removed from history</string>
+    <string name="r2l_clear_history">Clear history</string>
+    <string name="r2l_clear_title">Clear your watch history?</string>
+    <string name="r2l_clear_message">Everything this profile watched goes from this list. Watched ticks and Continue watching stay as they are.</string>
+    <string name="r2l_clear">Clear</string>
+    <string name="r2l_history_cleared">History cleared</string>
+    <string name="r2l_history_empty">Nothing watched yet</string>
+    <string name="r2l_history_empty_hint">Films and episodes you watch to the end show up here.</string>
+    <string name="r2l_history_no_match">Nothing in your history matches “%1$s”</string>
+    <string name="r2l_not_in_playlist">This title isn\'t in the playlist any more</string>
+</resources>

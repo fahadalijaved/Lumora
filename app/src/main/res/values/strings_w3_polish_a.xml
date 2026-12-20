@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-POLISH-A (2026-10-31): the phone's polish pass (shell, Home, kit, Settings, Library, title page, Downloads). -->
+<resources>
+    <!-- Parental controls: the summaries next to a switch never repeat "Off ·" / "On ·" (the switch says it). -->
+    <string name="w3pa_profile_lock_off">Asks for a PIN before %1$s opens</string>
+    <string name="w3pa_pin_off_stremio">Set one to guard Bedtime, profiles and addons. A lock for little hands, not security.</string>
+    <string name="w3pa_pin_on_stremio">Needed for Bedtime, adding or deleting profiles and addons, and to stop asking who\'s watching</string>
+    <string name="w3pa_pin_off">Set a PIN to lock adult content</string>
+    <string name="w3pa_pin_on">Needed to show adult content</string>
+    <!-- Settings' Parental controls row on a Stremio profile (no adult filter there). -->
+    <string name="w3pa_parental_summary_stremio">Profile lock, Bedtime, PIN</string>
+</resources>

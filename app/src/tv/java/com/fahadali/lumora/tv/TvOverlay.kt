@@ -1,0 +1,72 @@
+package com.fahadali.lumora.tv
+
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.isVisible
+
+/**
+ * A full-height layer over the current screen (sources, menus): the page behind dims, focus stays
+ * inside, Back closes it.
+ */
+class TvOverlay(private val activity: ComponentActivity, val root: FrameLayout) {
+    private val content = activity.findViewById<ViewGroup>(android.R.id.content)
+    private val blocked = ArrayList<Pair<ViewGroup, Int>>()
+    private var onClose: (() -> Unit)? = null
+    /** What Back does (default: close at once). */
+    var onBack: (() -> Unit)? = null
+    private val back = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() { onBack?.invoke() ?: close() }
+    }
+    var isOpen = false
+        private set
+
+    private val hidden = ArrayList<View>()
+    /** What had focus when it opened: it gets it back on close (nothing had focus after). */
+    private var opener: View? = null
+
+    fun open(onClosed: () -> Unit = {}) {
+        onClose = onClosed
+        opener = activity.currentFocus
+        for (i in 0 until content.childCount) {
+            val v = content.getChildAt(i) as? ViewGroup ?: continue
+            blocked += v to v.descendantFocusability
+            v.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        }
+        content.addView(root, FrameLayout.LayoutParams(-1, -1))
+        activity.onBackPressedDispatcher.addCallback(activity, back)
+        isOpen = true
+    }
+
+    /**
+     * The layer is opaque and fully shown: stop drawing the screen underneath (on a TV GPU every
+     * full-screen layer costs ~10 ms a frame, and the list scrolls over it).
+     */
+    fun hideBehind() {
+        for (i in 0 until content.childCount) {
+            val v = content.getChildAt(i)
+            if (v === root || !v.isVisible) continue
+            v.visibility = View.INVISIBLE
+            hidden += v
+        }
+    }
+
+    fun close(animate: (then: () -> Unit) -> Unit = { it() }) {
+        if (!isOpen) return
+        isOpen = false
+        back.remove()
+        hidden.forEach { it.visibility = View.VISIBLE }
+        hidden.clear()
+        animate {
+            blocked.forEach { (v, f) -> v.descendantFocusability = f }
+            blocked.clear()
+            // Back where it was (the episode, the card) before the layer (and its focus) goes.
+            opener?.takeIf { it.isAttachedToWindow && it.isShown }?.requestFocus()
+            opener = null
+            content.removeView(root)
+            onClose?.invoke()
+        }
+    }
+}

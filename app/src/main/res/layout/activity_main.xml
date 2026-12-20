@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app shell (W2-SHELL, docs/M3E_MIGRATION.md "Shell"): one immersive page on every screen
+     size, Material 3 Expressive, no SESL toolbar and no desk.
+
+     - fragment_container: the sections (hidden / shown fragments tagged section_<id>).
+     - The status bar's and the gesture bar's protections are added by EdgeToEdge right above it.
+     - shell_top_strip: the top strip (ShellTopStrip: back, the actions folded into the profile),
+       two small Compose hosts; the row's middle lets touches through to the page.
+     - floating_tab_bar: the bottom bar's host (LumoraNavigationBar, an M3E ShortNavigationBar).
+       Hud finds it by this id and sits above it; FloatingBarHider slides it by its translation.
+     - shell_download_pill: over the bar, under the FAB: the download pill's host (ShellDownloadPill,
+       W6-DLVISIBLE): GONE while nothing downloads; while it shows, one full-size ComposeView that
+       draws and takes touches only where the pill is, slid with the bar by its View translation.
+     - shell_profile_fab: over the bar, the profile FAB menu's host when Settings › Appearance ›
+       Profile button is Bottom (ShellProfileFab, W4-PROFILE): one full-size ComposeView that draws
+       and takes touches only where the FAB (or its open menu's scrim) is.
+
+     The root's background is null: each section's breathing field shows through. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shell_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/fragment_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/shell_top_strip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:clipChildren="false"
+        android:clipToPadding="false" />
+
+    <FrameLayout
+        android:id="@+id/floating_tab_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom" />
+
+    <FrameLayout
+        android:id="@+id/shell_download_pill"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/shell_profile_fab"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false" />
+
+</FrameLayout>

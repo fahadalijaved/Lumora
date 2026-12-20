@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W4-PROFILE: the profile button's place (Settings › Appearance › Profile button: top strip or
+     an M3E FAB menu above the bottom bar), its menu, and Hud's lift over it. -->
+<resources>
+    <string name="w4p_profile_button">Profile button</string>
+    <string name="w4p_profile_button_top">Top</string>
+    <string name="w4p_profile_button_bottom">Bottom</string>
+    <!-- Navigation bar while scrolling: the third mode (its behaviour is W4-NAVBAR's). -->
+    <string name="w4p_tab_bar_scroll_collapse">Collapse to one</string>
+    <!-- The FAB: what TalkBack says for it, closed and open. -->
+    <string name="w4p_fab_open">Profile and actions</string>
+    <string name="w4p_fab_close">Close</string>
+    <!-- The menu's profile entry: Stremio opens "Who's watching?", IPTV the playlist sheet. -->
+    <string name="w4p_fab_switch_profile">Switch profile</string>
+    <string name="w4p_fab_playlists">Playlists</string>
+
+    <!-- The FAB's host (activity_main) and its ComposeView (the id keeps the menu's saved state). -->
+    <item name="shell_profile_fab_compose" type="id" />
+    <!-- Hud: on the bottom bar's view, an extra lift provider (the FAB above the bar). -->
+    <item name="hud_extra_lift" type="id" />
+</resources>

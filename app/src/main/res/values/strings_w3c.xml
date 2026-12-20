@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-C: Home refresh. -->
+<resources>
+    <string name="home_pull_offline">No connection. It will update when you\'re back online.</string>
+    <string name="home_pull_background">Still updating in the background</string>
+</resources>

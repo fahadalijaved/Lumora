@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-A: player sources, resume, episodes, errors. -->
+<resources>
+    <string name="player_last_expired">Last source expired: playing %1$s</string>
+    <!-- An addon sent a short error video ("IP doesn't match", "not found") instead of the film. -->
+    <string name="player_source_clip">That source didn\'t work: playing %1$s</string>
+    <string name="player_err_clips">These sources only sent an error message, not the video. Your debrid service may not accept this network.</string>
+    <string name="player_err_refused">Your provider refused this stream</string>
+    <string name="player_err_gone">This link no longer exists</string>
+    <string name="player_err_offline">No connection</string>
+    <string name="player_err_format">This phone can\'t play this format</string>
+    <string name="player_err_video">Can\'t play this video</string>
+    <string name="player_other_sources">Other sources</string>
+    <string name="player_info_error">Last error: %1$s</string>
+    <string name="player_sources_asking">Asking addons… (%1$d of %2$d)</string>
+    <plurals name="player_sources_hidden">
+        <item quantity="one">Show %d hidden</item>
+        <item quantity="other">Show %d hidden</item>
+    </plurals>
+</resources>

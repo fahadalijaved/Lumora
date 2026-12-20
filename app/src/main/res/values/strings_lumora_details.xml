@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora L-06: the title page and the quick look. -->
+<resources>
+    <!-- TalkBack: the episode row that Play plays (the next one, or the one to resume); its still wears the glow edge. -->
+    <string name="lumora_details_playing_next">Playing next</string>
+</resources>

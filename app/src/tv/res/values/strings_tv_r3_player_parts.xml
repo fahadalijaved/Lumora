@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R3-09: the TV player's parts (scrubbing, next episode, Episodes panel, skip pill,
+     "Are you still watching?", "Because you watched"). The time and jump formats ("1:02:13",
+     "+2:30") are digits only and come from TvPlayerRules. -->
+<resources>
+    <!-- The next-episode card (T41). -->
+    <string name="tv_r3pp_next_episode">Next episode</string>
+    <!-- The next one opens a later season (a finale is ending). -->
+    <string name="tv_r3pp_next_season">Next season</string>
+    <string name="tv_r3pp_play_now">Play now</string>
+    <!-- "S1 E4", the start of the card's title line. -->
+    <string name="tv_r3pp_episode_code">S%1$d E%2$d</string>
+    <!-- "S1 E4 · The Winter Line". -->
+    <string name="tv_r3pp_dot_join">%1$s · %2$s</string>
+
+    <!-- The Episodes panel (T43). -->
+    <string name="tv_r3pp_episodes">Episodes</string>
+    <string name="tv_r3pp_season">Season %1$d</string>
+    <string name="tv_r3pp_specials">Specials</string>
+    <!-- A row's title: "E3 · Pilot"; "E3" alone stands in for a missing still and a missing name. -->
+    <string name="tv_r3pp_episode_row">E%1$d · %2$s</string>
+    <string name="tv_r3pp_episode_e">E%1$d</string>
+    <!-- The small accent tag on the episode playing now. -->
+    <string name="tv_r3pp_playing">Playing</string>
+    <string name="tv_r3pp_watched">Watched</string>
+    <!-- "Upcoming · Fri 14 Nov" (the day comes from the player). -->
+    <string name="tv_r3pp_upcoming_on">Upcoming · %1$s</string>
+    <string name="tv_r3pp_upcoming">Upcoming</string>
+    <string name="tv_r3pp_min_left">%1$d min left</string>
+    <string name="tv_r3pp_h_min_left">%1$d h %2$d min left</string>
+    <!-- OK on an episode that hasn't aired. -->
+    <string name="tv_r3pp_not_out_yet">Not out yet</string>
+    <string name="tv_r3pp_not_out_yet_on">Not out yet · comes out %1$s</string>
+
+    <!-- The skip pill (T51); "Press OK" sits under it while the controls are hidden. -->
+    <string name="tv_r3pp_skip_intro">Skip intro</string>
+    <string name="tv_r3pp_skip_recap">Skip recap</string>
+    <string name="tv_r3pp_skip_credits">Skip credits</string>
+    <string name="tv_r3pp_press_ok">Press OK</string>
+
+    <!-- "Are you still watching?" (T52). -->
+    <string name="tv_r3pp_still_watching">Are you still watching?</string>
+    <string name="tv_r3pp_continue">Continue</string>
+    <string name="tv_r3pp_back_to_details">Back to details</string>
+    <string name="tv_r3pp_stop">Stop</string>
+
+    <!-- After a film (T56): "Because you watched Dune", and a pick's line "2021 · Sci-Fi · IMDb 7.8". -->
+    <string name="tv_r3pp_because_you_watched">Because you watched %1$s</string>
+    <string name="tv_r3pp_imdb">IMDb %1$s</string>
+</resources>

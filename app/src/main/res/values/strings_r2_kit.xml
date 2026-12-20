@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-05 (phone UI kit): tile badges, channel logos, trailers, long-press menus. -->
+<resources>
+    <!-- Tile badges (TileBadges): ONE status pill per tile, in this order of priority. -->
+    <string name="r2k_badge_live">LIVE</string>
+    <string name="r2k_badge_new_episode">NEW EPISODE</string>
+    <string name="r2k_badge_top10">TOP 10</string>
+    <string name="r2k_badge_new">NEW</string>
+    <!-- Read out for the rating pill ("★ 8.5" on screen). -->
+    <string name="r2k_badge_rating">Rated %1$s</string>
+    <string name="r2k_badge_my_list">In My List</string>
+    <string name="r2k_badge_watched">Watched</string>
+    <!-- Read out for a tile's progress bar. -->
+    <string name="r2k_badge_progress">%1$d%% watched</string>
+
+    <!-- Trailers.open: nothing on the phone opens YouTube links. -->
+    <string name="r2k_trailer_no_app">No app can play this trailer</string>
+
+    <!-- Continue watching long-press (ItemActions.forResume). -->
+    <string name="r2k_go_to_show">Go to show</string>
+
+    <!-- Not text: the tag key TileBadges keeps on a badge view (which picture it already shows). -->
+    <item name="r2k_badge_image" type="id" />
+    <!-- Not text: the status a pill shows, and that it follows the page palette (TileBadges). -->
+    <item name="r2k_badge_status" type="id" />
+</resources>

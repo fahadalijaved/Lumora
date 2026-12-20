@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Android 16: a reminder's countdown can be a Live Update (the system's promoted notifications). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <!-- Search's mic button shows only when a speech recogniser answers this (Android 11+ visibility). -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".LumoraApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.Lumora">
+
+        <activity
+            android:name=".ui.main.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Lumora.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- "Install" links on Stremio addon sites (stremio://…/manifest.json): handed to the
+             MainActivity already open (on MainActivity itself a link started a second copy). -->
+        <activity
+            android:name=".ui.links.StremioLinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="stremio" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.channels.ChannelsActivity" />
+        <!-- Discover (Stremio): a catalog by type, catalog and genre / year, as an endless grid. -->
+        <activity android:name=".ui.browse.DiscoverActivity" />
+        <!-- UX Round 2 pages: Coming up, New episodes, Watched history, Edit Home rows, Explore addons. -->
+        <activity android:name=".ui.library.CalendarActivity" />
+        <activity android:name=".ui.library.NewEpisodesActivity" />
+        <activity android:name=".ui.library.HistoryActivity" />
+        <activity android:name=".ui.home.EditRowsActivity" />
+        <activity android:name=".ui.stremio.ExploreAddonsActivity" />
+        <activity android:name=".ui.browse.EditCategoriesActivity" />
+
+        <!-- The On now widget (favourite channels: now / next). -->
+        <receiver
+            android:name=".ui.widget.OnNowWidget"
+            android:exported="false"
+            android:label="@string/widget_on_now">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/on_now_widget_info" />
+        </receiver>
+        <service
+            android:name=".ui.widget.OnNowWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- Folding / unfolding is handled in place (onConfigurationChanged): recreating lost the
+             scroll position, replayed the entrance and fetched the Xtream info again. -->
+        <activity
+            android:name=".ui.details.DetailsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|navigation" />
+        <activity android:name=".ui.guide.GuideActivity" />
+
+        <activity
+            android:name=".multiview.MultiViewActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|navigation|uiMode"
+            android:resizeableActivity="true"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.Lumora.Player" />
+
+        <activity
+            android:name=".player.PlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|navigation|uiMode"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:screenOrientation="sensorLandscape"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/Theme.Lumora.Player" />
+
+        <service
+            android:name=".data.download.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- singleTop (W6-DLVISIBLE): a download's notification reuses an open Downloads page (onNewIntent). -->
+        <activity
+            android:name=".ui.downloads.DownloadsActivity"
+            android:launchMode="singleTop" />
+        <!-- Settings pages (one activity per page). -->
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Lumora.Settings" />
+
+        <!-- WorkManager's foreground service needs a declared type on Android 14+. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+            <!-- Chromecast: options + Google's expanded remote while casting. -->
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.fahadali.lumora.player.cast.CastOptionsProvider" />
+        <activity
+            android:name=".player.cast.CastRemoteActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Lumora" />
+    </application>
+</manifest>

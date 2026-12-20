@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora L-08: Home in Lumora (docs/DESIGN_IDENTITY.md "As built" D, E, F.8, G). English; the app
+     is Lumora in everything a user sees. -->
+<resources>
+    <!-- The hero's wordmark (13sp 600, 0.28em): the brand, never translated. -->
+    <string name="lumora_home_wordmark" translatable="false">LUMORA</string>
+
+    <!-- The mood row's line under its title: a mood the user picked, or the mood of the moment. -->
+    <string name="lumora_home_mood_sub_picked">Picked for your mood</string>
+    <string name="lumora_home_mood_sub_moment">Chosen for this %1$s</string>
+    <string name="lumora_part_morning">morning</string>
+    <string name="lumora_part_afternoon">afternoon</string>
+    <string name="lumora_part_evening">evening</string>
+    <string name="lumora_part_night">late night</string>
+
+    <!-- The Now card's time line for a title with time left: "38m left · ends 23:10". -->
+    <string name="lumora_home_now_time">%1$s · ends %2$s</string>
+
+</resources>

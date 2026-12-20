@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-C: profile lock, who's watching at start. -->
+<resources>
+    <string name="profile_lock">Lock with PIN</string>
+    <string name="profile_pin_enter">PIN for %1$s</string>
+    <string name="profile_locked_desc">%1$s, locked</string>
+    <string name="pref_cat_profiles">Profiles</string>
+    <string name="pref_profile_lock_on">%1$s is locked. Tap to take the PIN off.</string>
+    <string name="pref_ask_profile">Ask who\'s watching at start</string>
+    <string name="pref_ask_profile_summary">Shows the profiles each time Lumora opens</string>
+</resources>

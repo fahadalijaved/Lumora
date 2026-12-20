@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M3E round 3: the player's panels in Compose (PlayerSheet). -->
+<resources>
+    <!-- Speed panel: back to the usual speed. -->
+    <string name="r3pnl_speed_normal">Normal speed</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora L-09: Search moods-first, Library and the poster grids (docs/DESIGN_IDENTITY.md "As built"). -->
+<resources>
+    <!-- The overline over the mood dial on Search's idle page (shown in capitals). -->
+    <string name="lumora_search_moods">Moods</string>
+    <!-- The header over a mood's titles: the mood's own name ("Tense"). -->
+    <string name="lumora_search_mood_header">%1$s</string>
+    <!-- Its line under the header: what the grid is. -->
+    <string name="lumora_search_mood_subtitle">Picked from your addons for this mood</string>
+    <!-- A mood with nothing that fits right now ("No Tense picks right now"). -->
+    <string name="lumora_search_mood_none">No %1$s picks right now</string>
+    <string name="lumora_search_mood_none_hint">Try another mood, or another type.</string>
+    <!-- Every source failed (offline): the error with Try again ("Couldn't load Tense picks"). -->
+    <string name="lumora_search_mood_failed">Couldn\'t load %1$s picks</string>
+    <string name="lumora_search_mood_failed_hint">Check your connection, then try again.</string>
+    <string name="lumora_search_try_again">Try again</string>
+    <!-- Read out when a mood's titles arrive ("Tense: 20 titles"). -->
+    <plurals name="lumora_search_mood_count_a11y">
+        <item quantity="one">%1$s: %2$d title</item>
+        <item quantity="other">%1$s: %2$d titles</item>
+    </plurals>
+</resources>

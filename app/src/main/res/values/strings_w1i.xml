@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-I (details). New wording only; existing keys are never edited. -->
+<resources>
+    <!-- Every episode watched: start the show again from the first one. -->
+    <string name="watch_again">Watch again</string>
+    <!-- Why the page has no details: in plain words, never the raw exception. -->
+    <string name="details_no_addon">No addon has details for this title</string>
+    <string name="details_addons_unreachable">Couldn\'t reach your addons</string>
+    <string name="details_no_connection">No connection</string>
+    <string name="details_provider_silent">Your provider didn\'t answer</string>
+    <string name="details_no_episodes">No episodes yet</string>
+    <string name="details_retry">Try again</string>
+</resources>

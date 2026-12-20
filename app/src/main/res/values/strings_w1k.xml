@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-K (settings). New wording only; existing keys are never edited. -->
+<resources>
+    <!-- A protected addon (Cinemeta and friends) belongs to the Stremio account. -->
+    <string name="addon_protected_note">Part of your Stremio account</string>
+    <string name="addon_protected_cant_remove">%1$s is part of your Stremio account and can\'t be removed here</string>
+    <!-- Puts back any of Stremio's own addons that were removed. -->
+    <string name="addons_restore">Restore Stremio\'s own addons</string>
+    <string name="addons_restored">Stremio\'s own addons are back</string>
+</resources>

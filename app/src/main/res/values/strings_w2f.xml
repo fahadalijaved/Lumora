@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-F: downloads play as the real title; failures explained. -->
+<resources>
+    <string name="download_err_expired">Link expired · tap to choose another source</string>
+    <string name="download_err_no_peers">Nobody is sharing this torrent right now · tap to try again</string>
+    <string name="download_err_network">Connection lost · tap to try again</string>
+    <string name="download_err_storage">The phone is full · free some space, then tap to try again</string>
+    <string name="download_failed_title">Couldn\'t download %1$s</string>
+    <string name="download_retry">Retry</string>
+    <string name="download_pause_all">Pause all</string>
+    <string name="download_view">View</string>
+    <!-- A finished download already watched to the end. -->
+    <string name="download_watched">Watched</string>
+    <string name="download_choose_source">Another source for %1$s</string>
+</resources>

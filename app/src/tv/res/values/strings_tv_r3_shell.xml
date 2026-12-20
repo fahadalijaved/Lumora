@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R3-16: the TV shell. Profile PINs on the TV (T18) and "Add a playlist from your phone" (T20). -->
+<resources>
+    <!-- Profile PINs: the lock on a tile, the PIN pad, Hold OK's rows. -->
+    <string name="tv_r3_shell_locked">Locked</string>
+    <string name="tv_r3_shell_locked_line">Locked · %1$s</string>
+    <string name="tv_r3_shell_pin_enter">Enter the PIN</string>
+    <string name="tv_r3_shell_pin_resume">Enter the PIN to carry on watching</string>
+    <string name="tv_r3_shell_pin_current">Enter the current PIN</string>
+    <string name="tv_r3_shell_pin_choose">Choose a PIN, 4 to 8 digits</string>
+    <string name="tv_r3_shell_pin_choose_new">Choose a new PIN, 4 to 8 digits</string>
+    <string name="tv_r3_shell_pin_again">Enter it again to confirm</string>
+    <string name="tv_r3_shell_pin_keys_hint">The number keys on your remote work too</string>
+    <plurals name="tv_r3_shell_pin_wrong">
+        <item quantity="one">Wrong PIN · %d try left</item>
+        <item quantity="other">Wrong PIN · %d tries left</item>
+    </plurals>
+    <string name="tv_r3_shell_pin_wait">Too many wrong PINs. Try again in %1$d s</string>
+    <string name="tv_r3_shell_pin_mismatch">Those didn\'t match. Choose the PIN again</string>
+    <string name="tv_r3_shell_pin_lock">Lock with a PIN</string>
+    <string name="tv_r3_shell_pin_change">Change PIN</string>
+    <string name="tv_r3_shell_pin_remove">Remove PIN</string>
+    <string name="tv_r3_shell_pin_locked">%1$s is locked with a PIN</string>
+    <string name="tv_r3_shell_pin_changed">%1$s has a new PIN</string>
+    <string name="tv_r3_shell_pin_removed">%1$s isn\'t locked any more</string>
+
+    <!-- Add IPTV playlist: the choice, and the typed forms on their own. -->
+    <string name="tv_r3_shell_from_phone">From your phone</string>
+    <string name="tv_r3_shell_typed_title">Type it with the remote</string>
+
+    <!-- "Add from your phone" on the TV. -->
+    <string name="tv_r3_shell_phone_title">Add from your phone</string>
+    <string name="tv_r3_shell_phone_steps">1.  Scan the QR code with your phone\'s camera\n2.  Fill in the Xtream login or the M3U link there\n3.  Send it, and the playlist comes to this TV</string>
+    <string name="tv_r3_shell_phone_no_network">This TV isn\'t on a home network right now. Connect it to the same Wi-Fi as your phone, or type the playlist with the remote.</string>
+    <string name="tv_r3_shell_phone_or">No camera? Open this address in the phone\'s browser</string>
+    <string name="tv_r3_shell_phone_code">and enter this code</string>
+    <string name="tv_r3_shell_phone_same_wifi">Your phone must be on the same Wi-Fi as the TV</string>
+    <string name="tv_r3_shell_phone_starting">Getting the page ready…</string>
+    <string name="tv_r3_shell_phone_waiting">Waiting for your phone…</string>
+    <string name="tv_r3_shell_phone_opened">Your phone opened the page</string>
+    <string name="tv_r3_shell_phone_checking">Checking it with %1$s…</string>
+    <string name="tv_r3_shell_phone_check_failed">That didn\'t work. Your phone says why: fix it there and send it again.</string>
+    <string name="tv_r3_shell_phone_save_failed">Couldn\'t save the playlist. Send it again from your phone.</string>
+    <string name="tv_r3_shell_phone_added">Added %1$s</string>
+    <string name="tv_r3_shell_phone_wrong_code">A wrong code was entered on a phone (%1$d of %2$d)</string>
+    <string name="tv_r3_shell_phone_closed_codes">Too many wrong codes, so the page closed. Start again for a new code.</string>
+    <string name="tv_r3_shell_phone_closed_time">The page closed after 10 minutes. Start again when you\'re ready.</string>
+    <string name="tv_r3_shell_phone_failed">This TV couldn\'t open the page (%1$s). Type the playlist with the remote instead.</string>
+    <string name="tv_r3_shell_phone_type">Type it with the remote</string>
+    <string name="tv_r3_shell_phone_again">Start again</string>
+
+    <!-- The page the phone opens (served by the TV, shown in the phone's browser). -->
+    <string name="tv_r3_shell_page_title">Add a playlist to Lumora</string>
+    <string name="tv_r3_shell_page_lead">Fill this in and send it: the playlist goes straight to your TV.</string>
+    <string name="tv_r3_shell_page_code">Code shown on the TV</string>
+    <string name="tv_r3_shell_page_code_missing">Enter the code shown on the TV</string>
+    <string name="tv_r3_shell_page_tab_xtream">Xtream login</string>
+    <string name="tv_r3_shell_page_tab_m3u">M3U link</string>
+    <string name="tv_r3_shell_page_server">Server address</string>
+    <string name="tv_r3_shell_page_username">Username</string>
+    <string name="tv_r3_shell_page_password">Password</string>
+    <string name="tv_r3_shell_page_show">Show</string>
+    <string name="tv_r3_shell_page_hide">Hide</string>
+    <string name="tv_r3_shell_page_url">Playlist link</string>
+    <string name="tv_r3_shell_page_name">Name (optional)</string>
+    <string name="tv_r3_shell_page_send">Send to TV</string>
+    <string name="tv_r3_shell_page_send_anyway">Send anyway</string>
+    <string name="tv_r3_shell_page_sending">Sending… the TV is checking it</string>
+    <string name="tv_r3_shell_page_sent">Sent: check your TV</string>
+    <string name="tv_r3_shell_page_sent_more">You can close this page now.</string>
+    <string name="tv_r3_shell_page_closed">This page has closed. Start again on the TV for a new one.</string>
+    <string name="tv_r3_shell_page_unreachable">Couldn\'t reach the TV. Is this phone on the same Wi-Fi? If the TV closed the page, start again there.</string>
+    <string name="tv_r3_shell_page_foot">This page works once: it closes when your TV has the playlist, or after 10 minutes.</string>
+    <plurals name="tv_r3_shell_page_wrong_code">
+        <item quantity="one">That code isn\'t right. %d more try before this page closes.</item>
+        <item quantity="other">That code isn\'t right. %d more tries before this page closes.</item>
+    </plurals>
+    <string name="tv_r3_shell_page_too_many">Too many wrong codes. This page has closed: start again on the TV.</string>
+    <string name="tv_r3_shell_page_busy">Already sending: check your TV</string>
+    <string name="tv_r3_shell_page_too_large">That\'s too much to send</string>
+    <string name="tv_r3_shell_page_bad">Something went wrong. Try sending it again.</string>
+    <string name="tv_r3_shell_page_kind">Choose Xtream login or M3U link</string>
+    <string name="tv_r3_shell_page_server_missing">Enter the server address</string>
+    <string name="tv_r3_shell_page_server_invalid">That doesn\'t look like a server address (like example.com:8080)</string>
+    <string name="tv_r3_shell_page_scheme">The address has to start with http:// or https://</string>
+    <string name="tv_r3_shell_page_user_missing">Enter the username</string>
+    <string name="tv_r3_shell_page_pass_missing">Enter the password</string>
+    <string name="tv_r3_shell_page_url_missing">Paste the playlist link</string>
+    <string name="tv_r3_shell_page_url_invalid">That doesn\'t look like a link</string>
+    <!-- The TV's look at the server before saving (as the typed forms do); the phone can send anyway. -->
+    <string name="tv_r3_shell_page_refused">The server refused this login. Check the username and password, or send it anyway.</string>
+    <string name="tv_r3_shell_page_server_said">The server said: %1$s. Check it, or send it anyway.</string>
+    <string name="tv_r3_shell_page_unreachable_server">The TV couldn\'t reach this server. Check the address, or send it anyway.</string>
+    <string name="tv_r3_shell_page_not_xtream">This doesn\'t look like an Xtream server. Check the address, or send it anyway.</string>
+    <string name="tv_r3_shell_page_not_playlist">This link doesn\'t look like a playlist. Check it, or send it anyway.</string>
+    <string name="tv_r3_shell_page_unreachable_link">The TV couldn\'t open this link. Check it, or send it anyway.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora L-02: Moments (docs/DESIGN_IDENTITY.md "As built" F.4, G.6). Content descriptions only:
+     a moment never shows a message (when the policy blocks it, the long-press is just the menu). -->
+<resources>
+    <string name="lumora_moment_playing">Trailer moment playing</string>
+</resources>

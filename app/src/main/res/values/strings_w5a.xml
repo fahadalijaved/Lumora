@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W5-A: stateful pills, the screen lock, subtitle sync. -->
+<resources>
+    <string name="lock_screen">Lock the screen</string>
+    <string name="unlock_screen">Unlock</string>
+    <string name="screen_locked">Screen locked · tap for the unlock button</string>
+    <string name="screen_unlocked">Unlocked</string>
+    <string name="subs_sync">Sync subtitles</string>
+    <string name="subs_sync_hint">− shows them earlier, + later</string>
+    <string name="subs_sync_reset">Back to 0</string>
+    <string name="subs_sync_done">Subtitles %1$s</string>
+    <string name="subs_on_short">On</string>
+    <string name="subs_sync_failed">Couldn\'t read these subtitles to move them</string>
+</resources>

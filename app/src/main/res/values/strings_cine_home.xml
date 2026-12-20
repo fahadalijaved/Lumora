@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-08: the Home rows (HomeFragment, item_home_section, item_card, RowTitles),
+     docs/DESIGN_CINEMATIC.md 5.2 / 4.4 / 4.5, and the hero's button copy (docs 5.1). -->
+<resources>
+    <!-- Row subtitles: the small line under a row's title (RowTitles). -->
+    <string name="cine_home_sub_continue">Pick up where you left off</string>
+    <!-- My List: how many titles are in it. -->
+    <plurals name="cine_home_sub_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <!-- Because you watched <title>: what the row is made of. -->
+    <string name="cine_home_sub_because">Similar stories, cast and kind</string>
+    <!-- The Top 10 rows. -->
+    <string name="cine_home_sub_top10">Most popular right now</string>
+    <!-- IPTV New movies / series: every title in the row was added in the last 7 days. -->
+    <string name="cine_home_sub_new_week">Added this week</string>
+    <!-- IPTV New movies / series with older titles in it too. -->
+    <string name="cine_home_sub_new_recent">Recently added</string>
+    <!-- Two parts of a subtitle: "Series · TMDB", "Movies · Cinemeta". -->
+    <string name="cine_home_sub_pair">%1$s · %2$s</string>
+
+
+
+    <!-- %1$s: the episode ("S2 E8") or "Movie", %2$s: its title or the film's year. -->
+    <string name="cine_home_line">%1$s · %2$s</string>
+
+</resources>

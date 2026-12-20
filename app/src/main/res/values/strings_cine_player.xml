@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-07 (the phone player, PlayerActivity): docs/DESIGN_CINEMATIC.md 5.6. -->
+<resources>
+    <!-- The labelled actions under the seek bar. Short names: the glyph above says the rest, and
+         the spoken words (contentDescription) stay full sentences. -->
+    <string name="cine_player_audio">Audio</string>
+    <string name="cine_player_speed">Speed</string>
+    <string name="cine_player_guide">Guide</string>
+    <string name="cine_player_from_start">From start</string>
+    <string name="cine_player_last_channel">Last channel</string>
+    <string name="cine_player_picture_shape">Picture shape</string>
+    <!-- Next episode when the slot is too narrow for "Next episode". -->
+    <string name="cine_player_next_short">Next</string>
+    <!-- The last action: everything that isn't in the row (Boost, Sleep timer, Picture shape...). -->
+    <string name="cine_player_more">More</string>
+
+    <!-- An action's label with what's on: "Subtitles · EN", "Audio · EN 5.1", "Speed · 1.25×".
+         %1$s: the action, %2$s: its state. -->
+    <string name="cine_player_label_state">%1$s · %2$s</string>
+    <!-- Read out: "Subtitles: English", "Audio: English 5.1". %1$s: the action, %2$s: its state. -->
+    <string name="cine_player_desc_state">%1$s: %2$s</string>
+
+    <!-- The line under the title: "S1 E6 · Exit Wounds". %1$s: "S1 E6", %2$s: the episode's name. -->
+    <string name="cine_player_episode_line">%1$s · %2$s</string>
+    <!-- When it ends at this pace, in the phone's own 12 / 24 h: alone, or after the line above. -->
+    <string name="cine_player_ends_at">Ends at %1$s</string>
+    <string name="cine_player_ends_at_after">· Ends at %1$s</string>
+
+</resources>

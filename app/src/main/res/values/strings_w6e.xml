@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-E: Trakt and Simkl accounts. -->
+<resources>
+    <string name="tracker_trakt" translatable="false">Trakt</string>
+    <string name="tracker_simkl" translatable="false">Simkl</string>
+    <string name="pref_tracker_mark">Mark what I finish as watched</string>
+    <string name="pref_tracker_import">Bring over what I\'ve watched</string>
+    <string name="tracker_not_set_up">Not available yet</string>
+    <string name="tracker_stremio_only">For Stremio profiles</string>
+    <string name="tracker_not_connected">Not connected</string>
+    <string name="tracker_signed_in">Signed in</string>
+    <string name="tracker_signed_in_as">Signed in as %1$s</string>
+    <string name="tracker_import_now">Bring over again</string>
+    <string name="tracker_imported">%1$d watched titles brought over</string>
+    <string name="tracker_link_title">Connect %1$s</string>
+    <string name="tracker_link_where">Go to %1$s and enter</string>
+    <string name="tracker_link_getting">Getting a code…</string>
+    <string name="tracker_open_site">Open the site</string>
+    <string name="tracker_waiting">Waiting for you to enter it…</string>
+    <string name="tracker_importing">Signed in. Bringing over what you\'ve watched…</string>
+    <string name="tracker_unreachable">Couldn\'t reach the service. Check your connection and try again.</string>
+    <string name="tracker_expired">The code ran out of time. Close this and try again.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-02 (the app shell): what "Who's watching?" reads out for the profile with the
+     accent ring (the one used last, ProfilePicker). -->
+<resources>
+    <!-- %1$s: the profile's name. -->
+    <string name="shell_profile_last_used">%1$s, used last</string>
+    <!-- The same profile when it is locked with a PIN. %1$s: the profile's name. -->
+    <string name="shell_profile_last_used_locked">%1$s, locked, used last</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IPTV: a rounded screen with a play and a stand (welcome screen tile). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M2.00,7.50 Q2.00,3.50 6.00,3.50 L18.00,3.50 Q22.00,3.50 22.00,7.50 L22.00,13.50 Q22.00,17.50 18.00,17.50 L6.00,17.50 Q2.00,17.50 2.00,13.50 Z M4.20,7.90 Q4.20,5.70 6.40,5.70 L17.60,5.70 Q19.80,5.70 19.80,7.90 L19.80,13.10 Q19.80,15.30 17.60,15.30 L6.40,15.30 Q4.20,15.30 4.20,13.10 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.76,8.14 Q9.80,7.60 9.80,8.70 L9.80,12.30 Q9.80,13.40 10.76,12.86 L14.04,11.04 Q15.00,10.50 14.04,9.96 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M8.00,20.25 Q8.00,19.30 8.95,19.30 L15.05,19.30 Q16.00,19.30 16.00,20.25 L16.00,20.25 Q16.00,21.20 15.05,21.20 L8.95,21.20 Q8.00,21.20 8.00,20.25 Z" />
+</vector>

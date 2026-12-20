@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lumora TV, Tonight (2026-11-07): Home's first row in the evening, what fits before bedtime. -->
+    <string name="tv_tonight_row">Tonight · until %1$s</string>
+    <plurals name="tv_tonight_episodes">
+        <item quantity="one">%d episode fits</item>
+        <item quantity="other">%d episodes fit</item>
+    </plurals>
+    <string name="tv_tonight_film">Fits before bed</string>
+    <!-- "2 episodes fit · ends 22:40" -->
+    <string name="tv_tonight_line">%1$s · ends %2$s</string>
+</resources>

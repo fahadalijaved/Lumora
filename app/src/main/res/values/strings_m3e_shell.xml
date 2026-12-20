@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The M3E shell (W2-SHELL): the bottom bar and the top strip. -->
+<resources>
+    <string name="shell_nav_label">Sections</string>
+</resources>

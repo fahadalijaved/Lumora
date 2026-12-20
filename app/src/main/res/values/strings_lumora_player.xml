@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora L-05: the phone player in the title's palette and the tabletop deck's new parts
+     (docs/DESIGN_IDENTITY.md "As built" E, F.7). -->
+<resources>
+    <!-- The deck's catch-up button: back 10 s with the subtitles on, until 2 s past where you were. -->
+    <string name="lumora_what_was_that">What was that?</string>
+    <!-- The same button while it catches up (a second tap goes back another 10 s). -->
+    <string name="lumora_catching_up">Catching up</string>
+    <!-- The video has no subtitle track: it only went back. -->
+    <string name="lumora_no_subtitles">No subtitles for this one</string>
+    <!-- TalkBack: the deck's seek bar. -->
+    <string name="lumora_deck_scrubber">Playback position</string>
+    <!-- TalkBack: what the catch-up button does. -->
+    <string name="lumora_what_was_that_desc">Go back 10 seconds with subtitles on</string>
+</resources>

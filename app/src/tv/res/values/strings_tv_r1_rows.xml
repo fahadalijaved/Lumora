@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-08: the TV rows and cards (related rows on Home, See all and Categories tiles). -->
+<resources>
+    <!-- Home row after Continue watching. %1$s: the title last watched. -->
+    <string name="tv_r1_rows_because">Because you watched %1$s</string>
+    <!-- The same row when it comes from My List (nothing watched yet). %1$s: the title. -->
+    <string name="tv_r1_rows_more_like">More like %1$s</string>
+    <!-- Home row: the most popular titles of the profile's favourite genre. %1$s: the genre, as the addon spells it ("Crime", "Sci-Fi"). -->
+    <string name="tv_r1_rows_popular_in">Popular in %1$s</string>
+    <!-- IPTV Home: more from the category of the last thing watched. %1$s: the category's name. -->
+    <string name="tv_r1_rows_more_in">More in %1$s</string>
+
+    <!-- Tile at the end of a row that has more titles than it shows: opens all of them. -->
+    <string name="tv_r1_rows_see_all">See all</string>
+    <!-- Tile at the start of IPTV Movies / Series: opens the category browser. -->
+    <string name="tv_r1_rows_categories">Categories</string>
+
+    <!-- Under a tile's name. %1$s: a number, already formatted ("1,204"). -->
+    <plurals name="tv_r1_rows_titles">
+        <item quantity="one">%1$s title</item>
+        <item quantity="other">%1$s titles</item>
+    </plurals>
+    <plurals name="tv_r1_rows_movies">
+        <item quantity="one">%1$s movie</item>
+        <item quantity="other">%1$s movies</item>
+    </plurals>
+    <plurals name="tv_r1_rows_series">
+        <item quantity="one">%1$s series</item>
+        <item quantity="other">%1$s series</item>
+    </plurals>
+    <plurals name="tv_r1_rows_channels">
+        <item quantity="one">%1$s channel</item>
+        <item quantity="other">%1$s channels</item>
+    </plurals>
+    <plurals name="tv_r1_rows_category_count">
+        <item quantity="one">%1$s category</item>
+        <item quantity="other">%1$s categories</item>
+    </plurals>
+</resources>

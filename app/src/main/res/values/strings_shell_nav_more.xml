@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The bottom bar's "More" destination: M3 bars hold 3 to 5 destinations, so with six (IPTV)
+         the middle ones open from here (LumoraNavigationBar). -->
+    <string name="nav_more">More</string>
+    <!-- TalkBack on the More slot while one of its tabs is the page shown: "Movies, more destinations". -->
+    <string name="nav_more_current">%1$s, more destinations</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic (D-01): the kit's fixed sizes, docs/DESIGN_CINEMATIC.md 3.2 / 3.3 / 4. Sizes
+     that depend on the screen are NOT here: they are formulas on screenWidthDp (CineSizes). -->
+<resources>
+    <!-- Corner radii (3.3). -->
+    <!-- Artwork: posters, wide cards, stills, trailer cards, logo plates, shimmer tiles (CineArt.RADIUS_DP). -->
+    <dimen name="cine_radius_art">8dp</dimen>
+    <!-- Library continue card, quick-look backdrop (CineArt.CARD_RADIUS_DP). -->
+    <dimen name="cine_radius_card">16dp</dimen>
+    <!-- Meta chips, status / rating badges. -->
+    <dimen name="cine_radius_chip">6dp</dimen>
+
+    <!-- Spacing (3.2). -->
+
+
+    <!-- Lines. -->
+    <dimen name="cine_hairline">1dp</dimen>
+</resources>

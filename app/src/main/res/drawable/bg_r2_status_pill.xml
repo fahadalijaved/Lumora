@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R2 tile badges (P69): the ONE status pill, top-start (LIVE > NEW EPISODE > TOP 10 > NEW).
+     TileBadges.bindStatus tints it: LIVE @color/cine_live (#E5484D), the others the accent. The
+     accent here is only what shows before the first bind. 6dp corners (cine_radius_chip). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/colorPrimary" />
+    <corners android:radius="@dimen/cine_radius_chip" />
+</shape>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV kit's looks (TV wave 1, W1-LOOK): tags, progress and loading. -->
+<resources>
+    <!-- TvLoading's spoken description. -->
+    <string name="tv_kit_look_loading">Loading</string>
+    <!-- The IMDb mark on its gold tag (a brand name: never translated). -->
+    <string name="tv_kit_look_imdb" translatable="false">IMDb</string>
+    <!-- ImdbTag read aloud: "IMDb rating 8.7". -->
+    <string name="tv_kit_look_imdb_rating">IMDb rating %1$s</string>
+    <!-- Common tags (TvTag): the episode or channel playing now. -->
+    <string name="tv_kit_look_tag_playing">Playing</string>
+    <!-- A source row: the best source for this title. -->
+    <string name="tv_kit_look_tag_best">Best</string>
+    <!-- A source row: the source used last time. -->
+    <string name="tv_kit_look_tag_last_used">Last used</string>
+    <!-- A source row: a peer-to-peer (torrent) source. -->
+    <string name="tv_kit_look_tag_p2p">P2P</string>
+    <!-- An episode not out yet. -->
+    <string name="tv_kit_look_tag_upcoming">Upcoming</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Lumora (W3): a stock AppCompat base, always dark. Every page draws itself in Compose
+         (LumoraTheme); the window only gives the page deep behind it, edge to edge. No One UI parent,
+         no theming-meta, no system palette. -->
+    <style name="Theme.Lumora" parent="Theme.AppCompat.NoActionBar">
+        <!-- Touch app: no grey focus squares behind custom buttons (Android draws one by default). -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/lumora_page_deep</item>
+        <item name="android:colorBackground">@color/lumora_page_deep</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+        <!-- Lumora's neutral, not One UI blue: accentColor() (ThemeColors, FocusRing) reads colorPrimary. -->
+        <item name="colorPrimary">@color/lumora_neutral</item>
+        <item name="colorPrimaryDark">@color/lumora_page_deep</item>
+        <item name="colorAccent">@color/lumora_neutral</item>
+        <item name="colorControlActivated">@color/lumora_neutral</item>
+        <!-- One page transition everywhere: open grows in, back shrinks away (see res/anim/page_*). -->
+        <item name="android:windowAnimationStyle">@style/Lumora.PageAnimations</item>
+    </style>
+
+    <!-- Settings pages: the app's own page transition (open grows in, back shrinks away), the same
+         as every other page. -->
+    <style name="Theme.Lumora.Settings" parent="Theme.Lumora">
+        <item name="android:windowAnimationStyle">@style/Lumora.PageAnimations</item>
+    </style>
+
+    <style name="Lumora.PageAnimations" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/page_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/page_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/page_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/page_close_exit</item>
+    </style>
+
+    <!-- Launch splash: held on screen until Home's data is ready (MainActivity), so the app
+         never shows an empty list that pops in a moment later. Lumora's page deep (always dark,
+         whatever the system's mode; colors_lumora_shell.xml), the colour the curtain and the
+         field start from. The icon stays the launcher's (a Lumora mark is the owner's call). -->
+    <style name="Theme.Lumora.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/lumora_page_deep</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Lumora</item>
+    </style>
+
+    <style name="Theme.Lumora.Player">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

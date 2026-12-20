@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV guide, one channel's guide and the programme sheet in Material 3 Expressive (W1-GUIDE). -->
+<resources>
+    <!-- The guide page's ComposeView: an id of its own, so its saved state comes back after a fold. -->
+    <item name="m3e_guide_compose" type="id" />
+
+    <!-- The category button, read out: which category the grid shows. -->
+    <string name="m3e_guide_category_cd">Category: %1$s</string>
+    <!-- The Now button, read out. -->
+    <string name="m3e_guide_now_cd">Jump to what\'s on now</string>
+
+    <!-- The programme sheet's status line. -->
+    <plurals name="m3e_guide_on_now_left">
+        <item quantity="one">On now · %d min left</item>
+        <item quantity="other">On now · %d min left</item>
+    </plurals>
+    <string name="m3e_guide_catch_up_ready">Aired · you can catch up on it</string>
+    <string name="m3e_guide_aired">Aired</string>
+    <string name="m3e_guide_coming_up">Coming up</string>
+    <string name="m3e_guide_reminder_on">Coming up · reminder set</string>
+</resources>

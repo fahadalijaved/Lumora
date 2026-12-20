@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-12 (Profiles and parental): the PIN again after time away, a new profile's
+     setup (sign in / copy addons / the basics), and the parental PIN in Stremio mode. -->
+<resources>
+    <!-- Settings › Parental controls › Profiles (res/xml/settings_parental.xml, LumoraApp.Relock). -->
+    <string name="r2pf_relock_title">Ask for the PIN again</string>
+    <string-array name="r2pf_relock_entries">
+        <item>Only when Lumora starts</item>
+        <item>After 5 minutes away</item>
+        <item>After 30 minutes away</item>
+    </string-array>
+    <string-array name="r2pf_relock_values" translatable="false">
+        <item>start</item>
+        <item>5</item>
+        <item>30</item>
+    </string-array>
+
+    <!-- The parental PIN's row in Stremio mode (it guards Bedtime and the profiles there). -->
+    <string name="r2pf_pin_off_stremio">Off · set one to guard Bedtime, profiles and addons. A lock for little hands, not security.</string>
+    <string name="r2pf_pin_on_stremio">On · needed for Bedtime, adding or deleting profiles and addons, and to stop asking who\'s watching</string>
+
+    <!-- "Set up <name>" (ui/main/ProfileSetupDialog), right after a new profile is made. -->
+    <string name="r2pf_setup_title">Set up %1$s</string>
+    <string name="r2pf_setup_message">Where should %1$s\'s addons come from?</string>
+    <string name="r2pf_setup_signin">Sign in to Stremio</string>
+    <string name="r2pf_setup_signin_summary">The account\'s addons, library and progress</string>
+    <string name="r2pf_setup_copy_one">Copy addons from %1$s</string>
+    <string name="r2pf_setup_copy_many">Copy addons from another profile</string>
+    <string name="r2pf_setup_copy_summary">Includes their settings, like a debrid key</string>
+    <string name="r2pf_setup_basics">Start with the basics</string>
+    <string name="r2pf_setup_basics_summary">Cinemeta and subtitles. Add more addons any time</string>
+    <string name="r2pf_setup_later">Not now</string>
+
+    <!-- Choosing whose addons to copy. -->
+    <string name="r2pf_copy_title">Copy addons to %1$s</string>
+    <string name="r2pf_copy_message">Includes their settings, like a debrid key.</string>
+    <string name="r2pf_copy_message_replace">Replaces %1$s\'s own addons. Includes their settings, like a debrid key.</string>
+    <plurals name="r2pf_copy_count">
+        <item quantity="one">%d addon</item>
+        <item quantity="other">%d addons</item>
+    </plurals>
+    <plurals name="r2pf_copied">
+        <item quantity="one">Copied %1$d addon from %2$s</item>
+        <item quantity="other">Copied %1$d addons from %2$s</item>
+    </plurals>
+    <string name="r2pf_copy_none">Nothing to copy from %1$s</string>
+    <string name="r2pf_basics_done">%1$s starts with the basics</string>
+
+    <!-- The sources sheet with no stream addons (ui/stremio/SourcesSheet). -->
+    <string name="r2pf_copy_from_profile">Copy from another profile</string>
+</resources>

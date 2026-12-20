@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-04: new episodes, Coming up, episode reminders and new-episode notifications. -->
+<resources>
+    <!-- Pages -->
+    <string name="r2e_calendar_title">Coming up</string>
+    <string name="r2e_new_title">New episodes</string>
+    <string name="r2e_yesterday">Yesterday</string>
+    <string name="r2e_today">Today</string>
+    <string name="r2e_tomorrow">Tomorrow</string>
+    <string name="r2e_later">Later</string>
+    <string name="r2e_out_now">Out now</string>
+    <!-- "S5 · E1 · The Beginning" -->
+    <string name="r2e_episode_line">S%1$d · E%2$d · %3$s</string>
+    <!-- Several episodes of one show out on one day: "S2 · E1–E8" -->
+    <string name="r2e_episode_range">S%1$d · E%2$d–E%3$d</string>
+    <plurals name="r2e_episodes_n">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <plurals name="r2e_new_count">
+        <item quantity="one">%d new episode</item>
+        <item quantity="other">%d new episodes</item>
+    </plurals>
+    <string name="r2e_out_today">Out today</string>
+    <string name="r2e_out_yesterday">Out yesterday</string>
+    <plurals name="r2e_out_days_ago">
+        <item quantity="one">Out %d day ago</item>
+        <item quantity="other">Out %d days ago</item>
+    </plurals>
+    <!-- "Out 12 Oct" -->
+    <string name="r2e_out_on">Out %1$s</string>
+
+    <!-- Actions -->
+    <string name="r2e_remind_me">Remind me</string>
+    <string name="r2e_cancel_reminder">Cancel reminder</string>
+    <string name="r2e_reminder_on_desc">Reminder on</string>
+    <string name="r2e_go_to_show">Go to show</string>
+    <string name="r2e_reminder_set_on">We\'ll remind you on %1$s</string>
+    <string name="r2e_mark_all_seen">Mark all as seen</string>
+    <string name="r2e_mark_seen">Mark as seen</string>
+    <string name="r2e_marked_seen">Marked as seen</string>
+    <string name="r2e_try_again">Try again</string>
+    <string name="r2e_browse_series">Browse series</string>
+    <string name="r2e_refresh_failed">Couldn\'t refresh. Showing what we had.</string>
+
+    <!-- Page states -->
+    <string name="r2e_calendar_error">Couldn\'t load the calendar</string>
+    <string name="r2e_new_error">Couldn\'t check for new episodes</string>
+    <string name="r2e_error_hint">Check your connection and try again.</string>
+    <string name="r2e_calendar_empty">Nothing coming up for your shows</string>
+    <string name="r2e_calendar_empty_hint">Add series to My List or start watching one, and its next episodes show up here.</string>
+    <string name="r2e_new_empty">You\'re all caught up</string>
+    <string name="r2e_new_empty_hint">New episodes of the shows you follow show up here.</string>
+    <string name="r2e_unavailable">Episode dates need Cinemeta</string>
+    <string name="r2e_unavailable_hint">Add Cinemeta to this profile in Settings › Addons, then come back.</string>
+
+    <!-- Notifications -->
+    <string name="r2e_channel_new">New episodes</string>
+    <string name="r2e_channel_new_desc">When a show you follow has a new episode out</string>
+    <!-- "S3 E2" -->
+    <string name="r2e_ep_compact">S%1$d E%2$d</string>
+    <!-- "S3 E2 to S3 E4" -->
+    <string name="r2e_ep_span">%1$s to %2$s</string>
+    <!-- "The Bear · S3 E2 is out" -->
+    <string name="r2e_notif_one">%1$s · %2$s is out</string>
+    <plurals name="r2e_notif_show_many">
+        <item quantity="one">%1$s · %2$d new episode</item>
+        <item quantity="other">%1$s · %2$d new episodes</item>
+    </plurals>
+    <!-- "New episodes of The Bear and Slow Horses" -->
+    <string name="r2e_notif_several">New episodes of %1$s</string>
+    <string name="r2e_names_two">%1$s and %2$s</string>
+    <string name="r2e_names_three">%1$s, %2$s and %3$s</string>
+    <string name="r2e_names_more">%1$s, %2$s and %3$d more</string>
+    <!-- "Out now: The Bear · S5 E1" -->
+    <string name="r2e_reminder_out">Out now: %1$s · %2$s</string>
+</resources>

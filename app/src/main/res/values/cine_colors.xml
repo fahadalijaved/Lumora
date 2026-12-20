@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic (design round D-01): the kit's colour tokens, docs/DESIGN_CINEMATIC.md 3.4.
+     Theme.Lumora keeps no colour overrides (the TV app inherits it): everything new lives here.
+     The theme-dependent tokens have their dark values in values-night/cine_colors.xml; the "on art"
+     and brand tokens are the same in both themes, because they always sit on dark artwork. -->
+<resources>
+    <!-- Theme-dependent (light values; dark ones in values-night). -->
+    <!-- Behind artwork while it loads (bg_card_art, ShimmerDrawable, SkeletonView). -->
+    <color name="cine_art_placeholder">#E3E3E8</color>
+    <!-- The 1dp stroke on every artwork tile (fg_cine_art), black 8%. -->
+    <color name="cine_hairline">#14000000</color>
+
+
+    <!-- LIVE (TileBadges; the same value as TileBadges.LIVE_RED). -->
+    <color name="cine_live">#E5484D</color>
+</resources>

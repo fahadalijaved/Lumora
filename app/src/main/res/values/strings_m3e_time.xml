@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LumoraTimePicker (W2-SHELL kit piece): the M3 time picker dialog. -->
+<resources>
+    <string name="time_picker_title">Pick a time</string>
+    <string name="time_picker_save">Save</string>
+    <!-- TalkBack on the picker's mode switch (bottom left): to the typed fields / back to the clock dial. -->
+    <string name="time_picker_to_input">Type the time</string>
+    <string name="time_picker_to_dial">Pick on the clock</string>
+</resources>

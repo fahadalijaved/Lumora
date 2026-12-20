@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 3, R3-08: Settings' profile card, Who's watching's manage mode, the Playlists page and
+     the One UI list pages' empty states. -->
+<resources>
+
+    <!-- Settings' first card (P48) -->
+    <string name="r3_lists_card_no_account">No Stremio account</string>
+    <string name="r3_lists_card_switch_profile">Switch profile</string>
+    <string name="r3_lists_card_add_hint">Add one from your IPTV provider to start watching.</string>
+    <plurals name="r3_lists_card_channels">
+        <item quantity="one">%1$,d channel</item>
+        <item quantity="other">%1$,d channels</item>
+    </plurals>
+
+    <!-- Rows kept per profile say whose they are (P48) -->
+    <string name="r3_lists_for">For %1$s</string>
+    <string name="r3_lists_accounts_for">Accounts for %1$s</string>
+    <!-- Bedtime's summary: its choice, then whose it is ("2 episodes · For Dad"). -->
+    <string name="r3_lists_choice_for">%1$s · %2$s</string>
+
+    <!-- Who's watching: Manage profiles (P48) -->
+    <string name="r3_lists_profile_hint">Each profile has its own Stremio account, addons, library and Continue watching.</string>
+    <string name="r3_lists_manage_profiles">Manage profiles</string>
+    <!-- TalkBack, in manage mode: "Double-tap to edit". -->
+    <string name="r3_lists_profile_edit_action">edit</string>
+
+    <!-- Playlists (P49) -->
+    <string name="r3_lists_in_use">In use</string>
+    <string name="r3_lists_other_playlists">Other playlists</string>
+    <string name="r3_lists_menu_edit">Edit</string>
+    <string name="r3_lists_menu_account">Account info</string>
+    <string name="r3_lists_playlist_deleted">Deleted %1$s</string>
+
+    <!-- Empty pages (P79): a line of help under each title -->
+    <string name="r3_lists_no_match_hint">Try a different word.</string>
+    <string name="r3_lists_categories_empty_hint">This playlist has no categories here yet.</string>
+    <string name="r3_lists_explore_empty_hint">The addon lists have nothing Lumora can use right now. You can still paste an addon\'s link on the Addons page.</string>
+    <string name="r3_lists_guide_channel_empty_hint">This channel\'s guide has no programmes yet.</string>
+    <string name="r3_lists_guide_day_empty_hint">Nothing is listed for this day. Try another one.</string>
+    <string name="r3_lists_guide_no_channels_hint">Pick another category above.</string>
+</resources>

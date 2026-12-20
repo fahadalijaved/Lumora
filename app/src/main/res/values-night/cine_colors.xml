@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic (D-01): the dark values of the theme-dependent kit tokens (docs 3.4). The "on
+     art" and brand tokens are only in values/cine_colors.xml: they are the same in both themes. -->
+<resources>
+    <color name="cine_art_placeholder">#141416</color>
+    <!-- White 8%. -->
+    <color name="cine_hairline">#14FFFFFF</color>
+</resources>

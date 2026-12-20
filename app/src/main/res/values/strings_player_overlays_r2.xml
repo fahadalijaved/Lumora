@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Under the player's buffering indicator (round 2 critics: a lone indicator on black). -->
+    <string name="player_buffering_status">Buffering…</string>
+</resources>

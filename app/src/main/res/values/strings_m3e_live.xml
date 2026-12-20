@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- W1-LIVE: Live TV, the IPTV Movie / Series categories and Edit categories in M3E. -->
+
+    <!-- The Live / categories page's ComposeView (its scroll comes back after a fold). -->
+    <item name="m3e_live_compose" type="id" />
+
+    <!-- The page's empty states. -->
+    <string name="live_empty_hint">This playlist has nothing here yet. Refreshing it may bring it in.</string>
+    <string name="live_update_failed">Couldn\'t update %1$s</string>
+    <string name="live_try_again">Try again</string>
+
+    <!-- Edit categories. -->
+    <string name="live_edit_help">Switch a category off to hide it. Pin the ones you use most to keep them at the top, then drag the pinned ones into your order.</string>
+</resources>

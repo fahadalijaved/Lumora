@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Library tab in Material 3 Expressive (round 3). -->
+    <string name="m3l_sort">Sort My List</string>
+    <string name="m3l_sort_recent">Recently added</string>
+    <string name="m3l_sort_title">Title (A–Z)</string>
+    <string name="m3l_sort_rating">Rating</string>
+    <string name="m3l_see_all_n">See all %d</string>
+</resources>

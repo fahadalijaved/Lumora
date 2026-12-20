@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-06: the Library hub (LibraryFragment, LibraryAdapter), docs/DESIGN_CINEMATIC.md 5.5. -->
+<resources>
+    <!-- The Continue card's chip (top-start, on the art). Time is shown as time LEFT. -->
+    <!-- %1$s: the time left ("23m left", "1h 51m left"). -->
+    <string name="cine_lib_chip_continue">Continue · %1$s</string>
+    <!-- The same chip, read out (the card's description). %1$s: "23 minutes left", "1 hour 51 minutes left". -->
+    <string name="cine_lib_chip_continue_spoken">Continue, %1$s</string>
+    <!-- Being watched, but how long it is isn't known. -->
+    <string name="cine_lib_chip_continue_plain">Continue</string>
+    <!-- The next episode, nothing of it played yet. %1$s: the episode ("S2 E9"). -->
+    <string name="cine_lib_chip_up_next">Up next · %1$s</string>
+    <!-- The next episode is one of the show's new ones (the accent chip). %1$s: the episode ("S2 E9"). -->
+    <string name="cine_lib_chip_new">New episode · %1$s</string>
+
+
+    <!-- The card's line under the logo: "S2 E8 · The Winter Line", "Movie · 2026". -->
+    <string name="cine_lib_line">%1$s · %2$s</string>
+    <string name="cine_lib_movie">Movie</string>
+
+    <!-- The card, read out. %1$s: what it shows ("The Bear, S2 E8 · Forks, Continue, 23 minutes left"). -->
+    <string name="cine_lib_card_desc_resume">%1$s, resume</string>
+    <!-- The same for an episode nothing of which was played yet (Up next, New episode). -->
+    <string name="cine_lib_card_desc_play">%1$s, play</string>
+
+    <!-- The rest of Continue watching, in a row under the card. -->
+    <string name="cine_lib_more_to_continue">More to continue</string>
+
+    <!-- Row subtitles (the line under a row title). -->
+    <!-- New episodes, all of them out in the last 7 days. -->
+    <plurals name="cine_lib_new_this_week">
+        <item quantity="one">%d new this week</item>
+        <item quantity="other">%d new this week</item>
+    </plurals>
+    <!-- New episodes, some of them out more than a week ago. -->
+    <plurals name="cine_lib_new_episodes">
+        <item quantity="one">%d new episode</item>
+        <item quantity="other">%d new episodes</item>
+    </plurals>
+    <!-- My List: how many titles of the kind shown (Movies or Series). -->
+    <plurals name="cine_lib_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <!-- Coming up: everything on it is out within a week; else some of it further ahead. -->
+    <string name="cine_lib_next_7_days">Next 7 days</string>
+    <string name="cine_lib_next_weeks">Next few weeks</string>
+    <!-- Watched. -->
+    <string name="cine_lib_recently_finished">Recently finished</string>
+    <!-- Favourite and recent channels. -->
+    <string name="cine_lib_live_tv">Live TV</string>
+</resources>

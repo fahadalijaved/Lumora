@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-DLFIX: the downloads' shared wording (also for W6-POLISH and W6-DLVISIBLE). -->
+<resources>
+    <!-- Asked to download a title this profile already has on its way (queued, running, paused). -->
+    <string name="dlfix_already_downloading">Already downloading</string>
+    <!-- A failed download of the same source, asked for again: it starts over. -->
+    <string name="dlfix_downloading_again">Downloading again</string>
+    <!-- The notice when a download fails: %1$s is the title. -->
+    <string name="dlfix_couldnt_download">Couldn\'t download %1$s</string>
+    <!-- An IPTV link answered with something that isn't the video (a page, a short clip, a few MB). -->
+    <string name="dlfix_err_bad_file">That wasn\'t the video · tap to try again</string>
+    <!-- An IPTV link refused (401 / 403 / 404 / 410 from the provider itself): there is no other source, so it is tried again. -->
+    <string name="dlfix_err_link_refused">The link was refused · tap to try again</string>
+    <!-- A finished download whose file is gone from the phone. -->
+    <string name="dlfix_err_missing">The file is gone from this phone · tap to download it again</string>
+    <!-- A title's download that failed (its button on the title page). -->
+    <string name="dlfix_download_failed">Download failed</string>
+</resources>

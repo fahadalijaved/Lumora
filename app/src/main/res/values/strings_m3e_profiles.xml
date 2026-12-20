@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- M3E round 3: "Who's watching?", its editor and the start question (Compose). -->
+    <string name="m3p_editor_character">Character</string>
+    <string name="m3p_editor_colour">Colour</string>
+    <string name="m3p_editor_character_n">Character %1$d</string>
+    <string name="m3p_editor_colour_hex">Colour %1$s</string>
+
+    <!-- The overlays' Compose views: fixed ids, so what was typed comes back after a fold. -->
+    <item name="m3p_picker_compose" type="id" />
+    <item name="m3p_chooser_compose" type="id" />
+</resources>

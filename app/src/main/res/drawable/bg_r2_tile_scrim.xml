@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R2 tile badges (P69): the baked 32dp shade at the bottom of a tile, under the progress bar and
+     the bottom badges, so they read on bright art. One shape, no extra layer per frame. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="90"
+        android:endColor="#00000000"
+        android:startColor="#80000000" />
+</shape>

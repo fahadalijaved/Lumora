@@ -1,0 +1,118 @@
+package com.fahadali.lumora.player
+
+import android.content.Context
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.drm.DefaultDrmSessionManager
+import androidx.media3.exoplayer.drm.FrameworkMediaDrm
+import androidx.media3.exoplayer.drm.LocalMediaDrmCallback
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import com.fahadali.lumora.data.PlaylistRepository
+import com.fahadali.lumora.data.db.ChannelEntity
+import okhttp3.OkHttpClient
+import java.util.Base64
+
+/**
+ * Turns a channel row into a Media3 [MediaSource]: per-channel User-Agent / Referer /
+ * extra headers, HLS or DASH hints, and Widevine / ClearKey DRM from #KODIPROP.
+ */
+@UnstableApi
+class StreamSourceFactory(
+    private val context: Context,
+    private val http: OkHttpClient,
+) {
+
+    fun create(
+        channel: ChannelEntity,
+        playlistUserAgent: String?,
+        forceHls: Boolean = false,
+        /** Side-loaded subtitle files; parsed during extraction (Media3's supported path). */
+        subtitles: List<MediaItem.SubtitleConfiguration> = emptyList(),
+    ): MediaSource {
+        val headers = buildMap {
+            channel.headers?.lineSequence()?.forEach { line ->
+                val i = line.indexOf(':')
+                if (i > 0) put(line.substring(0, i).trim(), line.substring(i + 1).trim())
+            }
+            channel.referrer?.let { put("Referer", it) }
+        }
+        val httpFactory = OkHttpDataSource.Factory(http)
+            .setUserAgent(channel.userAgent ?: playlistUserAgent ?: PlaylistRepository.DEFAULT_USER_AGENT)
+            .setDefaultRequestProperties(headers)
+        val sourceFactory = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, httpFactory))
+
+        val item = MediaItem.Builder()
+            .setUri(channel.url)
+            .setMediaId(channel.id.toString())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(channel.name).build())
+        mimeTypeFor(channel, forceHls)?.let(item::setMimeType)
+        if (subtitles.isNotEmpty()) item.setSubtitleConfigurations(subtitles)
+
+        val drmType = channel.drmType.orEmpty()
+        val drmKey = channel.drmKey?.trim().orEmpty()
+        when {
+            drmKey.isEmpty() -> Unit
+            "widevine" in drmType -> {
+                item.setDrmConfiguration(
+                    MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID)
+                        .setLicenseUri(drmKey.substringBefore('|'))
+                        .build()
+                )
+            }
+            "clearkey" in drmType && drmKey.startsWith("http", ignoreCase = true) -> {
+                item.setDrmConfiguration(
+                    MediaItem.DrmConfiguration.Builder(C.CLEARKEY_UUID)
+                        .setLicenseUri(drmKey.substringBefore('|'))
+                        .build()
+                )
+            }
+            "clearkey" in drmType -> {
+                val json = clearKeyJson(drmKey)
+                if (json != null) {
+                    val manager = DefaultDrmSessionManager.Builder()
+                        .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
+                        .build(LocalMediaDrmCallback(json.toByteArray()))
+                    sourceFactory.setDrmSessionManagerProvider { manager }
+                    item.setDrmConfiguration(MediaItem.DrmConfiguration.Builder(C.CLEARKEY_UUID).build())
+                }
+            }
+        }
+        return sourceFactory.createMediaSource(item.build())
+    }
+
+    private fun mimeTypeFor(channel: ChannelEntity, forceHls: Boolean): String? = when {
+        forceHls -> MimeTypes.APPLICATION_M3U8
+        channel.manifestType == "mpd" || channel.manifestType == "dash" -> MimeTypes.APPLICATION_MPD
+        channel.manifestType == "hls" -> MimeTypes.APPLICATION_M3U8
+        else -> null // let Media3 infer from the URL; progressive sniffing covers bare .ts streams
+    }
+
+    companion object {
+        private val HEX32 = Regex("[0-9a-fA-F]{32}")
+
+        /**
+         * Accepts "kid:key", "kid1:key1,kid2:key2", `{"kid":"key"}` (hex), or a ready
+         * ClearKey JSON license (`{"keys":[...]}`), and returns a JSON license response.
+         */
+        internal fun clearKeyJson(raw: String): String? {
+            if (raw.contains("\"keys\"")) return raw
+            val hex = HEX32.findAll(raw).map { it.value }.toList()
+            if (hex.isEmpty() || hex.size % 2 != 0) return null
+            val keys = hex.chunked(2).joinToString(",") { (kid, key) ->
+                """{"kty":"oct","kid":"${b64(kid)}","k":"${b64(key)}"}"""
+            }
+            return """{"keys":[$keys],"type":"temporary"}"""
+        }
+
+        private fun b64(hex: String): String {
+            val bytes = ByteArray(hex.length / 2) { i -> hex.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        }
+    }
+}

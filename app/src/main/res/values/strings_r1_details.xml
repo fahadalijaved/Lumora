@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-13: the phone title page (More like this, where you are, the header pill, season actions). -->
+<resources>
+    <!-- P16: titles related to this one, from the user's own addons. A section header (films) and a tab (series). -->
+    <string name="r1_details_more_like_this">More like this</string>
+    <!-- P16: IPTV films: the other titles of the same category. "More in Action Movies". -->
+    <string name="r1_details_more_in">More in %1$s</string>
+    <!-- P16: the More like this tab of a series when nothing related was found. -->
+    <string name="r1_details_related_none">No similar titles found</string>
+    <!-- P16: the More like this tab of a series when the addons didn't answer. -->
+    <string name="r1_details_related_failed">Couldn\'t load similar titles. Check the connection.</string>
+
+    <!-- P19: the second button of a series in progress: plays the episode from its start. -->
+    <string name="r1_details_restart_episode">Restart episode</string>
+    <!-- P19: an episode's title in the line under Play: “Pilot” · 23 min left. -->
+    <string name="r1_details_quoted">“%1$s”</string>
+    <!-- P19: the line under Play when the next episode is lined up but not started: Up next · “Pilot”. -->
+    <string name="r1_details_up_next">Up next · %1$s</string>
+    <!-- P19: what is left of a film or an episode, an hour or more: "1 h 12 min left". -->
+    <string name="r1_details_hours_left">%1$d h %2$d min left</string>
+    <!-- P19: the same, on the hour: "2 h left". -->
+    <string name="r1_details_whole_hours_left">%1$d h left</string>
+
+    <!-- P20: the header pill (shown in capitals). A show with nothing out yet: "Premieres Fri, 14 Nov". -->
+    <string name="r1_details_premieres">Premieres %1$s</string>
+    <!-- P20: an episode that came out in the last week and hasn't been watched. -->
+    <string name="r1_details_new_episode">New episode</string>
+    <!-- P20: a new season starting soon: "Season 3 · Fri, 14 Nov". -->
+    <string name="r1_details_season_on">Season %1$d · %2$s</string>
+    <!-- P20: the next episode of an airing show: "Next episode · Mon, 26 Oct". -->
+    <string name="r1_details_next_episode_on">Next episode · %1$s</string>
+    <!-- P20: a film that isn't out yet: "Out 2 Dec". -->
+    <string name="r1_details_out_on">Out %1$s</string>
+
+    <!-- P25: episode long-press: everything before this episode, earlier seasons too. -->
+    <string name="r1_details_mark_previous">Mark previous episodes watched</string>
+    <!-- P25: episode and season-tab long-press: every episode of that season that is out. -->
+    <string name="r1_details_mark_season_watched">Mark season watched</string>
+    <string name="r1_details_mark_season_unwatched">Mark season unwatched</string>
+    <!-- P25: the notice after a change to many episodes at once (with Undo). -->
+    <plurals name="r1_details_marked_watched">
+        <item quantity="one">%d episode marked watched</item>
+        <item quantity="other">%d episodes marked watched</item>
+    </plurals>
+    <plurals name="r1_details_marked_unwatched">
+        <item quantity="one">%d episode marked unwatched</item>
+        <item quantity="other">%d episodes marked unwatched</item>
+    </plurals>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-01 (the kit, package ui.cine): what the kit's own views say and read out. -->
+<resources>
+    <!-- CineRowHeader with a "see all" target: the whole header is the button. %1$s: the row title. -->
+    <string name="cine_see_all_of">%1$s, see all</string>
+
+    <!-- CineDropdownChip. Read out with a value: "Genre: Sci-Fi". %1$s: the placeholder, %2$s: the value. -->
+    <string name="cine_dropdown_value">%1$s: %2$s</string>
+    <!-- The first item of a clearable dropdown's menu: no filter. -->
+    <string name="cine_dropdown_any">Any</string>
+    <!-- The accessibility action that clears a dropdown chip's value (the × at its end). -->
+    <string name="cine_dropdown_clear">Clear</string>
+
+
+</resources>

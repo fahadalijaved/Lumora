@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- M3E LoadingIndicatorView (ui/m3e/components/LumoraLoading.kt). -->
+    <declare-styleable name="LoadingIndicatorView">
+        <!-- true (default): the contained indicator (shapes on a disc); false: the bare shapes. -->
+        <attr name="lumoraContained" format="boolean" />
+    </declare-styleable>
+</resources>

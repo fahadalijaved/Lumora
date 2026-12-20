@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-13: Explore addons (P35), the parental PIN on addons (P43), an IPTV
+     subscription that is ending (P47). -->
+<resources>
+
+    <!-- Explore addons -->
+    <string name="r2acc_explore_title">Explore addons</string>
+    <string name="r2acc_explore_row_summary">Official and community addons</string>
+    <string name="r2acc_filter_all">All</string>
+    <string name="r2acc_filter_sources">Sources</string>
+    <string name="r2acc_filter_catalogs">Catalogs</string>
+    <string name="r2acc_filter_subtitles">Subtitles</string>
+    <string name="r2acc_group_official">Official</string>
+    <string name="r2acc_group_community">Community</string>
+    <string name="r2acc_installed">Installed</string>
+    <!-- The trailing button of a row, read out with the addon's name: "Install Torrentio". -->
+    <string name="r2acc_action_cd">%1$s %2$s</string>
+    <string name="r2acc_note_community">Community addons are made by other people. Some have to be set up on their own site first, and some may no longer work.</string>
+    <string name="r2acc_load_failed">Couldn\'t load the addon list</string>
+    <string name="r2acc_load_failed_hint">Check your connection, then try again.</string>
+    <string name="r2acc_try_again">Try again</string>
+    <string name="r2acc_no_match">No addons match</string>
+    <string name="r2acc_no_match_hint">Try another word.</string>
+    <string name="r2acc_no_match_filter_hint">Nothing like that under %1$s.</string>
+    <string name="r2acc_show_all">Show all</string>
+    <string name="r2acc_empty">No addons to show</string>
+    <string name="r2acc_no_browser">No browser to open it in</string>
+
+    <!-- The details dialog -->
+    <string name="r2acc_details_version">Version %1$s</string>
+    <string name="r2acc_details_official">Official</string>
+    <string name="r2acc_details_community">Community</string>
+    <string name="r2acc_details_provides_label">Provides</string>
+    <string name="r2acc_details_for_label">For</string>
+    <string name="r2acc_type_movie">films</string>
+    <string name="r2acc_type_series">series</string>
+    <string name="r2acc_type_tv">live TV</string>
+    <string name="r2acc_type_channel">channels</string>
+    <string name="r2acc_details_installed">Installed on this profile.</string>
+    <string name="r2acc_details_configure_note">It has to be set up on its own site first: Configure opens that page in your browser, and its Install button brings the addon back here.</string>
+    <string name="r2acc_details_account_note">Installing it also adds it to your Stremio account.</string>
+
+    <!-- A subscription that is ending (Settings › Playlists, the account dialog) -->
+    <plurals name="r2acc_ends_in">
+        <item quantity="one">Ends in %d day</item>
+        <item quantity="other">Ends in %d days</item>
+    </plurals>
+    <string name="r2acc_expired">Expired</string>
+    <plurals name="r2acc_ends_line">
+        <item quantity="one">Ends %1$s, in %2$d day</item>
+        <item quantity="other">Ends %1$s, in %2$d days</item>
+    </plurals>
+    <string name="r2acc_expired_line">Expired %1$s</string>
+    <!-- Live from the provider; the count follows the plan's limit (the second number). -->
+    <plurals name="r2acc_connections_in_use">
+        <item quantity="one">%1$d of %2$d connection in use</item>
+        <item quantity="other">%1$d of %2$d connections in use</item>
+    </plurals>
+    <plurals name="r2acc_connections_active">
+        <item quantity="one">%d connection in use</item>
+        <item quantity="other">%d connections in use</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="r2acc_channel_account">Account</string>
+    <string name="r2acc_channel_account_desc">When an IPTV subscription is about to end</string>
+    <plurals name="r2acc_notif_ends">
+        <item quantity="one">Your %1$s subscription ends in %2$d day</item>
+        <item quantity="other">Your %1$s subscription ends in %2$d days</item>
+    </plurals>
+    <string name="r2acc_notif_ends_text">Ends %1$s. Renew it with your provider to keep watching.</string>
+    <string name="r2acc_notif_expired">Your %1$s subscription has expired</string>
+    <string name="r2acc_notif_expired_text">Renew it with your provider, then refresh the playlist in Lumora.</string>
+</resources>

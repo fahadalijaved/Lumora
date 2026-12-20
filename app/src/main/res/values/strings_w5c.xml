@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W5-C: source tools (sort, lasting filters, badges, torrent rules, pins per profile). -->
+<resources>
+    <!-- The sheet's sort / filter button -->
+    <string name="sources_sort">Sort and filter</string>
+    <string name="sources_sort_best">Best first</string>
+    <string name="sources_sort_size">Largest first</string>
+    <string name="sources_sort_seeders">Most seeders first</string>
+    <string name="sources_filters">Source filters</string>
+    <string name="sources_filters_summary">Largest file, codecs and words to leave out, the order</string>
+    <plurals name="sources_filtered_hidden">
+        <item quantity="one">%d source left out (camera copy or your filters)</item>
+        <item quantity="other">%d sources left out (camera copies or your filters)</item>
+    </plurals>
+    <plurals name="sources_torrents_off">
+        <item quantity="one">%d torrent left out: torrents are off in Settings</item>
+        <item quantity="other">%d torrents left out: torrents are off in Settings</item>
+    </plurals>
+    <plurals name="sources_torrents_wifi_only">
+        <item quantity="one">%d torrent left out: torrents play on Wi-Fi only</item>
+        <item quantity="other">%d torrents left out: torrents play on Wi-Fi only</item>
+    </plurals>
+
+    <!-- Settings > Playback > Source filters -->
+    <string name="pref_source_sort">Sort by</string>
+    <string name="pref_source_max_size">Largest file</string>
+    <string name="pref_source_hide">Leave out</string>
+    <string name="pref_source_hide_summary">Kinds of files never to show or play (when there are others)</string>
+    <string name="pref_source_words">Leave out words</string>
+    <string name="pref_source_smaller">Smaller files on mobile data</string>
+    <string name="pref_source_smaller_summary">On mobile data, the smallest good file first: it starts sooner and uses less data</string>
+    <string-array name="source_sort_entries">
+        <item>Best first</item>
+        <item>Largest first</item>
+        <item>Most seeders first</item>
+    </string-array>
+    <string-array name="source_sort_values" translatable="false">
+        <item>best</item>
+        <item>size</item>
+        <item>seeders</item>
+    </string-array>
+    <string-array name="source_size_entries">
+        <item>2 GB</item>
+        <item>5 GB</item>
+        <item>10 GB</item>
+        <item>20 GB</item>
+        <item>Any size</item>
+    </string-array>
+    <string-array name="source_size_values" translatable="false">
+        <item>2</item>
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>any</item>
+    </string-array>
+    <string-array name="source_hide_entries">
+        <item>HEVC (x265)</item>
+        <item>AV1</item>
+        <item>Dolby Vision only</item>
+        <item>3D</item>
+        <item>HDR</item>
+    </string-array>
+    <string-array name="source_hide_values" translatable="false">
+        <item>hevc</item>
+        <item>av1</item>
+        <item>dv</item>
+        <item>3d</item>
+        <item>hdr</item>
+    </string-array>
+
+    <!-- Settings > Playback > Torrents -->
+    <string name="pref_cat_torrents">Torrents</string>
+    <string name="pref_torrents_on">Play torrent sources</string>
+    <string name="pref_torrents_on_summary">Torrents stream right here, no debrid service needed</string>
+    <string name="pref_torrents_wifi">Wi-Fi only</string>
+    <string name="pref_torrents_wifi_summary">Not on mobile data (torrents can use a lot of it)</string>
+    <string name="pref_torrent_upload">Share back while playing</string>
+    <string-array name="torrent_upload_entries">
+        <item>Off</item>
+        <item>A little (recommended)</item>
+        <item>No limit</item>
+    </string-array>
+    <string-array name="torrent_upload_values" translatable="false">
+        <item>off</item>
+        <item>limited</item>
+        <item>normal</item>
+    </string-array>
+
+    <!-- Settings > Stremio addons: the note under the list (torrents play built in now) -->
+    <string name="addons_note_builtin">Streams come from the addons you add. Torrents play right here; a debrid service in your addon makes them start faster.</string>
+</resources>

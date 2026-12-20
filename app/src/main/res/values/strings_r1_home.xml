@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 1, batch R1-12: phone Home (related rows, the hero's My List, Continue watching cards). -->
+<resources>
+    <!-- P1: a row of titles like one the user watched. %1$s: that title ("Dune: Part Two"). -->
+    <string name="r1_home_because">Because you watched %1$s</string>
+    <!-- P1 (IPTV): more of the category the user is watching from. %1$s: the category's name. -->
+    <string name="r1_home_more_from">More from %1$s</string>
+
+    <!-- P8: films and series are in My List everywhere (live channels keep Favorites). -->
+    <string name="r1_home_my_list">My List</string>
+    <string name="r1_home_add_my_list">Add to My List</string>
+    <string name="r1_home_remove_my_list">Remove from My List</string>
+    <string name="r1_home_added_my_list">Added to My List</string>
+    <string name="r1_home_removed_my_list">Removed from My List</string>
+
+    <!-- P70: what a screen reader says for a Continue-watching card. %1$s: the title; %2$s: "S1 · E3 · 23 min left". -->
+    <string name="r1_home_resume_card">%1$s, %2$s</string>
+</resources>

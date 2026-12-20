@@ -1,0 +1,49 @@
+# Lumora's baseline profile (W5-AOT, docs/M3E_MIGRATION.md "Performance (W5)").
+#
+# AGP merges this with the libraries' own profiles, expands the wildcards against the app's
+# classes and rewrites them through R8's mapping; profileinstaller writes the result to the
+# device, so ART compiles these paths ahead of time instead of interpreting / JIT-ing them on
+# the first launches (the choppy first scrolls and tab switches of a sideloaded build).
+#
+# H = hot, S = run at start-up, P = run after start-up; L... = a class to preload.
+# Judge a build only after `adb shell cmd package compile -f -m speed-profile com.fahadali.lumora`.
+
+# ── The app: start-up, the shell, the pages and the player's panels ──
+HSPLcom/fahadali/lumora/LumoraApp**->**(**)**
+HSPLcom/fahadali/lumora/ui/main/**->**(**)**
+HSPLcom/fahadali/lumora/ui/m3e/**->**(**)**
+HSPLcom/fahadali/lumora/ui/lumen/**->**(**)**
+HSPLcom/fahadali/lumora/ui/cine/**->**(**)**
+HSPLcom/fahadali/lumora/ui/common/**->**(**)**
+HSPLcom/fahadali/lumora/ui/home/**->**(**)**
+HSPLcom/fahadali/lumora/ui/browse/**->**(**)**
+HSPLcom/fahadali/lumora/ui/library/**->**(**)**
+HSPLcom/fahadali/lumora/ui/search/**->**(**)**
+HSPLcom/fahadali/lumora/ui/details/**->**(**)**
+HSPLcom/fahadali/lumora/ui/stremio/**->**(**)**
+HSPLcom/fahadali/lumora/ui/moods/**->**(**)**
+HSPLcom/fahadali/lumora/player/controls/**->**(**)**
+HSPLcom/fahadali/lumora/player/overlays/**->**(**)**
+HSPLcom/fahadali/lumora/player/cards/**->**(**)**
+HSPLcom/fahadali/lumora/player/PlayerSheet**->**(**)**
+HSPLcom/fahadali/lumora/player/ChannelDrawer**->**(**)**
+
+# Classes loaded at start-up: the shell, the kit, the light, Home.
+Lcom/fahadali/lumora/ui/main/**;
+Lcom/fahadali/lumora/ui/m3e/**;
+Lcom/fahadali/lumora/ui/lumen/**;
+Lcom/fahadali/lumora/ui/home/**;
+
+# ── Libraries the app leans on more than their own profiles cover ──
+# Material 3 Expressive (the bar, buttons, chips, sheets, LoadingIndicator, shape morphs).
+HSPLandroidx/compose/material3/**->**(**)**
+Landroidx/compose/material3/**;
+# Shape morphs (MaterialShapes, the loading indicator, pressed squircles).
+HSPLandroidx/graphics/shapes/**->**(**)**
+# The title's scheme (material-kolor), built off the main thread but on every new title.
+HSPLcom/materialkolor/**->**(**)**
+# Springs and transitions (motionScheme, AnimatedContent, the tab switch).
+HSPLandroidx/compose/animation/**->**(**)**
+# LazyPagingItems (Live TV, Search, the guide) and collectAsStateWithLifecycle.
+HSPLandroidx/paging/compose/**->**(**)**
+HSPLandroidx/lifecycle/compose/**->**(**)**

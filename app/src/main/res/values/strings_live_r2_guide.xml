@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The TV guide's footer under a short list (round 2). -->
+    <string name="guide_footer_favorites">Only your favourites are shown</string>
+    <string name="guide_footer_category">Only %1$s is shown</string>
+</resources>

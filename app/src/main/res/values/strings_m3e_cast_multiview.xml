@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-CAST-MULTIVIEW: the Cast remote and Multi-view in Material 3 Expressive (Compose). -->
+<resources>
+    <!-- Cast remote -->
+    <string name="cmv_play">Play</string>
+    <string name="cmv_pause">Pause</string>
+    <!-- A live stream the TV can't pause: the button stops it. -->
+    <string name="cmv_stop">Stop</string>
+    <string name="cmv_live">LIVE</string>
+    <string name="cmv_audio">Audio</string>
+    <string name="cmv_subtitles_off">Off</string>
+    <!-- A track the TV doesn't name: "Track 2". -->
+    <string name="cmv_track">Track %1$d</string>
+    <string name="cmv_disconnected_body">Cast from the player to control the TV from here.</string>
+    <string name="cmv_nothing_playing">Nothing is playing on the TV</string>
+
+    <!-- Multi-view -->
+    <!-- The tile that has the sound (its button, read out). -->
+    <string name="cmv_sound_on">This channel has the sound</string>
+    <!-- Another tile's sound button, and what a tap on a tile does. -->
+    <string name="cmv_sound_here">Play this channel\'s sound</string>
+</resources>

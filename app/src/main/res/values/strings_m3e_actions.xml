@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press menus, the backup channel picker, Play a link and notices (M3E W1-ACTIONS). -->
+<resources>
+    <!-- Play a link: the label of the links field (its placeholder is play_link_hint). -->
+    <string name="actions_links_label">Stream links</string>
+</resources>

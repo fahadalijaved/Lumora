@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player polish (M3E, round 1 fixes): what the source rows' glyphs say to TalkBack. -->
+<resources>
+    <!-- The person glyph before a source's seeder count ("👤 120" before). -->
+    <string name="lumora_player_seeds">Seeders</string>
+    <!-- The gear glyph before where a source comes from (its origin, e.g. a debrid service). -->
+    <string name="lumora_player_origin">From</string>
+</resources>

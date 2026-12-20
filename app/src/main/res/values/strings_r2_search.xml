@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, batch R2-16: phone search (one poster per film with its versions, On now & next
+     in Live TV, a person card, readable channel logos). -->
+<resources>
+    <!-- Live TV (P34): the programmes on now or starting soon whose title matches, above the channels. -->
+    <string name="r2s_on_now_next">On now &amp; next</string>
+    <!-- Live TV: the subheader over the channel matches when "On now & next" is shown above them. -->
+    <string name="r2s_channels">Channels</string>
+    <!-- A programme on now: how long it still runs. -->
+    <string name="r2s_minutes_left">%1$d min left</string>
+    <string name="r2s_hours_minutes_left">%1$d h %2$d min left</string>
+    <string name="r2s_hours_left">%1$d h left</string>
+    <!-- A programme starting later today. %1$s: the time ("21:00"). -->
+    <string name="r2s_starts_at">at %1$s</string>
+    <!-- A programme starting after midnight. %1$s: the time ("01:30"). -->
+    <string name="r2s_starts_tomorrow_at">tomorrow at %1$s</string>
+    <!-- On one channel: its name ("on BBC One"). -->
+    <string name="r2s_on_channel">on %1$s</string>
+    <!-- On several channels. -->
+    <plurals name="r2s_on_channels">
+        <item quantity="one">on %d channel</item>
+        <item quantity="other">on %d channels</item>
+    </plurals>
+    <!-- "20 min left · on 3 channels" -->
+    <string name="r2s_programme_line">%1$s · %2$s</string>
+
+    <!-- IPTV (P33): one poster per film; the line under it ("2021 · 3 versions"). -->
+    <plurals name="r2s_versions">
+        <item quantity="one">%d version</item>
+        <item quantity="other">%d versions</item>
+    </plurals>
+    <!-- The long-press menu's first entry on a film listed several times. %1$d: how many. -->
+    <string name="r2s_versions_menu">Versions (%1$d)</string>
+
+    <!-- Stremio (P18): the card above the results when the search is a person's name. -->
+    <string name="r2s_only_their_titles">Only their titles</string>
+    <!-- Read out for the card: it opens the person's titles. %1$s: the name. -->
+    <string name="r2s_person_open">Show titles with %1$s</string>
+</resources>

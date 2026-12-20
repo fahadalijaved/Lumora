@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, batch R2-01: More like this v2 (RelatedSection on the phone's title page). -->
+<resources>
+    <!-- Every source of related titles failed (offline, the addons down): the line in the grid's place. -->
+    <string name="r2_related_failed">Couldn\'t load similar titles</string>
+    <!-- The tonal pill under it: asks the same sources again. -->
+    <string name="r2_related_try_again">Try again</string>
+</resources>

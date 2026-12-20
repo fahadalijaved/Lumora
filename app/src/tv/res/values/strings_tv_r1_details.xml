@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-07: the TV title page (sections, More like this, air dates). -->
+<resources>
+    <!-- The related titles row at the bottom of a Stremio title page. -->
+    <string name="tv_r1_details_more_like_this">More like this</string>
+    <!-- IPTV: the other titles of the same category. "More in Action Movies". -->
+    <string name="tv_r1_details_more_in">More in %1$s</string>
+</resources>

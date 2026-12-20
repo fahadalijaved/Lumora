@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TV Guide: a stretch of a channel's row with no programme in the guide. -->
+    <string name="guide_no_information">No information</string>
+</resources>

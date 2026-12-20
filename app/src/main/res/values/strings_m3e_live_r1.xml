@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV and channel lists, design fixes round 1 (phone). -->
+<resources>
+    <!-- A channel row's second line: what's on now (the time left is a piece of its own, never cut). -->
+    <string name="live_now_on_title">Now: %1$s</string>
+    <!-- A live category with no channels in it. -->
+    <string name="live_empty_category_hint">Nothing in this category yet. Refreshing the playlist may bring it in.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The title page going back (W4-MOTION): it sinks toward the card it grew out of on the expressive
+     spring and fades on top, a touch quicker than the scale. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:zAdjustment="top" android:shareInterpolator="false">
+    <scale android:interpolator="@anim/lumora_page_spring"
+        android:fromXScale="1" android:toXScale="0.88" android:fromYScale="1" android:toYScale="0.88"
+        android:pivotX="50%" android:pivotY="40%" android:duration="380" />
+    <alpha android:interpolator="@interpolator/lumora_accelerate"
+        android:fromAlpha="1" android:toAlpha="0" android:startOffset="40" android:duration="220" />
+</set>

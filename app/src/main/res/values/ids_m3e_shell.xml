@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shell's ids (W2-SHELL). The top bar's actions were menu_shell.xml's items; the strip is
+     Compose now (ShellTopBarModel), so their ids live here. ChipEditor stores them by entry name
+     ("action_settings"...), so the names never change. -->
+<resources>
+    <item name="action_guide" type="id" />
+    <item name="action_link" type="id" />
+    <item name="action_multiview" type="id" />
+    <item name="action_add" type="id" />
+    <item name="action_categories" type="id" />
+    <item name="action_edit_rows" type="id" />
+    <item name="action_downloads" type="id" />
+    <item name="action_switch_source" type="id" />
+    <item name="action_search" type="id" />
+    <item name="action_profile" type="id" />
+    <item name="action_settings" type="id" />
+    <!-- The shell's views: the root (it hears the window insets), the top strip's host. -->
+    <item name="shell_root" type="id" />
+    <item name="shell_top_strip" type="id" />
+</resources>

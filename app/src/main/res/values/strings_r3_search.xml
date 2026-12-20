@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R3-05: Search's pasted links (P36), the On now minutes (R2-16) and the addon installs behind
+     the parental PIN (R2-13). -->
+<resources>
+    <!-- The overline over the one card a pasted link gets (caps come from the OVERLINE role). -->
+    <string name="r3s_link_overline">Pasted link</string>
+    <plurals name="r3s_link_play">
+        <item quantity="one">Play this link</item>
+        <item quantity="other">Play these %d links</item>
+    </plurals>
+    <string name="r3s_link_open_title">Open title</string>
+    <!-- Read out while the addons are asked what the IMDb id is. -->
+    <string name="r3s_link_looking_up">Looking up %1$s</string>
+    <string name="r3s_link_not_found">Not found · tap to try again</string>
+    <string name="r3s_link_install">Install addon</string>
+    <string name="r3s_link_installed_line">%1$s · already installed</string>
+    <!-- IPTV mode, an IMDb link or an addon link: Stremio is what opens them. -->
+    <string name="r3s_link_switch_to_stremio">Switch to Stremio to open this</string>
+
+    <!-- On now & next: a programme that finished while the page stayed open. -->
+    <string name="r3s_programme_ended">Ended</string>
+
+    <!-- InstallAddonDialog with a parental PIN set. -->
+    <string name="r3s_addon_pin_hint">Parental PIN</string>
+    <string name="r3s_addon_pin_empty">Enter the parental PIN</string>
+    <!-- No dialog can be shown here (no FragmentManager), and a PIN is set: nothing is installed. -->
+    <string name="r3s_addon_pin_needed">Adding an addon needs the parental PIN. Try again from Settings › Stremio addons.</string>
+</resources>

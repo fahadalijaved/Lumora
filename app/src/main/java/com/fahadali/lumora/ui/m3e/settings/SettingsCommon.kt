@@ -1,0 +1,137 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+
+package com.fahadali.lumora.ui.m3e.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+
+// Small parts shared by every settings page (Material 3 Expressive, Android 16 Settings look).
+
+/**
+ * Leading icon look: a plain 24dp Material Symbol, or (the main page's sections) one in a 40dp
+ * tonal container. Every tonal icon on a page takes the SAME tone (the default, [Tone.PRIMARY]: the
+ * page's own colour, the title's palette or graphite): one tile that alone took tertiary read as a
+ * warning. [Tone] stays for a row that really is different (Playlists: the one in use is primary).
+ */
+enum class IconStyle { PLAIN, TONAL }
+
+enum class Tone { PRIMARY, SECONDARY, TERTIARY }
+
+@Composable
+fun RowIcon(icon: ImageVector, style: IconStyle = IconStyle.PLAIN, tone: Tone = Tone.PRIMARY, tint: Color = Color.Unspecified) {
+    if (style == IconStyle.TONAL) {
+        val cs = MaterialTheme.colorScheme
+        val (container, content) = when (tone) {
+            Tone.PRIMARY -> cs.primaryContainer to cs.onPrimaryContainer
+            Tone.SECONDARY -> cs.secondaryContainer to cs.onSecondaryContainer
+            Tone.TERTIARY -> cs.tertiaryContainer to cs.onTertiaryContainer
+        }
+        Box(Modifier.size(40.dp).clip(CircleShape).background(container), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = content)
+        }
+    } else {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = if (tint.isSpecified) tint else LocalContentColor.current)
+    }
+}
+
+/**
+ * The trailing switch of a row (M3E: a check / close in the thumb). The row is the toggle target.
+ * Disabled, it is the same switch faded: M3's own disabled checked thumb is the page's surface
+ * colour, which on Lumora's near-black reads as a lone black dot on an invisible track. Here the
+ * colours are opaque mixes of the row's card and the ink, so a disabled switch still shows its
+ * track, its thumb and which way it is set.
+ */
+@Composable
+fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, onCheckedChange: ((Boolean) -> Unit)? = null) {
+    val cs = MaterialTheme.colorScheme
+    val card = cs.surfaceBright
+    fun mix(c: Color, amount: Float) = lerp(card, c, amount)
+    // The thumb's check / close is tinted here: left to the switch, the check came out near-black on
+    // the dark checked thumb (round 3 critics). Checked: the light primary on the onPrimary thumb.
+    val checkedIcon = cs.primary
+    val uncheckedIcon = cs.surfaceContainerHighest
+    val disabledCheckedIcon = mix(cs.primary, 0.32f)
+    val disabledUncheckedIcon = mix(cs.onSurface, 0.06f)
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = cs.onPrimary,
+            checkedTrackColor = cs.primary,
+            checkedIconColor = checkedIcon,
+            uncheckedIconColor = uncheckedIcon,
+            disabledCheckedThumbColor = mix(cs.onSurface, 0.55f),
+            disabledCheckedTrackColor = mix(cs.primary, 0.32f),
+            disabledCheckedBorderColor = Color.Transparent,
+            disabledCheckedIconColor = disabledCheckedIcon,
+            disabledUncheckedThumbColor = mix(cs.onSurface, 0.38f),
+            disabledUncheckedTrackColor = mix(cs.onSurface, 0.06f),
+            disabledUncheckedBorderColor = mix(cs.onSurface, 0.24f),
+            disabledUncheckedIconColor = disabledUncheckedIcon,
+        ),
+        thumbContent = {
+            Icon(
+                if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                contentDescription = null,
+                modifier = Modifier.size(SwitchDefaults.IconSize),
+                tint = when {
+                    enabled && checked -> checkedIcon
+                    enabled -> uncheckedIcon
+                    checked -> disabledCheckedIcon
+                    else -> disabledUncheckedIcon
+                },
+            )
+        },
+    )
+}
+
+/** A settings row's colours: a card lighter than the page (surfaceBright on surfaceContainer). */
+@Composable
+fun settingsRowColors(container: Color = Color.Unspecified): ListItemColors {
+    val cs = MaterialTheme.colorScheme
+    val color = if (container.isSpecified) container else cs.surfaceBright
+    return ListItemDefaults.segmentedColors(containerColor = color, disabledContainerColor = color)
+}
+
+/**
+ * A leading picture (an addon's logo) in the same 40dp circle as a [RowIcon]'s tonal container, so
+ * a list of pictures and icons lines up as one; [fallback] in the circle while there is none.
+ */
+@Composable
+fun RowLogo(bitmap: ImageBitmap?, fallback: ImageVector) {
+    val cs = MaterialTheme.colorScheme
+    Box(Modifier.size(40.dp).clip(CircleShape).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+        if (bitmap != null) {
+            Image(bitmap, contentDescription = null, modifier = Modifier.size(40.dp), contentScale = ContentScale.Crop)
+        } else {
+            Icon(fallback, contentDescription = null, modifier = Modifier.size(24.dp), tint = cs.onPrimaryContainer)
+        }
+    }
+}

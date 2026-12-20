@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shell's dialogs in M3E (W1-SHELL-DIALOGS): the IPTV playlist sheet, Top bar buttons, the
+     loading curtain, Add addon. -->
+<resources>
+    <!-- The IPTV playlist sheet (the avatar on an IPTV playlist): one line under a playlist's name. -->
+    <string name="shell_playlist_meta">%1$s · %2$s</string>
+    <!-- The playlist in use: what TalkBack says of its (selected) row. -->
+    <string name="shell_playlist_in_use">In use</string>
+    <!-- Add addon could not be opened (the screen was going away): nothing was installed. -->
+    <string name="shell_addon_install_unavailable">Couldn\'t open Add addon here. Try again from Settings › Stremio addons.</string>
+    <!-- Top bar buttons: a row that can't be turned off (Settings is the way back to everything). -->
+    <string name="shell_chip_always">Always shown</string>
+</resources>

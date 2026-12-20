@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV's default horizontal bar (Widget.Lumora.Tv.ProgressBar.Horizontal): a 5dp rounded track
+     centred in the bar, the progress in Lumora's control amber (tv_lumora_control, colors_tv_lumora.xml;
+     a progressTint replaces it). W5-HUDS replaces the widget and deletes this file. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@android:id/background"
+        android:height="5dp"
+        android:gravity="fill_horizontal|center">
+        <shape>
+            <corners android:radius="2.5dp" />
+            <solid android:color="@color/tv_progress_track" />
+        </shape>
+    </item>
+    <item
+        android:id="@android:id/secondaryProgress"
+        android:height="5dp"
+        android:gravity="fill_horizontal|center">
+        <scale android:scaleWidth="100%">
+            <shape>
+                <corners android:radius="2.5dp" />
+                <solid android:color="@color/tv_lumora_control" />
+            </shape>
+        </scale>
+    </item>
+    <item
+        android:id="@android:id/progress"
+        android:height="5dp"
+        android:gravity="fill_horizontal|center">
+        <scale android:scaleWidth="100%">
+            <shape>
+                <corners android:radius="2.5dp" />
+                <solid android:color="@color/tv_lumora_control" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

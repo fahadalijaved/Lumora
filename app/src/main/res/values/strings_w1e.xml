@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-E (downloads). New wording only; existing keys are never edited. -->
+<resources>
+    <!-- The download finished but couldn't be moved to the folder the user picked. -->
+    <string name="download_kept_here">Saved in Lumora\'s folder: couldn\'t move it to your download folder</string>
+    <!-- Android 15 stops long background jobs; downloads carry on when the app is opened. -->
+    <string name="downloads_paused_timeout">Downloads paused · open Lumora to continue</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-E: guide, channel lists, multi-view. -->
+<resources>
+    <string name="guide_out_of_date">The guide is out of date</string>
+    <string name="guide_out_of_date_hint">It has nothing from now on. Load it again to see what\'s on.</string>
+    <string name="guide_waiting_hint">The guide will load as soon as you\'re back online.</string>
+    <string name="guide_failed">Couldn\'t load this channel\'s guide</string>
+    <string name="guide_failed_hint">Check the connection, then try again.</string>
+    <string name="try_again_short">Try again</string>
+</resources>

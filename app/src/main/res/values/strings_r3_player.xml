@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 3, R3-06: the phone player (stream badges, Start over, the channel list's header). -->
+<resources>
+    <!-- P62: the pill after a title resumed by itself ("Resumed at 42:10 · Start over"). -->
+    <string name="r3p_resumed_at">Resumed at %1$s</string>
+    <string name="r3p_pill_join">%1$s · %2$s</string>
+    <string name="r3p_resumed_desc">Resumed at %1$s. Start over from the beginning</string>
+
+    <!-- P61: what the top bar's badges are read out as ("Playing 4K, Dolby Vision, 5.1"). -->
+    <string name="r3p_badges_desc">Playing %1$s</string>
+
+    <!-- P66: the channel list's header, rows and notes. -->
+    <string name="r3p_drawer_group">Channel group</string>
+    <string name="r3p_drawer_search_hint">Name or number</string>
+    <string name="r3p_drawer_search_desc">Search channels by name or number</string>
+    <string name="r3p_now_line">%1$s · %2$s</string>
+    <string name="r3p_left_minutes">%1$dm left</string>
+    <string name="r3p_left_hours">%1$dh %2$dm left</string>
+    <string name="r3p_drawer_row_desc">Channel %1$d, %2$s</string>
+    <string name="r3p_drawer_playing">playing</string>
+    <string name="r3p_drawer_no_match">No channels match “%1$s”</string>
+    <string name="r3p_drawer_clear">Clear search</string>
+    <string name="r3p_drawer_no_favorites">No favorite channels yet</string>
+    <string name="r3p_drawer_no_favorites_hint">Tap the heart while a channel plays to add it here.</string>
+    <string name="r3p_drawer_empty">No channels in this group</string>
+    <string name="r3p_drawer_failed">Couldn\'t load these channels</string>
+</resources>

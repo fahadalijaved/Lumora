@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="aspect_entries">
+        <item>@string/aspect_fit</item>
+        <item>@string/aspect_zoom</item>
+        <item>@string/aspect_fill</item>
+        <item>@string/aspect_16_9</item>
+        <item>@string/aspect_4_3</item>
+    </string-array>
+    <string-array name="aspect_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+
+    <string-array name="live_format_entries">
+        <item>@string/auto</item>
+        <item>MPEG-TS (.ts)</item>
+        <item>HLS (.m3u8)</item>
+    </string-array>
+    <string-array name="live_format_values">
+        <item>auto</item>
+        <item>ts</item>
+        <item>m3u8</item>
+    </string-array>
+
+    <string-array name="buffer_entries">
+        <item>@string/buffer_low</item>
+        <item>@string/buffer_normal</item>
+        <item>@string/buffer_high</item>
+    </string-array>
+    <string-array name="buffer_values">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+
+    <string-array name="refresh_entries">
+        <item>@string/off</item>
+        <item>@string/every_12h</item>
+        <item>@string/every_day</item>
+        <item>@string/every_week</item>
+    </string-array>
+    <string-array name="refresh_values">
+        <item>0</item>
+        <item>12</item>
+        <item>24</item>
+        <item>168</item>
+    </string-array>
+    <string-array name="subs_sizes">
+        <item>Small</item><item>Medium</item><item>Default</item><item>Large</item><item>Extra large</item>
+    </string-array>
+    <string-array name="subs_colors">
+        <item>White</item><item>Yellow</item><item>Cyan</item><item>Green</item>
+    </string-array>
+    <string-array name="subs_backgrounds">
+        <item>None</item><item>Translucent box</item><item>Solid box</item>
+    </string-array>
+    <string-array name="subs_edges">
+        <item>Outline</item><item>Drop shadow</item><item>None</item>
+    </string-array>
+    <string-array name="subs_positions">
+        <item>Lowest</item><item>Low</item><item>Middle</item><item>Higher</item>
+    </string-array>
+    <string-array name="tab_bar_scroll_entries">
+        <item>@string/tab_bar_scroll_hide</item>
+        <item>@string/tab_bar_scroll_shrink</item>
+        <item>@string/w4p_tab_bar_scroll_collapse</item>
+    </string-array>
+    <string-array name="tab_bar_scroll_values" translatable="false">
+        <item>hide</item>
+        <item>shrink</item>
+        <item>collapse</item>
+    </string-array>
+    <!-- Settings › Appearance › Profile button (W4-PROFILE): the top strip or the FAB menu. -->
+    <string-array name="profile_button_entries">
+        <item>@string/w4p_profile_button_top</item>
+        <item>@string/w4p_profile_button_bottom</item>
+    </string-array>
+    <string-array name="profile_button_values" translatable="false">
+        <item>top</item>
+        <item>bottom</item>
+    </string-array>
+    <string-array name="source_play_entries">
+        <item>@string/source_play_list</item>
+        <item>@string/source_play_best</item>
+    </string-array>
+    <string-array name="source_play_values" translatable="false">
+        <item>list</item>
+        <item>best</item>
+    </string-array>
+    <string-array name="source_quality_entries">
+        <item>@string/source_quality_any</item>
+        <item>@string/source_quality_1080</item>
+        <item>@string/source_quality_720</item>
+    </string-array>
+    <string-array name="source_quality_values" translatable="false">
+        <item>any</item>
+        <item>1080</item>
+        <item>720</item>
+    </string-array>
+</resources>

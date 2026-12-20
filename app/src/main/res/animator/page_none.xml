@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "No animation" for section switches (MainActivity.select). Without an explicit one, SESL's
+     fragment library adds its own One UI push slide (predictive-back default), which slid Home in
+     from the right over the outgoing page. Our own fade runs on the view instead. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="0"
+    android:propertyName="alpha"
+    android:valueFrom="1"
+    android:valueTo="1"
+    android:valueType="floatType" />

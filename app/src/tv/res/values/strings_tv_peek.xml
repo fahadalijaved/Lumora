@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lumora TV, Instant peek (2026-11-07): hold OK on a title, the panel shows what you'd get. -->
+    <string name="tv_peek_checking">Checking sources…</string>
+    <string name="tv_peek_ready">Ready: %1$s</string>
+    <string name="tv_peek_none">No sources found yet</string>
+    <string name="tv_peek_resume">Resume</string>
+    <plurals name="tv_peek_instant">
+        <item quantity="one">%d plays instantly</item>
+        <item quantity="other">%d play instantly</item>
+    </plurals>
+    <plurals name="tv_peek_sources">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+</resources>

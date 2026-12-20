@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Downloads, design round 1 fixes: the Downloads page's storage line, short enough for the collapsed bar beside "Pause all" on the cover screen. -->
+<resources>
+    <!-- The Downloads page's top bar: the space left on the phone, after what downloads use ("9.8 GB used · 41 GB free"). -->
+    <string name="dlr1_storage_free">%1$s free</string>
+</resources>

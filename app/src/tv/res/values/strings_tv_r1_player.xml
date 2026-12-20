@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-04: TV player basics (OK pauses, error card, loading cover, languages). -->
+<resources>
+    <!-- Shown with the seek hint while the remote is on the progress bar. -->
+    <string name="tv_r1_player_ok_hint">OK pauses · up/down show controls</string>
+    <!-- The error card, in plain words. -->
+    <string name="tv_r1_player_err_format">This TV can\'t play this format</string>
+    <!-- The small grey line under the error message (Stream info is hidden on TV). -->
+    <string name="tv_r1_player_err_code">Error %1$d</string>
+    <string name="tv_r1_player_err_http">HTTP %1$d</string>
+    <!-- Live channel failed: another feed of the same channel (same tvg-id). -->
+    <string name="tv_r1_player_try_feed">Try %1$s</string>
+    <!-- Loading cover after the source list was closed without a pick. -->
+    <string name="tv_r1_player_cover_pick">Choose a source to start</string>
+</resources>

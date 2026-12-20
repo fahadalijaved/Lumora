@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer › At a time…: the time picker's title. It picks a clock time (the stop), not a
+         duration, so it doesn't say "Sleep timer" over a clock (round 4 critics). -->
+    <string name="sleep_timer_stop_at">Stop playing at</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Form dialogs (FormField): the note under a field that can stay empty. -->
+    <string name="m3e_field_optional">Optional</string>
+    <!-- Playlist forms: the labels name the field; "Optional" is the note under it. -->
+    <string name="m3e_playlist_user_agent">User agent</string>
+    <string name="m3e_playlist_epg_url">TV guide (XMLTV) URL</string>
+    <!-- Settings › Stremio addons: the installed addons' subheader (not the page title again). -->
+    <string name="m3e_addons_installed">Installed addons</string>
+</resources>

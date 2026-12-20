@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-D: Settings dialogs, the addon list. -->
+<resources>
+    <string name="addon_removed">%1$s removed</string>
+    <string name="addon_remove_account_note">Removing it also takes it off your Stremio account.</string>
+</resources>

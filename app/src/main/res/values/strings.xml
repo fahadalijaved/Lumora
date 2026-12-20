@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lumora</string>
+
+    <string name="playlists">Playlists</string>
+    <string name="add_playlist">Add playlist</string>
+    <string name="no_playlists">No playlists yet</string>
+    <string name="no_playlists_hint">Add an M3U link or file from your IPTV provider.</string>
+    <string name="playlist_name">Name</string>
+    <string name="playlist_url">M3U URL</string>
+    <string name="source_m3u_link">M3U link</string>
+    <string name="source_m3u_file">M3U file</string>
+    <string name="source_xtream">Xtream Codes login</string>
+    <string name="xtream_host">Host (e.g. http://example.com:8080)</string>
+    <string name="xtream_username">Username</string>
+    <string name="xtream_password">Password</string>
+    <string name="xtream_host_invalid">Enter the server address</string>
+    <string name="xtream_required">Required</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="refresh">Refresh</string>
+    <string name="search">Search</string>
+    <string name="playlist_url_invalid">Enter an http(s) link</string>
+    <string name="updating">Updating…</string>
+    <string name="channel_count">%1$d channels</string>
+    <string name="never_updated">Not loaded yet</string>
+    <string name="last_error">Error: %1$s</string>
+
+    <string name="favorites">Favourites</string>
+    <string name="all_channels">All channels</string>
+    <string name="no_channels">No channels</string>
+    <string name="channels_no_favorites">No favourites yet</string>
+    <string name="add_favorite">Add to favorites</string>
+    <string name="remove_favorite">Remove from favorites</string>
+
+    <string name="tab_live">Live TV</string>
+    <string name="tab_movies">Movies</string>
+    <string name="tab_series">Series</string>
+    <string name="all_movies">All movies</string>
+    <string name="all_series">All series</string>
+    <string name="items_updated">%1$d items · updated %2$s</string>
+    <string name="expires_on">Expires %1$s</string>
+    <string name="never_expires">No expiry</string>
+    <plurals name="connections">
+        <item quantity="one">%1$d connection</item>
+        <item quantity="other">%1$d connections</item>
+    </plurals>
+
+    <string name="play">Play</string>
+    <string name="resume_from">Resume %1$s</string>
+    <string name="start_over">Start over</string>
+    <string name="season_n">Season %1$d</string>
+    <string name="episode_n_title">%1$d. %2$s</string>
+    <string name="details_loading_failed">Couldn\'t load details: %1$s</string>
+    <string name="no_episodes">No episodes available</string>
+    <string name="director_label">Director</string>
+    <string name="cast_label">Cast</string>
+    <string name="now_next">Now: %1$s</string>
+    <string name="next_prefix">Next: %1$s</string>
+    <string name="minutes_left">%1$d min left</string>
+
+    <!-- Shell / navigation -->
+    <string name="nav_home">Home</string>
+    <string name="settings">Settings</string>
+    <string name="switch_playlist">Switch playlist</string>
+    <string name="see_all">See all</string>
+    <string name="open">Open</string>
+    <string name="edit_playlist">Edit playlist</string>
+    <string name="save">Save</string>
+    <string name="now_using">Now using %1$s</string>
+
+    <!-- TV guide -->
+    <string name="tv_guide">TV Guide</string>
+    <string name="now">Now</string>
+    <string name="category">Category</string>
+    <string name="load_guide">Load guide</string>
+    <string name="guide_not_loaded">The guide hasn\'t been downloaded yet. It updates with every playlist refresh.</string>
+    <string name="no_epg_source">This playlist doesn\'t include a guide (no url-tvg link).</string>
+    <string name="close">Close</string>
+    <string name="watch_live">Watch live</string>
+
+    <!-- Multi-view -->
+    <string name="multiview">Multi-view</string>
+    <string name="multiview_hint">Tap for sound · double-tap to enlarge</string>
+    <string name="multiview_hint_short">Tap: sound · Double-tap: enlarge</string>
+    <string name="add_channel">Add channel</string>
+    <string name="choose_channel">Choose a channel</string>
+    <plurals name="connection_limit_warning">
+        <item quantity="one">Your plan allows %1$d connection, so extra streams may not play.</item>
+        <item quantity="other">Your plan allows %1$d connections, so extra streams may not play.</item>
+    </plurals>
+    <string name="account_status_line">Status: %1$s</string>
+    <string name="last_updated">Updated %1$s</string>
+    <string name="updating_playlists">Updating playlists…</string>
+    <string name="channel_refresh">Playlist updates</string>
+
+    <!-- Home -->
+    <string name="home_continue">Continue watching</string>
+    <string name="home_recent_channels">Recently watched</string>
+    <string name="home_fav_channels">Favorite channels</string>
+    <string name="home_new_movies">New movies</string>
+    <string name="home_new_series">New series</string>
+    <string name="home_top_rated">Top rated</string>
+    <string name="home_top_movies">Top rated movies</string>
+    <string name="home_top_series">Top rated series</string>
+    <string name="library">Library</string>
+    <string name="tools">Tools</string>
+    <string name="pref_cat_accounts">Accounts</string>
+    <string name="pref_refresh_now">Refresh playlist now</string>
+    <string name="pref_refresh_now_summary">Re-download channels, movies and series</string>
+    <string name="pref_refresh_guide">Update TV guide</string>
+    <string name="pref_refresh_guide_summary">Re-download the programme guide</string>
+    <plurals name="seasons">
+        <item quantity="one">%1$d Season</item>
+        <item quantity="other">%1$d Seasons</item>
+    </plurals>
+    <string name="kind_movie">MOVIE</string>
+    <string name="kind_series">SERIES</string>
+    <string name="episodes">Episodes</string>
+    <string name="all_categories">All categories</string>
+    <string name="play_link_clear">Clear</string>
+    <string name="play_link_recent">Recent</string>
+    <string name="play_link_none">No playable link found</string>
+    <string name="play_link_hint">Paste one or more links (a name on the line above each is optional)</string>
+    <string name="play_link">Play a link</string>
+    <string name="quality_single">This stream has a single quality</string>
+    <string name="quality_auto">Auto %1$s</string>
+    <string name="quality">Quality</string>
+    <string name="my_links">My links</string>
+    <string name="pref_sub_langs_summary">Language codes to search, e.g. en or en,ar</string>
+    <string name="pref_sub_langs">Subtitle languages</string>
+    <string name="pref_os_key_summary">Free key from opensubtitles.com, used to find subtitles for movies and episodes</string>
+    <string name="pref_os_key">OpenSubtitles API key</string>
+    <string name="subs_reset">Reset to default</string>
+    <string name="subs_bold_off">Regular text</string>
+    <string name="subs_bold_on">Bold text</string>
+    <string name="subs_position">Position</string>
+    <string name="subs_edge">Outline</string>
+    <string name="subs_background">Background</string>
+    <string name="subs_color">Text colour</string>
+    <string name="subs_size">Size</string>
+    <string name="subs_style">Subtitle style</string>
+    <string name="subs_load_file">Load from file</string>
+    <string name="subs_search_online">Search online (OpenSubtitles)</string>
+    <string name="subs_loaded">Subtitles loaded</string>
+    <string name="subs_pick">Choose subtitles</string>
+    <string name="subs_error">Subtitles: %1$s</string>
+    <string name="subs_none">No subtitles found for this title</string>
+    <string name="subs_searching">Searching subtitles…</string>
+    <string name="opensubtitles_need_key">Add your free OpenSubtitles API key in Settings › Subtitles to search subtitles online (create one at opensubtitles.com › API consumers).</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="clear">Clear</string>
+    <string name="search_hint_short">Search channels, movies, series</string>
+    <string name="account_info">Account</string>
+    <string name="manage">Manage</string>
+    <string name="profile">Profile</string>
+    <string name="details_unavailable">This title is no longer in your playlist</string>
+    <string name="sort_az">A–Z</string>
+    <string name="sort_top">Top rated</string>
+    <string name="sort_newest">Recently added</string>
+    <string name="sort_default">Provider order</string>
+    <string name="sort">Sort</string>
+    <string name="up_next">Up next</string>
+    <string name="pin_removed">PIN removed</string>
+    <string name="pin_set">PIN set</string>
+    <string name="pin_too_short">Use at least 4 digits</string>
+    <string name="pin_mismatch">PINs didn’t match</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="pin_confirm">Confirm PIN</string>
+    <string name="pin_choose">Choose a PIN (4–8 digits)</string>
+    <string name="pin_enter_current">Enter current PIN to remove it</string>
+    <string name="pin_enter">Enter PIN</string>
+    <string name="pref_pin_off">Off · set a PIN to lock adult content</string>
+    <string name="pref_pin_on">On · needed to show adult content</string>
+    <string name="pref_pin">Parental PIN</string>
+    <string name="pref_cat_parental">Parental controls</string>
+    <string name="channel_reminders">Programme reminders</string>
+    <string name="reminder_cancelled">Reminder cancelled</string>
+    <string name="reminder_set">Reminder set for just before it starts</string>
+    <string name="cancel_reminder">Cancel reminder</string>
+    <string name="remind_me">Remind me</string>
+    <string name="last_channel">Back to %1$s</string>
+    <string name="removed_favorite">Removed from favorites</string>
+    <string name="added_favorite">Added to favorites</string>
+    <string name="action_remove_continue">Remove from Continue watching</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_details">Details</string>
+<string name="action_watch">Watch</string>
+    <string name="channels">Channels</string>
+    <string name="stream_info">Stream info</string>
+    <string name="info_video">Video: %1$s</string>
+    <string name="info_audio">Audio: %1$s</string>
+    <string name="info_buffer">Buffered: %1$d s</string>
+    <string name="info_format">Container: %1$s</string>
+    <string name="open_in">Open in…</string>
+    <string name="no_external_player">No other video player installed</string>
+    <string name="edit_rows">Edit rows</string>
+    <string name="done">Done</string>
+    <string name="movie_label">Movie</string>
+    <string name="series_label">Series</string>
+    <string name="play_episode">Play S%1$d · E%2$d</string>
+    <string name="continue_episode">Continue S%1$d · E%2$d</string>
+    <string name="now_on">Now: %1$s  ·  %2$d min left</string>
+    <string name="episode_number">E%1$d</string>
+
+    <!-- Search -->
+    <string name="search_hint_title">Search everything</string>
+    <string name="search_hint">Channels, movies and series from your active playlist</string>
+    <string name="no_results">No results</string>
+
+    <!-- Guide / catch-up -->
+    <string name="guide">Programme guide</string>
+    <string name="catch_up">Catch-up</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="no_epg">No guide data</string>
+    <string name="no_archive">No recording available for this show</string>
+
+    <!-- Player extras -->
+    <string name="more_options">More options</string>
+    <string name="audio_track">Audio track</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="playback_speed">Playback speed</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_on">Sleep timer: %1$d min</string>
+    <string name="minutes_n">%1$d minutes</string>
+    <string name="track_n">Track %1$d</string>
+    <string name="no_tracks">No other tracks in this stream</string>
+    <string name="off">Off</string>
+    <string name="auto">Automatic</string>
+
+    <!-- Settings -->
+    <string name="pref_cat_playback">Playback</string>
+    <string name="pref_cat_streams">Streams</string>
+    <string name="pref_aspect">Default video size (unfolded)</string>
+    <string name="pref_resume">Resume where you left off</string>
+    <string name="pref_resume_summary">Movies and episodes continue from your last position</string>
+    <string name="pref_autoplay">Autoplay next episode</string>
+    <string name="pref_autoplay_summary">Start the next episode when one ends</string>
+    <string name="pref_subtitles">Show subtitles</string>
+    <string name="pref_live_format">Live stream format</string>
+    <string name="pref_buffer">Buffer size</string>
+    <string name="buffer_low">Low (faster start)</string>
+    <string name="buffer_normal">Normal</string>
+    <string name="buffer_high">High (fewer stalls)</string>
+    <string name="pref_sw_decode">Prefer software decoding</string>
+    <string name="pref_sw_decode_summary">Try this if some channels show a black or garbled picture</string>
+    <string name="pref_auto_refresh">Auto refresh playlists</string>
+    <string name="every_12h">Every 12 hours</string>
+    <string name="every_day">Every day</string>
+    <string name="every_week">Every week</string>
+    <string name="pref_wifi_only">Refresh only on Wi-Fi</string>
+    <string name="pref_hide_adult">Hide adult content</string>
+    <string name="pref_hide_adult_summary">Hides categories with adult, XXX or 18+ in their name</string>
+    <string name="pref_version">Version %1$s</string>
+    <string name="pref_license_summary">GNU General Public License v3.0</string>
+
+    <string name="live">LIVE</string>
+    <string name="previous_channel">Previous channel</string>
+    <string name="next_channel">Next channel</string>
+    <string name="play_pause">Play or pause</string>
+    <string name="back">Back</string>
+    <string name="back_to_top">Back to top</string>
+    <string name="aspect_fit">Fit</string>
+    <string name="aspect_fill">Stretch</string>
+    <string name="aspect_zoom">Crop</string>
+    <string name="aspect_16_9">16:9</string>
+    <string name="aspect_4_3">4:3</string>
+    <string name="playback_error">Can\'t play this channel</string>
+    <string name="retry">Retry</string>
+    <string name="reconnecting">Reconnecting…</string>
+    <string name="stremio_no_catalogs">Your addons have no catalogs to browse. Add a catalog addon in Stremio addons.</string>
+    <string name="stremio_finding_source">Finding a source…</string>
+    <string name="stremio_no_source">No playable source found. Add a stream addon in Settings › Stremio addons.</string>
+    <string name="sources">Sources</string>
+    <string name="stremio_torrent_only">Torrent only. Lumora plays direct links: use an addon with a debrid service for this one.</string>
+    <string name="stremio_no_stream_addons">None of your addons provide streams for this title. Add a stream addon in Settings › Stremio addons.</string>
+    <string name="stremio_searching_n">Asking addons… %1$d of %2$d</string>
+    <plurals name="stremio_sources">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <string name="specials">Specials</string>
+    <string name="episode_short">S%1$d · E%2$d</string>
+    <string name="stremio_addons">Stremio addons</string>
+    <string name="stremio_addons_summary">Catalogs, streams and subtitles from addons</string>
+    <string name="addon_add">Add addon</string>
+    <string name="addon_add_hint">Addon link (…/manifest.json or stremio://)</string>
+    <string name="addon_installing">Installing…</string>
+    <string name="addon_installed">%1$s installed</string>
+    <string name="addon_failed">Couldn\'t install: %1$s</string>
+    <string name="addon_remove">Remove</string>
+    <string name="addon_configure">Configure</string>
+    <string name="addon_resources">Provides: %1$s</string>
+    <string name="addon_install">Install</string>
+    <string name="addons_reload">Reload catalogs</string>
+    <string name="res_catalog">catalogs</string>
+    <string name="res_meta">info</string>
+    <string name="res_stream">streams</string>
+    <string name="res_subtitles">subtitles</string>
+    <!-- Startup chooser -->
+    <string name="chooser_title">What would you like to watch with?</string>
+    <string name="chooser_iptv">IPTV</string>
+    <string name="chooser_iptv_summary">Live TV, movies and series from your playlists and Xtream accounts</string>
+    <string name="chooser_stremio">Stremio</string>
+    <string name="chooser_stremio_summary">Movies and series from your Stremio account and addons</string>
+    <string name="stremio_only_torrents">Only torrent sources were found for this. Lumora plays direct links: turn on a debrid service in your stream addon, or pick another title.</string>
+    <string name="chooser_remember">Don\'t ask again</string>
+    <string name="ask_source_at_start">Ask IPTV or Stremio at startup</string>
+    <string name="switch_to_stremio">Switch to Stremio</string>
+    <string name="switch_to_iptv">Switch to IPTV</string>
+    <string name="stremio_sign_in">Sign in with Stremio</string>
+    <string name="stremio_sign_in_summary">Bring over all your Stremio addons and keep them in sync with your Stremio account</string>
+    <string name="stremio_account">Stremio account</string>
+    <string name="stremio_signed_in_as">Signed in as %1$s · addons sync with your account</string>
+    <string name="stremio_sync">Sync addons now</string>
+    <string name="stremio_sign_out">Sign out</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="pref_audio_language">Audio language</string>
+    <string name="pref_subtitle_language">Subtitle language</string>
+    <string name="lang_device">Phone language (%1$s)</string>
+    <string name="lang_original">Original (as the video sets it)</string>
+    <string name="lang_same_as_audio">Same as audio</string>
+    <string name="subs_bold">Bold text</string>
+    <string name="subs_cat_text">Text</string>
+    <string name="subs_cat_box">Background and position</string>
+    <string name="subs_preview_line">This is how your subtitles will look</string>
+    <string name="subs_style_note">Applies to every video. You can also change it while watching: Subtitles › Style.</string>
+    <string name="pref_subs_style_summary">Size, colour, background and position</string>
+    <string name="pref_subs_auto">Load subtitles automatically</string>
+    <string name="pref_subs_auto_summary">When subtitles are on and the video has none in your language, the best one from your addons is added for you</string>
+    <string name="subs_auto_loaded">Subtitles: %1$s</string>
+    <string name="pref_cat_sources">Sources</string>
+    <string name="pref_source_play">When you press Play</string>
+    <string name="source_play_list">Show the sources list</string>
+    <string name="source_play_best">Play the best source</string>
+    <string name="pref_source_quality">Highest quality</string>
+    <string name="source_quality_any">Best available</string>
+    <string name="source_quality_1080">Up to 1080p (saves data)</string>
+    <string name="source_quality_720">Up to 720p (saves more data)</string>
+    <string name="pref_source_hide_cam">Hide camera recordings</string>
+    <string name="pref_source_hide_cam_summary">CAM and telesync copies are left out of the list and never picked for you</string>
+    <string name="pref_source_pinned">Pinned addons first</string>
+    <string name="pref_source_pinned_summary">Sources from addons you pinned (long-press an addon in the sources list) come first and are picked first</string>
+    <string name="source_auto_picked">Playing %1$s</string>
+    <string name="chip_customize">Top bar buttons</string>
+    <string name="chip_customize_hint">Drag to change the order. Turn off the buttons you don\'t use. Long-press your profile picture to come back here.</string>
+    <string name="chip_reset">Reset</string>
+    <string name="chip_drag">Drag to reorder</string>
+    <string name="stremio_link_title">Sign in to Stremio</string>
+    <string name="stremio_link_intro">Sign in on Stremio\'s website with Google, Apple or your email, then approve Lumora. Your password never passes through this app.</string>
+    <string name="stremio_link_open">Continue on stremio.com</string>
+    <string name="stremio_link_other_device">Or scan this with a phone or computer that\'s already signed in to Stremio</string>
+    <string name="stremio_link_waiting">Waiting for you to approve…</string>
+    <string name="stremio_link_signing_in">Approved. Bringing your addons over…</string>
+    <string name="stremio_link_done">Signed in as %1$s · %2$d addons</string>
+    <string name="stremio_link_failed">Couldn\'t reach Stremio (%1$s). Trying again…</string>
+    <string name="stremio_link_password">Email and password</string>
+    <string name="stremio_link_skip">Use without an account</string>
+    <string name="stremio_password_note">Your password goes only to Stremio and isn\'t stored on this device.</string>
+    <string name="stremio_signin_failed">Stremio: %1$s</string>
+    <plurals name="stremio_imported">
+        <item quantity="one">%d addon from your Stremio account</item>
+        <item quantity="other">%d addons from your Stremio account</item>
+    </plurals>
+    <string name="all_sources">All</string>
+    <string name="stremio_show_torrents">Show them anyway</string>
+    <plurals name="stremio_torrents_hidden">
+        <item quantity="one">%d torrent-only result hidden. Lumora plays direct links: turn on a debrid service in that addon to play these.</item>
+        <item quantity="other">%d torrent-only results hidden. Lumora plays direct links: turn on a debrid service in that addon to play these.</item>
+    </plurals>
+    <string name="torrent_finding_peers">Finding peers…</string>
+    <string name="torrent_progress">%1$d peers · %2$s/s · %3$d%%</string>
+    <string name="torrent_failed">Couldn\'t start this torrent: %1$s</string>
+    <string name="stremio_reload_summary">Reload catalogs and your Stremio library</string>
+    <string name="dv_unsupported">DV · may not play</string>
+    <string name="profile_default_name">Me</string>
+    <string name="profile_who">Who\'s watching?</string>
+    <string name="profile_add">Add profile</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_delete">Delete</string>
+    <string name="profile_delete_q">Delete %1$s?</string>
+    <string name="profile_delete_msg">Its Continue watching, favorites and addon list on this phone are removed. Nothing changes in the Stremio account.</string>
+    <string name="pref_privacy">Privacy</string>
+    <string name="resume_choice_title">Continue watching</string>
+    <string name="resume_choice_msg">Use the source from last time, or pick a fresh one? Links (debrid especially) can expire after a few days.</string>
+    <string name="resume_choice_last">Last source</string>
+    <string name="resume_choice_pick">Pick again</string>
+    <string name="pref_stremio_sync">Sync Continue watching with Stremio</string>
+    <string name="pref_stremio_sync_summary">Resume points and your Library go to (and come from) this profile\'s Stremio account</string>
+    <string name="pref_stremio_resume">When continuing a title</string>
+    <string-array name="stremio_resume_entries">
+        <item>Ask every time</item>
+        <item>Use the last source</item>
+        <item>Always pick again</item>
+    </string-array>
+    <string-array name="stremio_resume_values" translatable="false">
+        <item>ask</item>
+        <item>last</item>
+        <item>pick</item>
+    </string-array>
+    <string name="downloads">Downloads</string>
+    <string name="download">Download</string>
+    <string name="download_added">Added to Downloads</string>
+    <string name="downloads_starting">Starting downloads…</string>
+    <string name="downloads_n">%1$d downloads</string>
+    <string name="downloads_active">In progress</string>
+    <string name="downloads_done">Downloaded</string>
+    <string name="downloads_empty">No downloads</string>
+    <string name="downloads_empty_hint">Tap the download icon next to a source to save it for offline viewing.</string>
+    <string name="download_queued">Waiting…</string>
+    <string name="download_paused">Paused · %1$s</string>
+    <string name="download_failed">Failed: %1$s · tap to retry</string>
+    <string name="download_missing">The file is no longer there.</string>
+    <string name="search_hint_titles">Search movies and series</string>
+    <string name="search_hint_stremio">Movies and series from your Stremio addons</string>
+    <string name="download_title">Download · %1$s</string>
+    <string name="profile_photo">Use a photo</string>
+    <string name="color_custom">Any colour</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+    <string name="pref_download_folder">Download folder</string>
+    <string name="download_folder_choose">Choose a folder…</string>
+    <string name="download_folder_app">Use Lumora\'s own folder</string>
+    <string name="download_folder_app_summary">Lumora\'s folder (Android › data › com.fahadali.lumora)</string>
+    <string name="download_done">Downloaded: %1$s</string>
+    <string name="gesture_play">Playing</string>
+    <string name="gesture_pause">Paused</string>
+    <string name="gesture_subs_on">Subtitles on</string>
+    <string name="gesture_subs_off">Subtitles off</string>
+    <string name="boost">Brightness boost</string>
+    <string name="boost_on">Boost %1$s</string>
+    <string name="boost_off">Boost off</string>
+    <string name="my_list">My List</string>
+    <string name="in_my_list">In My List</string>
+    <string name="trailer">Trailer</string>
+    <string name="share">Share</string>
+    <string name="importing_playlist">Setting up %1$s…</string>
+    <string name="importing_hint">Loading channels, movies and series. This happens once.</string>
+    <string name="chooser_welcome">Welcome to Lumora</string>
+    <string name="searching">Searching…</string>
+    <string name="download_of">%1$s of %2$s</string>
+    <string name="download_eta_hm">%1$d h %2$d min left</string>
+    <string name="download_eta_m">%1$d min left</string>
+    <string name="download_eta_s">Less than a minute left</string>
+    <string name="download_eta_unknown">Estimating time left…</string>
+    <string name="sources_search_hint">Search sources (BluRay, 2160p, HDR…)</string>
+    <string name="sources_fav_hint">Tip: long-press an addon to pin it. Its links come first every time.</string>
+    <string name="sources_fav_on">%1$s pinned: its links come first</string>
+    <string name="sources_fav_off">%1$s unpinned</string>
+    <string name="sources_no_match">No sources match “%1$s”</string>
+    <string name="recent_searches">Recent searches</string>
+    <string name="audio_only">Audio only</string>
+    <string name="undo">Undo</string>
+    <string name="removed_continue">Removed from Continue watching</string>
+    <string name="pref_seek_step">Double-tap to skip</string>
+    <string-array name="seek_step_entries">
+        <item>5 seconds</item>
+        <item>10 seconds</item>
+        <item>15 seconds</item>
+        <item>30 seconds</item>
+    </string-array>
+    <string-array name="seek_step_values" translatable="false">
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+    </string-array>
+    <string name="pref_cat_appearance">Appearance</string>
+    <!-- Settings main page: one row per page -->
+    <string name="settings_sources">Sources and accounts</string>
+    <string name="settings_sources_summary_stremio">Stremio, addons, progress sync</string>
+    <string name="settings_sources_summary">IPTV playlists, Stremio, updates</string>
+    <string name="settings_appearance_summary">Living art, trailers, navigation bar</string>
+    <string name="settings_playback_summary">Resume, autoplay, video size</string>
+    <string name="settings_subtitles">Subtitles and audio</string>
+    <string name="settings_subtitles_summary">Subtitles, preferred language</string>
+    <string name="settings_downloads_summary">Your downloads, download folder</string>
+    <string name="settings_parental_summary">Adult content, PIN</string>
+    <string name="settings_about">About Lumora</string>
+    <string name="pref_cat_updates">Sync and updates</string>
+    <string name="pref_cat_navigation">Navigation bar</string>
+    <string name="pref_cat_opensubtitles">OpenSubtitles</string>
+    <string name="pref_open_downloads">Your downloads</string>
+    <string name="pref_open_downloads_summary">See progress, pause, resume and play offline</string>
+    <string name="next_episode">Next episode</string>
+    <string name="cast">Cast</string>
+    <string name="cast_smart_view">Smart View (Samsung screen mirroring)</string>
+    <string name="cast_unavailable">Casting is not available on this device</string>
+    <string name="cast_source_unsupported">This source can\'t be cast to a TV (it needs the phone). Try Smart View instead.</string>
+    <string name="cast_failed">Couldn\'t start casting</string>
+    <string name="casting_to">Casting to %1$s</string>
+    <string name="forward_10">Forward 10 seconds</string>
+    <string name="back_10">Back 10 seconds</string>
+    <string name="stop_casting">Stop casting</string>
+    <string name="cast_stopped">Stopped casting: playing on this phone</string>
+    <string name="cast_audio_warning">This version has %1$s audio, which TVs often play without sound. If it\'s silent, pick a source marked TV (AAC audio).</string>
+    <string name="cast_tv">TV</string>
+    <string name="cast_send_this">Play this on the TV</string>
+    <string name="cast_open_remote">Open remote</string>
+    <string name="cast_disconnect">Disconnect</string>
+    <string name="cast_disconnected">Disconnected from the TV</string>
+    <string name="cast_searching">Looking for TVs… tap to search again</string>
+    <string name="cast_looking">Looking for TVs on this Wi-Fi…</string>
+    <string name="downloads_used">%1$s used</string>
+    <string name="storage_free">%1$s free on this phone</string>
+    <string name="addon_pin">Pin to top of sources</string>
+    <string name="addon_unpin">Unpin from sources</string>
+    <string name="addon_pinned_note">★ Pinned: its sources come first</string>
+    <string name="mark_watched">Mark watched</string>
+    <string name="mark_unwatched">Mark unwatched</string>
+    <string name="mark_watched_done">Marked as watched</string>
+    <string name="mark_unwatched_done">Marked as not watched</string>
+    <string name="watched">Watched</string>
+    <string name="mark_watched_up_to">Mark watched up to here</string>
+    <string name="tab_bar_scroll">Navigation bar while scrolling</string>
+    <string name="tab_bar_scroll_hide">Hide</string>
+    <string name="tab_bar_scroll_shrink">Shrink to icons</string>
+    <!-- Settings in Material 3 Expressive (2026-10-28). -->
+    <string name="settings_not_set">Not set</string>
+    <string name="settings_pin_hint">4 to 8 digits</string>
+    <!-- The recap's tonal choice, short enough for one line beside Play on the 384dp cover screen (round 4). -->
+    <string name="recap_replay_short">Replay 2 min</string>
+</resources>

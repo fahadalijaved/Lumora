@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Discover in Material 3 Expressive (ui/browse/DiscoverScreen.kt, W1-DISCOVER). The page's other
+     words are still strings_r1_discover.xml's (titles, hints, Try again, the footer's lines). -->
+<resources>
+    <!-- No catalog addon for this kind: the button that opens Settings › Addons. -->
+    <string name="discover_m3e_add_addon">Add addon</string>
+    <!-- Under "Nothing to browse", above the Add addon button. -->
+    <string name="discover_m3e_no_sources_hint">None of this profile\'s addons has catalogs of this kind. Cinemeta has them.</string>
+    <!-- Read out while the first page of a choice loads. -->
+    <string name="discover_m3e_loading">Loading titles</string>
+</resources>

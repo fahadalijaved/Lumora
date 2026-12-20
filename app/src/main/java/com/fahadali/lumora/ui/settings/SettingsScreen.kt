@@ -1,0 +1,386 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package com.fahadali.lumora.ui.settings
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fahadali.lumora.BuildConfig
+import com.fahadali.lumora.R
+import com.fahadali.lumora.ui.main.avatarRestShape
+import com.fahadali.lumora.ui.m3e.findActivity
+import com.fahadali.lumora.ui.m3e.settings.IconStyle
+import com.fahadali.lumora.ui.m3e.settings.LocalSettingsHost
+import com.fahadali.lumora.ui.m3e.settings.MessageDialog
+import com.fahadali.lumora.ui.m3e.settings.RowIcon
+import com.fahadali.lumora.ui.m3e.settings.SettingsHost
+import com.fahadali.lumora.ui.m3e.settings.SettingsNotices
+import com.fahadali.lumora.ui.m3e.settings.SettingsPage
+import com.fahadali.lumora.ui.m3e.settings.Tone
+import com.fahadali.lumora.ui.m3e.settings.entry
+import com.fahadali.lumora.ui.m3e.settings.rememberSettingsHost
+import com.fahadali.lumora.ui.main.MainActivity
+import com.fahadali.lumora.ui.main.PlaylistHost
+import com.fahadali.lumora.work.RefreshScheduler
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+
+/**
+ * One Settings page in Material 3 Expressive ([SettingsActivity.Page]). Every page rebuilds when a
+ * saved value, the playlist in use, the playlist table or a tracking account changes, and when the
+ * page comes back to the front (a PIN or another page changed something meanwhile). The Liquid
+ * glass page and its settings are gone (no iOS glass; W3).
+ */
+@Composable
+fun SettingsScreen(page: SettingsActivity.Page, shell: PlaylistHost) {
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() as FragmentActivity }
+    val env = remember(activity, shell) { SettingsEnv(activity, shell) }
+    val host = rememberSettingsHost(onBack = { activity.onBackPressedDispatcher.onBackPressed() })
+    val active by shell.activePlaylist.collectAsStateWithLifecycle()
+    val tableFlow = remember(shell) { shell.playlistsOrNull ?: MutableStateFlow(null) }
+    val table by tableFlow.collectAsStateWithLifecycle()
+    val trackers by env.app.trackers.version.collectAsStateWithLifecycle()
+    LaunchedEffect(active, table, trackers) { host.changed() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { host.changed() }
+    // As androidx.preference did when a page was shown: the defaults of what it saves, written once.
+    remember(page) {
+        SettingsKeys.ensureDefaults(
+            env.prefs,
+            when (page) {
+                SettingsActivity.Page.SOURCES -> SettingsKeys.SOURCES
+                SettingsActivity.Page.APPEARANCE -> SettingsKeys.APPEARANCE
+                SettingsActivity.Page.PLAYBACK -> SettingsKeys.PLAYBACK
+                SettingsActivity.Page.SUBTITLES -> SettingsKeys.SUBTITLES
+                SettingsActivity.Page.DOWNLOADS -> SettingsKeys.DOWNLOADS
+                SettingsActivity.Page.PARENTAL -> SettingsKeys.PARENTAL
+                SettingsActivity.Page.SOURCE_FILTERS -> SettingsKeys.SOURCE_FILTERS
+                else -> emptyList()
+            },
+        )
+    }
+    CompositionLocalProvider(LocalSettingsHost provides host) {
+        when (page) {
+            SettingsActivity.Page.MAIN -> MainPage(env, host)
+            SettingsActivity.Page.SOURCES -> SourcesPage(env, host)
+            SettingsActivity.Page.APPEARANCE -> AppearancePage(env, host)
+            SettingsActivity.Page.PLAYBACK -> PlaybackPage(env, host)
+            SettingsActivity.Page.SUBTITLES -> SubtitlesPage(env, host)
+            SettingsActivity.Page.DOWNLOADS -> DownloadsPage(env, host)
+            SettingsActivity.Page.PARENTAL -> ParentalPage(env, host)
+            SettingsActivity.Page.ABOUT -> AboutPage(env, host)
+            SettingsActivity.Page.SOURCE_FILTERS -> SourceFiltersPage(env, host)
+            SettingsActivity.Page.SUBTITLE_STYLE -> SubtitleStylePage()
+            SettingsActivity.Page.LICENCES -> LicencesPage()
+            // View pages (SettingsActivity keeps their shell).
+            SettingsActivity.Page.PLAYLISTS, SettingsActivity.Page.ADDONS -> Unit
+        }
+    }
+}
+
+// ── Main: whose settings these are, then a row per page ──
+
+@Composable
+private fun MainPage(env: SettingsEnv, host: SettingsHost) {
+    host.version
+    val last = remember { arrayOfNulls<SettingsEnv.Card>(1) }
+    val card = env.card(last[0]).also { last[0] = it }
+    val stremio = env.isStremioNow()
+    SettingsPage(title = stringResource(R.string.settings)) {
+        item("profile_card") { ProfileCard(card) { env.openProfiles() } }
+        group("pages") {
+            // [pageLink]'s look, but the icon circle and the chevron stay centred on the row
+            // even when a summary wraps (a large font, a translation): M3 top-aligns a 3-line
+            // item, and the icon / chevron columns zig-zagged down the list (round 3 critics).
+            // The summaries are kept to one line at the cover screen's 384dp.
+            fun row(key: String, page: SettingsActivity.Page, title: Int, summary: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tone: Tone) =
+                entry(
+                    key = key,
+                    title = env.s(title),
+                    subtitle = AnnotatedString(summary),
+                    leading = { RowIcon(icon, IconStyle.TONAL, tone) },
+                    trailing = { RowAffordance(Icons.AutoMirrored.Rounded.KeyboardArrowRight) },
+                    maxLines = 3,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { env.open(page) }
+            row(
+                "page_sources", SettingsActivity.Page.SOURCES, R.string.settings_sources,
+                env.s(if (stremio) R.string.settings_sources_summary_stremio else R.string.settings_sources_summary),
+                Icons.Rounded.SwapHoriz, Tone.PRIMARY,
+            )
+            row("page_appearance", SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, env.s(R.string.settings_appearance_summary), Icons.Rounded.Palette, Tone.PRIMARY)
+            row("page_playback", SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Icons.Rounded.PlayCircle, Tone.PRIMARY)
+            row("page_subtitles", SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Icons.Rounded.ClosedCaption, Tone.PRIMARY)
+            row("page_downloads", SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.s(R.string.settings_downloads_summary), Icons.Rounded.Download, Tone.PRIMARY)
+            row("page_parental", SettingsActivity.Page.PARENTAL, R.string.pref_cat_parental, env.s(if (stremio) R.string.w3pa_parental_summary_stremio else R.string.settings_parental_summary), Icons.Rounded.FamilyRestroom, Tone.PRIMARY)
+        }
+        group("about") {
+            pageLink(
+                "page_about", env.s(R.string.settings_about), env.s(R.string.pref_version, BuildConfig.VERSION_NAME),
+                Icons.Rounded.Info, IconStyle.TONAL, Tone.PRIMARY,
+            ) { env.open(SettingsActivity.Page.ABOUT) }
+        }
+    }
+}
+
+/**
+ * The main page's first card (R3-08, P48): the profile (Stremio) or playlist (IPTV) in use, its
+ * avatar filling its circle, its name and its account line. Both lines keep their room while the
+ * profile loads, so the card never changes height. A tap switches (TalkBack says which).
+ */
+@Composable
+private fun ProfileCard(card: SettingsEnv.Card, onTap: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        onClick = onTap,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp)
+            .semantics { onClick(label = card.tapLabel) { onTap(); true } },
+        shape = MaterialTheme.shapes.extraLarge,
+        color = cs.surfaceBright,
+    ) {
+        Row(
+            Modifier.heightIn(min = 96.dp).padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The profile's own picture in its own colour (W4-PROFILE): its character on its tile,
+            // the IPTV playlist's initial on the playlist's colour, a photo covering the circle
+            // (SettingsEnv draws them). Only while it loads a quiet neutral fill shows. Lumora's 1dp
+            // white-10% hairline ring (DESIGN_ONE_SYSTEM 4). In the profile's M3E 9-sided cookie, the
+            // shape "Who's watching?", the editor and the top strip give it (a plain circle here was a
+            // second avatar shape, round 1 critics); the round art fills the cookie to its scallops.
+            Box(
+                Modifier.size(64.dp).clip(avatarRestShape).background(cs.surfaceContainerHighest)
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), avatarRestShape),
+            ) {
+                card.avatar?.let {
+                    Image(it, contentDescription = null, modifier = Modifier.size(64.dp), contentScale = ContentScale.Crop)
+                }
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    card.title ?: " ",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = cs.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    card.summary ?: " ",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (card.expired) cs.error else cs.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+// ── Sources and accounts ──
+
+@Composable
+private fun SourcesPage(env: SettingsEnv, host: SettingsHost) {
+    host.version
+    val stremio = env.isStremioNow()
+    val shell = env.shell
+    val profileName = env.profileName
+    SettingsPage(title = stringResource(R.string.settings_sources)) {
+        group("main") {
+            link(
+                "switch_source",
+                env.s(if (stremio) R.string.switch_to_iptv else R.string.switch_to_stremio),
+                env.s(if (stremio) R.string.chooser_iptv_summary else R.string.chooser_stremio_summary),
+            ) {
+                val toStremio = shell.activePlaylist.value?.isStremio != true
+                env.activity.startActivity(MainActivity.useSourceIntent(env.activity, toStremio))
+            }
+            if (!stremio) {
+                pageLink("playlists", env.s(R.string.playlists), shell.activePlaylist.value?.name) { env.open(SettingsActivity.Page.PLAYLISTS) }
+            }
+            if (stremio) {
+                pageLink(
+                    "stremio_addons", env.s(R.string.stremio_addons),
+                    profileName?.let { env.s(R.string.r3_lists_for, it) } ?: env.s(R.string.stremio_addons_summary),
+                ) { env.open(SettingsActivity.Page.ADDONS) }
+            }
+            switchPref(env, SettingsKeys.ASK_SOURCE_AT_START, R.string.ask_source_at_start)
+        }
+        header(env.s(R.string.pref_cat_updates), "updates")
+        group("updates") {
+            if (stremio) switchPref(env, SettingsKeys.STREMIO_SYNC_PROGRESS, R.string.pref_stremio_sync, R.string.pref_stremio_sync_summary)
+            action(
+                "refresh_now",
+                env.s(if (stremio) R.string.addons_reload else R.string.pref_refresh_now),
+                env.s(if (stremio) R.string.stremio_reload_summary else R.string.pref_refresh_now_summary),
+            ) {
+                shell.activePlaylist.value?.let {
+                    RefreshScheduler.refreshNow(env.activity, it.id)
+                    host.snack(env.s(R.string.updating))
+                }
+            }
+            if (!stremio) {
+                action("refresh_guide", env.s(R.string.pref_refresh_guide), env.s(R.string.pref_refresh_guide_summary)) {
+                    shell.activePlaylist.value?.let {
+                        if (env.app.epg.epgUrl(it) == null && !it.isStremio) {
+                            // Nothing to download: say so, and offer the field where a guide address goes.
+                            host.snack(env.s(R.string.guide_none), env.s(R.string.guide_add_one)) { shell.dialogs.showEdit(it) }
+                        } else {
+                            RefreshScheduler.refreshGuide(env.activity, it.id)
+                            host.snack(env.s(R.string.updating))
+                        }
+                    }
+                }
+                // Automatic refresh updates IPTV playlists and guides only.
+                listPref(env, host, SettingsKeys.AUTO_REFRESH_HOURS, R.string.pref_auto_refresh) {
+                    SettingsKeys.AUTO_REFRESH_HOURS.set(env.prefs, it)
+                    RefreshScheduler.schedulePeriodic(env.activity)
+                }
+                switchPref(env, SettingsKeys.REFRESH_WIFI_ONLY, R.string.pref_wifi_only) {
+                    SettingsKeys.REFRESH_WIFI_ONLY.set(env.prefs, it)
+                    RefreshScheduler.schedulePeriodic(env.activity)
+                }
+            }
+        }
+        if (stremio) {
+            // Tracking accounts, kept per profile: the header says whose.
+            header(profileName?.let { env.s(R.string.r3_lists_accounts_for, it) } ?: env.s(R.string.pref_cat_accounts), "accounts")
+            group("accounts") {
+                trackerRows(env, host, "trakt", R.string.tracker_trakt, SettingsKeys.TRAKT_MARK_WATCHED, SettingsKeys.TRAKT_IMPORT_HISTORY)
+                trackerRows(env, host, "simkl", R.string.tracker_simkl, SettingsKeys.SIMKL_MARK_WATCHED, SettingsKeys.SIMKL_IMPORT_HISTORY)
+            }
+        }
+    }
+}
+
+/**
+ * A Trakt / Simkl account (for the Stremio profile in use): "Not connected" / "Signed in as …", or
+ * "Not available yet" without the app's key (then the row and its two switches are disabled). A tap links it (a code to enter on the
+ * service's site) or, once linked, offers to import again or sign out. Then its two switches.
+ */
+private fun com.fahadali.lumora.ui.m3e.settings.GroupScope.trackerRows(
+    env: SettingsEnv,
+    host: SettingsHost,
+    id: String,
+    title: Int,
+    mark: SettingsKeys.Bool,
+    import: SettingsKeys.Bool,
+) {
+    val sync = env.app.trackers
+    val tracker = sync.all.firstOrNull { it.id == id } ?: return
+    val profile = env.stremioProfile?.id
+    val summary = when {
+        !tracker.configured -> env.s(R.string.tracker_not_set_up)
+        profile == null -> env.s(R.string.tracker_stremio_only)
+        sync.isLinked(tracker, profile) -> sync.userName(tracker, profile)?.let { env.s(R.string.tracker_signed_in_as, it) }
+            ?: env.s(R.string.tracker_signed_in)
+        else -> env.s(R.string.tracker_not_connected)
+    }
+    val manageKey = "tracker|$id"
+    val available = tracker.configured
+    link("account_$id", env.s(title), summary, enabled = available) {
+        val p = profile ?: return@link
+        when {
+            !tracker.configured -> host.snack(env.s(R.string.tracker_not_set_up))
+            !sync.isLinked(tracker, p) -> host.open("link|$id|$p")
+            else -> host.open(manageKey)
+        }
+    }
+    dialog(manageKey) {
+        val p = profile ?: return@dialog
+        MessageDialog(
+            title = env.s(title),
+            text = summary,
+            confirm = env.s(R.string.tracker_import_now) to {
+                val app = env.app
+                app.appScope.launch {
+                    val n = sync.importHistory(tracker, p)
+                    SettingsNotices.post(app.getString(R.string.tracker_imported, n))
+                }
+                Unit
+            },
+            neutral = env.s(R.string.stremio_sign_out) to { sync.signOut(tracker, p) },
+            dismissLabel = env.s(R.string.close),
+        )
+    }
+    if (profile != null) dialog("link|$id|$profile") { TrackerLinkPrompt(id, profile) }
+    switchPref(env, mark, R.string.pref_tracker_mark, enabled = available)
+    switchPref(env, import, R.string.pref_tracker_import, enabled = available)
+}
+
+// ── Appearance ──
+
+@Composable
+private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
+    host.version
+    SettingsPage(title = stringResource(R.string.pref_cat_appearance)) {
+        // No light / dark choice: Lumora is always dark (ThemePrefs).
+        header(env.s(R.string.lumora_pref_cat), "lumora")
+        group("lumora") {
+            val living = SettingsKeys.LIVING_ART.get(env.prefs)
+            switchPref(env, SettingsKeys.LIVING_ART, R.string.lumora_pref_living_art, R.string.lumora_pref_living_art_summary)
+            switchPref(env, SettingsKeys.BREATHING, R.string.lumora_pref_breathing, enabled = living)
+            listPref(env, host, SettingsKeys.TRAILERS, R.string.lumora_pref_trailers)
+            listPref(env, host, SettingsKeys.COVER_HOME, R.string.lumora_pref_cover_home)
+            switchPref(env, SettingsKeys.TONIGHT, R.string.lumora_pref_tonight)
+        }
+        header(env.s(R.string.r2hp_pref_cat_home), "home")
+        group("home") {
+            switchPref(env, SettingsKeys.HOME_POSTER_TITLES, R.string.r2hp_pref_poster_titles, R.string.r2hp_pref_poster_titles_summary)
+        }
+        header(env.s(R.string.pref_cat_navigation), "navigation")
+        group("navigation") {
+            listPref(env, host, SettingsKeys.TAB_BAR_SCROLL, R.string.tab_bar_scroll)
+            // Top: the avatar in the top strip. Bottom: an M3E FAB menu above the bar (W4-PROFILE);
+            // MainActivity reads it again when it comes back from Settings.
+            listPref(env, host, SettingsKeys.PROFILE_BUTTON, R.string.w4p_profile_button)
+            // No Liquid glass row any more: Lumora has no iOS glass (docs/M3E_MIGRATION.md).
+        }
+    }
+}

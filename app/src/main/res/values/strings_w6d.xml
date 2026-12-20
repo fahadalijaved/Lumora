@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W6-D: the downloads organiser. -->
+<resources>
+    <string name="download_pause">Pause</string>
+    <string name="download_resume">Resume</string>
+    <string name="downloads_films">Films</string>
+    <string name="downloads_pause_all">Pause all</string>
+    <string name="downloads_resume_all">Resume all</string>
+    <plurals name="downloads_delete_n">
+        <item quantity="one">Delete %d download?</item>
+        <item quantity="other">Delete %d downloads?</item>
+    </plurals>
+</resources>

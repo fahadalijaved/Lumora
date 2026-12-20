@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Channels / See all / My List / category grids / live lists / the multi-view picker in
+     Material 3 Expressive (W1-CHANNELS, ChannelsScreen). The rest of its words are the grids' own
+     (strings_r1_*, strings_r2_*, strings_r3_*). -->
+<resources>
+    <!-- An empty live favourites list: the toggle beside a channel is a heart now (it was a star). -->
+    <string name="channels_no_favorites_hint">Tap the heart next to a channel to add it here.</string>
+    <!-- The list's first page could not be read. -->
+    <string name="channels_error">Couldn\'t load this list</string>
+    <string name="channels_error_hint">Something went wrong reading it. Try again in a moment.</string>
+    <string name="channels_try_again">Try again</string>
+    <!-- The category sheet: how many channels a category has, under its name. -->
+    <plurals name="channels_group_count">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channels</item>
+    </plurals>
+    <!-- The genre / decade sheet: how many titles have it, under its name. -->
+    <plurals name="channels_title_count">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <!-- What TalkBack says over the loading tiles. -->
+    <string name="channels_loading">Loading</string>
+    <!-- The search field's hint on a live list and on a grid. -->
+    <string name="channels_search_channels">Search channels</string>
+    <string name="channels_search_titles">Search titles</string>
+    <!-- The tick on the row picked for multi-view (TalkBack). -->
+    <string name="channels_picked">Picked</string>
+</resources>

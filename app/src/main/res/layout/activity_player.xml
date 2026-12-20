@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Z-order matters: video, then the gesture layer, then the Compose overlay on top, then the
+     panels. The overlay takes no touch where it has no control, so taps on empty space fall
+     through to the gesture layer. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:keepScreenOn="true">
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/player_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:resize_mode="fit"
+        app:shutter_background_color="@android:color/black"
+        app:surface_type="surface_view"
+        app:use_controller="false" />
+
+    <com.fahadali.lumora.player.GestureLayer
+        android:id="@+id/gesture_layer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Everything over the picture (M3E): ONE Compose overlay in the title's dark scheme.
+         Under the controls (player/overlays PlayerUnderlay): the audio-only card, the double-tap
+         ripple, the loading cover (a still field of the title's colours, its backdrop, the logo, the
+         wavy fill and the status) and the buffering LoadingIndicator. The controls
+         (player/controls/PlayerControls.kt): the scrim, the top bar, the centre transport, the seek
+         row, the labelled actions, the error / no-source card, the Skip intro / Start over pill, the
+         notice and the way out of the lock. Over them (PlayerOverlay): the last lines said, the
+         seek / zap indicator, the brightness / volume pill, the recap, "Still watching?" and
+         "That's all for tonight". PlayerActivity's state drives it. Nothing in it takes a touch
+         where it has no control (the recap and the two cards take them all while they're up), so
+         taps on the picture, and on the loading cover, fall through to the gesture layer under it. -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- The panel slot (M3E round 3): the player's panels (PlayerSheet, ChannelDrawer) are Compose
+         views in here, over everything else. Inside the root's padding, so half-folded on a table a
+         panel takes the picture's half. Gone-sized for touches: its panels are GONE while down. -->
+    <FrameLayout
+        android:id="@+id/panel_slot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:focusable="false" />
+</FrameLayout>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W9-A: Catch-up kit (smart resume, the recap, "Missed that?", the pause card). -->
+<resources>
+    <string name="recap_stopped">You stopped %1$s at %2$s</string>
+    <string name="recap_last_watched">Last watched %1$s</string>
+    <string name="recap_previously">Previously: %1$s</string>
+    <string name="recap_replay">Replay the last 2 min</string>
+
+    <string name="pref_cat_catch_up">Catch-up</string>
+    <string name="pref_smart_resume">Start a little earlier after a break</string>
+    <string name="pref_smart_resume_summary">The longer you were away, the further back it starts (up to 45 seconds)</string>
+    <string name="pref_resume_recap">Recap after a few days away</string>
+    <string name="pref_resume_recap_summary">Where you stopped, what happened and the last lines said, before it plays</string>
+    <string name="pref_missed_that">Missed that?</string>
+    <string name="pref_missed_that_summary">With subtitles off, skipping back shows what was said until you\'re caught up, and pausing shows the last lines (from the addons\' subtitles)</string>
+</resources>

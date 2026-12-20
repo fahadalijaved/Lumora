@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 1, batch R1-15: Library, My List, the long-press menu, Downloads per profile. -->
+<resources>
+    <!-- P8: films and series are in My List (live channels keep Favorites and the star). -->
+    <string name="r1_lib_add_my_list">Add to My List</string>
+    <string name="r1_lib_remove_my_list">Remove from My List</string>
+    <string name="r1_lib_added_my_list">Added to My List</string>
+    <string name="r1_lib_removed_my_list">Removed from My List</string>
+
+    <!-- P8: the My List grid. %1$s: Movies / Series. -->
+    <string name="r1_lib_my_list_kind">My List · %1$s</string>
+    <string name="r1_lib_my_list_empty">Your list is empty</string>
+    <string name="r1_lib_my_list_empty_hint">Tap My List on a title\'s page, or long-press a poster.</string>
+    <string name="r1_lib_browse_movies">Browse movies</string>
+    <string name="r1_lib_browse_series">Browse series</string>
+    <!-- %1$s: what was typed in the search. -->
+    <string name="r1_lib_my_list_no_match">Nothing in your list matches “%1$s”</string>
+
+    <!-- P8: sorts of the My List grid (the newest addition first by default). -->
+    <string name="r1_lib_sort_added">Date added</string>
+    <string name="r1_lib_sort_rating">Rating</string>
+    <string name="r1_lib_sort_imdb">IMDb rating</string>
+
+    <string name="r1_lib_show_watched">Show watched</string>
+    <string name="r1_lib_all_watched_hint">Watched films are hidden.</string>
+
+    <!-- P44: Downloads per profile. -->
+    <string name="r1_lib_downloads_others">Other profiles</string>
+    <plurals name="r1_lib_downloads_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+    <!-- %1$s: "3 downloads". -->
+    <string name="r1_lib_downloads_locked">Locked · %1$s</string>
+    <!-- %1$s: "3 downloads"; %2$d: how many are still downloading. -->
+    <string name="r1_lib_downloads_with_active">%1$s · %2$d in progress</string>
+    <!-- A profile that was deleted but still has downloads on the phone. -->
+    <string name="r1_lib_downloads_removed_profile">Removed profile</string>
+    <!-- Screen readers: what a tap on a profile's row does. %1$s: the profile's name. -->
+    <string name="r1_lib_downloads_show">Show %1$s\'s downloads</string>
+    <string name="r1_lib_downloads_hide">Hide %1$s\'s downloads</string>
+    <string name="r1_lib_downloads_none_yours">No downloads in this profile</string>
+    <string name="r1_lib_downloads_none_yours_hint">Downloads made in other profiles are below.</string>
+</resources>

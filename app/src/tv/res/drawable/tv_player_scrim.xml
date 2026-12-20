@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player controls: ONE gradient, on the bottom band only (the view that carries it is ~45% of the
+     screen tall). Dark under the title, bar and buttons, clear by the top of the band. The clock has
+     its own small corner shade (set in code). Two stacked full-screen gradients cost two full-screen
+     fills a frame on TV GPUs. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="90"
+        android:centerColor="#73000000"
+        android:centerY="0.5"
+        android:endColor="#00000000"
+        android:startColor="#E0000000" />
+</shape>

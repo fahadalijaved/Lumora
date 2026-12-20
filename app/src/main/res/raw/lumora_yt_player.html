@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!--
+  Lumora L-02: one muted trailer through YouTube's official IFrame Player API (docs/DESIGN_IDENTITY.md
+  "As built" F.4). TrailerClip loads it with loadDataWithBaseURL("https://com.fahadali.lumora", ...)
+  after filling in the __PLACEHOLDERS__ (the id is checked against [A-Za-z0-9_-] first). Nothing is
+  drawn over the video: a transparent page, the player filling it. It reports to the bridge named
+  Lumora (onReady(durationSeconds), onState(YT.PlayerState), onError(code)) and exposes play, pause,
+  seek, mute, unmute and getCurrentTime for evaluateJavascript.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  #player { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script>
+  // Filled in by TrailerClip: -1 means "not given".
+  var cfg = {
+    id: "__ID__",
+    start: __START__,
+    end: __END__,
+    fraction: __FRACTION__,
+    length: __LENGTH__,
+    muted: __MUTED__ === 1
+  };
+  var ORIGIN = "https://com.fahadali.lumora";
+  var player = null;
+  var ready = false;
+  var ended = false;
+  var endAt = -1;
+  var watch = null;
+
+  function report(name, value) {
+    if (typeof Lumora === "undefined" || !Lumora) return;
+    try { Lumora[name](value); } catch (e) { }
+  }
+
+  function onYouTubeIframeAPIReady() {
+    var vars = {
+      // A moment from a fraction seeks first and then plays (no frame from 0:00 ever plays).
+      autoplay: cfg.fraction >= 0 ? 0 : 1,
+      mute: cfg.muted ? 1 : 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      iv_load_policy: 3,
+      rel: 0,
+      playsinline: 1,
+      origin: ORIGIN,
+      widget_referrer: ORIGIN
+    };
+    if (cfg.start >= 0) vars.start = Math.floor(cfg.start);
+    if (cfg.end > 0) vars.end = Math.floor(cfg.end);
+    player = new YT.Player("player", {
+      width: "100%",
+      height: "100%",
+      videoId: cfg.id,
+      playerVars: vars,
+      events: { onReady: onReady, onStateChange: onStateChange, onError: onError }
+    });
+  }
+
+  function onReady() {
+    ready = true;
+    var d = 0;
+    try { d = player.getDuration() || 0; } catch (e) { d = 0; }
+    try { if (cfg.muted) player.mute(); else player.unMute(); } catch (e) { }
+    var s = cfg.start >= 0 ? cfg.start : 0;
+    if (cfg.fraction >= 0) {
+      // From a fraction of the trailer (Moments: 30%); 20 s in when the duration is unknown.
+      s = d > 0 ? Math.floor(d * cfg.fraction) : 20;
+      if (d > 0 && cfg.length > 0 && s + cfg.length > d) s = Math.max(0, Math.floor(d - cfg.length));
+      try { player.seekTo(s, true); } catch (e) { }
+    }
+    if (cfg.end > 0) endAt = cfg.end;
+    else if (cfg.length > 0) endAt = s + cfg.length;
+    try { player.playVideo(); } catch (e) { }
+    report("onReady", d);
+  }
+
+  function onStateChange(e) {
+    if (ended && e.data !== 0) return;
+    if (e.data === 1) startWatch(); else stopWatch();
+    if (e.data === 0) {
+      if (ended) return;
+      ended = true;
+    }
+    report("onState", e.data);
+  }
+
+  function onError(e) {
+    stopWatch();
+    report("onError", e.data);
+  }
+
+  // Our own end (a moment's 6 s): pause there and report ENDED (0) once.
+  function startWatch() {
+    if (watch !== null || endAt <= 0) return;
+    watch = setInterval(function () {
+      var t = 0;
+      try { t = player.getCurrentTime(); } catch (e) { t = 0; }
+      if (t >= endAt) {
+        ended = true;
+        stopWatch();
+        try { player.pauseVideo(); } catch (e) { }
+        report("onState", 0);
+      }
+    }, 250);
+  }
+
+  function stopWatch() {
+    if (watch === null) return;
+    clearInterval(watch);
+    watch = null;
+  }
+
+  // Called by TrailerClip through evaluateJavascript.
+  function play() { if (ready && !ended) try { player.playVideo(); } catch (e) { } }
+  function pause() { if (ready) try { player.pauseVideo(); } catch (e) { } }
+  function seek(seconds) {
+    if (!ready) return;
+    ended = false;
+    endAt = -1;
+    try { player.seekTo(seconds, true); } catch (e) { }
+  }
+  function mute() { if (ready) try { player.mute(); } catch (e) { } }
+  function unmute() { if (ready) try { player.unMute(); } catch (e) { } }
+  function getCurrentTime() {
+    if (!ready) return -1;
+    try { return player.getCurrentTime(); } catch (e) { return -1; }
+  }
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

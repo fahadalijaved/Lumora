@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora Cinematic, D-04 (the title page, DetailsActivity): docs/DESIGN_CINEMATIC.md 5.3. -->
+<resources>
+    <!-- The meta line under the title on the art leads with the kind: "Series · 2016 · 3 Seasons · Drama, Crime". -->
+    <string name="cine_title_series">Series</string>
+    <string name="cine_title_movie">Movie</string>
+
+    <!-- Play pill labels (the page decides which, as before). %1$d: season, %2$d: episode. -->
+    <string name="cine_title_resume_episode">Resume S%1$d E%2$d</string>
+    <string name="cine_title_play_episode">Play S%1$d E%2$d</string>
+
+
+    <!-- The synopsis: 3 lines, then "More" opens the rest in place, "Less" folds it back. -->
+    <string name="cine_title_more">More</string>
+    <string name="cine_title_less">Less</string>
+
+    <!-- Section tabs under the synopsis. Stremio titles: "Details & cast"; IPTV titles: "Details". -->
+    <string name="cine_title_details_cast">Details &amp; cast</string>
+    <string name="cine_title_details">Details</string>
+
+    <!-- Sub-section headers in the Details tab. -->
+    <string name="cine_title_genres">Genres</string>
+    <string name="cine_title_facts">Facts</string>
+
+    <!-- Facts and crew labels that need a count. -->
+    <plurals name="cine_title_directors">
+        <item quantity="one">Director</item>
+        <item quantity="other">Directors</item>
+    </plurals>
+    <plurals name="cine_title_writers">
+        <item quantity="one">Writer</item>
+        <item quantity="other">Writers</item>
+    </plurals>
+    <plurals name="cine_title_creators">
+        <item quantity="one">Creator</item>
+        <item quantity="other">Creators</item>
+    </plurals>
+
+</resources>

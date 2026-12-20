@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The TV app: always dark, no system bars over the artwork. Its own stock parent since W3 (the
+         phone's Theme.Lumora is for the phone's screens; the TV has its own). Lumora since TV wave 1
+         (W1-SHARED): the starting window is Lumora's page deep (the activities set a null window
+         background themselves), and accentColor() (colorPrimary), colorAccent and the control colour
+         are Lumora's amber at the tones of the One UI blues they replaced (colors_tv_lumora.xml), so
+         the View screens keep their contrast until each moves to Compose (whose scheme then decides).
+         The text colours stay as the View screens read them. -->
+    <style name="Theme.Lumora.Tv" parent="Theme.AppCompat.NoActionBar">
+        <!-- White text cursor (search, sources, rename): the chrome is monochrome. -->
+        <item name="android:textCursorDrawable">@drawable/tv_cursor</item>
+        <!-- The TV draws its own focus (FocusRing.Exempt): no system focus highlight on top. -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <!-- The starting window only: the activities keep window.setBackgroundDrawable(null). -->
+        <item name="android:windowBackground">@color/tv_background</item>
+        <item name="android:colorBackground">@color/tv_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowAnimationStyle">@style/TvPageAnimations</item>
+        <!-- Lumora's amber, never One UI blue (tvThemeIsLumora in the unit tests, TvThemeColorsTest). The
+             android: twins are set too, so the platform widgets never fall back to anything else. -->
+        <item name="colorPrimary">@color/tv_lumora_accent</item>
+        <item name="android:colorPrimary">@color/tv_lumora_accent</item>
+        <item name="colorPrimaryDark">@android:color/black</item>
+        <item name="colorAccent">@color/tv_lumora_accent</item>
+        <item name="android:colorAccent">@color/tv_lumora_accent</item>
+        <item name="colorControlActivated">@color/tv_lumora_control</item>
+        <item name="android:colorControlActivated">@color/tv_lumora_control</item>
+        <item name="android:textColorPrimary">@color/tv_text_primary</item>
+        <item name="android:textColorSecondary">@color/tv_text_secondary</item>
+        <item name="android:progressBarStyleHorizontal">@style/Widget.Lumora.Tv.ProgressBar.Horizontal</item>
+        <item name="android:progressBarStyleLarge">@style/Widget.Lumora.Tv.ProgressBar.Large</item>
+    </style>
+
+    <!-- The TV player (TvPlayerActivity): a black window, fullscreen, the same Lumora colours. It
+         used to inherit the phone's Theme.Lumora.Player. -->
+    <style name="Theme.Lumora.Tv.Player">
+        <item name="android:windowBackground">@android:color/black</item>
+        <!-- The page transition it had under Theme.Lumora.Player (inherited from Theme.Lumora). -->
+        <item name="android:windowAnimationStyle">@style/Lumora.PageAnimations</item>
+    </style>
+
+    <!-- A thin rounded 5dp track in a 32dp tall bar (the player's indicator), its progress in
+         tv_lumora_control. W5-HUDS replaces the widget. -->
+    <style name="Widget.Lumora.Tv.ProgressBar.Horizontal" parent="@android:style/Widget.Material.ProgressBar.Horizontal">
+        <item name="android:minHeight">32dp</item>
+        <item name="android:maxHeight">32dp</item>
+        <item name="android:progressDrawable">@drawable/tv_progress_horizontal</item>
+    </style>
+
+    <!-- The buffering spinner: 60dp, as before. -->
+    <style name="Widget.Lumora.Tv.ProgressBar.Large" parent="@android:style/Widget.Material.ProgressBar.Large">
+        <item name="android:minWidth">60dp</item>
+        <item name="android:maxWidth">60dp</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:maxHeight">60dp</item>
+    </style>
+
+    <style name="TvPageAnimations" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/tv_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/tv_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/tv_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/tv_close_exit</item>
+    </style>
+
+    <!-- The window and page: a neutral near-black, Nuvio-like (2026-11-07: the warm deep read muddy on the TV). -->
+    <color name="tv_background">#FF0E0E0F</color>
+    <!-- The View screens' text colours (checked by the screen test); Compose takes the scheme's. -->
+    <color name="tv_text_primary">#FFFCFCFF</color>
+    <color name="tv_text_secondary">#FFA3A3A7</color>
+    <!-- The bar's track: white 15%. -->
+    <color name="tv_progress_track">#26FCFCFF</color>
+</resources>

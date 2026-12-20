@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Add playlist sheet: what each way needs. -->
+    <string name="fix_add_xtream_summary">Server address, username and password from your provider</string>
+    <string name="fix_add_m3u_link_summary">A web address ending in .m3u or .m3u8</string>
+    <string name="fix_add_m3u_file_summary">A playlist file saved on this phone</string>
+</resources>

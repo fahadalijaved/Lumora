@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A source's seeders, in the Sources list and the player's source sheet (no emoji, 2026-11-07). -->
+    <plurals name="tv_seeds">
+        <item quantity="one">%d seed</item>
+        <item quantity="other">%d seeds</item>
+    </plurals>
+    <!-- The Sources page's search field (the phone's longer hint was cut off at the TV field's width). -->
+    <string name="tv_sources_search_hint">Search sources</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-B: details. -->
+<resources>
+    <!-- Play's long-press with "Play best" on. -->
+    <string name="choose_source">Choose source…</string>
+</resources>

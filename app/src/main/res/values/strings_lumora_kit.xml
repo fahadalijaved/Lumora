@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora L-01: the Lumen kit's strings (Settings › Appearance › Lumora, docs/DESIGN_IDENTITY.md
+     "As built" H) and the view tags the kit uses. -->
+<resources>
+    <string name="lumora_pref_cat">Lumora</string>
+    <string name="lumora_pref_living_art">Living art</string>
+    <string name="lumora_pref_living_art_summary">Colours come from what you\'re watching</string>
+    <string name="lumora_pref_breathing">Breathing backdrop</string>
+    <string name="lumora_pref_trailers">Trailers play by themselves</string>
+    <string name="lumora_pref_cover_home">Cover screen Home</string>
+    <string name="lumora_pref_tonight">Show Tonight</string>
+
+    <string name="lumora_trailers_wifi">On Wi-Fi</string>
+    <string name="lumora_trailers_never">Never</string>
+    <string name="lumora_cover_home_remote">Remote</string>
+    <string name="lumora_cover_home_classic">Classic</string>
+
+    <string-array name="lumora_trailers_entries">
+        <item>@string/lumora_trailers_wifi</item>
+        <item>@string/lumora_trailers_never</item>
+    </string-array>
+    <string-array name="lumora_trailers_values" translatable="false">
+        <item>wifi</item>
+        <item>never</item>
+    </string-array>
+    <string-array name="lumora_cover_home_entries">
+        <item>@string/lumora_cover_home_remote</item>
+        <item>@string/lumora_cover_home_classic</item>
+    </string-array>
+    <string-array name="lumora_cover_home_values" translatable="false">
+        <item>remote</item>
+        <item>classic</item>
+    </string-array>
+
+</resources>

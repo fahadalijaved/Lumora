@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W11-A: Bedtime mode (the sleep timer's choices, the quiet stop, dozed off, the kids' nightly limit). -->
+<resources>
+    <string name="bedtime_end_of_episode">End of this episode</string>
+    <string name="bedtime_after_two">After 2 episodes</string>
+    <string name="bedtime_at_time">At a time…</string>
+    <string name="bedtime_off">Sleep timer off</string>
+    <string name="bedtime_armed_end">Stops at the end of this episode</string>
+    <plurals name="bedtime_armed_episodes">
+        <item quantity="one">Stops after %d episode</item>
+        <item quantity="other">Stops after %d episodes</item>
+    </plurals>
+    <string name="bedtime_armed_at">Stops at %1$s, at a quiet moment</string>
+    <string name="bedtime_armed_minutes">Stops in %1$d min, at a quiet moment</string>
+    <string name="bedtime_end_short">End of episode</string>
+    <plurals name="bedtime_episodes_short">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <string name="bedtime_at_short">Off at %1$s</string>
+    <string name="bedtime_awake">You\'re up: the sleep timer is off</string>
+
+    <string name="bedtime_dozed_title">You dozed off</string>
+    <string name="bedtime_from_dozed">From where you dozed (%1$s)</string>
+    <string name="bedtime_from_dozed_in">From where you dozed (%1$s, %2$s)</string>
+    <string name="bedtime_where_stopped">Where it stopped (%1$s)</string>
+
+    <string name="tonight_title">That\'s all for tonight</string>
+    <plurals name="tonight_text">
+        <item quantity="one">%d episode tonight. See you tomorrow!</item>
+        <item quantity="other">%d episodes tonight. See you tomorrow!</item>
+    </plurals>
+    <string name="tonight_close">Close</string>
+    <string name="tonight_pin">Enter PIN</string>
+    <string name="tonight_anyway">Watch anyway</string>
+
+    <string name="pref_cat_bedtime">Bedtime</string>
+    <string name="pref_nightly_limit">Episodes a night (this profile)</string>
+    <string-array name="nightly_limit_entries">
+        <item>No limit</item>
+        <item>1 episode, after 6 pm</item>
+        <item>2 episodes, after 6 pm</item>
+        <item>3 episodes, after 6 pm</item>
+        <item>4 episodes, after 6 pm</item>
+        <item>5 episodes, after 6 pm</item>
+    </string-array>
+    <string-array name="nightly_limit_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+</resources>

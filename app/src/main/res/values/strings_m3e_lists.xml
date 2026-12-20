@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- M3E list pages (Edit rows, Playlists, Addons) and their dialogs, 2026-10-28. -->
+    <string name="m3e_show_password">Show password</string>
+    <string name="m3e_hide_password">Hide password</string>
+</resources>

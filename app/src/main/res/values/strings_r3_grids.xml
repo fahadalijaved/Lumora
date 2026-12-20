@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 3, R3-07 (phone poster grids): the filter row, the newest-release sort, the filters'
+     empty state and the live list's search. -->
+<resources>
+    <!-- Sort: newest release first (the titles' year), on every poster grid, My List included. -->
+    <string name="r3g_sort_newest_release">Newest release</string>
+
+    <!-- The filter row's decade dropdown, before one is picked (read out "Decade: 1990s" once set). -->
+    <string name="r3g_decade">Decade</string>
+    <!-- The first entry of the decade list: no decade filter. -->
+    <string name="r3g_all_decades">All decades</string>
+    <!-- The filter row's toggle: only titles not watched yet (films). -->
+    <string name="r3g_unwatched">Unwatched</string>
+
+    <!-- A grid whose filters leave nothing. %1$s: the genre ("Comedy"), %2$s: the decade ("1990s"). -->
+    <string name="r3g_filter_none_both">No %1$s titles from the %2$s here</string>
+    <!-- %1$s: the genre. -->
+    <string name="r3g_filter_none_genre">No %1$s titles here</string>
+    <!-- %1$s: the decade ("1990s"). -->
+    <string name="r3g_filter_none_decade">No titles from the %1$s here</string>
+    <!-- The same with Unwatched on and some titles left out for it. -->
+    <string name="r3g_filter_none_both_unwatched">No unwatched %1$s titles from the %2$s here</string>
+    <string name="r3g_filter_none_genre_unwatched">No unwatched %1$s titles here</string>
+    <string name="r3g_filter_none_decade_unwatched">No unwatched titles from the %1$s here</string>
+    <!-- Under those titles. -->
+    <string name="r3g_filter_none_hint">Try another genre or decade.</string>
+    <!-- Under those titles when Unwatched hid some too. -->
+    <string name="r3g_filter_none_hint_unwatched">Try another genre or decade. Watched films are hidden too.</string>
+
+    <!-- A live channel list's search found nothing (mirrors r2g_no_match). %1$s: what was typed. -->
+    <string name="r3g_no_channels_match">No channels match “%1$s”</string>
+</resources>

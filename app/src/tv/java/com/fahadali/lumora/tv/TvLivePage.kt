@@ -1,0 +1,291 @@
+package com.fahadali.lumora.tv
+
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.paging.PagingDataAdapter
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import coil3.load
+import coil3.request.crossfade
+import com.fahadali.lumora.R
+import com.fahadali.lumora.app
+import com.fahadali.lumora.data.db.ChannelRow
+import com.fahadali.lumora.data.db.Kind
+import com.fahadali.lumora.ui.common.Motion
+import com.fahadali.lumora.ui.common.NowPlaying
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.launch
+
+/**
+ * Live TV, the way TV apps do it: groups on the left, that group's channels on the right with the
+ * programme on now. Moving across groups previews their channels; OK plays (zapping stays in the group).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class TvLivePage(private val act: TvMainActivity) : TvPage {
+    private val root = LinearLayout(act).apply {
+        orientation = LinearLayout.HORIZONTAL
+        setPadding(act.dp(TvMainActivity.CONTENT_START), act.dp(40), 0, 0)
+        clipChildren = false
+        clipToPadding = false
+    }
+    override val view: View get() = root
+
+    private data class Group(val name: String?, val label: String, val count: Int, val favorites: Boolean = false) {
+        /** The same group, whatever its count (removing a favourite changed it, and jumped to All channels). */
+        fun sameAs(o: Group?) = o != null && o.name == name && o.favorites == favorites
+        val id: Long get() = (if (favorites) "\u0000fav" else name ?: "\u0000all").hashCode().toLong()
+    }
+
+    private var groups: List<Group> = emptyList()
+    private var selected: Group? = null
+    private var channelsJob: Job? = null
+    private var lastChannel: View? = null
+    private var lastGroup: View? = null
+
+    private val groupList = RecyclerView(act).apply {
+        layoutManager = LinearLayoutManager(act)
+        itemAnimator = null
+        isFocusable = false
+        clipChildren = false
+        clipToPadding = false
+        setPadding(act.dp(4), act.dp(8), act.dp(12), act.dp(40))
+    }
+    private val channelList = RecyclerView(act).apply {
+        layoutManager = LinearLayoutManager(act)
+        itemAnimator = null
+        isFocusable = false
+        clipChildren = false
+        clipToPadding = false
+        setPadding(act.dp(12), act.dp(8), act.dp(56), act.dp(40))
+    }
+    private val emptyNote = act.tvText(17f, TvColors.TEXT2).apply { text = act.getString(R.string.tv_no_channels); isVisible = false }
+    private val now: NowPlaying = NowPlaying(act.lifecycleScope, act.app.epg, { act.active.value?.id ?: -1 }) {
+        channels.notifyItemRangeChanged(0, channels.itemCount)
+    }
+
+    private val groupAdapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        // Stable ids: a new list keeps focus on the same group (it went back to the first one).
+        init { setHasStableIds(true) }
+        override fun getItemId(position: Int) = groups[position].id
+        override fun getItemCount() = groups.size
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val row = LinearLayout(act).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(act.dp(20), 0, act.dp(18), 0)
+                layoutParams = RecyclerView.LayoutParams(-1, act.dp(50)).apply { bottomMargin = act.dp(6) }
+                addView(act.tvText(16f, TvColors.TEXT2, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(act.tvText(13f, TvColors.TEXT3))
+            }
+            val h = object : RecyclerView.ViewHolder(row) {}
+            TvFocus.row(row, 25f, 0x00000000) { has ->
+                if (has) {
+                    lastGroup = row
+                    val g = groups.getOrNull(h.bindingAdapterPosition) ?: return@row
+                    if (!g.sameAs(selected)) {
+                        row.removeCallbacks(pending)
+                        pendingGroup = g
+                        row.postDelayed(pending, 260)
+                    }
+                }
+            }
+            row.setOnClickListener {
+                groups.getOrNull(h.bindingAdapterPosition)?.let { g -> select(g) }
+                channelList.post { channelList.getChildAt(0)?.requestFocus() }
+            }
+            return h
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            val g = groups[position]
+            val row = holder.itemView as LinearLayout
+            val label = row.getChildAt(0) as TextView
+            label.text = g.label
+            // Rebound while focused: it keeps its focused look (the colours come back on blur).
+            val color = if (g.sameAs(selected)) TvColors.TEXT else TvColors.TEXT2
+            label.setTag(R.id.tv_saved_color, color)
+            if (!row.isFocused) label.setTextColor(color)
+            (row.getChildAt(1) as TextView).apply {
+                text = if (g.count > 0) g.count.toString() else ""
+                if (!row.isFocused) setTextColor(TvColors.TEXT3)
+                setTag(R.id.tv_saved_color, TvColors.TEXT3)
+            }
+        }
+    }
+
+    private var pendingGroup: Group? = null
+    private val pending = Runnable { pendingGroup?.let(::select) }
+
+    private val channels = object : PagingDataAdapter<ChannelRow, RecyclerView.ViewHolder>(object : DiffUtil.ItemCallback<ChannelRow>() {
+        override fun areItemsTheSame(a: ChannelRow, b: ChannelRow) = a.channel.id == b.channel.id
+        override fun areContentsTheSame(a: ChannelRow, b: ChannelRow) = a == b
+    }) {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val logo = ImageView(act).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(act.dp(8), act.dp(6), act.dp(8), act.dp(6))
+                background = GradientDrawable().apply { cornerRadius = act.dp(10).toFloat(); setColor(0x14FFFFFF) }
+                setTag(R.id.tv_no_tint, true)
+            }
+            val number = act.tvText(14f, TvColors.TEXT3, bold = true).apply { gravity = Gravity.END }
+            val name = act.tvText(17f, TvColors.TEXT, bold = true)
+            val programme = act.tvText(13f, TvColors.TEXT2)
+            val texts = LinearLayout(act).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(name)
+                addView(programme, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(4) })
+            }
+            val row = LinearLayout(act).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(act.dp(14), 0, act.dp(20), 0)
+                addView(number, LinearLayout.LayoutParams(act.dp(40), -2).apply { marginEnd = act.dp(14) })
+                addView(logo, LinearLayout.LayoutParams(act.dp(92), act.dp(52)))
+                addView(texts, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = act.dp(18) })
+                layoutParams = RecyclerView.LayoutParams(-1, act.dp(70)).apply { bottomMargin = act.dp(8) }
+            }
+            TvFocus.row(row, 18f, TvColors.SURFACE) { has -> if (has) lastChannel = row }
+            val h = object : RecyclerView.ViewHolder(row) {}
+            row.setOnClickListener {
+                val item = getItem(h.bindingAdapterPosition)?.channel ?: return@setOnClickListener
+                val g = selected
+                TvNav.open(act, item, group = g?.name, favoritesOnly = g?.favorites == true)
+            }
+            row.setOnLongClickListener {
+                getItem(h.bindingAdapterPosition)?.channel?.let { TvNav.menu(act, TvCard.Live(it)) }
+                true
+            }
+            return h
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            val row = holder.itemView as LinearLayout
+            val item = getItem(position)?.channel
+            val number = row.getChildAt(0) as TextView
+            val logo = row.getChildAt(1) as ImageView
+            val texts = row.getChildAt(2) as LinearLayout
+            val name = texts.getChildAt(0) as TextView
+            val programme = texts.getChildAt(1) as TextView
+            number.text = (position + 1).toString()
+            name.text = item?.name.orEmpty()
+            val on = now.get(item?.tvgId)
+            programme.text = on?.title.orEmpty()
+            programme.isVisible = on != null
+            if (!row.isFocused) {
+                name.setTextColor(TvColors.TEXT); programme.setTextColor(TvColors.TEXT2); number.setTextColor(TvColors.TEXT3)
+            }
+            listOf(number, name, programme).forEach { it.setTag(R.id.tv_saved_color, when (it) { name -> TvColors.TEXT; programme -> TvColors.TEXT2; else -> TvColors.TEXT3 }) }
+            logo.setImageDrawable(null)
+            item?.logo?.takeIf { it.isNotBlank() }?.let { logo.load(it) { crossfade(true) } }
+        }
+    }
+
+    init {
+        val left = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+            clipToPadding = false
+            addView(act.tvText(30f, bold = true).apply { text = act.getString(R.string.tv_live_title); typeface = TV_HEAVY; setPadding(act.dp(20), 0, 0, 0) })
+            addView(groupList, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = act.dp(18) })
+        }
+        root.addView(left, LinearLayout.LayoutParams(act.dp(300), -1))
+        val right = FrameLayout(act).apply { clipChildren = false; clipToPadding = false }
+        right.addView(channelList, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(48) })
+        right.addView(emptyNote, FrameLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(64); leftMargin = act.dp(24) })
+        root.addView(right, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = act.dp(16) })
+        groupList.adapter = groupAdapter
+        channelList.adapter = channels
+        channels.addLoadStateListener { emptyNote.isVisible = channels.itemCount == 0 && it.refresh is androidx.paging.LoadState.NotLoading }
+
+        act.lifecycleScope.launch {
+            act.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                act.active.filterNotNull().flatMapLatest { p ->
+                    combine(
+                        act.app.repository.observeGroups(p.id, Kind.LIVE, act.app.settings.hideAdult),
+                        act.app.repository.observeFavoriteCount(p.id, Kind.LIVE),
+                    ) { gs, fav ->
+                        buildList {
+                            if (fav > 0) add(Group(null, act.getString(R.string.tv_favourite_channels), fav, favorites = true))
+                            add(Group(null, act.getString(R.string.tv_all_channels), gs.sumOf { it.count }))
+                            gs.forEach { add(Group(it.name, it.name, it.count)) }
+                        }
+                    }
+                }.collect { list ->
+                    groups = list
+                    @Suppress("NotifyDataSetChanged") groupAdapter.notifyDataSetChanged()
+                    // The same group (a new count) stays chosen; only a gone one falls back.
+                    val still = list.firstOrNull { it.sameAs(selected) }
+                    if (still != null) selected = still
+                    else list.firstOrNull { !it.favorites }?.let(::select)
+                }
+            }
+        }
+    }
+
+    private fun select(g: Group) {
+        if (g.sameAs(selected)) return
+        selected = g
+        // In place (a full reset lost the focused row and focus went to group 0, which then
+        // previewed itself).
+        groupAdapter.notifyItemRangeChanged(0, groupAdapter.itemCount)
+        val p = act.active.value ?: return
+        channelsJob?.cancel()
+        lastChannel = null
+        channelsJob = act.lifecycleScope.launch {
+            act.app.repository.pageChannels(p.id, Kind.LIVE, g.name, g.favorites, "").collectLatest { channels.submitData(it) }
+        }
+        channelList.scrollToPosition(0)
+        channelList.alpha = 0f
+        channelList.translationX = act.dp(24).toFloat()
+        channelList.animate().alpha(1f).translationX(0f).setDuration(260).setInterpolator(Motion.DECELERATE).start()
+    }
+
+    override fun focusDefault(): Boolean {
+        lastChannel?.takeIf { it.isAttachedToWindow }?.let { if (it.requestFocus()) return true }
+        lastGroup?.takeIf { it.isAttachedToWindow }?.let { if (it.requestFocus()) return true }
+        val i = groups.indexOfFirst { it.sameAs(selected) }.coerceAtLeast(0)
+        groupList.scrollToPosition(i)
+        return groupList.findViewHolderForAdapterPosition(i)?.itemView?.requestFocus() == true || groupList.getChildAt(0)?.requestFocus() == true
+    }
+
+    override fun onShown() {
+        act.backdrop.show(null)
+        now.clear()
+    }
+
+    /** Back from the channels goes to the groups first. */
+    fun backToGroups(): Boolean {
+        if (channelList.findFocus() == null) return false
+        lastChannel = null
+        return focusDefault()
+    }
+
+    override fun onBack(): Boolean = backToGroups()
+
+    /** OK on Live's rail item: the first group, chosen and focused. */
+    override fun onReselect(): Boolean {
+        val g = groups.firstOrNull() ?: return false
+        lastChannel = null
+        lastGroup = null
+        select(g)
+        groupList.scrollToPosition(0)
+        groupList.post { (groupList.findViewHolderForAdapterPosition(0)?.itemView ?: groupList.getChildAt(0))?.requestFocus() }
+        return true
+    }
+}

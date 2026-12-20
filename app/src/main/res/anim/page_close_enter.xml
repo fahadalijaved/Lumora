@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coming back: the page underneath settles forward again. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/lumora_emphasized"
+    android:fromXScale="0.97" android:toXScale="1" android:fromYScale="0.97" android:toYScale="1"
+    android:pivotX="50%" android:pivotY="50%" android:duration="300" />

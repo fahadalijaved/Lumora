@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 and older: what a backup takes. The sign-in keys stay on this phone, and so do the
+  downloads (W6-DLFIX): the films (Movies/ in the app's external folder), downloads.json and its notes.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="secrets.xml" />
+    <exclude domain="sharedpref" path="downloads_notes.xml" />
+    <exclude domain="file" path="downloads.json" />
+    <exclude domain="file" path="downloads.json.tmp" />
+    <exclude domain="external" path="Movies/" />
+</full-backup-content>

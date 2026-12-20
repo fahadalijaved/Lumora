@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols (material-icons-extended 1.7.8, Apache 2.0) Outlined.Home, the tab bar's Home icon (MainActivity.setupTabBar; the bar tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,5.69 l5,4.5 V18 h-2 v-6 H9 v6 H7 v-7.81 l5,-4.5 M12,3 L2,12 h3 v8 h6 v-6 h2 v6 h6 v-8 h3 L12,3 Z" />
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home, Movies and Series in Material 3 Expressive (ui/home/HomeScreen.kt, W2-HOME). -->
+<resources>
+    <!-- The page's Compose view: its list's place comes back after a fold. -->
+    <item name="lumora_home_page" type="id" />
+</resources>

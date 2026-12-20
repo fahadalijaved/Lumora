@@ -1,0 +1,107 @@
+name: Release build
+
+# A tag like v0.2.0 builds signed release APKs (R8) and publishes them as a GitHub Release.
+# "Run workflow" by hand builds the same APKs as an artifact, without a Release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: Version name (e.g. 0.2.0)
+        required: true
+        default: 0.1.0
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK platform 37.1
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+
+      - name: Release key and account keys from secrets
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_B64" ]; then echo "::error::RELEASE_KEYSTORE_B64 secret is missing"; exit 1; fi
+          echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lumora-upload.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/lumora-upload.jks"
+            echo "storePassword=$RELEASE_STORE_PASSWORD"
+            echo "keyAlias=$RELEASE_KEY_ALIAS"
+            echo "keyPassword=$RELEASE_KEY_PASSWORD"
+          } > keystore.properties
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          fi
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            [ -n "$TRAKT_CLIENT_ID" ] && echo "trakt.clientId=$TRAKT_CLIENT_ID"
+            [ -n "$TRAKT_CLIENT_SECRET" ] && echo "trakt.clientSecret=$TRAKT_CLIENT_SECRET"
+            [ -n "$SIMKL_CLIENT_ID" ] && echo "simkl.clientId=$SIMKL_CLIENT_ID"
+            true
+          } > local.properties
+
+      - name: Build phone and TV release APKs
+        run: |
+          V="${VERSION_NAME#v}"
+          ./gradlew :app:assemblePhoneRelease :app:assembleTvRelease \
+            -PversionCode=${{ github.run_number }} -PversionName="$V" --stacktrace
+          mkdir -p dist
+          cp app/build/outputs/apk/phone/release/*.apk "dist/Lumora-$V-phone.apk"
+          cp app/build/outputs/apk/tv/release/*.apk "dist/Lumora-$V-tv.apk"
+          for f in dist/*.apk; do
+            "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify "$f"
+          done
+          (cd dist && sha256sum *.apk > SHA256SUMS)
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/lumora-upload.jks" ~/.android/debug.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumora-release-${{ env.VERSION_NAME }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      # R8 mappings, to read crash stack traces from release builds.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumora-mapping-${{ env.VERSION_NAME }}
+          path: app/build/outputs/mapping/*/mapping.txt
+          retention-days: 90
+
+      - name: GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Lumora ${GITHUB_REF_NAME#v}" --generate-notes

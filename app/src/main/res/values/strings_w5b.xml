@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W5-B: Details - air dates, the About card and cast, downloads on the page. -->
+<resources>
+    <string name="upcoming_on">Upcoming · %1$s</string>
+    <string name="not_out_yet">Not out yet</string>
+    <string name="pref_hide_spoilers">Hide spoilers</string>
+    <string name="pref_hide_spoilers_summary">Blur the stills and hide the plots of episodes you haven\'t watched</string>
+    <string name="about_released">Released</string>
+    <string name="about_status">Status</string>
+    <string name="about_country">Country</string>
+    <string name="about_awards">Awards</string>
+    <string name="about_video">Video</string>
+    <string name="cast_title">Cast</string>
+    <string name="download_already">Already downloaded</string>
+    <string name="view">View</string>
+    <string name="download_running_title">A download is using this account</string>
+    <string name="download_running_message">“%1$s” is downloading over your provider’s connection. Most accounts allow only one at a time, so playing now can stall both.</string>
+    <string name="download_pause_and_play">Pause it and play</string>
+    <string name="play_anyway">Play anyway</string>
+    <string name="downloaded">Downloaded</string>
+    <string name="downloading">Downloading</string>
+    <string name="play_downloaded">Play the download</string>
+    <string name="delete_download">Delete the download</string>
+    <string name="download_deleted">Download deleted</string>
+</resources>

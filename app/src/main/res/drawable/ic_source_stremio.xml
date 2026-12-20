@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stremio: a play inside a rounded diamond, after Stremio's own mark (welcome screen tile). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M10.02,3.18 Q12.00,1.20 13.98,3.18 L20.82,10.02 Q22.80,12.00 20.82,13.98 L13.98,20.82 Q12.00,22.80 10.02,20.82 L3.18,13.98 Q1.20,12.00 3.18,10.02 Z M10.87,5.43 Q12.00,4.30 13.13,5.43 L18.57,10.87 Q19.70,12.00 18.57,13.13 L13.13,18.57 Q12.00,19.70 10.87,18.57 L5.43,13.13 Q4.30,12.00 5.43,10.87 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.96,9.35 Q10.00,8.80 10.00,9.90 L10.00,14.10 Q10.00,15.20 10.96,14.65 L14.64,12.55 Q15.60,12.00 14.64,11.45 Z" />
+</vector>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-09 (Home parts): the Edit rows page (P11) and Home's "Titles under posters"
+     setting (P67). Prefix r2hp_. -->
+<resources>
+    <!-- Edit rows (EditRowsActivity). The page's own title is @string/edit_rows. -->
+    <string name="r2hp_card_rows">Rows</string>
+    <!-- The two blocks of rows that move as one. -->
+    <string name="r2hp_block_categories">Categories</string>
+    <string name="r2hp_block_live">TV channels</string>
+    <plurals name="r2hp_block_rows">
+        <item quantity="one">%d row</item>
+        <item quantity="other">%d rows</item>
+    </plurals>
+    <!-- A block with some of its rows hidden: "9 of 12 shown". -->
+    <string name="r2hp_block_some_shown">%1$d of %2$d shown</string>
+    <!-- A hidden block: "Hidden · 12 rows". -->
+    <string name="r2hp_block_hidden">Hidden · %1$s</string>
+    <!-- Last row of a block's card: opens Edit categories for that kind (its summary: Movies / Series / Live TV). -->
+    <string name="r2hp_order_categories">Order and pin categories</string>
+    <!-- The same from a block's long-press when it holds two kinds (Stremio Home): "Order and pin: Series". -->
+    <string name="r2hp_order_categories_of">Order and pin: %1$s</string>
+    <string name="r2hp_move_to_top">Move to top</string>
+    <!-- Screen readers: drag has no voice, these two do the same. -->
+    <string name="r2hp_move_up">Move up</string>
+    <string name="r2hp_move_down">Move down</string>
+    <string name="r2hp_moved">%1$s moved</string>
+    <string name="r2hp_reset">Reset</string>
+    <string name="r2hp_reset_title">Reset rows?</string>
+    <string name="r2hp_reset_message">Every row goes back to its usual place, and hidden rows show again.</string>
+    <string name="r2hp_reset_done">Rows reset</string>
+    <string name="r2hp_empty">No rows yet</string>
+    <string name="r2hp_empty_hint">Rows show up here once this page has loaded them.</string>
+
+    <!-- Settings › Appearance (settings_appearance.xml). -->
+    <string name="r2hp_pref_cat_home">Home</string>
+    <string name="r2hp_pref_poster_titles">Titles under posters</string>
+    <string name="r2hp_pref_poster_titles_summary">Show the name and rating under Home\'s posters. Off: artwork only, like Netflix.</string>
+
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W4-NAVBAR: the bottom bar's "Collapse to one" pill. -->
+<resources>
+    <!-- TalkBack on the collapsed bar's pill: the current tab, then what a tap does. -->
+    <string name="nav_collapsed_pill">%1$s, expand navigation</string>
+    <string name="nav_collapsed_expand">Expand navigation</string>
+</resources>

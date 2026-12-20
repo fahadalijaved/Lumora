@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W7-B: the On now widget and live reminder countdowns. -->
+<resources>
+    <string name="widget_on_now">On now</string>
+    <string name="widget_description">Your favourite channels: what\'s on and what\'s next</string>
+    <string name="widget_empty">Star some live channels to see what\'s on here</string>
+    <string name="widget_no_guide">No guide</string>
+    <string name="widget_next">%1$s  %2$s</string>
+    <string name="reminder_starts_on">Starts on %1$s</string>
+    <string name="reminder_on_now">On now on %1$s</string>
+    <string name="reminder_watch">Watch</string>
+    <string name="reminder_watch_live">Watch live</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A tag's resting chip colour (tvTag): a focused white row gives it a soft dark chip instead. -->
+    <item name="tv_tag_rest" type="id" />
+</resources>

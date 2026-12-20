@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon: the two plays in one colour (the overlap stays readable as a gap). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF000000" android:fillAlpha="0.55" android:pathData="M37.97,35.65 Q32.00,32.00 32.00,39.00 L32.00,69.00 Q32.00,76.00 37.97,72.35 L62.03,57.65 Q68.00,54.00 62.03,50.35 Z" />
+    <path android:fillColor="#FF000000" android:pathData="M53.97,35.65 Q48.00,32.00 48.00,39.00 L48.00,69.00 Q48.00,76.00 53.97,72.35 L78.03,57.65 Q84.00,54.00 78.03,50.35 Z" />
+</vector>

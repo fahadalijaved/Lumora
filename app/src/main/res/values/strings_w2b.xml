@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-B: sources sheet states and ranking. -->
+<resources>
+    <string name="sources_above_cap">Above your quality setting</string>
+    <!-- Badge: a debrid link that is already cached, so it plays at once. -->
+    <string name="sources_instant">Instant</string>
+    <!-- Badge: the source played last time for this title. -->
+    <string name="sources_last_played">Last played</string>
+    <string name="sources_none_found">No sources found for this title</string>
+    <string name="sources_unreachable">Couldn\'t reach your addons</string>
+    <string name="sources_try_again">Try again</string>
+    <!-- Content description of a failed addon's chip. -->
+    <string name="sources_retry_addon">Ask %1$s again</string>
+    <string name="sources_cant_open">Lumora can\'t open this one.</string>
+    <plurals name="sources_unopenable">
+        <item quantity="one">%d result Lumora can\'t open</item>
+        <item quantity="other">%d results Lumora can\'t open</item>
+    </plurals>
+</resources>

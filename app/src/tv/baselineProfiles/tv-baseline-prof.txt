@@ -1,0 +1,36 @@
+# Lumora TV's baseline profile (TV wave 1, W1-TOOLS). Only the tv variants read it: AGP merges
+# every src/<source set>/baselineProfiles/*.txt of a variant with src/main/baseline-prof.txt (the
+# phone's start-up and scroll paths, which the TV app shares) and the libraries' own profiles,
+# expands the wildcards against the app's classes, rewrites them through R8's mapping, and
+# profileinstaller writes the result to the device. So ART compiles these paths ahead of time
+# instead of interpreting / JIT-ing them on the first launches (the TV CPUs are slow: the Mi TV,
+# the TCL Smart TV Pro).
+#
+# H = hot, S = run at start-up, P = run after start-up; L... = a class to preload.
+# Judge a tvFast build only after `adb shell cmd package compile -f -m speed-profile com.fahadali.lumora.tv`.
+# Never edit src/main/baseline-prof.txt for the TV: add TV paths here.
+
+# ── The TV app: the shell, the rail, the pages, the kit, the title page and the player ──
+# A wildcard over the whole package: every kit piece and screen a later wave adds is covered.
+HSPLcom/fahadali/lumora/tv/**->**(**)**
+Lcom/fahadali/lumora/tv/**;
+# The TV player's pieces that live in the shared player package (src/tv: SeekRipple, AudioOnlyCard).
+HSPLcom/fahadali/lumora/player/SeekRipple**->**(**)**
+HSPLcom/fahadali/lumora/player/AudioOnlyCard**->**(**)**
+
+# ── The main pieces the TV uses: the M3E kit, the theme and the light (palettes, field, host) ──
+HSPLcom/fahadali/lumora/ui/m3e/**->**(**)**
+Lcom/fahadali/lumora/ui/m3e/**;
+HSPLcom/fahadali/lumora/ui/lumen/**->**(**)**
+Lcom/fahadali/lumora/ui/lumen/**;
+
+# ── Compose foundation on the remote: lazy rows / columns / grids (every TV list), their
+# bring-into-view specs and scrolling (the fixed left anchor, the top snap), the focus search and
+# the key path a D-pad press walks ──
+HSPLandroidx/compose/foundation/lazy/**->**(**)**
+Landroidx/compose/foundation/lazy/**;
+HSPLandroidx/compose/foundation/gestures/**->**(**)**
+Landroidx/compose/foundation/gestures/**;
+HSPLandroidx/compose/foundation/relocation/**->**(**)**
+HSPLandroidx/compose/ui/focus/**->**(**)**
+HSPLandroidx/compose/ui/input/key/**->**(**)**

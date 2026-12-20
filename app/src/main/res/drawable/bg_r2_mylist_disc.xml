@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R2 tile badges (P69): in My List, top-end. A white bookmark on a translucent dark disc (a
+     bookmark, not a yellow "favourite" star). The glyph is drawn here in white, as a vector of its
+     own, so no theme colour can tint it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="22dp"
+        android:height="22dp">
+        <shape android:shape="oval">
+            <solid android:color="#80000000" />
+        </shape>
+    </item>
+    <item
+        android:width="14dp"
+        android:height="14dp"
+        android:gravity="center">
+        <vector
+            android:width="24dp"
+            android:height="24dp"
+            android:viewportWidth="24"
+            android:viewportHeight="24">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M7,3.25h10c1.1,0 2,0.9 2,2v14.9c0,0.62 -0.68,1 -1.21,0.68L12,17.3l-5.79,3.53C5.68,21.15 5,20.77 5,20.15V5.25c0,-1.1 0.9,-2 2,-2z" />
+        </vector>
+    </item>
+</layer-list>

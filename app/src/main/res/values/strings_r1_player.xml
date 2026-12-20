@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-03: the phone player's skip times for every show, Up next card, unaired episodes,
+     "Still watching?" and the centre seek buttons. -->
+<resources>
+    <!-- P50: skip intro / recap / credits (IntroDB, AniSkip). -->
+    <string name="r1_player_pref_skip_auto_summary">Where they\'re known (IntroDB, AniSkip): straight past the intro and recap</string>
+    <string name="r1_player_pref_privacy_summary">IPTV logins are kept on this phone, and in your device backup if backup is on. Your Stremio sign-in key stays on this phone only; your Stremio password is never stored. To find where intros and credits are, the title\'s id (with its season and episode) is sent to IntroDB, or for anime to AniSkip (and to arm.haglund.dev, which matches anime ids).</string>
+    <string name="r1_player_pref_data_sources">Data sources</string>
+    <string name="r1_player_pref_data_sources_summary">Intro, recap and credits times come from IntroDB (introdb.app) and AniSkip (aniskip.com), shared by their communities</string>
+    <string name="r1_player_scene_after_credits">There\'s a scene after the credits</string>
+
+    <!-- P51: the Up next card. -->
+    <string name="r1_player_up_next_at">Up next · %1$s</string>
+    <string name="r1_player_episode_se">S%1$d E%2$d</string>
+    <string name="r1_player_episode_e">E%1$d</string>
+    <string name="r1_player_watch_credits">Watch credits</string>
+    <string name="r1_player_play_now">Play now</string>
+    <string name="r1_player_up_next_title">%1$s · %2$s</string>
+
+    <!-- P52: the last aired episode ended. "S38 E4 comes out Mon, 26 Oct". -->
+    <string name="r1_player_comes_out">%1$s comes out %2$s</string>
+
+    <!-- P53: "Still watching?" -->
+    <string name="r1_player_still_watching_title">Still watching %1$s?</string>
+    <string name="r1_player_still_watching_next">Next: %1$s</string>
+    <string name="r1_player_still_watching_continue">Continue</string>
+    <string name="r1_player_still_watching_stop">Stop</string>
+    <string name="r1_player_pref_ask_still_watching">Ask if I\'m still watching</string>
+    <string name="r1_player_pref_ask_still_watching_summary">After three episodes in a row with no touch (or an hour and a half), pause and ask before the next one</string>
+
+    <!-- P54: the centre seek buttons (the step is 5, 10, 15 or 30 seconds). -->
+    <plurals name="r1_player_seek_back">
+        <item quantity="one">Back %1$d second</item>
+        <item quantity="other">Back %1$d seconds</item>
+    </plurals>
+    <plurals name="r1_player_seek_forward">
+        <item quantity="one">Forward %1$d second</item>
+        <item quantity="other">Forward %1$d seconds</item>
+    </plurals>
+</resources>

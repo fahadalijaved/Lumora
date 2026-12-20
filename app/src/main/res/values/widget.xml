@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The On now widget's look: always dark Lumora (docs/M3E_MIGRATION.md), whatever the system's
+     night mode or wallpaper. A page-deep surface (the neutral graphite's pageDark.deep,
+     ArtPalette.system), ink white text, white 70% secondary, a neutral accent for the progress (the
+     same palette's pageDark.accent) on a white 20% track. No wallpaper colours, no light variant:
+     OnNowWidgetThemeTest holds these to the palette. values-v31 has the launcher's radius. -->
+<resources>
+    <!-- M3 widget corners: the launcher's own radius on Android 12+ (values-v31), 16dp before. -->
+    <dimen name="widget_radius">16dp</dimen>
+    <color name="widget_bg">#FF1B120B</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_secondary">#B3FFFFFF</color>
+    <color name="widget_accent">#FFA5A5A5</color>
+    <color name="widget_track">#33FFFFFF</color>
+</resources>

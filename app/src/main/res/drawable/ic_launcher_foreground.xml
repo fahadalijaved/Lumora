@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Two plays: IPTV (blue) and Stremio (pink), violet where they overlap. Shifted right of the
+         box centre so the pair is optically centred (their weight sits at the flat sides). -->
+    <path android:pathData="M37.97,35.65 Q32.00,32.00 32.00,39.00 L32.00,69.00 Q32.00,76.00 37.97,72.35 L62.03,57.65 Q68.00,54.00 62.03,50.35 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="32" android:startY="32" android:endX="68" android:endY="76"
+                android:startColor="#FF4C8DFF" android:endColor="#FF6E64FF" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M53.97,35.65 Q48.00,32.00 48.00,39.00 L48.00,69.00 Q48.00,76.00 53.97,72.35 L78.03,57.65 Q84.00,54.00 78.03,50.35 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="48" android:startY="32" android:endX="84" android:endY="76"
+                android:startColor="#FFC850F0" android:endColor="#FFEC4899" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF8B4DF0" android:pathData="M62.03,57.65 L62.82,57.13 L63.49,56.61 L64.04,56.09 L64.46,55.56 L64.77,55.04 L64.95,54.52 L65.01,54.00 L64.95,53.48 L64.77,52.96 L64.46,52.44 L64.04,51.91 L63.49,51.39 L62.82,50.87 L62.03,50.35 L48.00,41.78 L48.00,66.22 Z" />
+</vector>

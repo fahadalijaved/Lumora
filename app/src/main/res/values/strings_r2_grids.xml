@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-11 (phone poster grids): sort, hide watched, empty states. -->
+<resources>
+    <!-- Sort popup on a Stremio grid: the addon catalog's own order (IPTV says "Provider order"). -->
+    <string name="r2g_sort_catalog">Catalog order</string>
+
+    <!-- Hide watched is on and every title here is watched. %1$s: the page ("Action", "My List · Movies"). -->
+    <string name="r2g_no_unwatched_in">No unwatched titles in %1$s</string>
+    <!-- A film / series grid's search found nothing. -->
+    <string name="r2g_no_match">No titles match “%1$s”</string>
+    <!-- A film / series category with nothing in it. %1$s: the category. -->
+    <string name="r2g_empty_grid">No titles in %1$s</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Sources page's main addon (2026-11-07): hold OK on an addon's tab. -->
+    <string name="tv_main_addon_make">Make it my main addon (opens first)</string>
+    <string name="tv_main_addon_clear">Stop using it as my main addon</string>
+    <string name="tv_pin_addon">Pin it (ranked before others)</string>
+    <string name="tv_unpin_addon">Unpin it</string>
+    <!-- Torrents on the TV: off by default (they download to the TV while playing). -->
+    <string name="tv_torrents_setting">Torrent sources</string>
+    <string name="tv_torrents_on">On · they download to the TV while playing</string>
+    <string name="tv_torrents_off">Off · direct and debrid links only</string>
+    <string name="tv_torrent_no_space">Not enough space on the TV for this torrent (%1$s needed, %2$s free). Pick a direct or debrid source.</string>
+</resources>

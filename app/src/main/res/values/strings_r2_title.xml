@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UX Round 2, R2-07 (title page parts): the person sheet and More from <director>, the quick
+     look, the trailers row. -->
+<resources>
+    <!-- Person sheet (PersonSheet): the line under the name. -->
+    <string name="r2t_person_director">Director</string>
+    <string name="r2t_person_writer">Writer</string>
+    <!-- "Director · 9 titles" -->
+    <string name="r2t_person_role_count">%1$s · %2$s</string>
+    <plurals name="r2t_person_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <!-- A cast member: "In 7 titles". -->
+    <plurals name="r2t_person_in_titles">
+        <item quantity="one">In %d title</item>
+        <item quantity="other">In %d titles</item>
+    </plurals>
+    <!-- The rows, the tapped role first. -->
+    <string name="r2t_person_directed">Directed</string>
+    <string name="r2t_person_written">Written</string>
+    <string name="r2t_person_starring">Starring</string>
+    <!-- Never "Filmography": the addons' search lists only the top-billed cast. -->
+    <string name="r2t_person_from_addons">From your addons</string>
+    <string name="r2t_person_empty">No other titles with %1$s in your addons</string>
+    <string name="r2t_person_failed">Couldn\'t search your addons</string>
+    <string name="r2t_try_again">Try again</string>
+
+    <!-- The title page's row of a director's other films. -->
+    <string name="r2t_more_from">More from %1$s</string>
+
+    <!-- Trailers row (TrailerRow). Cinemeta's own trailer titles are always the film's name. -->
+    <string name="r2t_trailers">Trailers</string>
+    <string name="r2t_trailer_first">Trailer</string>
+    <string name="r2t_trailer_n">Trailer %1$d</string>
+    <!-- Read out for a trailer card. -->
+    <string name="r2t_trailer_play">Play %1$s</string>
+
+    <!-- Quick look (QuickLookSheet). -->
+    <string name="r2t_quick_resume">Resume</string>
+    <!-- "Resume S1 · E3" -->
+    <string name="r2t_quick_resume_episode">Resume %1$s</string>
+    <!-- Up next, nothing of it played yet: "Play S1 · E4" -->
+    <string name="r2t_quick_play_episode">Play %1$s</string>
+</resources>

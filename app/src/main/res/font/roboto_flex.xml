@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumora's face (docs/M3E_MIGRATION.md "Type"): Roboto Flex 3.200 (SIL OFL 1.1, notices in
+     raw/third_party_notices.txt), four static instances of the variable font at wght 400 / 500 /
+     600 / 700 (every other axis at its default; made with fontTools' varLib.instancer). Static
+     files, not the variable one: the same glyphs on API 26 as on 36, in Compose, Views and the
+     screen renders. Figures are tabular by default (the font's own; "pnum" makes them proportional).
+     A request for another weight takes the nearest of these (900 draws at 700, as SamsungOne did). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        android:font="@font/roboto_flex_regular"
+        android:fontStyle="normal"
+        android:fontWeight="400"
+        app:font="@font/roboto_flex_regular"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+    <font
+        android:font="@font/roboto_flex_medium"
+        android:fontStyle="normal"
+        android:fontWeight="500"
+        app:font="@font/roboto_flex_medium"
+        app:fontStyle="normal"
+        app:fontWeight="500" />
+    <font
+        android:font="@font/roboto_flex_semibold"
+        android:fontStyle="normal"
+        android:fontWeight="600"
+        app:font="@font/roboto_flex_semibold"
+        app:fontStyle="normal"
+        app:fontWeight="600" />
+    <font
+        android:font="@font/roboto_flex_bold"
+        android:fontStyle="normal"
+        android:fontWeight="700"
+        app:font="@font/roboto_flex_bold"
+        app:fontStyle="normal"
+        app:fontWeight="700" />
+</font-family>

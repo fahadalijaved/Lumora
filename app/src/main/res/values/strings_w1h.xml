@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-H (Home). New wording only; existing keys are never edited. -->
+<resources>
+    <!-- Home has nothing to show and the last update failed. -->
+    <string name="home_update_failed">Couldn\'t update %1$s</string>
+    <string name="home_try_again">Try again</string>
+    <!-- A Stremio profile with no catalog addons. -->
+    <string name="home_no_catalogs">No catalogs yet</string>
+    <string name="home_no_catalogs_hint">Add a Stremio addon and your films and series will show up here.</string>
+    <string name="home_add_addons">Add addons</string>
+    <!-- An IPTV playlist with live channels only. -->
+    <string name="home_live_only">Start with Live TV</string>
+    <string name="home_live_only_hint">This playlist has channels but no films or series.</string>
+    <string name="home_open_live">Open Live TV</string>
+</resources>

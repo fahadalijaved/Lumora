@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-C (shell). New wording only; existing keys are never edited. -->
+<resources>
+    <!-- The picker has to stay up until a profile is chosen (the active one was just deleted). -->
+    <string name="profile_pick_one">Choose who\'s watching</string>
+    <!-- First import with no connection. -->
+    <string name="curtain_waiting_network">Waiting for a connection</string>
+    <string name="curtain_waiting_hint">Your playlist will finish setting up as soon as you\'re back online.</string>
+    <string name="curtain_continue_offline">Continue without it</string>
+</resources>

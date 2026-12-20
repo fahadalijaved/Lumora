@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trailer moments (Moments.kt): the palette key a card carries for its moment window's rim and fill. -->
+<resources>
+    <item name="lumora_moment_palette_key" type="id" />
+</resources>

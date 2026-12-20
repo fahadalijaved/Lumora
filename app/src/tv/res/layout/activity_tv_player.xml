@@ -1,0 +1,697 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Z-order matters: video, then the gesture layer, then controls on top. The controls
+     root isn't clickable, so taps on empty space fall through to the gesture layer. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:keepScreenOn="true">
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/player_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:resize_mode="fit"
+        app:shutter_background_color="@android:color/black"
+        app:surface_type="surface_view"
+        app:use_controller="false" />
+
+    <com.fahadali.lumora.player.GestureLayer
+        android:id="@+id/gesture_layer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ProgressBar
+        android:id="@+id/buffering"
+        style="?android:attr/progressBarStyleLarge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminateTint="@android:color/white"
+        android:visibility="gone" />
+
+    <!-- Loading cover (R1-04, T37): over the video, under the controls. The title's backdrop (its
+         scrims baked into the picture by TvBackdrop: one layer), its logo or name, the episode, a
+         staged status line, a thin track that fills, and Choose source / Cancel. Up from play()
+         for films and episodes until their own stream is READY. -->
+    <FrameLayout
+        android:id="@+id/loading_cover"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clickable="true"
+        android:focusable="false"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/cover_art"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/cover_content"
+            android:layout_width="640dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="64dp"
+            android:layout_marginBottom="56dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/cover_logo"
+                android:layout_width="wrap_content"
+                android:layout_height="110dp"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                android:maxWidth="440dp"
+                android:scaleType="fitStart"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/cover_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:textColor="@android:color/white"
+                android:textSize="40sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cover_episode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="18sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/cover_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#B3FFFFFF"
+                android:textSize="15sp" />
+
+            <ProgressBar
+                android:id="@+id/cover_track"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="300dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="12dp"
+                android:indeterminate="false"
+                android:max="1000"
+                android:maxHeight="4dp"
+                android:minHeight="4dp"
+                android:progressDrawable="@drawable/tv_seek_progress" />
+
+            <!-- Pills (TvFocus.pill, set up in code). -->
+            <LinearLayout
+                android:id="@+id/cover_buttons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_cover_source"
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:minWidth="52dp"
+                    android:paddingStart="26dp"
+                    android:paddingEnd="28dp"
+                    android:text="@string/tv_choose_source"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btn_cover_cancel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:minWidth="52dp"
+                    android:paddingStart="26dp"
+                    android:paddingEnd="28dp"
+                    android:text="@android:string/cancel"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Controls (R3-11, T50; Netflix TV's labelled buttons, NuvioTV's header). No background of
+         their own (R1-04, T54): one band along the bottom and one along the top, each a single
+         gradient view that fades on its own (no full-screen layer, nothing stacked), and only the
+         two bars fade and slide. The bars carry the TV safe area (48dp sides, 27dp top / bottom:
+         TVs crop the outer edge).
+         TOP: the header, on the top band: the title's logo (else its name, 24sp), one line under
+         it ("S1 E3 · Pilot", a film's source, live: what's on) with the stream badges after it
+         (4K / HDR10 / 5.1 / Atmos, from what is decoding), and the clock at the end.
+         BOTTOM: the seek bar with the time beside it, the seek hint, then the play / pause circle
+         and the labelled pills (built in code: TvPlayerActions.order), More last. -->
+    <FrameLayout
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@null"
+        android:visibility="gone">
+
+        <!-- The bottom band: ~40% of the screen, by weight (no code, no full-screen gradient). -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="60" />
+
+            <View
+                android:id="@+id/controls_scrim"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="40"
+                android:background="@drawable/tv_player_scrim" />
+        </LinearLayout>
+
+        <!-- The top band behind the header and the clock (its gradient is set in code): one band,
+             176dp, never the screen; it and the bottom band never overlap. -->
+        <View
+            android:id="@+id/controls_scrim_top"
+            android:layout_width="match_parent"
+            android:layout_height="176dp"
+            android:layout_gravity="top" />
+
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal"
+            android:paddingStart="48dp"
+            android:paddingTop="27dp"
+            android:paddingEnd="48dp">
+
+            <LinearLayout
+                android:id="@+id/header"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="32dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <!-- The title's logo, bounded 280 x 80dp (ArtPrefetch.logoRequest decodes it). -->
+                <ImageView
+                    android:id="@+id/header_logo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="80dp"
+                    android:adjustViewBounds="true"
+                    android:importantForAccessibility="no"
+                    android:maxWidth="280dp"
+                    android:scaleType="fitStart"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="24sp" />
+
+                <!-- One line: the episode, the source, or what's on; the badges after it. -->
+                <LinearLayout
+                    android:id="@+id/header_line"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Capped so the badges after it always have room. -->
+                    <TextView
+                        android:id="@+id/subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxWidth="500dp"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textColor="#C8FFFFFF"
+                        android:textSize="16sp" />
+
+                    <LinearLayout
+                        android:id="@+id/header_badges"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_clock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="#F5FFFFFF"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/tv_ends_at"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="#C8FFFFFF"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/bottom_area"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingStart="48dp"
+            android:paddingEnd="48dp"
+            android:paddingBottom="27dp">
+
+            <LinearLayout
+                android:id="@+id/bottom_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/live_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_live_badge"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:text="@string/live"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/seek_bar"
+                    android:layout_width="0dp"
+                    android:layout_height="20dp"
+                    android:layout_weight="1"
+                    android:maxHeight="6dp"
+                    android:minHeight="6dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:progressDrawable="@drawable/tv_seek_progress"
+                    android:splitTrack="false"
+                    android:thumb="@null" />
+
+                <!-- Where it is (or where the remote is moving it to) / its length. -->
+                <TextView
+                    android:id="@+id/position"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@android:color/white"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/duration"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="#C8FFFFFF"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- The seek bar's keys while the remote is on it (empty on the buttons: they say their names). -->
+            <TextView
+                android:id="@+id/tv_button_hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#C8FFFFFF"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/tv_button_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btn_play_pause"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@null"
+                    android:contentDescription="@string/play_pause"
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/tv_ic_pause"
+                    app:tint="@android:color/white" />
+
+                <!-- The labelled pills (TvPlayerActions.order), built in updateActions. -->
+                <LinearLayout
+                    android:id="@+id/action_row"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Paused with the controls gone: what you are watching, NuvioTV style. No background of its
+         own (R1-04, T54): a soft plate under the text (bottom-left) and a small shade behind the
+         clock, both set in code, fade on their own; the text fades as one block. -->
+    <FrameLayout
+        android:id="@+id/tv_pause"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@null"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/pause_plate"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <View
+            android:id="@+id/pause_scrim_top"
+            android:layout_width="420dp"
+            android:layout_height="220dp"
+            android:layout_gravity="top|end" />
+
+        <TextView
+            android:id="@+id/pause_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="36dp"
+            android:layout_marginEnd="56dp"
+            android:textColor="#F2FFFFFF"
+            android:textSize="34sp" />
+
+        <LinearLayout
+            android:id="@+id/pause_info"
+            android:layout_width="620dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="64dp"
+            android:layout_marginBottom="96dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/pause_eyebrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tv_you_are_watching"
+                android:textColor="#99FFFFFF"
+                android:textSize="16sp" />
+
+            <ImageView
+                android:id="@+id/pause_logo"
+                android:layout_width="wrap_content"
+                android:layout_height="96dp"
+                android:layout_marginTop="10dp"
+                android:adjustViewBounds="true"
+                android:maxWidth="420dp"
+                android:scaleType="fitStart"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/pause_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@android:color/white"
+                android:textSize="36sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/pause_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="#B3FFFFFF"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/pause_episode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@android:color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/pause_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:ellipsize="end"
+                android:lineSpacingExtra="3dp"
+                android:maxLines="3"
+                android:textColor="#B3FFFFFF"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Gesture feedback (brightness / volume / seek) -->
+    <LinearLayout
+        android:id="@+id/indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_player_pill"
+        android:gravity="center_vertical"
+        android:minWidth="180dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/indicator_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            app:tint="@android:color/white" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/indicator_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@android:color/white"
+                android:textSize="15sp" />
+
+            <ProgressBar
+                android:id="@+id/indicator_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="100"
+                android:progressTint="@android:color/white" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Brightness / volume: a slim pill at the top while dragging -->
+    <LinearLayout
+        android:id="@+id/level_pill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="28dp"
+        android:background="@drawable/bg_player_level"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="9dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/level_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            app:tint="@android:color/white" />
+
+        <ProgressBar
+            android:id="@+id/level_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="180dp"
+            android:layout_height="5dp"
+            android:layout_marginStart="10dp"
+            android:max="100"
+            android:progressDrawable="@drawable/level_progress" />
+    </LinearLayout>
+
+    <!-- Channel banner shown on zap -->
+    <TextView
+        android:id="@+id/banner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="72dp"
+        android:background="@drawable/bg_player_pill"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <!-- Live TV's channel number as it is typed ("12_", T53): an opaque pill top-end, over the
+         video; it zaps 1.5 s after the last digit (OK at once, Back drops it). Never focusable. -->
+    <TextView
+        android:id="@+id/channel_number"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="40dp"
+        android:layout_marginEnd="48dp"
+        android:focusable="false"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="120dp"
+        android:paddingHorizontal="26dp"
+        android:paddingVertical="14dp"
+        android:textColor="@android:color/white"
+        android:textSize="44sp"
+        android:visibility="gone" />
+
+    <!-- The error card (R1-04, T44): plain words, a small grey code line, and up to two pills that
+         the remote lands on (the first gets focus). The pills are slots, filled in order by
+         setErrorShown: "Other sources, Retry" (Stremio), "Retry, Try <feed> / Next channel" (live). -->
+    <LinearLayout
+        android:id="@+id/error"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_player_pill"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_horizontal"
+        android:minWidth="420dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="36dp"
+        android:paddingTop="30dp"
+        android:paddingBottom="28dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/error_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:maxWidth="560dp"
+            android:textColor="@android:color/white"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/error_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textColor="#80FFFFFF"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/error_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_retry"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="52dp"
+                android:paddingStart="26dp"
+                android:paddingEnd="28dp"
+                android:text="@string/retry"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/btn_error_other"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginStart="14dp"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="52dp"
+                android:paddingStart="26dp"
+                android:paddingEnd="28dp"
+                android:textSize="16sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

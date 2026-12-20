@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1-09: the TV shell (Back, the rail, the profile and playlist panels, the card menus). -->
+<resources>
+    <!-- Back on Home's rail item: the first press says this, a second one within 2 s leaves. -->
+    <string name="tv_r1_shell_back_again">Press Back again to exit</string>
+
+    <!-- Hold OK on a film or series (live channels keep Favourites). -->
+    <string name="tv_r1_shell_add_my_list">Add to My List</string>
+    <string name="tv_r1_shell_remove_my_list">Remove from My List</string>
+    <string name="tv_r1_shell_added_my_list">Added to My List</string>
+    <string name="tv_r1_shell_removed_my_list">Removed from My List</string>
+
+    <!-- The rename panel (a long OK on a profile in Who's watching › Rename). -->
+    <string name="tv_r1_shell_rename_title">Rename profile</string>
+    <string name="tv_r1_shell_rename_hint">Press OK on the name to type a new one</string>
+
+    <!-- Delete panels: the question, then what goes with it. -->
+    <string name="tv_r1_shell_delete_title">Delete %1$s?</string>
+    <string name="tv_r1_shell_delete_profile_hint">Its addons and My List on this TV go too. Your Stremio account isn\'t touched.</string>
+    <string name="tv_r1_shell_delete_playlist_hint">Its channels and favourites on this TV go too.</string>
+
+    <!-- An IPTV playlist's actions (Settings rows, a long OK in Who's watching). -->
+    <string name="tv_r1_shell_refresh_now">Refresh now</string>
+    <string name="tv_r1_shell_edit_login">Edit login</string>
+    <string name="tv_r1_shell_delete_playlist">Delete playlist</string>
+    <!-- Add playlist › M3U file on a TV without the system file picker. -->
+    <string name="tv_r1_shell_no_file_picker">This TV has no file picker. Add the playlist by its link instead.</string>
+</resources>

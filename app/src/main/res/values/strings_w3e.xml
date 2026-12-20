@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-E: privacy that's true, licences, the playlist login check and a guide address of your own. -->
+<resources>
+    <string name="playlist_epg_invalid">Use http:// or https:// addresses, separated by commas</string>
+    <string name="playlist_checking">Checking…</string>
+    <string name="playlist_login_wrong">Wrong username or password</string>
+    <string name="playlist_unreachable">Couldn\'t reach it. Check the address and your connection.</string>
+    <string name="playlist_server_said">The server said: %1$s</string>
+    <string name="playlist_not_xtream">That doesn\'t look like an Xtream server. Check the address.</string>
+    <string name="playlist_not_m3u">That link sends a web page, not a playlist</string>
+    <string name="save_anyway">Save anyway</string>
+
+    <string name="chooser_privacy_stored">IPTV logins are kept on this phone (and in its backup, if on). Your Stremio password goes only to Stremio and is never stored.</string>
+
+    <!-- Open-source licences -->
+    <string name="licences">Open-source licences</string>
+    <string name="licences_summary">The libraries Lumora is built with</string>
+    <!-- The licences page's two subheaders (W5-LICENCES) -->
+    <string name="licences_libraries">Libraries</string>
+    <string name="licences_fonts">Fonts</string>
+    <string name="licence_row">%1$s · %2$s</string>
+    <!-- About: the app's own licence, worded apart from the libraries' "Open-source licences" -->
+    <string name="about_app_licence">Lumora\'s licence</string>
+
+    <!-- Parental controls: the profile lock and the parental PIN must not read as the same row -->
+    <string name="parental_profile_lock">Lock this profile</string>
+    <string name="parental_profile_lock_off">Off · asks for a PIN before %1$s opens</string>
+    <string name="parental_cat_lock">Parental lock</string>
+    <string name="parental_cat_adult">Adult content</string>
+
+    <!-- A playlist with no guide address -->
+    <string name="no_epg_source_add">This playlist doesn\'t name a TV guide. Add its XMLTV address to see what\'s on.</string>
+    <string name="guide_add">Add a guide</string>
+    <string name="guide_none">No TV guide for this playlist</string>
+    <string name="guide_add_one">Add one</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bottom navigation and the shell (R3-01, docs/DESIGN_CINEMATIC.md 15). -->
+<resources>
+    <!-- TalkBack, over the loading curtain while the pages are rebuilt behind it. -->
+    <string name="r3_nav_curtain_loading">Loading your pages</string>
+</resources>

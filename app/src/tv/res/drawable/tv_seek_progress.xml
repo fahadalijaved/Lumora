@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A thin track with no thumb (NuvioTV): grey track, buffered in soft white, played in white. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape><corners android:radius="3dp" /><solid android:color="#4DFFFFFF" /></shape>
+    </item>
+    <item android:id="@android:id/secondaryProgress">
+        <clip><shape><corners android:radius="3dp" /><solid android:color="#59FFFFFF" /></shape></clip>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip><shape><corners android:radius="3dp" /><solid android:color="#FFFFFFFF" /></shape></clip>
+    </item>
+</layer-list>

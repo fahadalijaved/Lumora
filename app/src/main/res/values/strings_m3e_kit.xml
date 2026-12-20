@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shared M3E kit (ui/m3e/components, docs/M3E_MIGRATION.md "Shared kit"). -->
+<resources>
+    <!-- LumoraSeekSlider: what TalkBack calls the seek bar. -->
+    <string name="kit_seek_bar">Playback position</string>
+</resources>
