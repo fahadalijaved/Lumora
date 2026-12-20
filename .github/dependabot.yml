@@ -1,0 +1,18 @@
+# Weekly checks for newer dependencies and newer Actions. Grouped, so one PR a week at most
+# rather than one per library: the point is to notice, not to drown the tracker.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      androidx:
+        patterns: ["androidx.*", "com.google.android.material:*"]
+      kotlin-and-build:
+        patterns: ["org.jetbrains.kotlin*", "com.android.*"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

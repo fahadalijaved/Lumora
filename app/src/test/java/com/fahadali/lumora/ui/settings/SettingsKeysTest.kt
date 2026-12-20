@@ -47,7 +47,7 @@ class SettingsKeysTest {
         // Wave 4: where the profile button sits (new key, default "top"; ShellProfilePlacementTest)
         "profile_button_position" to Old.Str("top"),
         // settings_playback.xml
-        "stremio_resume_mode" to Old.Str("ask"),
+        "stremio_resume_mode" to Old.Str("last"),
         "resume_playback" to Old.Bool(true),
         "autoplay_next" to Old.Bool(true),
         "ask_still_watching" to Old.Bool(true),
