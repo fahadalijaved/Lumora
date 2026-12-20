@@ -1267,7 +1267,11 @@ private fun HeroOverlay(state: HeroShowcaseState, items: List<HeroItem>, moving:
             if (going) leaving[key] = fade
             onDispose { if (leaving[key] === fade) leaving.remove(key) }
         }
-        HeroCardContent(shownItem, state, cardW, active = !moving, actions = actions, fade = fade)
+        // The card draws the NEWEST copy of this title, not the one AnimatedContent was composed
+        // with: with an unchanged contentKey it keeps handing the content the value it started
+        // with, so anything that lands after the card is up (an extra, a print) never showed.
+        val live = items.firstOrNull { it.key == shownItem.key } ?: shownItem
+        HeroCardContent(live, state, cardW, active = !moving, actions = actions, fade = fade)
     }
 }
 

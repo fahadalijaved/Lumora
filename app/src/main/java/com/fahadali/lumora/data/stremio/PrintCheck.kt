@@ -44,8 +44,10 @@ object PrintCheck {
         // A real release that never says its size: a guess would be worse than nothing.
         val quality = top.quality ?: return null
         val same = real.filter { it.resolution == top.resolution }
+        // Dolby Vision is named only on a phone that really decodes it. A Samsung doesn't: a DV
+        // release there plays as its HDR10 layer, so the card says HDR10+ / HDR, what you'll see.
         val hdr = when {
-            same.any { it.dv && !it.dvUnsupported } -> "DV"
+            StreamInfo.deviceDecodesDolbyVision && same.any { it.dv } -> "DV"
             same.any { "HDR10+" in it.tags } -> "HDR10+"
             same.any { it.hdr } -> "HDR"
             else -> null
