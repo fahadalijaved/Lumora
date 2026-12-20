@@ -531,7 +531,7 @@ class HeroShowcaseHost(
                 printsAsked -= ch.url
                 return@launch
             }
-            com.fahadali.lumora.data.PerfLog.log("print asking ${'$'}{ch.name}")
+            com.fahadali.lumora.data.PerfLog.log("print asking " + ch.name)
             val print = try {
                 load(ch)
             } catch (e: CancellationException) {

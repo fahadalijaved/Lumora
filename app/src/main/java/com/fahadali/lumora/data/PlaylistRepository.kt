@@ -596,12 +596,12 @@ class PlaylistRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.w("Lumora", "print: no sources for ${'$'}id", e)
+            android.util.Log.w("Lumora", "print: no sources for " + id, e)
         }
         val print = PrintCheck.of(infos)
         PerfLog.log(
-            "print ${'$'}id ${'$'}{PerfLog.now() - began}ms ${'$'}answers answers ${'$'}{infos.size} sources -> " +
-                (print?.let { "${'$'}{it.label}${'$'}{if (it.cam) " (cam)" else ""}" } ?: "none"),
+            "print " + id + " " + (PerfLog.now() - began) + "ms " + answers + " answers " +
+                infos.size + " sources -> " + (print?.let { it.label + (if (it.cam) " (cam)" else "") } ?: "none"),
         )
         // Nothing arrived at all: not remembered as "no print" (the addons may have been down, or
         // the search ran out of time), so the card asks again when it comes round.
