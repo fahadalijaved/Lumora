@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -69,6 +71,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -87,6 +91,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import com.fahadali.lumora.ui.lumen.DeskMetrics
 import com.fahadali.lumora.ui.m3e.settings.MaxPageWidth
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -195,12 +200,22 @@ private val LocalShowSeed = staticCompositionLocalOf<ShowSeed?> { null }
 @Composable
 private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: SettingsHost) {
     val cs = MaterialTheme.colorScheme
-    val page = a.page(ui.shownShow)
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    // Side by side from DeskMetrics.TWO_PANE_DP (the Fold's open inner screen upright, 802dp): the
+    // list stays on the start side and a show's episodes stand beside it instead of replacing it.
+    // Narrower, the page is as it was: one list, the show's view in its place.
+    val twoPane = widthDp >= DeskMetrics.TWO_PANE_DP
+    // Side by side the page under the bar is always the list; the show has its own pane.
+    val page = a.page(if (twoPane) null else ui.shownShow)
+    // The open show's pane: null side by side with nothing open, or when its downloads are gone
+    // (page() answers the list then). Never built on a narrow screen.
+    val showPane = if (twoPane) ui.shownShow?.let { s -> a.page(s).takeIf { it.show != null } } else null
 
     if (page.ready) {
         // Picked ones that left the page aren't picked any more; open profiles that went (or
-        // locked again) close.
-        LaunchedEffect(page.ids) { a.pruneSelection(page.ids) }
+        // locked again) close. Side by side, both panes' rows count as on the page.
+        val onPage = if (showPane != null) page.ids + showPane.ids else page.ids
+        LaunchedEffect(onPage) { a.pruneSelection(onPage) }
         if (page.show == null) LaunchedEffect(page.openOwners) { a.keepOwners(page.openOwners) }
     }
     BackHandler(enabled = a.backStays) { a.back() }
@@ -223,7 +238,8 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
     val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.ime)
     val topInset = remember(statusBars, density) { { statusBars.getTop(density) } }
     val listState = rememberLazyListState()
-    val stillWidth = stillWidth(LocalConfiguration.current.screenWidthDp)
+    // Side by side, a still is sized from the pane it is in, never from the window.
+    val stillWidth = stillWidth(if (twoPane) widthDp - LIST_PANE_DP else widthDp)
     val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val rise = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
 
@@ -256,7 +272,9 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                     }
                     .pointerInput(Unit) { }
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-                contentAlignment = Alignment.TopCenter,
+                // Side by side the bar's row belongs over the list pane (the back arrow at the
+                // window's start edge), not centred over the two panes.
+                contentAlignment = if (twoPane) Alignment.TopStart else Alignment.TopCenter,
             ) {
                 Box(Modifier.widthIn(max = MaxPageWidth).fillMaxWidth()) {
                 LumoraTopAppBar(
@@ -323,47 +341,44 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             contentAlignment = Alignment.TopCenter,
         ) {
-            AnimatedContent(
-                targetState = page.show,
-                transitionSpec = { (fadeIn(fade) + slideInVertically(rise) { it / 32 }) togetherWith fadeOut(fade) },
-                label = "downloads_page",
-            ) { show ->
-                // The page leaving keeps drawing what it was while it fades.
-                val shown = if (show == page.show) page else a.page(show)
-                // The list keeps its place while a show is open; a show's view starts at its top.
-                val state = if (show == null) listState else rememberLazyListState()
-                val blocks = PageScope().apply { build(a, ui, shown, stillWidth) }.blocks
-                // Opened at a download (W6-DLVISIBLE, EXTRA_ITEM_ID): once its row is on this page,
-                // scrolled into view (the row above it too, so its heading shows), once.
-                // animateScrollToItem doesn't go through the nested scroll, so the large bar would
-                // stay open in the page's plain surface over a list that has moved (the first row
-                // cut flat under the big title): it collapses with the scroll, as a drag would, and
-                // takes its scrolled tone (surfaceContainer) from collapsedFraction.
-                val target = ui.target
-                val bar = scrollBehavior.state
-                val collapse = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-                if (target != null && show == page.show && shown.ready) {
-                    LaunchedEffect(target, blocks.size) {
-                        val i = blocks.indexOfFirst { it.key.endsWith("/$target") }
-                        if (i >= 0) {
-                            val to = (i - 1).coerceAtLeast(0)
-                            val limit = bar.heightOffsetLimit
-                            coroutineScope {
-                                // Only when the list really leaves its top (a short page stays as it is).
-                                if (to > 0 && state.canScrollForward && limit < 0f && limit > -Float.MAX_VALUE && bar.heightOffset > limit) {
-                                    launch {
-                                        androidx.compose.animation.core.animate(bar.heightOffset, limit, animationSpec = collapse) { v, _ ->
-                                            bar.heightOffset = v
-                                        }
-                                    }
-                                }
-                                state.animateScrollToItem(to)
+            if (twoPane) {
+                // Side by side (the open Fold): the list on the start side, the open show's
+                // episodes beside it. The list never leaves, so it keeps its place and its scroll.
+                Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.width(LIST_PANE_DP.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                        // Lit from the tap (openShow), not from shownShow: the row must not wait for the meta read.
+                        PaneList(a, ui, page, listState, contentPadding, stillWidth, scrollBehavior, live = true, selectedShow = ui.openShow)
+                    }
+                    VerticalDivider(color = cs.outlineVariant.copy(alpha = 0.4f))
+                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                        AnimatedContent(
+                            targetState = showPane?.show,
+                            transitionSpec = { (fadeIn(fade) + slideInVertically(rise) { it / 32 }) togetherWith fadeOut(fade) },
+                            label = "downloads_show_pane",
+                        ) { show ->
+                            // The pane leaving keeps drawing what it was while it fades.
+                            val shown = if (show == showPane?.show) showPane else show?.let { a.page(it) }
+                            if (show == null || shown == null) {
+                                NoShowBlock(contentPadding)
+                            } else {
+                                val state = remember(show) { LazyListState() }
+                                PaneList(a, ui, shown, state, contentPadding, stillWidth, scrollBehavior, live = show == showPane?.show, selectedShow = null)
                             }
-                            ui.target = null
                         }
                     }
                 }
-                SettingsList(blocks, state, contentPadding)
+            } else {
+                AnimatedContent(
+                    targetState = page.show,
+                    transitionSpec = { (fadeIn(fade) + slideInVertically(rise) { it / 32 }) togetherWith fadeOut(fade) },
+                    label = "downloads_page",
+                ) { show ->
+                    // The page leaving keeps drawing what it was while it fades.
+                    val shown = if (show == page.show) page else a.page(show)
+                    // The list keeps its place while a show is open; a show's view starts at its top.
+                    val state = if (show == null) listState else rememberLazyListState()
+                    PaneList(a, ui, shown, state, contentPadding, stillWidth, scrollBehavior, live = show == page.show, selectedShow = null)
+                }
             }
         }
     }
@@ -387,8 +402,73 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
     }
 }
 
+/**
+ * One pane's list: its blocks, and the scroll to the download the page was opened at. [live] is
+ * false for a copy still fading out (it must not run the effects or take the target).
+ */
+@Composable
+private fun PaneList(
+    a: DownloadsActivity,
+    ui: DownloadsUi,
+    shown: DownloadsPage,
+    state: LazyListState,
+    contentPadding: PaddingValues,
+    stillWidth: Dp,
+    scrollBehavior: TopAppBarScrollBehavior,
+    live: Boolean,
+    selectedShow: String?,
+) {
+    val blocks = PageScope().apply { build(a, ui, shown, stillWidth, selectedShow) }.blocks
+    // Opened at a download (W6-DLVISIBLE, EXTRA_ITEM_ID): once its row is on this page,
+    // scrolled into view (the row above it too, so its heading shows), once.
+    // animateScrollToItem doesn't go through the nested scroll, so the large bar would
+    // stay open in the page's plain surface over a list that has moved (the first row
+    // cut flat under the big title): it collapses with the scroll, as a drag would, and
+    // takes its scrolled tone (surfaceContainer) from collapsedFraction.
+    val target = ui.target
+    val bar = scrollBehavior.state
+    val collapse = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    if (target != null && live && shown.ready) {
+        LaunchedEffect(target, blocks.size) {
+            val i = blocks.indexOfFirst { it.key.endsWith("/$target") }
+            if (i >= 0) {
+                val to = (i - 1).coerceAtLeast(0)
+                val limit = bar.heightOffsetLimit
+                coroutineScope {
+                    // Only when the list really leaves its top (a short page stays as it is).
+                    if (to > 0 && state.canScrollForward && limit < 0f && limit > -Float.MAX_VALUE && bar.heightOffset > limit) {
+                        launch {
+                            androidx.compose.animation.core.animate(bar.heightOffset, limit, animationSpec = collapse) { v, _ ->
+                                bar.heightOffset = v
+                            }
+                        }
+                    }
+                    state.animateScrollToItem(to)
+                }
+                ui.target = null
+            }
+        }
+    }
+    SettingsList(blocks, state, contentPadding)
+}
+
+/** The show pane with nothing open yet (side by side only): what it is for, no action of its own. */
+@Composable
+private fun NoShowBlock(contentPadding: PaddingValues) {
+    Box(
+        Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        EmptyState(
+            Icons.Rounded.DownloadForOffline,
+            stringResource(R.string.downloads_pane_empty),
+            stringResource(R.string.downloads_pane_empty_hint),
+        )
+    }
+}
+
 /** The page's blocks: loading, the empty page (an item of the list: it scrolls), or the groups. */
-private fun PageScope.build(a: DownloadsActivity, ui: DownloadsUi, page: DownloadsPage, stillWidth: Dp) {
+private fun PageScope.build(a: DownloadsActivity, ui: DownloadsUi, page: DownloadsPage, stillWidth: Dp, selectedShow: String? = null) {
     if (!page.ready) {
         loading()
         return
@@ -400,7 +480,7 @@ private fun PageScope.build(a: DownloadsActivity, ui: DownloadsUi, page: Downloa
     for (g in page.groups) {
         if (g.label != null) header(g.label, key = g.key)
         group(g.key) {
-            for (r in g.rows) custom(r.key) { shapes -> RowView(a, ui, r, shapes, stillWidth) }
+            for (r in g.rows) custom(r.key) { shapes -> RowView(a, ui, r, shapes, stillWidth, selectedShow) }
         }
     }
 }
@@ -424,10 +504,10 @@ private fun EmptyBlock(a: DownloadsActivity) {
 }
 
 @Composable
-private fun RowView(a: DownloadsActivity, ui: DownloadsUi, r: DlRow, shapes: ListItemShapes, stillWidth: Dp) {
+private fun RowView(a: DownloadsActivity, ui: DownloadsUi, r: DlRow, shapes: ListItemShapes, stillWidth: Dp, selectedShow: String?) {
     when (r) {
         is DlRow.Item -> ItemRow(a, ui, r, shapes, stillWidth)
-        is DlRow.Show -> ShowRow(a, ui, r, shapes)
+        is DlRow.Show -> ShowRow(a, ui, r, shapes, r.showKey == selectedShow)
         is DlRow.ShowPage -> ShowPageRow(a, ui, r, shapes)
         is DlRow.DeleteWatched -> DeleteWatchedRow(a, ui, r, shapes)
         is DlRow.Owner -> OwnerRow(a, ui, r, shapes)
@@ -630,7 +710,7 @@ private fun ItemButton(a: DownloadsActivity, item: DownloadItem) {
 
 /** A show at the top level: its poster once, "4 episodes · 6.2 GB · 2 watched" › (P46). */
 @Composable
-private fun ShowRow(a: DownloadsActivity, ui: DownloadsUi, r: DlRow.Show, shapes: ListItemShapes) {
+private fun ShowRow(a: DownloadsActivity, ui: DownloadsUi, r: DlRow.Show, shapes: ListItemShapes, selected: Boolean) {
     val cs = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val selecting = ui.selecting
@@ -654,7 +734,8 @@ private fun ShowRow(a: DownloadsActivity, ui: DownloadsUi, r: DlRow.Show, shapes
         },
         // One line: on the cover screen it ellipsizes, it never wraps under the chevron.
         supportingContent = { Text(line, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        colors = settingsRowColors(if (all && selecting) cs.secondaryContainer else Color.Unspecified),
+        // Side by side: the show whose episodes stand in the pane wears the selected container.
+        colors = settingsRowColors(if ((all && selecting) || selected) cs.secondaryContainer else Color.Unspecified),
         interactionSource = press,
         content = { Text(r.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
     )
@@ -1064,6 +1145,9 @@ private const val STILL_SHARE = 0.3f
 private const val STILL_MIN_DP = 112f
 private const val STILL_MAX_DP = 148f
 /** The empty page fills the screen less the bar and the insets (at least this tall). */
+/** Side by side: the list pane's width, as Settings' (the show's pane takes the rest). */
+private const val LIST_PANE_DP = 360
+
 private const val EMPTY_CHROME_DP = 300
 private const val EMPTY_MIN_DP = 320
 

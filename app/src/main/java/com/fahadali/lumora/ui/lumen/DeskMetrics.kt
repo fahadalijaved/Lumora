@@ -19,6 +19,14 @@ object DeskMetrics {
      */
     const val RAIL_DP = 800
 
+    /**
+     * From this window width (dp) a secondary page that has a list and a detail of its own shows them
+     * side by side (Settings, Downloads): the Fold's open inner screen upright (802dp) and wider.
+     * NOT the desk (gone for good, see above): a TITLE still always opens its own full page, never a
+     * pane beside a list. Only a page's own two halves share the screen.
+     */
+    const val TWO_PANE_DP = RAIL_DP
+
     /** The old name of [UNFOLDED_DP], for callers that haven't moved yet. */
     const val MIN_DESK_DP = UNFOLDED_DP
 
