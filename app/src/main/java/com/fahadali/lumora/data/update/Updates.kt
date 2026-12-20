@@ -274,6 +274,14 @@ object Updates {
 
     // ── Settings and local state ─────────────────────────────────────────────────────────────────
 
+    /**
+     * This build can install a release of Lumora over itself. A debug or fast build cannot: it is
+     * its own app (`com.fahadali.lumora.debug`, and signed with the shared debug key), so a release
+     * APK would arrive as a DIFFERENT package and the install would be refused. Offering an update
+     * that can never apply is worse than not offering one.
+     */
+    fun canUpdate(context: Context): Boolean = context.packageName == "com.fahadali.lumora"
+
     private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
 
     /** Settings › About › Check automatically. */

@@ -41,7 +41,8 @@ object UpdateWork {
     private const val TAG = "app_update"
     private const val NOTIFICATION_ID = 1
 
-    internal val enabledHere: Boolean get() = BuildConfig.FLAVOR == "phone"
+    internal fun enabledIn(context: Context): Boolean =
+        BuildConfig.FLAVOR == "phone" && Updates.canUpdate(context)
 
     /**
      * The once-a-day look, from RefreshWork.schedulePeriodic (app start and when a setting changes).
@@ -50,7 +51,7 @@ object UpdateWork {
      */
     fun schedule(context: Context) {
         val wm = WorkManager.getInstance(context)
-        if (!enabledHere || !Updates.autoCheck(context)) {
+        if (!enabledIn(context) || !Updates.autoCheck(context)) {
             wm.cancelUniqueWork(UNIQUE)
             return
         }
@@ -65,7 +66,7 @@ object UpdateWork {
      * throws (except on cancellation).
      */
     suspend fun checkAndTell(context: Context) {
-        if (!enabledHere || !Updates.autoCheck(context)) return
+        if (!enabledIn(context) || !Updates.autoCheck(context)) return
         if (Updates.checkedRecently(context)) return
         val release = Updates.latest(context) ?: return
         Updates.markChecked(context)
@@ -123,7 +124,7 @@ object UpdateWork {
 /** The daily look (see [UpdateWork]). Unmetered only: it may lead to a download of tens of MB. */
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        if (!UpdateWork.enabledHere) return Result.success()
+        if (!UpdateWork.enabledIn(applicationContext)) return Result.success()
         try {
             UpdateWork.checkAndTell(applicationContext)
         } catch (e: CancellationException) {

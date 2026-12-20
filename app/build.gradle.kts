@@ -90,7 +90,20 @@ android {
     }
 
     buildTypes {
+        /**
+         * A debug build is its OWN app: `com.fahadali.lumora.debug`, labelled "Lumora debug". It
+         * sits beside the release one on the same phone instead of fighting it (2026-12-20: the
+         * owner is on the release build from the Release page, and a debug APK can never install
+         * over it - the release key and the shared debug key are different identities). Its
+         * settings, downloads and profiles are its own, as they are for any other package.
+         */
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "Lumora debug"
+        }
         release {
+            manifestPlaceholders["appLabel"] = "@string/app_name"
             signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -105,6 +118,11 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            // Same app as the debug build (same key, same id): a fast build replaces it, and both
+            // stay out of the release build's way.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-fast"
+            manifestPlaceholders["appLabel"] = "Lumora debug"
             // Profileable from the shell (W5): `dumpsys gfxinfo`, Perfetto and simpleperf on a build
             // that runs like a release one. Judge it after `cmd package compile -f -m speed-profile`.
             isProfileable = true
