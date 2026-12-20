@@ -172,5 +172,7 @@ internal fun updateRowSummary(state: UpdateUi, env: SettingsEnv): String = when 
     is UpdateUi.Downloading -> env.s(R.string.update_downloading)
     is UpdateUi.Ready -> env.s(R.string.update_ready_short, state.release.version)
     is UpdateUi.DownloadFailed -> env.s(R.string.update_download_failed_short)
-    UpdateUi.Idle -> env.s(R.string.update_check_summary)
+    UpdateUi.Idle ->
+        if (Updates.nightly(env.activity)) env.s(R.string.update_check_summary_nightly)
+        else env.s(R.string.update_check_summary)
 }

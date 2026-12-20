@@ -388,8 +388,7 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
     SettingsPage(title = stringResource(R.string.settings_about)) {
         group("about") {
             info("version", appName, env.s(R.string.pref_version, BuildConfig.VERSION_NAME))
-            // A debug build is its own app and cannot install a release over itself: no rows.
-            if (Updates.canUpdate(context)) action(
+            action(
                 "check_update",
                 env.s(R.string.update_check),
                 updateRowSummary(update, env),
@@ -403,7 +402,7 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
                     else -> check()
                 }
             }
-            if (Updates.canUpdate(context)) switch(
+            switch(
                 Updates.KEY_AUTO,
                 env.s(R.string.update_auto),
                 env.s(R.string.update_auto_summary),

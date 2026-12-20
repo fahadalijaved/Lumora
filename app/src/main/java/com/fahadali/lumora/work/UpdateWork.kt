@@ -44,6 +44,12 @@ object UpdateWork {
     internal fun enabledIn(context: Context): Boolean =
         BuildConfig.FLAVOR == "phone" && Updates.canUpdate(context)
 
+    /** The notice says which channel it came from: a debug build follows main, not the releases. */
+    private fun channelTitle(context: Context, version: String): String = context.getString(
+        if (Updates.nightly(context)) R.string.update_notif_title_nightly else R.string.update_notif_title,
+        version,
+    )
+
     /**
      * The once-a-day look, from RefreshWork.schedulePeriodic (app start and when a setting changes).
      * KEEP: opening the app again doesn't push the day's look further away. The setting being off
@@ -92,7 +98,7 @@ object UpdateWork {
         val nm = NotificationManagerCompat.from(context)
         if (!nm.areNotificationsEnabled()) return false
         ensureChannel(context)
-        val title = context.getString(R.string.update_notif_title, version)
+        val title = channelTitle(context, version)
         val text = context.getString(R.string.update_notif_text)
         val open = PendingIntent.getActivity(
             context,
