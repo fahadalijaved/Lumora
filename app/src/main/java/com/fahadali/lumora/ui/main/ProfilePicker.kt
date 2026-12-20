@@ -540,7 +540,12 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
             val path = withContext(Dispatchers.IO) {
                 runCatching {
                     val tmp = java.io.File(activity.cacheDir, "profile_pick.jpg")
-                    val bmp = activity.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: return@runCatching null
+                    val raw = decodeForAvatar(uri) ?: return@runCatching null
+                    // A photo from the camera is stored the way the sensor read it, with a tag
+                    // saying how to turn it; BitmapFactory ignores that tag, so a portrait photo
+                    // went into the avatar on its side (the owner, 2026-12-20: a picked photo
+                    // "rotates it to 270"). Turn it the way the tag says before anything is cut.
+                    val bmp = oriented(raw, uri)
                     // Square, max 512px: avatars stay small and load instantly.
                     val side = minOf(bmp.width, bmp.height)
                     val sq = Bitmap.createBitmap(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side)
@@ -553,6 +558,53 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
             e.look = e.look.copy(photo = path)
             e.photoStamp++
         }
+    }
+
+    /**
+     * The picked photo, decoded no bigger than it needs to be: an avatar is 512px square, and a
+     * phone camera's 50MP picture decoded whole is ~200 MB of bitmap. The sample keeps the short
+     * side at 512px or more, so nothing is lost and nothing is wasted.
+     */
+    private fun decodeForAvatar(uri: Uri): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        activity.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        val short = minOf(bounds.outWidth, bounds.outHeight)
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = if (short > 0) {
+                var sample = 1
+                while (short / (sample * 2) >= AVATAR_PX) sample *= 2
+                sample
+            } else {
+                1
+            }
+        }
+        return activity.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+    }
+
+    /**
+     * [bmp] turned (and flipped) the way the picture's own Orientation tag says. Every EXIF case is
+     * covered, not only the three rotations: a selfie is often stored mirrored as well as turned.
+     * A picture with no tag, or one this can't read, comes back untouched.
+     */
+    private fun oriented(bmp: Bitmap, uri: Uri): Bitmap {
+        val orientation = runCatching {
+            activity.contentResolver.openInputStream(uri)?.use { input ->
+                android.media.ExifInterface(input)
+                    .getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)
+            }
+        }.getOrNull() ?: android.media.ExifInterface.ORIENTATION_NORMAL
+        val m = android.graphics.Matrix()
+        when (orientation) {
+            android.media.ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.setScale(-1f, 1f)
+            android.media.ExifInterface.ORIENTATION_ROTATE_180 -> m.setRotate(180f)
+            android.media.ExifInterface.ORIENTATION_FLIP_VERTICAL -> m.setScale(1f, -1f)
+            android.media.ExifInterface.ORIENTATION_TRANSPOSE -> { m.setRotate(90f); m.postScale(-1f, 1f) }
+            android.media.ExifInterface.ORIENTATION_ROTATE_90 -> m.setRotate(90f)
+            android.media.ExifInterface.ORIENTATION_TRANSVERSE -> { m.setRotate(270f); m.postScale(-1f, 1f) }
+            android.media.ExifInterface.ORIENTATION_ROTATE_270 -> m.setRotate(270f)
+            else -> return bmp
+        }
+        return runCatching { Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true) }.getOrDefault(bmp)
     }
 
     /** The editor's Lock with PIN: on asks for a new PIN first (the switch follows once it is set); off takes it off. */
@@ -689,6 +741,9 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         private const val S_NAME = "profile_edit_name"
         private const val S_AVATAR = "profile_edit_avatar"
         private const val S_COLOR = "profile_edit_color"
+        /** An avatar is saved 512px square: a picked photo is decoded no smaller than that. */
+        private const val AVATAR_PX = 512
+
         private const val S_PHOTO = "profile_edit_photo"
         private const val S_COUNT = "profile_edit_count"
         private const val S_PICKING = "profile_edit_picking"
