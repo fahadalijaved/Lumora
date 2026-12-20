@@ -162,8 +162,8 @@ internal fun UpdatePrompt(
 /** "24.9 MB", the way a download reads. */
 private fun mb(bytes: Long): String = "%.1f MB".format(bytes / 1_048_576.0)
 
-/** The second line of About's "Check for updates" row. */
-@Composable
+/** The second line of About's "Check for updates" row. Plain: the settings group builds its rows
+ * outside a composition, so this only reads strings. */
 internal fun updateRowSummary(state: UpdateUi, env: SettingsEnv): String = when (state) {
     UpdateUi.Checking -> env.s(R.string.update_checking)
     UpdateUi.UpToDate -> env.s(R.string.update_up_to_date)
