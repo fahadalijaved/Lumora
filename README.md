@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>IPTV and Stremio for Android phones, Folds and TVs.</b><br>
+  <b>IPTV and Stremio for Android phones and Folds.</b><br>
   Material 3 Expressive, always dark, and every title paints the app in its own colours.<br>
   Lumora ships with <b>no content</b>: you bring your own playlists and addons.
 </p>
@@ -61,19 +61,11 @@
   <img src="docs/screenshots/fold-series.jpg" width="49%" alt="Series page on the unfolded Fold">
 </p>
 
-**Android TV app**
-- Its own remote-first app (not the phone app stretched): artwork-first rows, its own player
-- Tonight (what fits before bed), Instant peek (hold OK for info, quality and play), Ambient room light
-- Add playlists and addons from your phone by scanning a QR code
-
 ## Download
 
-Grab the latest APKs from **[Releases](https://github.com/fahadalijaved/Lumora/releases/latest)**:
+Grab the latest APK from **[Releases](https://github.com/fahadalijaved/Lumora/releases/latest)**:
 
-| APK | For |
-| --- | --- |
-| `Lumora-<version>-phone.apk` | phones, tablets and Folds (Android 8.0+) |
-| `Lumora-<version>-tv.apk` | Android TV and Google TV (Android 8.0+) |
+`Lumora-<version>.apk` runs on phones, tablets and Folds with Android 8.0 or newer.
 
 Lumora is a personal project, early and moving fast: expect rough edges, and please
 [open an issue](https://github.com/fahadalijaved/Lumora/issues) when something breaks.
@@ -82,11 +74,9 @@ Fresh debug builds of every commit are attached to the runs under
 
 ## Getting started
 
-1. **Phone:** open Lumora and add a source: an M3U link or file, an Xtream Codes login, or
+1. Open Lumora and add a source: an M3U link or file, an Xtream Codes login, or
    *Sign in with Stremio* to bring over your addons (or install any addon by its link).
-2. **TV:** open Lumora on the TV and scan the QR code with your phone to type playlists and
-   addon links on the phone instead of with the remote.
-3. Optional: connect Trakt or Simkl in Settings to sync what you watch.
+2. Optional: connect Trakt or Simkl in Settings to sync what you watch.
 
 ## Build it yourself
 
@@ -94,17 +84,17 @@ Needs JDK 21+ and Android SDK platform 37.1 (Compose 1.13 asks for it). Every de
 from Google's Maven and Maven Central.
 
 ```
-./gradlew :app:assemblePhoneDebug :app:assembleTvDebug
-./gradlew :app:testPhoneDebugUnitTest :app:testTvDebugUnitTest
+./gradlew :app:assemblePhoneDebug
+./gradlew :app:testPhoneDebugUnitTest
 ```
 
-- Release builds (`assemblePhoneRelease`, `assembleTvRelease`) are signed when a
+- Release builds (`assemblePhoneRelease`) are signed when a
   `keystore.properties` next to `settings.gradle.kts` names your key (`storeFile`, `storePassword`,
   `keyAlias`, `keyPassword`).
 - Trakt and Simkl need your own app keys in `local.properties`: `trakt.clientId`,
   `trakt.clientSecret`, `simkl.clientId`. Without them those rows say "Not set up in this build".
-- CI: `.github/workflows/debug.yml` builds both debug APKs on every push; pushing a `v*` tag runs
-  `release.yml`, which publishes the signed APKs as a GitHub Release.
+- CI: `.github/workflows/debug.yml` builds the debug APK on every push; pushing a `v*` tag runs
+  `release.yml`, which publishes the signed APK as a GitHub Release.
 
 ## Project layout
 
@@ -115,14 +105,14 @@ app/src/main          the phone app and everything shared
   player/             the phone player (Media3, gestures, headers + DRM, Chromecast)
   multiview/          several channels at once
   ui/                 phone screens in Compose; the shared kit is ui/m3e/components
-app/src/tv            the Android TV app: its own screens, player, theme and banner
+app/src/tv            an Android TV app (not released yet)
 app/src/test*         unit and screenshot tests (Robolectric)
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep the phone and TV apps separate (TV changes go in
-`app/src/tv`), keep the phone app dark and Material 3 Expressive, and add a test for what you fix.
+Issues and pull requests are welcome. Keep the app dark and Material 3 Expressive, and add a test for
+what you fix.
 
 ## Disclaimer
 

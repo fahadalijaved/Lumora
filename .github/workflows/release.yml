@@ -1,7 +1,7 @@
 name: Release build
 
-# A tag like v0.2.0 builds signed release APKs (R8) and publishes them as a GitHub Release.
-# "Run workflow" by hand builds the same APKs as an artifact, without a Release.
+# A tag like v0.2.0 builds the signed release APK (R8) and publishes it as a GitHub Release.
+# "Run workflow" by hand builds the same APK as an artifact, without a Release.
 on:
   push:
     tags: ['v*']
@@ -69,14 +69,13 @@ jobs:
             true
           } > local.properties
 
-      - name: Build phone and TV release APKs
+      - name: Build the release APK
         run: |
           V="${VERSION_NAME#v}"
-          ./gradlew :app:assemblePhoneRelease :app:assembleTvRelease \
+          ./gradlew :app:assemblePhoneRelease \
             -PversionCode=${{ github.run_number }} -PversionName="$V" --stacktrace
           mkdir -p dist
-          cp app/build/outputs/apk/phone/release/*.apk "dist/Lumora-$V-phone.apk"
-          cp app/build/outputs/apk/tv/release/*.apk "dist/Lumora-$V-tv.apk"
+          cp app/build/outputs/apk/phone/release/*.apk "dist/Lumora-$V.apk"
           for f in dist/*.apk; do
             "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify "$f"
           done
