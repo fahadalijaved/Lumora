@@ -464,6 +464,7 @@ internal fun TitlePoster(
         ticked = seen,
         showName = true,
         line = t.subtitle,
+        titleLines = 2,
         reserveLine = true,
         // The kit's poster corners (8dp, DESIGN_ONE_SYSTEM 2), as Discover's grid and every other
         // poster: the same tile one tap away no longer has rounder corners here.
