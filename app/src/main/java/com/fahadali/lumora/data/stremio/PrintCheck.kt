@@ -29,10 +29,10 @@ object PrintCheck {
      * — "4K HDR10+", "1080p DV", "720p". A list with a real print NEVER reads as cam, however many
      * cam copies it also holds: one good source is enough.
      *
-     * Dolby Vision is only named when this phone can really decode it ([StreamInfo.dvUnsupported]:
-     * a Samsung does HDR10+, not DV), so the card never promises a picture the phone can't show.
+     * Dolby Vision is only named when the SCREEN can show it ([showsDolbyVision]), so a card never
+     * promises a picture the phone can't show.
      */
-    fun of(infos: List<StreamInfo>): Print? {
+    fun of(infos: List<StreamInfo>, showsDolbyVision: Boolean): Print? {
         if (infos.isEmpty()) return null
         val real = infos.filter { it.release > 0 }
         // Only cam-grade sources anywhere: the card warns, with the word the source used.
@@ -44,10 +44,12 @@ object PrintCheck {
         // A real release that never says its size: a guess would be worse than nothing.
         val quality = top.quality ?: return null
         val same = real.filter { it.resolution == top.resolution }
-        // Dolby Vision is named only on a phone that really decodes it. A Samsung doesn't: a DV
-        // release there plays as its HDR10 layer, so the card says HDR10+ / HDR, what you'll see.
+        // Dolby Vision is named only when this SCREEN can show it ([showsDolbyVision]), never from
+        // the codec list: the Fold ships a c2.qti.dv.decoder while its panel does HDR10 / HLG /
+        // HDR10+ and no DV at all, so a DV release plays there as its HDR10 layer. The card says
+        // what you will actually see.
         val hdr = when {
-            StreamInfo.deviceDecodesDolbyVision && same.any { it.dv } -> "DV"
+            showsDolbyVision && same.any { it.dv } -> "DV"
             same.any { "HDR10+" in it.tags } -> "HDR10+"
             same.any { it.hdr } -> "HDR"
             else -> null

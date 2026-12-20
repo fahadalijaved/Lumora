@@ -599,7 +599,7 @@ class PlaylistRepository(
         } catch (e: Exception) {
             android.util.Log.w("Lumora", "print: no sources for " + id, e)
         }
-        val print = PrintCheck.of(infos)
+        val print = PrintCheck.of(infos, showsDolbyVision)
         printProbe(
             ch.name + " | " + id + " | " + (PerfLog.now() - began) + "ms | " + answers + " answers | " +
                 infos.size + " sources | " + (print?.label ?: "none"),
@@ -612,6 +612,21 @@ class PlaylistRepository(
         // the search ran out of time), so the card asks again when it comes round.
         if (infos.isEmpty()) return null
         return print.also { printCache[ch.url] = Optional(it) }
+    }
+
+    /**
+     * Whether this SCREEN can show Dolby Vision (its HDR types hold HDR_TYPE_DOLBY_VISION), read
+     * once. Never the codec list: the Fold ships a Qualcomm DV decoder while its panel does
+     * HDR10 / HLG / HDR10+ only, so MediaCodecList says yes where nothing DV is ever seen.
+     */
+    private val showsDolbyVision: Boolean by lazy {
+        runCatching {
+            val dm = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+            val display = dm?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
+            @Suppress("DEPRECATION")
+            display?.hdrCapabilities?.supportedHdrTypes
+                ?.contains(android.view.Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION) == true
+        }.getOrDefault(false)
     }
 
     /** A remembered answer, "nothing" included (a plain null would mean "not asked yet"). */

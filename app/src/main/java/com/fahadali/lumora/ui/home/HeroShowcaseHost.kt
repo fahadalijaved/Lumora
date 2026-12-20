@@ -76,7 +76,7 @@ class HeroShowcaseHost(
     private val loadExtra: suspend (ChannelEntity) -> HeroExtra?,
     /**
      * What print the title can be watched in (PlaylistRepository.heroPrint): a sources search, so
-     * ONLY the card in the middle is ever asked, and only once per title. Null: no prints shown.
+     * only the card in the middle and its neighbours are asked, once per title. Null: no prints.
      */
     private val loadPrint: (suspend (ChannelEntity) -> PrintCheck.Print?)? = null,
 ) {
@@ -489,9 +489,14 @@ class HeroShowcaseHost(
         val at = list.indexOfFirst { it.key == item.key }
         if (at >= 0) {
             // Its extras and its neighbours' (their art is composed beside it).
-            for (i in HeroShowcaseRules.nearby(list.size, at)) list[i].let { near -> picks.firstOrNull { it.url == near.key }?.let(::requestExtra) }
-            // The print is a sources search: the card in the middle only, never its neighbours.
-            picks.firstOrNull { it.url == item.key }?.let(::requestPrint)
+            for (i in HeroShowcaseRules.nearby(list.size, at)) list[i].let { near ->
+                picks.firstOrNull { it.url == near.key }?.let { ch ->
+                    requestExtra(ch)
+                    // The card in the middle's print is searched for first; its neighbours' follow
+                    // after a longer wait, so their chip is already there when they are swiped to.
+                    requestPrint(ch, focused = ch.url == item.key)
+                }
+            }
             warmLogos(list, at)
         }
         onFocus?.invoke()
@@ -521,13 +526,14 @@ class HeroShowcaseHost(
      * The card in the middle's print, once per title. It arrives like an extra (at rest, one
      * rebuild), and a title whose sources say nothing is remembered as "none" so it is asked once.
      */
-    private fun requestPrint(ch: ChannelEntity) {
+    private fun requestPrint(ch: ChannelEntity, focused: Boolean) {
         val load = loadPrint ?: return
         if (ch.url in prints || !printsAsked.add(ch.url)) return
         scope.launch {
             // A card only flicked past is never searched: the wait is dropped if it has moved on.
-            kotlinx.coroutines.delay(PRINT_WAIT_MS)
-            if (focusedKey.value != ch.url) {
+            kotlinx.coroutines.delay(if (focused) PRINT_WAIT_MS else PRINT_NEAR_WAIT_MS)
+            val gone = if (focused) focusedKey.value != ch.url else picks.none { it.url == ch.url }
+            if (gone) {
                 printsAsked -= ch.url
                 return@launch
             }
@@ -713,6 +719,9 @@ class HeroShowcaseHost(
 
         /** How long a card must stay in the middle before its print is searched for. */
         private const val PRINT_WAIT_MS = 900L
+
+        /** A neighbour's print comes after the middle card's, so the middle one is never held up. */
+        private const val PRINT_NEAR_WAIT_MS = 2_600L
     }
 }
 
