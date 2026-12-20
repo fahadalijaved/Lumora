@@ -52,6 +52,9 @@ object SettingsKeys {
     val SIMKL_IMPORT_HISTORY = Bool("simkl_import_history", true)
 
     // ── Appearance ──
+    val THEME = Str(com.fahadali.lumora.data.ThemePrefs.KEY_MODE, "DARK", R.array.theme_options, R.array.theme_modes)
+    val FONT = Str(com.fahadali.lumora.ui.cine.LumoraFonts.KEY, "lumora", R.array.font_options, R.array.font_modes)
+    val GLOW = Bool("lumora_glow", true)
     val LIVING_ART = Bool("lumora_living_art", true)
     val BREATHING = Bool("lumora_breathing", true)
     val TRAILERS = Str("lumora_trailers", "wifi", R.array.lumora_trailers_entries, R.array.lumora_trailers_values)
@@ -125,7 +128,7 @@ object SettingsKeys {
         ASK_SOURCE_AT_START, STREMIO_SYNC_PROGRESS, AUTO_REFRESH_HOURS, REFRESH_WIFI_ONLY,
         TRAKT_MARK_WATCHED, TRAKT_IMPORT_HISTORY, SIMKL_MARK_WATCHED, SIMKL_IMPORT_HISTORY,
     )
-    val APPEARANCE = listOf(LIVING_ART, BREATHING, TRAILERS, COVER_HOME, TONIGHT, HOME_POSTER_TITLES, TAB_BAR_SCROLL, PROFILE_BUTTON)
+    val APPEARANCE = listOf(THEME, FONT, GLOW, LIVING_ART, BREATHING, TRAILERS, COVER_HOME, TONIGHT, HOME_POSTER_TITLES, TAB_BAR_SCROLL, PROFILE_BUTTON)
     val PLAYBACK = listOf(
         STREMIO_RESUME_MODE, RESUME_PLAYBACK, AUTOPLAY_NEXT, ASK_STILL_WATCHING, HIDE_SPOILERS, SKIP_INTROS_AUTO,
         DEFAULT_ASPECT, SEEK_STEP, SMART_RESUME, RESUME_RECAP, MISSED_THAT, EVEN_SOUND, EVEN_SOUND_LEVEL,

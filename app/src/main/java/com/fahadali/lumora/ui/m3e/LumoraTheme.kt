@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -73,8 +74,8 @@ import com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow
 fun LumoraTheme(
     /** A fixed seed (a preview, a page with its own colour); null: follow the activity's Lumen palette. */
     seed: Color? = null,
-    /** Lumora is always dark (ThemePrefs); kept as a parameter for previews. */
-    dark: Boolean = true,
+    /** Playback surfaces can still request a dark scheme over video. */
+    dark: Boolean = isNight(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -395,7 +396,8 @@ fun LumoraLightTheme(content: @Composable () -> Unit) {
     val around = LocalLumoraBlend.current?.takeIf { it.shown === outer }
     val target = around?.to ?: outer
     val neutral = remember(target) { LumoraSchemes.isNeutralAccent(target.primary) }
-    val lightScheme = remember { LumoraSchemes.scheme(LumoraSchemes.lightKey()) }
+    val dark = target.surface.luminance() < 0.5f
+    val lightScheme = remember(dark) { LumoraSchemes.scheme(LumoraSchemes.lightKey(dark)) }
     val lit = if (neutral) lightScheme else target
     val last = remember { ShownScheme() }
     // A new way whenever the theme around it starts one (or this target changes): from what is on screen here.
@@ -707,7 +709,11 @@ object LumoraHeaders {
  * [LumoraHeaders.FACE]'s family, sized and tracked for that face ([HeaderTuning]) so the M3 sizes
  * still fit the 384dp cover screen.
  */
-val LumoraTypography: Typography = LumoraTypography(LumoraHeaders.FACE)
+private val defaultType by lazy { LumoraTypography(LumoraHeaders.FACE) }
+private val customTypes = java.util.concurrent.ConcurrentHashMap<String, Typography>()
+val LumoraTypography: Typography
+    get() = if (LumoraFonts.selected == LumoraFonts.DEFAULT) defaultType
+    else customTypes.getOrPut(LumoraFonts.selected) { Typography().withFamily(LumoraFonts.family) }
 
 /**
  * The type scale with [face] as the header face. The app takes [LumoraTypography] (FACE); the

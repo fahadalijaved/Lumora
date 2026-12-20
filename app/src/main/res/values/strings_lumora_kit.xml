@@ -2,18 +2,34 @@
 <!-- Lumora L-01: the Lumen kit's strings (Settings › Appearance › Lumora, docs/DESIGN_IDENTITY.md
      "As built" H) and the view tags the kit uses. -->
 <resources>
+    <string name="appearance_theme">Theme</string>
+    <string name="appearance_font">App font</string>
+    <string name="appearance_glow">Glow around controls</string>
+    <string name="appearance_motion_summary">Move the backdrop and advance featured titles automatically</string>
+    <string-array name="theme_options">
+        <item>System</item><item>Light</item><item>Dark</item>
+    </string-array>
+    <string-array name="theme_modes" translatable="false">
+        <item>SYSTEM</item><item>LIGHT</item><item>DARK</item>
+    </string-array>
+    <string-array name="font_options">
+        <item>Lumora default</item><item>System</item><item>Google Sans Flex</item>
+    </string-array>
+    <string-array name="font_modes" translatable="false">
+        <item>lumora</item><item>system</item><item>google</item>
+    </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Living art</string>
     <string name="lumora_pref_living_art_summary">Colours come from what you\'re watching</string>
-    <string name="lumora_pref_breathing">Breathing backdrop</string>
+    <string name="lumora_pref_breathing">Automatic motion</string>
     <string name="lumora_pref_trailers">Trailers play by themselves</string>
-    <string name="lumora_pref_cover_home">Cover screen Home</string>
+    <string name="lumora_pref_cover_home">Home layout on small screens</string>
     <string name="lumora_pref_tonight">Show Tonight</string>
 
     <string name="lumora_trailers_wifi">On Wi-Fi</string>
     <string name="lumora_trailers_never">Never</string>
-    <string name="lumora_cover_home_remote">Remote</string>
-    <string name="lumora_cover_home_classic">Classic</string>
+    <string name="lumora_cover_home_remote">Remote · Show what to watch next first</string>
+    <string name="lumora_cover_home_classic">Classic · Browse featured titles first</string>
 
     <string-array name="lumora_trailers_entries">
         <item>@string/lumora_trailers_wifi</item>

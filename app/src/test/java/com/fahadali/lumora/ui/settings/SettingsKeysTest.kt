@@ -35,6 +35,9 @@ class SettingsKeysTest {
         // settings_appearance.xml (theme_choice / theme_system were not persisted: ThemePrefs)
         "lumora_living_art" to Old.Bool(true),
         "lumora_breathing" to Old.Bool(true),
+        "lumora_glow" to Old.Bool(true),
+        "lumora_theme_mode" to Old.Str("DARK"),
+        "lumora_font" to Old.Str("lumora"),
         "lumora_trailers" to Old.Str("wifi"),
         "lumora_cover_home" to Old.Str("classic"),
         // "lumora_desk": the desk is gone (2026-10-29), no setting any more.

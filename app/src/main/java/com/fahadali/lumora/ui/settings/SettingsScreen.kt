@@ -428,18 +428,30 @@ private fun com.fahadali.lumora.ui.m3e.settings.GroupScope.trackerRows(
 private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
     host.version
     SettingsPage(title = stringResource(R.string.pref_cat_appearance)) {
-        // No light / dark choice: Lumora is always dark (ThemePrefs).
+        group("display") {
+            listPref(env, host, SettingsKeys.THEME, R.string.appearance_theme) { value ->
+                com.fahadali.lumora.data.ThemePrefs.set(env.activity, com.fahadali.lumora.data.ThemePrefs.Mode.valueOf(value))
+                host.changed()
+            }
+            listPref(env, host, SettingsKeys.FONT, R.string.appearance_font) { value ->
+                SettingsKeys.FONT.set(env.prefs, value)
+                com.fahadali.lumora.ui.cine.LumoraFonts.select(env.activity, value)
+                host.changed()
+            }
+        }
         header(env.s(R.string.lumora_pref_cat), "lumora")
         group("lumora") {
-            val living = SettingsKeys.LIVING_ART.get(env.prefs)
             switchPref(env, SettingsKeys.LIVING_ART, R.string.lumora_pref_living_art, R.string.lumora_pref_living_art_summary)
-            switchPref(env, SettingsKeys.BREATHING, R.string.lumora_pref_breathing, enabled = living)
+            switchPref(env, SettingsKeys.GLOW, R.string.appearance_glow) {
+                com.fahadali.lumora.ui.lumen.LumoraPrefs.setGlow(env.activity, it)
+            }
+            switchPref(env, SettingsKeys.BREATHING, R.string.lumora_pref_breathing, R.string.appearance_motion_summary)
             listPref(env, host, SettingsKeys.TRAILERS, R.string.lumora_pref_trailers)
-            listPref(env, host, SettingsKeys.COVER_HOME, R.string.lumora_pref_cover_home)
-            switchPref(env, SettingsKeys.TONIGHT, R.string.lumora_pref_tonight)
         }
         header(env.s(R.string.r2hp_pref_cat_home), "home")
         group("home") {
+            listPref(env, host, SettingsKeys.COVER_HOME, R.string.lumora_pref_cover_home)
+            switchPref(env, SettingsKeys.TONIGHT, R.string.lumora_pref_tonight)
             switchPref(env, SettingsKeys.HOME_POSTER_TITLES, R.string.r2hp_pref_poster_titles, R.string.r2hp_pref_poster_titles_summary)
         }
         header(env.s(R.string.pref_cat_navigation), "navigation")

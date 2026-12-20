@@ -245,6 +245,7 @@ fun Modifier.lumoraGlow(
     inner: Boolean = false,
     currentShape: (() -> Shape)? = null,
 ): Modifier {
+    if (!LumoraPrefs.glow(LocalContext.current)) return this
     val motion = MaterialTheme.motionScheme
     // The page's glow; with no host palette (a sheet's own window, a preview), the theme's primary,
     // which is the same seed's colour: never a plain white frame.

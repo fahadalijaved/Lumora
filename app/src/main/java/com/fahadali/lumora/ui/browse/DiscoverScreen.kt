@@ -323,8 +323,9 @@ internal fun DiscoverScreen(
     // critics). It follows the host's palette as the lead title changes (a fade, only on a change).
     val lumenHost = remember(activity) { com.fahadali.lumora.ui.lumen.LumenHost.of(activity) }
     val hostPalette by lumenHost.palette.collectAsStateWithLifecycle()
-    val pageBand = remember(hostPalette) {
-        val r = hostPalette.pageDark
+    val nightMode = com.fahadali.lumora.ui.m3e.isNight()
+    val pageBand = remember(hostPalette, nightMode) {
+        val r = hostPalette.page(nightMode)
         val deep = Color(r.deep).copy(alpha = 1f)
         Color(r.mid).copy(alpha = BAND_MID_LIGHT).compositeOver(deep)
     }

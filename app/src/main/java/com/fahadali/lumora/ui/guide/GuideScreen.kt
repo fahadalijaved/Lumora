@@ -233,7 +233,7 @@ internal fun GuideScreen(ui: GuideUi, host: GuideHost) {
     // the shell's chrome (LumenHost starts on it), so the page and the rail stay one surface.
     val system = remember(context) { com.fahadali.lumora.ui.lumen.ArtPalette.system(context) }
     CategoryPagesTheme(record = ui.shown, shown = ui.shown, playlistId = ui.playlistId) {
-        val roles = if (living) (LocalCategoryPagesPalette.current ?: system).pageDark else null
+        val roles = if (living) (LocalCategoryPagesPalette.current ?: system).page(com.fahadali.lumora.ui.m3e.isNight()) else null
         val base = roles?.let { Color(it.deep).copy(alpha = 1f) }
         val tints = remember(roles) { roles?.let { LumoraFieldTints.of(it) } }
         // The page's sheets (category, programme) wear the same field tints as its grid card and
