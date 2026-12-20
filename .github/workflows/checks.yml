@@ -7,9 +7,9 @@ name: Checks
 # real guard - SettingsKeysTest freezes every stored preference default, ArtPaletteTest holds the
 # palette's contrast contract, and the screen tests render pages at cover and unfolded widths.
 #
-# Lint starts as a report, not a gate: a first run on a codebase this size finds pre-existing
-# issues, and a contributor should never meet a red check they did not cause. Once the baseline is
-# known, drop `continue-on-error` from the lint job.
+# Lint is a GATE on new problems: app/build.gradle.kts points it at app/lint-baseline.xml,
+# which records the 457 issues that were already here (2026-12-20), so lint passes on those
+# and fails on anything new. Refresh it by deleting the file and running lint once.
 
 on:
   push:
@@ -63,10 +63,6 @@ jobs:
     name: Android Lint
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # Lint is a gate on NEW problems: app/build.gradle.kts points it at lint-baseline.xml, which
-    # records what was already there. Until that file exists the run fails once, having written it -
-    # pick it up from this job's artifact and commit it.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
