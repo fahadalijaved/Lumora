@@ -413,7 +413,7 @@ class TvGuideFragment : Fragment(), MainActivity.Section, OwnHeaderPage, EpgGrid
                 .groupBy { it.channelKey }
             keys.forEach { programmes.put(it, loaded[it].orEmpty()) }
             pendingKeys -= keys.toSet()
-            grid?.invalidate()
+            grid?.programmesChanged()
         }
     }
 
@@ -445,13 +445,22 @@ class TvGuideFragment : Fragment(), MainActivity.Section, OwnHeaderPage, EpgGrid
         channels.getOrNull(index)?.let(::play)
     }
 
-    override fun onProgrammeClick(index: Int, programme: ProgrammeEntity) {
-        val ch = channels.getOrNull(index) ?: return
+    override fun programmeAction(index: Int, programme: ProgrammeEntity): Int {
+        val ch = channels.getOrNull(index) ?: return R.string.action_details
         val now = System.currentTimeMillis()
         val pl = playlist
-        when {
-            now in programme.startMs until programme.endMs -> play(ch)
-            programme.endMs <= now && pl != null && canCatchUp(pl, ch, programme) -> playCatchUp(pl, ch, programme)
+        return when {
+            now in programme.startMs until programme.endMs -> R.string.play
+            programme.endMs <= now && pl != null && canCatchUp(pl, ch, programme) -> R.string.catch_up
+            else -> R.string.action_details
+        }
+    }
+
+    override fun onProgrammeClick(index: Int, programme: ProgrammeEntity) {
+        val ch = channels.getOrNull(index) ?: return
+        when (programmeAction(index, programme)) {
+            R.string.play -> play(ch)
+            R.string.catch_up -> playlist?.let { playCatchUp(it, ch, programme) }
             else -> showDetails(index, programme)
         }
     }

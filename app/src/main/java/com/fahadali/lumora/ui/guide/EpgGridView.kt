@@ -6,7 +6,14 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Bundle
+import android.view.KeyEvent
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
+import androidx.customview.widget.ExploreByTouchHelper
 import android.text.TextPaint
 import android.text.TextUtils
 import android.text.format.DateFormat
@@ -55,7 +62,7 @@ class EpgGridView @JvmOverloads constructor(
         fun onChannelClick(index: Int)
         fun onProgrammeClick(index: Int, programme: ProgrammeEntity)
         fun onProgrammeLongClick(index: Int, programme: ProgrammeEntity)
-        /** The time in the middle of the timeline moved (the day tabs follow it). */
+        fun programmeAction(index: Int, programme: ProgrammeEntity): Int = R.string.action_details
         fun onTimeScrolled(centerMs: Long) {}
     }
 
@@ -341,6 +348,7 @@ class EpgGridView @JvmOverloads constructor(
         scrollXpx = scrollXpx.coerceIn(0f, maxScrollX)
         scrollYpx = scrollYpx.coerceIn(0f, maxScrollY)
         reportTime()
+        accessibility.invalidateRoot()
     }
 
     /** The time at the middle of the visible timeline. */
@@ -378,6 +386,7 @@ class EpgGridView @JvmOverloads constructor(
             postInvalidateOnAnimation()
         } else {
             scrollXpx = target
+            accessibility.invalidateRoot()
             reportTime()
             invalidate()
         }
@@ -610,7 +619,7 @@ class EpgGridView @JvmOverloads constructor(
     private fun timeAt(x: Float): Long = windowStart + ((x - channelColWidth + scrollXpx) / pxPerMinute * MINUTE).toLong()
 
     private fun hit(x: Float, y: Float, long: Boolean) {
-        if (y < headerHeight) return
+        if (y < headerHeight || y >= contentBottom) return
         val row = rowAt(y)
         if (row !in channels.indices) return
         if (x < channelColWidth) {
@@ -619,12 +628,123 @@ class EpgGridView @JvmOverloads constructor(
         }
         val t = timeAt(x)
         val p = source?.programmes(row)?.firstOrNull { t in it.startMs until it.endMs }
-        if (p == null) {
-            // No guide data under the finger: just tune to the channel.
-            if (!long) listener?.onChannelClick(row)
-            return
-        }
+        if (p == null) return
         if (long) listener?.onProgrammeLongClick(row, p) else listener?.onProgrammeClick(row, p)
+    }
+
+    fun programmesChanged() {
+        accessibility.invalidateRoot()
+        invalidate()
+    }
+
+    // Only expose visible cells. Never reuse a departed id for a different broadcast.
+    private data class Cell(val channel: Long, val start: Long?)
+    private data class Target(val row: Int, val programme: ProgrammeEntity?, val bounds: Rect)
+    private var nextId = 1
+    private val ids = mutableMapOf<Cell, Int>()
+
+    private fun visibleTargets(): Map<Int, Target> {
+        val targets = linkedMapOf<Int, Target>()
+        val first = max(0, (scrollYpx / rowHeight).toInt())
+        val last = min(channels.lastIndex, ((scrollYpx + contentBottom - headerHeight) / rowHeight).toInt())
+        fun x(time: Long) = channelColWidth + (time - windowStart) / MINUTE * pxPerMinute - scrollXpx
+        for (row in first..last) {
+            val top = headerHeight + row * rowHeight - scrollYpx
+            fun add(p: ProgrammeEntity?, left: Float, right: Float) {
+                val bounds = Rect(left.roundToInt(), max(top, headerHeight).roundToInt(),
+                    right.roundToInt(), min(top + rowHeight, contentBottom).roundToInt())
+                if (bounds.isEmpty) return
+                val id = ids.getOrPut(Cell(channels[row].id, p?.startMs)) { nextId++ }
+                targets[id] = Target(row, p, bounds)
+            }
+            add(null, 0f, channelColWidth)
+            for (p in source?.programmes(row).orEmpty()) {
+                add(p, max(channelColWidth, x(p.startMs)), min(width.toFloat(), x(p.endMs)))
+            }
+        }
+        ids.values.retainAll(targets.keys)
+        return targets
+    }
+
+    private val accessibility = object : ExploreByTouchHelper(this) {
+        override fun getVisibleVirtualViews(ids: MutableList<Int>) {
+            ids.addAll(visibleTargets().keys)
+        }
+
+        override fun getVirtualViewAt(x: Float, y: Float) =
+            visibleTargets().entries.firstOrNull { it.value.bounds.contains(x.toInt(), y.toInt()) }?.key ?: INVALID_ID
+
+        override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            val target = visibleTargets()[id]
+            node.setBoundsInParent(target?.bounds ?: Rect())
+            if (target == null) {
+                node.contentDescription = ""
+                node.isEnabled = false
+                return
+            }
+            val (row, p) = target
+            val name = channels[row].name
+            node.className = "android.widget.Button"
+            node.isClickable = true
+            node.contentDescription = if (p == null) name else listOfNotNull(
+                name, p.title, timeFormat.format(p.startMs) + " – " + timeFormat.format(p.endMs),
+                context.getString(R.string.now).takeIf { System.currentTimeMillis() in p.startMs until p.endMs },
+            ).joinToString(", ")
+            val label = if (p == null) R.string.play else listener?.programmeAction(row, p) ?: R.string.action_details
+            node.addAction(AccessibilityActionCompat(AccessibilityNodeInfoCompat.ACTION_CLICK, context.getString(label)))
+            if (p != null) {
+                node.isSelected = isSelected(row, p)
+                node.isLongClickable = true
+                node.addAction(AccessibilityActionCompat(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK, context.getString(R.string.action_details)))
+            }
+        }
+
+        override fun onPerformActionForVirtualView(id: Int, action: Int, args: Bundle?): Boolean {
+            val (row, p) = visibleTargets()[id] ?: return false
+            val sink = listener ?: return false
+            when (action) {
+                AccessibilityNodeInfoCompat.ACTION_CLICK ->
+                    if (p == null) sink.onChannelClick(row) else sink.onProgrammeClick(row, p)
+                AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> sink.onProgrammeLongClick(row, p ?: return false)
+                else -> return false
+            }
+            return true
+        }
+
+        override fun onPopulateNodeForHost(node: AccessibilityNodeInfoCompat) {
+            super.onPopulateNodeForHost(node)
+            node.isScrollable = maxScrollY > 0 || maxScrollX > 0
+            if (scrollYpx > 0) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_BACKWARD)
+            if (scrollYpx < maxScrollY) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_FORWARD)
+            if (scrollXpx > 0) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_LEFT)
+            if (scrollXpx < maxScrollX) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_RIGHT)
+        }
+    }
+
+    init { ViewCompat.setAccessibilityDelegate(this, accessibility) }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        val page = max(rowHeight, contentBottom - headerHeight - rowHeight)
+        when (action) {
+            AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD -> scrollYpx += page
+            AccessibilityNodeInfoCompat.ACTION_SCROLL_BACKWARD -> scrollYpx -= page
+            AccessibilityActionCompat.ACTION_SCROLL_LEFT.id -> scrollXpx -= width - channelColWidth
+            AccessibilityActionCompat.ACTION_SCROLL_RIGHT.id -> scrollXpx += width - channelColWidth
+            else -> return super.performAccessibilityAction(action, arguments)
+        }
+        alignNow = false
+        scroller.forceFinished(true)
+        clampScroll()
+        invalidate()
+        return true
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent) = accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+    override fun dispatchKeyEvent(event: KeyEvent) = accessibility.dispatchKeyEvent(event) || super.dispatchKeyEvent(event)
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        accessibility.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
     }
 
     // ── Drawing ──

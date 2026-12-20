@@ -265,6 +265,7 @@ class NoticesTest {
             "androidx.profileinstaller" to "androidx",
             "androidx.core" to "androidx",
             "androidx.appcompat" to "androidx",
+            "androidx.customview" to "androidx",
             "androidx.fragment" to "androidx",
             "androidx.recyclerview" to "androidx",
             "androidx.preference" to "androidx",

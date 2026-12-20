@@ -82,7 +82,7 @@ Copyright (c) 2025 Jordon de Hoog).
 ### androidx | AndroidX Jetpack |  | Apache-2.0
 The Jetpack libraries both apps are built on:
 - Core 1.19.1 and Core SplashScreen 1.0.1
-- AppCompat 1.7.1, Fragment 1.8.9
+- AppCompat 1.7.1, Fragment 1.8.9, CustomView 1.1.0
 - Activity 1.13.0 (with Activity Compose)
 - Lifecycle 2.11.0 (with ViewModel and Lifecycle Compose)
 - RecyclerView 1.4.0, Preference 1.2.1
