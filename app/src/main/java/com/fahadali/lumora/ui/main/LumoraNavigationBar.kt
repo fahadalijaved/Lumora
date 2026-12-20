@@ -125,7 +125,7 @@ import kotlinx.coroutines.launch
  *   A tap bounces the icon on the motion scheme's fast spatial spring.
  * - Medium width (600dp to 839dp): [ShortNavigationBarArrangement.Centered] with the icon before
  *   the label, the group in the middle (r4: five labels spread over 1900 px).
- * - Expanded width (840dp and wider: the unfolded inner screen, ~890dp): M3E's adaptive pattern,
+ * - Rail width (800dp and wider: the Fold's open inner screen, 802dp upright): M3E's adaptive pattern,
  *   the collapsed [WideNavigationRail] down the start edge instead of a bar (round 3 critics: a
  *   phone bar stretched onto a tablet). It is its own ComposeView in the shell's root, right under
  *   the bar's host; the host stays at the bottom holding only the gesture bar's room (so every
@@ -1257,8 +1257,8 @@ class LumoraNavigationBar(
         /** From this width (dp) the items group in the middle, icon before label. */
         const val EXPANDED_DP = 600
 
-        /** From this width (dp, M3 "expanded") the shell has the rail instead of the bottom bar. */
-        const val RAIL_DP = 840
+        /** From this width (dp) the shell has the rail instead of the bottom bar ([DeskMetrics.RAIL_DP]). */
+        const val RAIL_DP = com.fahadali.lumora.ui.lumen.DeskMetrics.RAIL_DP
 
         /** The most destinations a bar holds (M3: 3 to 5); with more, the middle ones go under More. */
         const val MAX_LABELLED = 5

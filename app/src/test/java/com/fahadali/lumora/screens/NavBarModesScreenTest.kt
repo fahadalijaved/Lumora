@@ -55,7 +55,7 @@ class NavBarModesScreenTest {
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun modesUnfolded() = modes("unfolded")
 
-    /** A medium window (600dp to 839dp): the Centered bar, which collapses too. */
+    /** A medium window (600dp to 799dp): the Centered bar, which collapses too. */
     @Test @Config(qualifiers = MEDIUM)
     fun modesMedium() = modes("medium")
 
@@ -77,7 +77,7 @@ class NavBarModesScreenTest {
             }
 
             var rail = false
-            scenario.onActivity { a -> rail = a.resources.configuration.screenWidthDp >= 840 }
+            scenario.onActivity { a -> rail = a.resources.configuration.screenWidthDp >= com.fahadali.lumora.ui.lumen.DeskMetrics.RAIL_DP }
             if (rail) {
                 // The rail (FloatingBarHider.railed): neither compact mode shrinks or collapses
                 // anything there; both behave as "Hide" and the rail itself never moves.

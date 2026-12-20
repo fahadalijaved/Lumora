@@ -12,6 +12,13 @@ object DeskMetrics {
     /** From this window width (dp) a screen counts as unfolded / wide (the Fold's inner screen is 802dp). */
     const val UNFOLDED_DP = 600
 
+    /**
+     * From this window width (dp) the shell has the navigation rail instead of the bottom bar: the Fold's
+     * open inner screen held upright (802dp) and anything wider. Medium windows under it (split screen,
+     * small tablets) keep the Centered bar.
+     */
+    const val RAIL_DP = 800
+
     /** The old name of [UNFOLDED_DP], for callers that haven't moved yet. */
     const val MIN_DESK_DP = UNFOLDED_DP
 

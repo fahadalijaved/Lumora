@@ -163,7 +163,7 @@ class DownloadPillScreenTest {
             frames(a, 600)
             toPageEnd(a)
 
-            val rail = a.resources.configuration.screenWidthDp >= 840
+            val rail = a.resources.configuration.screenWidthDp >= com.fahadali.lumora.ui.lumen.DeskMetrics.RAIL_DP
             if (rail) {
                 val b = pill.bounds()!!
                 val w = a.window.decorView.width
@@ -420,7 +420,7 @@ class DownloadPillScreenTest {
         bar.getLocationInWindow(loc)
         val drop = if (a.navigationBar.compact && !a.navigationBar.collapsed && a.resources.configuration.screenWidthDp < 600) px(a, 20) else 0
         val barTop = loc[1] + drop
-        val rail = a.resources.configuration.screenWidthDp >= 840
+        val rail = a.resources.configuration.screenWidthDp >= com.fahadali.lumora.ui.lumen.DeskMetrics.RAIL_DP
         System.err.println("DownloadPillScreenTest: $what pill $pill bar top $barTop rail $rail fab ${a.profileFab.profileBounds()}")
         if (!rail && !a.navigationBar.collapsed) assertTrue("$what: above the bar (${pill.bottom} <= $barTop)", pill.bottom <= barTop)
         a.profileFab.profileBounds()?.takeIf { a.profileFab.isShown }?.let { f ->
