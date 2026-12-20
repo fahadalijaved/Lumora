@@ -491,6 +491,11 @@ class TorrentEngine(context: Context) {
             if (owners.streamFileOf(hash) != d.index) d.handle.filePriority(d.index, Priority.DEFAULT)
             if (!owners.streamOn(hash)) d.handle.setFlags(TorrentFlags.AUTO_MANAGED)
             d.handle.resume()
+            // A pause drops every peer, and on its own libtorrent then waits out the tracker's
+            // announce interval (often many minutes) before it looks for them again: a resumed
+            // download sat at 0 B/s and read as stuck (the owner, 2026-12-20). Ask the trackers
+            // again the moment it carries on.
+            runCatching { d.handle.forceReannounce() }
         }.onFailure { Log.w(TAG, "resume $hash:${d.index} failed", it) }
     }
 
