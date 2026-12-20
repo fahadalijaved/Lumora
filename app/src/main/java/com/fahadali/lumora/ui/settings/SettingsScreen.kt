@@ -429,7 +429,12 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
     host.version
     SettingsPage(title = stringResource(R.string.pref_cat_appearance)) {
         group("display") {
-            listPref(env, host, SettingsKeys.THEME, R.string.appearance_theme) { value ->
+            // Light mode is UNFINISHED and stays out of releases until it is fixed (2026-12-21):
+            // a title's logo is white artwork and disappears on a light hero, the top strip's band
+            // no longer matches the page so it flickers in as you scroll, and the surfaces are flat
+            // white with no container ladder to separate rows from the page. The choice is here in
+            // debug builds so the work can carry on; drop this guard when those three are done.
+            if (BuildConfig.DEBUG) listPref(env, host, SettingsKeys.THEME, R.string.appearance_theme) { value ->
                 com.fahadali.lumora.data.ThemePrefs.set(env.activity, com.fahadali.lumora.data.ThemePrefs.Mode.valueOf(value))
                 host.changed()
             }
