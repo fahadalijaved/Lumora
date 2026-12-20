@@ -197,6 +197,7 @@ dependencies {
     // ── Stock AndroidX (W3: the Samsung libraries are gone) ──
     implementation(libs.core.ktx)
     implementation(libs.appcompat)
+    implementation("androidx.customview:customview:1.1.0")
     implementation(libs.fragment.ktx)
     implementation(libs.recyclerview)
     // PreferenceManager.getDefaultSharedPreferences: the same packageName + "_preferences" file.
