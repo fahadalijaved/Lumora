@@ -59,34 +59,35 @@ object ResumeChoice {
         /** A download from the sources list: its title (null: no download button there). */
         val downloadTitle: String? = null,
         val downloadSubtitle: String? = null,
+        val resume: Boolean = false,
     ) {
         val item get() = queue[at]
     }
 
     /** Resuming [play]: last time's source, or pick again (asked, unless the answer is saved). */
-    fun ask(activity: FragmentActivity, play: Play) {
+    fun ask(activity: FragmentActivity, request: Play, resume: Boolean = true) {
+        val play = request.copy(resume = resume)
         val repo = activity.app.stremioFor(play.playlistId)
-        if (repo.recall(play.item.url) == null) return pick(activity, play)
-        when (PreferenceManager.getDefaultSharedPreferences(activity).getString(KEY, ASK)) {
-            LAST -> return useLast(activity, play)
-            PICK -> return pick(activity, play)
-        }
+        val mode = PreferenceManager.getDefaultSharedPreferences(activity).getString(KEY, LAST)
+        if (mode == PICK) return chooseFromList(activity, play)
+        if (repo.recallAllowed(play.item.url) == null) return pick(activity, play)
+        if (mode == LAST) return useLast(activity, play)
         val fm = M3eDialogFragment.managerOf(activity) ?: return useLast(activity, play)
         M3eDialogFragment.show(fm, Question().apply { arguments = toBundle(play) }, Question.TAG)
     }
 
     /** Last time's source, handed to the player: it starts at once. */
     fun useLast(activity: FragmentActivity, play: Play) {
-        val last = activity.app.stremioFor(play.playlistId).recall(play.item.url)
+        val last = activity.app.stremioFor(play.playlistId).recallAllowed(play.item.url)
         activity.startActivity(
-            PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, last?.let { mapOf(play.item.url to it) } ?: emptyMap()),
+            PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, last?.let { mapOf(play.item.url to it) } ?: emptyMap(), resume = play.resume),
         )
     }
 
     /** "Play best" on: the best source at once; otherwise the sources list. */
     fun pick(activity: FragmentActivity, play: Play) {
         if (com.fahadali.lumora.data.stremio.SourcePrefs.playBest(activity)) {
-            activity.startActivity(PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, fresh = true))
+            activity.startActivity(PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, fresh = true, resume = play.resume))
             return
         }
         chooseFromList(activity, play)
@@ -114,13 +115,13 @@ object ResumeChoice {
         ) { s ->
             val label = com.fahadali.lumora.data.stremio.SourcePrefs.label(s)
             val queue = play.queue.toMutableList().also { q -> if (play.queue.size == 1) q[play.at] = q[play.at].copy(subtitle = label) }
-            act.startActivity(PlayerActivity.queueIntent(act, play.playlistId, queue, play.at, mapOf(play.item.url to s)))
+            act.startActivity(PlayerActivity.queueIntent(act, play.playlistId, queue, play.at, mapOf(play.item.url to s), resume = play.resume))
         }
     }
 
     private fun toBundle(p: Play) = bundleOf(
         "playlist" to p.playlistId, "at" to p.at, "type" to p.type, "id" to p.id, "sheet" to p.sheetTitle,
-        "dl_title" to p.downloadTitle, "dl_sub" to p.downloadSubtitle,
+        "resume" to p.resume, "dl_title" to p.downloadTitle, "dl_sub" to p.downloadSubtitle,
         "titles" to p.queue.map { it.title }.toTypedArray(),
         "subs" to p.queue.map { it.subtitle }.toTypedArray(),
         "urls" to p.queue.map { it.url }.toTypedArray(),
@@ -143,7 +144,7 @@ object ResumeChoice {
         return Play(
             b.getLong("playlist"), queue, b.getInt("at").coerceIn(0, (queue.size - 1).coerceAtLeast(0)),
             b.getString("type").orEmpty(), b.getString("id").orEmpty(), b.getString("sheet").orEmpty(),
-            b.getString("dl_title"), b.getString("dl_sub"),
+            b.getString("dl_title"), b.getString("dl_sub"), b.getBoolean("resume"),
         )
     }
 
@@ -165,7 +166,7 @@ object ResumeChoice {
             AlertDialog(
                 onDismissRequest = { dismiss() },
                 confirmButton = { TextButton(onClick = { answer(LAST) { a, p -> useLast(a, p) } }) { Text(stringResource(R.string.resume_choice_last)) } },
-                dismissButton = { TextButton(onClick = { answer(PICK) { a, p -> pick(a, p) } }) { Text(stringResource(R.string.resume_choice_pick)) } },
+                dismissButton = { TextButton(onClick = { answer(PICK) { a, p -> chooseFromList(a, p) } }) { Text(stringResource(R.string.resume_choice_pick)) } },
                 title = { Text(stringResource(R.string.resume_choice_title)) },
                 text = {
                     Column {
