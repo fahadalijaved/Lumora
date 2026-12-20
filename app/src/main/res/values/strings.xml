@@ -413,6 +413,8 @@
     <string name="downloads_done">Downloaded</string>
     <string name="downloads_empty">No downloads</string>
     <string name="downloads_empty_hint">Tap the download icon next to a source to save it for offline viewing.</string>
+    <string name="r2acc_pane_empty">No addon open</string>
+    <string name="r2acc_pane_empty_hint">Pick an addon from the list to see what it provides.</string>
     <string name="hero_print_spoken">Print %1$s</string>
     <string name="hero_print_cam_spoken">Only a %1$s print so far</string>
     <string name="downloads_pane_empty">No show open</string>

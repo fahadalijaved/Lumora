@@ -50,6 +50,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -73,6 +74,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
@@ -103,6 +105,7 @@ import com.fahadali.lumora.ui.m3e.components.LumoraGlowDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraIcons
 import com.fahadali.lumora.ui.m3e.components.LumoraLoading
 import com.fahadali.lumora.ui.m3e.components.LumoraSegmentedItem
+import com.fahadali.lumora.ui.lumen.DeskMetrics
 import com.fahadali.lumora.ui.m3e.components.LumoraSheetBottom
 import com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraSubheader
@@ -217,6 +220,9 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
     /** The addon (manifest id) whose details are open. */
     var detailsId by rememberSaveable { mutableStateOf<String?>(null) }
     val list = rememberLazyListState()
+    // Side by side from DeskMetrics.TWO_PANE_DP (the Fold's open inner screen, 802dp): the list on
+    // the start side, the addon's details beside it. Narrower, the details are a sheet as before.
+    val twoPane = LocalConfiguration.current.screenWidthDp >= DeskMetrics.TWO_PANE_DP
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
         snapAnimationSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>(),
@@ -335,54 +341,90 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
         },
     ) { padding ->
         // The Scaffold's padding as a modifier (read while laying out, after the bar is measured).
-        Box(
+        Row(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .windowInsetsPadding(horizontal),
-            contentAlignment = Alignment.TopCenter,
         ) {
-            when {
-                all == null && !state.failed -> Message {
-                    val loading = stringResource(R.string.m3e_explore_loading)
-                    LumoraLoading(Modifier.semantics { contentDescription = loading })
-                }
-                all == null -> Message {
-                    LumoraEmptyState(
-                        icon = LumoraIcons.offline,
-                        title = stringResource(R.string.r2acc_load_failed),
-                        body = stringResource(R.string.r2acc_load_failed_hint),
-                        action = stringResource(R.string.r2acc_try_again) to actions.onRetry,
+            Box(
+                Modifier.weight(1f).fillMaxHeight(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                when {
+                    all == null && !state.failed -> Message {
+                        val loading = stringResource(R.string.m3e_explore_loading)
+                        LumoraLoading(Modifier.semantics { contentDescription = loading })
+                    }
+                    all == null -> Message {
+                        LumoraEmptyState(
+                            icon = LumoraIcons.offline,
+                            title = stringResource(R.string.r2acc_load_failed),
+                            body = stringResource(R.string.r2acc_load_failed_hint),
+                            action = stringResource(R.string.r2acc_try_again) to actions.onRetry,
+                        )
+                    }
+                    split == null || split.isEmpty -> Message {
+                        when {
+                            q.isNotBlank() && filter == ExploreList.Filter.ALL -> LumoraEmptyState(
+                                icon = LumoraIcons.search,
+                                title = stringResource(R.string.r2acc_no_match),
+                                body = stringResource(R.string.r2acc_no_match_hint),
+                            )
+                            filter != ExploreList.Filter.ALL -> LumoraEmptyState(
+                                icon = LumoraIcons.search,
+                                title = stringResource(R.string.r2acc_no_match),
+                                body = stringResource(R.string.r2acc_no_match_filter_hint, filterLabel(filter)),
+                                action = stringResource(R.string.r2acc_show_all) to { pick(ExploreList.Filter.ALL) },
+                            )
+                            // Both lists answered with nothing this app can use: nothing to try again.
+                            else -> LumoraEmptyState(
+                                icon = LumoraIcons.empty,
+                                title = stringResource(R.string.r2acc_empty),
+                                body = stringResource(R.string.r3_lists_explore_empty_hint),
+                            )
+                        }
+                    }
+                    else -> AddonList(
+                        split, state, list,
+                        onOpen = { detailsId = it.addon.manifest.id },
+                        actions,
+                        selectedId = if (twoPane) detailsId else null,
                     )
                 }
-                split == null || split.isEmpty -> Message {
-                    when {
-                        q.isNotBlank() && filter == ExploreList.Filter.ALL -> LumoraEmptyState(
-                            icon = LumoraIcons.search,
-                            title = stringResource(R.string.r2acc_no_match),
-                            body = stringResource(R.string.r2acc_no_match_hint),
-                        )
-                        filter != ExploreList.Filter.ALL -> LumoraEmptyState(
-                            icon = LumoraIcons.search,
-                            title = stringResource(R.string.r2acc_no_match),
-                            body = stringResource(R.string.r2acc_no_match_filter_hint, filterLabel(filter)),
-                            action = stringResource(R.string.r2acc_show_all) to { pick(ExploreList.Filter.ALL) },
-                        )
-                        // Both lists answered with nothing this app can use: nothing to try again.
-                        else -> LumoraEmptyState(
-                            icon = LumoraIcons.empty,
-                            title = stringResource(R.string.r2acc_empty),
-                            body = stringResource(R.string.r3_lists_explore_empty_hint),
+            }
+            // Side by side (the open Fold): the addon's details stand beside the list instead of
+            // coming up as a sheet over it. The list keeps its place and its scroll.
+            if (twoPane) {
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    val shown = detailsId?.let { id -> all?.firstOrNull { it.addon.manifest.id == id } }
+                    if (shown == null) {
+                        Message {
+                            LumoraEmptyState(
+                                icon = LumoraIcons.info,
+                                title = stringResource(R.string.r2acc_pane_empty),
+                                body = stringResource(R.string.r2acc_pane_empty_hint),
+                            )
+                        }
+                    } else {
+                        DetailsPane(
+                            e = shown,
+                            action = ExploreList.action(shown, state.installedIds),
+                            busy = shown.addon.manifestUrl in state.busyUrls,
+                            signedIn = state.signedIn,
+                            onInstall = { actions.onInstall(shown) },
+                            onConfigure = { actions.onConfigure(shown) },
                         )
                     }
                 }
-                else -> AddonList(split, state, list, onOpen = { detailsId = it.addon.manifest.id }, actions)
             }
         }
     }
 
-    // The open sheet (made again after a fold, once the lists are back).
-    val open = detailsId?.let { id -> all?.firstOrNull { it.addon.manifest.id == id } }
+    // The open sheet (made again after a fold, once the lists are back). Side by side it never
+    // opens: the same addon stands in the pane.
+    val open = detailsId?.takeIf { !twoPane }?.let { id -> all?.firstOrNull { it.addon.manifest.id == id } }
     if (open != null) {
         DetailsSheet(
             e = open,
@@ -460,6 +502,8 @@ private fun AddonList(
     list: androidx.compose.foundation.lazy.LazyListState,
     onOpen: (ExploreAddon) -> Unit,
     actions: ExploreActions,
+    /** Side by side: the addon whose details stand in the pane (its row wears the selected container). */
+    selectedId: String? = null,
 ) {
     val density = LocalDensity.current
     val bottom = WindowInsets.navigationBars.union(WindowInsets.ime)
@@ -485,6 +529,7 @@ private fun AddonList(
                     onOpen = { onOpen(e) },
                     onInstall = { actions.onInstall(e) },
                     onConfigure = { actions.onConfigure(e) },
+                    selected = e.addon.manifest.id == selectedId,
                 )
             }
         }
@@ -526,6 +571,7 @@ private fun AddonRow(
     onOpen: () -> Unit,
     onInstall: () -> Unit,
     onConfigure: () -> Unit,
+    selected: Boolean = false,
 ) {
     val cs = MaterialTheme.colorScheme
     val m = e.addon.manifest
@@ -536,7 +582,7 @@ private fun AddonRow(
         index = index,
         count = count,
         onClick = onOpen,
-        colors = settingsRowColors(),
+        colors = settingsRowColors(if (selected) cs.secondaryContainer else Color.Unspecified),
         leading = { AddonTile(m.logo, name, ROW_TILE) },
         trailing = { RowAction(name, action, busy, onInstall, onConfigure) },
     ) {
@@ -710,7 +756,6 @@ private fun DetailsSheet(
     onConfigure: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val m = e.addon.manifest
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val after: (() -> Unit) -> Unit = { run ->
@@ -719,14 +764,6 @@ private fun DetailsSheet(
             run()
         }
     }
-    val name = remember(m.name) { Stremio.decodeEntities(m.name) }
-    val description = remember(m.description) { ExploreList.plainText(m.description, keepLines = true) }
-    val meta = listOfNotNull(
-        m.version.takeIf { it.isNotBlank() }?.let { stringResource(R.string.r2acc_details_version, it) },
-        stringResource(if (e.official) R.string.r2acc_details_official else R.string.r2acc_details_community),
-    ).joinToString(" · ")
-    val kinds = kindsLine(e)
-    val types = typesLine(e)
     // The kit's sheet look (LumoraSheetDefaults, as ChoiceSheet and Add playlist): the page behind
     // dimmed as under the form dialogs (50-80%, not M3's light 32%: the addon rows behind stayed
     // readable and competed with the sheet, round 4 critics), the sheet a raised
@@ -746,56 +783,110 @@ private fun DetailsSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AddonTile(m.logo, name, SHEET_TILE)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        name,
-                        style = MaterialTheme.typography.sheetTitle,
-                        color = cs.onSurface,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(meta, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                }
-            }
-            // The facts as icon rows (a glyph, labelSmall over bodyMedium), then the description
-            // below them in bodyMedium: the facts lead, the long text doesn't shout over them.
-            Spacer(Modifier.height(20.dp))
-            Fact(Icons.Rounded.Category, stringResource(R.string.r2acc_details_provides_label), kinds)
-            if (types != null) Fact(LumoraIcons.movie, stringResource(R.string.r2acc_details_for_label), types)
-            if (description != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(description, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-            }
-            when (action) {
-                ExploreList.Action.INSTALLED -> Note(LumoraIcons.check, stringResource(R.string.r2acc_details_installed))
-                ExploreList.Action.CONFIGURE -> Note(LumoraIcons.info, stringResource(R.string.r2acc_details_configure_note))
-                ExploreList.Action.INSTALL -> Unit
-            }
-            // Signed in, an install reaches the real Stremio account: said before it happens.
-            if (action != ExploreList.Action.INSTALLED && signedIn) {
-                Note(LumoraIcons.info, stringResource(R.string.r2acc_details_account_note))
-            }
-            Spacer(Modifier.height(24.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                when {
-                    busy -> SheetButton(stringResource(R.string.addon_installing), enabled = false) {}
-                    action == ExploreList.Action.INSTALLED -> SheetButton(stringResource(R.string.close)) { after {} }
-                    action == ExploreList.Action.CONFIGURE -> MainAction(stringResource(R.string.addon_configure)) { after(onConfigure) }
-                    else -> {
-                        // It works as it is, and can be set up first too.
-                        if (e.configurable) SheetButton(stringResource(R.string.addon_configure)) { after(onConfigure) }
-                        MainAction(stringResource(R.string.addon_install)) { after(onInstall) }
-                    }
-                }
-            }
-            LumoraSheetBottom()
+            DetailsBody(e, action, busy, signedIn, after, onInstall, onConfigure, inSheet = true)
         }
     }
+}
+
+/**
+ * The same details beside the list (side by side, the open Fold): no sheet, no scrim and no handle,
+ * and its buttons act in place — the pane stays open on the addon, which is still in the list.
+ */
+@Composable
+private fun DetailsPane(
+    e: ExploreAddon,
+    action: ExploreList.Action,
+    busy: Boolean,
+    signedIn: Boolean,
+    onInstall: () -> Unit,
+    onConfigure: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+    ) {
+        DetailsBody(e, action, busy, signedIn, after = { it() }, onInstall, onConfigure, inSheet = false)
+    }
+}
+
+/**
+ * What the details say, in the sheet or in the pane: the addon's tile and name, its facts, its
+ * description, the notes and its buttons. [after] closes the sheet before an action runs (in the
+ * pane it simply runs it).
+ */
+@Composable
+private fun ColumnScope.DetailsBody(
+    e: ExploreAddon,
+    action: ExploreList.Action,
+    busy: Boolean,
+    signedIn: Boolean,
+    after: (() -> Unit) -> Unit,
+    onInstall: () -> Unit,
+    onConfigure: () -> Unit,
+    inSheet: Boolean,
+) {
+    val cs = MaterialTheme.colorScheme
+    val m = e.addon.manifest
+    val name = remember(m.name) { Stremio.decodeEntities(m.name) }
+    val description = remember(m.description) { ExploreList.plainText(m.description, keepLines = true) }
+    val meta = listOfNotNull(
+        m.version.takeIf { it.isNotBlank() }?.let { stringResource(R.string.r2acc_details_version, it) },
+        stringResource(if (e.official) R.string.r2acc_details_official else R.string.r2acc_details_community),
+    ).joinToString(" · ")
+    val kinds = kindsLine(e)
+    val types = typesLine(e)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AddonTile(m.logo, name, SHEET_TILE)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                name,
+                style = MaterialTheme.typography.sheetTitle,
+                color = cs.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(meta, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        }
+    }
+    // The facts as icon rows (a glyph, labelSmall over bodyMedium), then the description
+    // below them in bodyMedium: the facts lead, the long text doesn't shout over them.
+    Spacer(Modifier.height(20.dp))
+    Fact(Icons.Rounded.Category, stringResource(R.string.r2acc_details_provides_label), kinds)
+    if (types != null) Fact(LumoraIcons.movie, stringResource(R.string.r2acc_details_for_label), types)
+    if (description != null) {
+        Spacer(Modifier.height(4.dp))
+        Text(description, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+    }
+    when (action) {
+        ExploreList.Action.INSTALLED -> Note(LumoraIcons.check, stringResource(R.string.r2acc_details_installed))
+        ExploreList.Action.CONFIGURE -> Note(LumoraIcons.info, stringResource(R.string.r2acc_details_configure_note))
+        ExploreList.Action.INSTALL -> Unit
+    }
+    // Signed in, an install reaches the real Stremio account: said before it happens.
+    if (action != ExploreList.Action.INSTALLED && signedIn) {
+        Note(LumoraIcons.info, stringResource(R.string.r2acc_details_account_note))
+    }
+    Spacer(Modifier.height(24.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        when {
+            busy -> SheetButton(stringResource(R.string.addon_installing), enabled = false) {}
+            // Close belongs to the sheet; the pane has nothing to close (the addon stays shown).
+            action == ExploreList.Action.INSTALLED ->
+                if (inSheet) SheetButton(stringResource(R.string.close)) { after {} } else Unit
+            action == ExploreList.Action.CONFIGURE -> MainAction(stringResource(R.string.addon_configure)) { after(onConfigure) }
+            else -> {
+                // It works as it is, and can be set up first too.
+                if (e.configurable) SheetButton(stringResource(R.string.addon_configure)) { after(onConfigure) }
+                MainAction(stringResource(R.string.addon_install)) { after(onInstall) }
+            }
+        }
+    }
+    if (inSheet) LumoraSheetBottom()
 }
 
 /**
