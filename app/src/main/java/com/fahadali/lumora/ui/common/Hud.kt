@@ -702,8 +702,12 @@ object Hud {
             MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "hudColumn",
         )
-        val padLeft by animateDpAsState(if (leftCol) colDp else SIDE + left, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "hudLeft")
-        val padRight by animateDpAsState(if (rightCol) colDp else SIDE + right, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "hudRight")
+        // Clamped: a spatial spring overshoots at both ends, and a padding throws on a negative
+        // (TopBarStrip's avatar ring killed the app that way, 2026-12-20).
+        val padLeftRaw by animateDpAsState(if (leftCol) colDp else SIDE + left, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "hudLeft")
+        val padRightRaw by animateDpAsState(if (rightCol) colDp else SIDE + right, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "hudRight")
+        val padLeft = padLeftRaw.coerceAtLeast(0.dp)
+        val padRight = padRightRaw.coerceAtLeast(0.dp)
         val align = BiasAbsoluteAlignment(bias, 1f)
         Box(
             Modifier

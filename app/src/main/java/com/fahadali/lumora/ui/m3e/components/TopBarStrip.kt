@@ -457,11 +457,16 @@ private fun Avatar(
         // here would show on every scroll past Home's first screen. The room is the ring's stroke,
         // its wave's depth and a gap (LumoraDownloadIndicatorDefaults.RingRoom): with 5dp the
         // troughs ran into the 9-sided cookie (round 1 critics).
-        val pad by animateDpAsState(
+        // A SPATIAL spring overshoots at both ends, so on the way back to 0.dp it goes a hair
+        // NEGATIVE, and Compose's padding throws on that ("Padding must be non-negative"): the app
+        // died every time a download was added or removed (2026-12-20). Clamp what feeds a padding
+        // or a size; the clamped sliver is invisible.
+        val padRaw by animateDpAsState(
             if (ringOn) LumoraDownloadIndicatorDefaults.RingRoom else 0.dp,
             MaterialTheme.motionScheme.fastSpatialSpec(),
             label = "avatarRingPad",
         )
+        val pad = padRaw.coerceAtLeast(0.dp)
         if (!item.avatar) {
             // No picture yet (no playlist, a photo that didn't decode): the Person symbol on a tonal
             // container in the same shape, never the bare glyph stretched over the whole button.
