@@ -137,6 +137,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -280,6 +282,12 @@ data class HeroSizes(
      * and the rows under it (round 4 critics: the carousel sat against the nav rail).
      */
     val edgeDp: Float = 0f,
+    /**
+     * What the header's type is multiplied by: 1 on a phone, [HeroShowcaseSizes.WIDE_HEADER_SCALE]
+     * unfolded. A 13sp wordmark drawn on an 802dp screen reads as a caption, not as the app's name
+     * (the owner, 2026-12-20: "Lumora in foldable seems so small the top title").
+     */
+    val headerScale: Float = 1f,
 )
 
 /**
@@ -337,11 +345,18 @@ object HeroShowcaseSizes {
             footerDp = if (short) 0f else FOOTER_DP,
             compact = short || cardH < COMPACT_CARD_DP,
             wide = cardW >= WIDE_CARD_DP,
+            headerScale = if (widthDp >= CineSizes.UNFOLDED_MIN_DP) WIDE_HEADER_SCALE else 1f,
         )
     }
 
     /** From this page width (dp) the carousel keeps to the page inset ([HeroSizes.edgeDp]). */
     const val EDGE_FROM_DP = 600f
+
+    /**
+     * The header's type unfolded ([HeroSizes.headerScale]): the wordmark goes 13sp -> ~18sp and
+     * Tonight's line with it. The chip line is 52dp, so the taller text still sits in it.
+     */
+    const val WIDE_HEADER_SCALE = 1.35f
 
     /**
      * [base]'s widths again for the page's REAL width [pageDp] (the showcase's own constraints):
@@ -535,11 +550,19 @@ private fun HeroHeader(state: HeroShowcaseState) {
             .padding(top = top + HeroShowcaseSizes.CHIP_GAP_DP.dp, start = s.insetDp.dp, end = s.insetDp.dp + 64.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
+        // Unfolded the whole line is drawn larger ([HeroSizes.headerScale]): 13sp of tracked caps
+        // on an 802dp screen read as a caption, not as the app's name.
+        fun TextStyle.scaled(): TextStyle =
+            if (s.headerScale == 1f) this
+            else copy(
+                fontSize = if (fontSize.isSpecified) fontSize * s.headerScale else fontSize,
+                lineHeight = if (lineHeight.isSpecified) lineHeight * s.headerScale else lineHeight,
+            )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.lumora_home_wordmark),
                 // Lumora's header face, tracked caps (W4-FONT's wordmark style; Home's no-hero line too).
-                style = MaterialTheme.typography.wordmark,
+                style = MaterialTheme.typography.wordmark.scaled(),
                 color = scheme.onSurface,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics { },
@@ -547,13 +570,13 @@ private fun HeroHeader(state: HeroShowcaseState) {
             state.tonightLine?.let { line ->
                 Text(
                     "·",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.scaled(),
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp).clearAndSetSemantics { },
                 )
                 Text(
                     line,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.scaled(),
                     color = scheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
