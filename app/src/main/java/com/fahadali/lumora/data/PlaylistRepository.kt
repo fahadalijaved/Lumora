@@ -23,8 +23,10 @@ import com.fahadali.lumora.data.m3u.M3uParser
 import com.fahadali.lumora.data.stremio.BrowsableCatalog
 import com.fahadali.lumora.data.stremio.GenreCatalogs
 import com.fahadali.lumora.data.stremio.MetaPreview
+import com.fahadali.lumora.data.stremio.PrintCheck
 import com.fahadali.lumora.data.stremio.Related
 import com.fahadali.lumora.data.stremio.Stremio
+import com.fahadali.lumora.data.stremio.StreamInfo
 import com.fahadali.lumora.data.stremio.StremioRepository
 import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.data.stremio.TitleBackdrops
@@ -558,6 +560,48 @@ class PlaylistRepository(
 
     /** By url: a refresh gives every row a new id, and the hero fetched every extra again. */
     private val heroCache = java.util.concurrent.ConcurrentHashMap<String, HeroExtra>()
+
+    /** By url, this run only: what print a title has ([heroPrint]); a miss is remembered too. */
+    private val printCache = java.util.concurrent.ConcurrentHashMap<String, Optional<PrintCheck.Print>>()
+
+    /**
+     * What print the hero's title can be watched in ("4K", "HD", or a cam-grade "CAM" / "HDTS"),
+     * or null when nothing says. An IPTV row is read out of its own name (free, no call); a Stremio
+     * title asks its stream addons ONCE per run and keeps the answer, hit or miss, so the carousel
+     * coming back to a card never asks again. Only the card in the middle is ever asked
+     * ([HeroShowcaseHost]): this is a sources search, not a poster.
+     *
+     * A cancelled search is NOT remembered (CLAUDE.md "Coroutines"): it is asked again next time.
+     */
+    suspend fun heroPrint(ch: ChannelEntity): PrintCheck.Print? {
+        printCache[ch.url]?.let { return it.value }
+        val key = Stremio.parseKey(ch.url)
+            ?: return PrintCheck.ofText(ch.name).also { printCache[ch.url] = Optional(it) }
+        val (type, id) = key
+        // Series episodes each have their own print: a show's card says nothing.
+        if (type != Stremio.TYPE_MOVIE) {
+            printCache[ch.url] = Optional(null)
+            return null
+        }
+        val infos = ArrayList<StreamInfo>()
+        try {
+            withTimeoutOrNull(PRINT_SEARCH_MS) {
+                stremioFor(ch.playlistId).streams(type, id).collect { (_, items) ->
+                    items.forEach { infos += StreamInfo.of(it) }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("Lumora", "print: no sources for ${'$'}id", e)
+        }
+        // Nothing arrived at all: not remembered as "no print" (the addons may have been down).
+        if (infos.isEmpty()) return null
+        return PrintCheck.of(infos).also { printCache[ch.url] = Optional(it) }
+    }
+
+    /** A remembered answer, "nothing" included (a plain null would mean "not asked yet"). */
+    private class Optional<T>(val value: T?)
 
     /** The backdrop the hero already found for a title this session (an Xtream film's resume card). */
     fun cachedHeroBackdrop(url: String): String? = heroCache[url]?.backdrop
@@ -1994,6 +2038,9 @@ class PlaylistRepository(
         private const val HERO_SKIP_FIRST = 6
         private const val HERO_MIN_RATING = 6.5
         private const val HERO_MIN_PICKS = 3
+
+        /** How long a hero card's print search waits for its addons before it takes what came. */
+        private const val PRINT_SEARCH_MS = 7_000L
         /** The credits save every few seconds; the last finished title is written once in this long. */
         private const val FINISHED_RESAVE_MS = 10 * 60_000L
         // Settings keys (R1-10), each followed by the playlist / profile id where it is per profile.

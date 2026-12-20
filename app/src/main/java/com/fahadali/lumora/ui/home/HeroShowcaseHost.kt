@@ -11,6 +11,7 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.data.HeroExtra
 import com.fahadali.lumora.data.db.ChannelEntity
 import com.fahadali.lumora.data.db.Kind
+import com.fahadali.lumora.data.stremio.PrintCheck
 import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.ui.cine.CineSizes
 import com.fahadali.lumora.ui.common.ArtPrefetch
@@ -25,6 +26,7 @@ import com.fahadali.lumora.ui.lumen.moments.Moments
 import com.fahadali.lumora.ui.m3e.components.HeroCardRadius
 import com.fahadali.lumora.ui.m3e.components.HeroItem
 import com.fahadali.lumora.ui.m3e.components.HeroMenu
+import com.fahadali.lumora.ui.m3e.components.HeroPrint
 import com.fahadali.lumora.ui.m3e.components.HeroShowcaseSizes
 import com.fahadali.lumora.ui.m3e.components.HeroShowcaseState
 import com.fahadali.lumora.ui.m3e.components.HeroSizes
@@ -72,6 +74,11 @@ class HeroShowcaseHost(
     context: Context,
     private val scope: CoroutineScope,
     private val loadExtra: suspend (ChannelEntity) -> HeroExtra?,
+    /**
+     * What print the title can be watched in (PlaylistRepository.heroPrint): a sources search, so
+     * ONLY the card in the middle is ever asked, and only once per title. Null: no prints shown.
+     */
+    private val loadPrint: (suspend (ChannelEntity) -> PrintCheck.Print?)? = null,
 ) {
     /** The cards' taps: a pick by its row, the Now card by itself (the page knows what it is). */
     interface Listener {
@@ -144,6 +151,10 @@ class HeroShowcaseHost(
     private var nowDecided = false
     private val extras = HashMap<String, HeroExtra>()
     private val requested = HashSet<String>()
+
+    /** The print each title was found to have (a miss is kept as null), and the ones already asked. */
+    private val prints = HashMap<String, PrintCheck.Print?>()
+    private val printsAsked = HashSet<String>()
     /** The backdrop / logo each title settled on: a later answer (the addon's own) doesn't swap it. */
     private val backdropShown = HashMap<String, String>()
     private val logoShown = HashMap<String, String>()
@@ -420,6 +431,7 @@ class HeroShowcaseHost(
             logos = logoShown[ch.url]?.let { listOf(it) }
                 ?: listOfNotNull(TitleArt.logo(ch.url, extra?.logo), TitleArt.logo(ch.url)).distinct(),
             paletteKey = PaletteStore.keyFor(ch.url),
+            print = prints[ch.url]?.let { HeroPrint(it.label, it.cam) },
             playLabel = a.label,
         ).withActs(ch, a)
     }
@@ -478,6 +490,8 @@ class HeroShowcaseHost(
         if (at >= 0) {
             // Its extras and its neighbours' (their art is composed beside it).
             for (i in HeroShowcaseRules.nearby(list.size, at)) list[i].let { near -> picks.firstOrNull { it.url == near.key }?.let(::requestExtra) }
+            // The print is a sources search: the card in the middle only, never its neighbours.
+            picks.firstOrNull { it.url == item.key }?.let(::requestPrint)
             warmLogos(list, at)
         }
         onFocus?.invoke()
@@ -498,6 +512,36 @@ class HeroShowcaseHost(
             // Cached extras come back at once: applied on the next frame, and never while the cards
             // move (a new list mid-slide recomposed every card on screen and could change a backdrop
             // under the finger): then at rest (onScrollStopped).
+            extrasPending = true
+            main.post { applyExtras() }
+        }
+    }
+
+    /**
+     * The card in the middle's print, once per title. It arrives like an extra (at rest, one
+     * rebuild), and a title whose sources say nothing is remembered as "none" so it is asked once.
+     */
+    private fun requestPrint(ch: ChannelEntity) {
+        val load = loadPrint ?: return
+        if (ch.url in prints || !printsAsked.add(ch.url)) return
+        scope.launch {
+            // A card only flicked past is never searched: the wait is dropped if it has moved on.
+            kotlinx.coroutines.delay(PRINT_WAIT_MS)
+            if (focusedKey.value != ch.url) {
+                printsAsked -= ch.url
+                return@launch
+            }
+            val print = try {
+                load(ch)
+            } catch (e: CancellationException) {
+                // Asked again next time: a cancelled search found nothing, it only stopped.
+                printsAsked -= ch.url
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            prints[ch.url] = print
+            if (print == null || picks.none { it.url == ch.url }) return@launch
             extrasPending = true
             main.post { applyExtras() }
         }
@@ -659,6 +703,9 @@ class HeroShowcaseHost(
 
         /** The gesture bar's height before the insets are known. */
         const val NAV_GUESS_DP = 16f
+
+        /** How long a card must stay in the middle before its print is searched for. */
+        private const val PRINT_WAIT_MS = 900L
     }
 }
 

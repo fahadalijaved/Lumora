@@ -239,7 +239,12 @@ class HomeFragment : Fragment(), MainActivity.Section {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val m = HomeRowsModel(ctx.app, ctx, kind, shell.refreshing).also { it.pageDp = pageDp; model = it }
-        val h = HeroShowcaseHost(ctx, scope = viewLifecycleOwner.lifecycleScope, loadExtra = { repo.heroExtra(it) }).also { hero = it }
+        val h = HeroShowcaseHost(
+            ctx,
+            scope = viewLifecycleOwner.lifecycleScope,
+            loadExtra = { repo.heroExtra(it) },
+            loadPrint = { repo.heroPrint(it) },
+        ).also { hero = it }
         val u = HomeUi(h, m, pageDp).also { ui = it }
         u.themeShown = !isHidden
         u.mood.inset = u.insetDp.toFloat().let { androidx.compose.ui.unit.Dp(it) }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -115,6 +116,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -184,6 +186,7 @@ import kotlin.math.roundToInt
  * - [playLabel] / [playSpoken]: the main button ("Resume · 23m left": "Resume" when it can't fit);
  * - [playOpens]: the main button opens the title's page ("Episodes": the list glyph);
  * - [listed]: in My List (null: no My List button, a title with no row of its own);
+ * - [print]: what print it can be watched in ("4K" / "HD", or a cam-grade warning), null: not known;
  * - [progress]: how far in a started title is (0..1; null: no bar).
  */
 @Immutable
@@ -202,8 +205,17 @@ data class HeroItem(
     val playSpoken: String? = null,
     val playOpens: Boolean = false,
     val listed: Boolean? = false,
+    val print: HeroPrint? = null,
     val progress: Float? = null,
 )
+
+/**
+ * The print a title can be watched in, beside the hero's meta line: [label] as the sources name it
+ * ("4K", "HD", "CAM", "HDTS"), [cam] for a cam-grade recording, which the card warns about. Shown
+ * so a fresh release's "crap print" is seen BEFORE the title is tapped.
+ */
+@Immutable
+data class HeroPrint(val label: String, val cam: Boolean)
 
 /** What the showcase's taps and its focus do; the host routes them by [HeroItem.key]. */
 interface HeroShowcaseActions {
@@ -889,7 +901,8 @@ private fun CarouselItemScope.HeroCard(
     val openLabel = stringResource(R.string.action_details)
     val moreLabel = stringResource(R.string.m3e_hero_more)
     val slide = if (n > 1) stringResource(R.string.cine_hero_slide, index + 1, n) else null
-    val described = listOfNotNull(item.eyebrow, item.title, item.metaSpoken ?: item.meta, item.timeLine, slide).joinToString(", ")
+    val print = item.print?.let { stringResource(if (it.cam) R.string.hero_print_cam_spoken else R.string.hero_print_spoken, it.label) }
+    val described = listOfNotNull(item.eyebrow, item.title, item.metaSpoken ?: item.meta, print, item.timeLine, slide).joinToString(", ")
     // The title on this page as the list is now (a touch never acts on an older list's title).
     fun now(): HeroItem = state.items.takeIf { it.size == n }?.getOrNull(index) ?: item
     // The carousel's mask with the card's corners (what maskClip does), re-read also when the
@@ -1299,16 +1312,28 @@ private fun HeroCardContent(item: HeroItem, state: HeroShowcaseState, cardW: Dp,
                 )
             }
             HeroTitle(item, s, actions)
-            heroMetaWithoutTitle(item.meta, item.title)?.let { meta ->
-                Text(
-                    meta,
-                    style = if (item.timeLine != null) type.titleSmall else type.bodyMedium,
-                    fontWeight = if (item.timeLine != null) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (item.timeLine != null) scheme.onSurface else scheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            val metaLine = heroMetaWithoutTitle(item.meta, item.title)
+            if (metaLine != null || item.print != null) {
+                // The meta line and the print chip on one row: the chip never pushes the line out
+                // (the text gives way first, as it did when it stood alone).
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = if (s.compact) 6.dp else 10.dp),
-                )
+                ) {
+                    if (metaLine != null) Text(
+                        metaLine,
+                        style = if (item.timeLine != null) type.titleSmall else type.bodyMedium,
+                        fontWeight = if (item.timeLine != null) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (item.timeLine != null) scheme.onSurface else scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    item.print?.let { print ->
+                        Spacer(Modifier.width(if (metaLine != null) 8.dp else 0.dp))
+                        PrintChip(print)
+                    }
+                }
             }
             if (!s.compact) item.timeLine?.let { line ->
                 Text(
@@ -1505,6 +1530,37 @@ private class TitleSlot {
  * crossfades in over it when it lands.
  */
 private const val NAME_WAITING_ALPHA = 1f
+
+/**
+ * The print chip beside the meta line: a cam-grade print is filled in the scheme's error container
+ * so it reads as a warning at a glance; a real print (4K / HD) is a quiet outlined chip. Small
+ * caps, never a glow (a chip is not art), and it holds its own width: the meta text gives way.
+ */
+@Composable
+private fun PrintChip(print: HeroPrint) {
+    val scheme = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    val fill = if (print.cam) scheme.errorContainer else Color.Transparent
+    val ink = if (print.cam) scheme.onErrorContainer else scheme.onSurface
+    Box(
+        Modifier
+            .clip(PrintChipShape)
+            .background(fill)
+            .then(if (print.cam) Modifier else Modifier.border(1.dp, scheme.outlineVariant, PrintChipShape))
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+    ) {
+        Text(
+            print.label,
+            style = type.labelSmall,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.06.em,
+            color = ink,
+            maxLines = 1,
+        )
+    }
+}
+
+private val PrintChipShape = RoundedCornerShape(6.dp)
 
 /**
  * [meta] without a part that only repeats [title] (the logo or the name already says it above):
