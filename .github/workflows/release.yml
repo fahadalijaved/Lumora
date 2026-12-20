@@ -75,7 +75,16 @@ jobs:
           ./gradlew :app:assemblePhoneRelease \
             -PversionCode=${{ github.run_number }} -PversionName="$V" --stacktrace
           mkdir -p dist
-          cp app/build/outputs/apk/phone/release/*.apk "dist/Lumora-$V.apk"
+          # One APK per ABI (app-phone-<abi>-release.apk) plus the universal one. The universal
+          # keeps the plain name: it is the "if unsure" download.
+          for f in app/build/outputs/apk/phone/release/*.apk; do
+            abi=$(basename "$f" | sed -E 's/^app-phone-(.*)-release\.apk$/\1/')
+            case "$abi" in
+              universal) cp "$f" "dist/Lumora-$V.apk" ;;
+              *) cp "$f" "dist/Lumora-$V-$abi.apk" ;;
+            esac
+          done
+          ls -lh dist
           for f in dist/*.apk; do
             "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify "$f"
           done

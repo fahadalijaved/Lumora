@@ -22,3 +22,16 @@
 
 # Media3's FFmpeg audio decoder (Jellyfin build): JNI on both sides, keep it whole.
 -keep class androidx.media3.decoder.ffmpeg.** { *; }
+
+# The Chromecast options provider is named ONLY as a string in the manifest's meta-data
+# (com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME). Nothing in the code
+# references it, and no library keeps it, so R8 would rename or remove it and casting would be
+# dead in a release build while it worked in every debug one. Keep it whole, under its own name.
+-keep class com.fahadali.lumora.player.cast.CastOptionsProvider { *; }
+
+# WorkManager instantiates a worker from the class name it wrote into its database when the work
+# was scheduled. androidx.work's own rules -keepnames every ListenableWorker, which is what makes
+# a name survive an update; this states the app's own workers so a rule change elsewhere can't
+# quietly strand the playlist refresh, the expiry check or the episode reminders.
+-keepnames class com.fahadali.lumora.work.** extends androidx.work.ListenableWorker
+-keepnames class com.fahadali.lumora.ui.widget.** extends androidx.work.ListenableWorker

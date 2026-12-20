@@ -1,0 +1,89 @@
+name: Fast build (R8, debug key)
+
+# "Fast" is the release build's optimisations - R8, shrinking, obfuscation, shrunk resources -
+# signed with the shared debug key, so it installs straight over a debug build on a test phone and
+# keeps its data. Run this by hand before a release to see that R8 took nothing away: casting,
+# torrents, downloads, the widget and the background work are what it can quietly break.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: fast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK platform 37.1
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+
+      - name: Signing key and account keys from secrets
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+            echo "LUMORA_DEBUG_KEYSTORE=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          fi
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            [ -n "$TRAKT_CLIENT_ID" ] && echo "trakt.clientId=$TRAKT_CLIENT_ID"
+            [ -n "$TRAKT_CLIENT_SECRET" ] && echo "trakt.clientSecret=$TRAKT_CLIENT_SECRET"
+            [ -n "$SIMKL_CLIENT_ID" ] && echo "simkl.clientId=$SIMKL_CLIENT_ID"
+            true
+          } > local.properties
+
+      - name: Build the fast APKs
+        run: ./gradlew :app:assemblePhoneFast --stacktrace
+
+      # What R8 did to the classes a release depends on by NAME. A missing line here means that
+      # class was removed or renamed, and whatever uses it is dead in a shrunk build.
+      - name: Classes that must survive R8
+        run: |
+          MAP=$(ls app/build/outputs/mapping/*/mapping.txt | head -1)
+          echo "mapping: $MAP"
+          for c in \
+            com.fahadali.lumora.player.cast.CastOptionsProvider \
+            com.fahadali.lumora.work.RefreshWork \
+            com.fahadali.lumora.work.ExpiryWork \
+            com.fahadali.lumora.work.NewEpisodeWork \
+            com.fahadali.lumora.ui.widget.OnNowWidgetWorker \
+            com.fahadali.lumora.data.download.DownloadItem \
+            com.fahadali.lumora.ui.links.PlayLinks\$Saved \
+            org.libtorrent4j.swig.libtorrent_jni \
+            androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer; do
+            line=$(grep -m1 "^$c -> " "$MAP" || true)
+            if [ -z "$line" ]; then echo "::error::$c is not in the mapping: R8 removed it"; exit 1; fi
+            echo "$line"
+            case "$line" in
+              "$c -> $c:") ;;
+              *) echo "::warning::$c was renamed by R8 - fine only if nothing looks it up by name" ;;
+            esac
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumora-fast-${{ github.run_number }}
+          path: app/build/outputs/apk/phone/fast/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumora-fast-mapping-${{ github.run_number }}
+          path: app/build/outputs/mapping/*/mapping.txt
+          retention-days: 14

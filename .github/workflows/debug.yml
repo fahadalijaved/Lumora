@@ -53,10 +53,12 @@ jobs:
       - name: Build the debug APK
         run: ./gradlew :app:assemblePhoneDebug --stacktrace
 
+      # One APK per ABI now, plus the universal one: apksigner takes a single file, and they are
+      # all signed with the same key, so the universal one answers for the lot.
       - name: Signing certificate
         run: |
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner \
-            verify --print-certs app/build/outputs/apk/phone/debug/*.apk | grep -m1 SHA-256
+            verify --print-certs app/build/outputs/apk/phone/debug/app-phone-universal-debug.apk | grep -m1 SHA-256
 
       - uses: actions/upload-artifact@v4
         with:

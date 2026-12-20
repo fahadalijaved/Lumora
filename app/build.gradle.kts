@@ -14,6 +14,21 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
 
+    /**
+     * One APK per ABI instead of one ~90 MB APK carrying every architecture: a phone downloads
+     * about half as much. The universal APK is still built, as the "if unsure" download and as
+     * what `installDebug` and the tests use. 32-bit x86 is left out on purpose: libtorrent4j has
+     * no build for it, so torrents never worked there anyway.
+     */
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     defaultConfig {
         applicationId = "com.fahadali.lumora"
         minSdk = 26
