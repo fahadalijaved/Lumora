@@ -63,7 +63,9 @@ jobs:
     name: Android Lint
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # A REPORT for now, not a gate: see the note at the top of this file.
+    # Lint is a gate on NEW problems: app/build.gradle.kts points it at lint-baseline.xml, which
+    # records what was already there. Until that file exists the run fails once, having written it -
+    # pick it up from this job's artifact and commit it.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -89,6 +91,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lint-report-${{ github.run_number }}
-          path: app/build/reports/lint-results-*.html
+          path: |
+            app/build/reports/lint-results-*.html
+            app/build/reports/lint-results-*.sarif
+            app/lint-baseline.xml
           if-no-files-found: ignore
           retention-days: 14
