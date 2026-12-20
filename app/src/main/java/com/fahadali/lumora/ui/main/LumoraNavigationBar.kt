@@ -946,7 +946,7 @@ class LumoraNavigationBar(
     }
 
     /**
-     * Expanded width: the M3E collapsed [WideNavigationRail] (96dp), full height, in the bar's own
+     * Expanded width: the M3E collapsed [WideNavigationRail] at [RAIL_W], full height, in the bar's own
      * fill; the tabs in the middle of it, icon over label, the selected one in the same tonal pill
      * with the glow under its icon. The gesture bar's inset keeps the last tab off the gesture strip.
      */
@@ -971,6 +971,7 @@ class LumoraNavigationBar(
         val clear = underlays.isNotEmpty()
         WideNavigationRail(
             modifier = Modifier
+                .width(RAIL_W.dp)
                 .fillMaxHeight()
                 .drawBehind {
                     // The page's field is under the rail: nothing of the rail's own (no fill, wash or edge).
@@ -1335,6 +1336,16 @@ class LumoraNavigationBar(
 
         /** The phone-wide bar's room at the screen's sides (dp). */
         const val SIDE_PAD = 8
+
+        /**
+         * The rail's width (dp). M3E's collapsed [WideNavigationRail] measures itself at 96dp, which
+         * next to a phone-sized icon and a one-word label is 16dp of empty air down both sides: the
+         * owner read it as "too wide" against the icon-only rails other apps use (2026-12-20). 80dp
+         * is M3's own navigation-rail width, so the tabs keep their labels (the bottom bar has them
+         * too) and the page gets the 16dp back: the page's start margin is the rail's MEASURED width
+         * (syncRail), so nothing else needs telling.
+         */
+        const val RAIL_W = 80
 
         /** The rail: the room between the top strip's row and the first tab (dp); RAIL_FADE is retired (the rail is flat), kept for reference. */
         const val RAIL_TOP_GAP = 12
