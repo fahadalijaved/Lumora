@@ -376,7 +376,24 @@ class Downloads(
     private val jobs = java.util.concurrent.ConcurrentHashMap<String, Job>()
 
     /** Movies folder in the app's own storage (no permission needed; visible in Files › Android › data). */
-    val dir: File get() = File(context.getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: context.filesDir, "Lumora").apply { mkdirs() }
+    /**
+     * Where a download is written while it runs: the app's INTERNAL files, never
+     * getExternalFilesDir. Android/data is served by MediaProvider's FUSE daemon, so every open()
+     * of a file there goes through it - and on 2026-12-20 a ~600 MB torrent (libtorrent
+     * preallocates the whole file and reopens it constantly through its file pool) made
+     * MediaProvider abort in pf_open, "Check failed: active_nodes_.find(node) !=
+     * active_nodes_.end()", five times in 26 seconds. Android's watchdog then rolled back a staged
+     * install and REBOOTED the phone (sys.boot.reason = reboot,rollback_staged_install). Lumora
+     * itself never crashed; it was simply the workload that found the bug.
+     *
+     * Internal storage is on the same partition, so this costs no space - only the FUSE layer. A
+     * finished download still goes to the folder the user picked ([exportToChosenFolder]), in one
+     * sequential copy, which is a single open instead of thousands.
+     */
+    val dir: File get() = File(context.filesDir, "Lumora").apply { mkdirs() }
+
+    /** Where downloads were written before 2026-12-20. Their files still play from their own path. */
+    private val legacyDir: File get() = File(context.getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: context.filesDir, "Lumora")
 
     /** The settings (Settings › Downloads) and this class's own small notes (not settings). */
     private val prefs: SharedPreferences = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
@@ -920,7 +937,10 @@ class Downloads(
         }
         // The last download of a torrent: libtorrent's .parts file for it goes too.
         item.infoHash?.lowercase()?.let { h ->
-            if (_items.value.none { it.infoHash?.lowercase() == h }) File(File(dir, "torrents"), ".$h.parts").delete()
+            if (_items.value.none { it.infoHash?.lowercase() == h }) {
+                File(File(dir, "torrents"), ".$h.parts").delete()
+                runCatching { File(File(legacyDir, "torrents"), ".$h.parts").delete() }
+            }
         }
     }
 
