@@ -11,7 +11,7 @@ package com.fahadali.lumora.data.stremio
  */
 object PrintCheck {
 
-    /** The label a card wears ("4K", "HD", "CAM", "HDTS"); [cam] marks a cam-grade print. */
+    /** The label a card wears ("4K HDR10+", "1080p", "CAM", "HDTS"); [cam] marks a cam-grade print. */
     data class Print(val label: String, val cam: Boolean)
 
     /** Which cam-grade word a release used, so the card says the one the source says. */
@@ -24,25 +24,33 @@ object PrintCheck {
     )
 
     /**
-     * The best print a list of sources holds, or null when nothing says: the best release wins
-     * (REMUX / BluRay / WEB-DL over a rip over a cam), its resolution names it. A list with a real
-     * print NEVER reads as cam, however many cam copies it also holds — one good source is enough.
+     * The TOP print a list of sources holds, or null when nothing says: the biggest picture first
+     * ("4K" over "1080p"), then the best release behind it, then the best HDR flavour at that size
+     * — "4K HDR10+", "1080p DV", "720p". A list with a real print NEVER reads as cam, however many
+     * cam copies it also holds: one good source is enough.
+     *
+     * Dolby Vision is only named when this phone can really decode it ([StreamInfo.dvUnsupported]:
+     * a Samsung does HDR10+, not DV), so the card never promises a picture the phone can't show.
      */
     fun of(infos: List<StreamInfo>): Print? {
         if (infos.isEmpty()) return null
-        val best = infos.maxWithOrNull(compareBy({ it.release }, { it.resolution })) ?: return null
+        val real = infos.filter { it.release > 0 }
         // Only cam-grade sources anywhere: the card warns, with the word the source used.
-        if (best.release == 0) return Print(camLabel(best.title) ?: "CAM", cam = true)
-        return Print(
-            when {
-                best.resolution >= 4 -> "4K"
-                best.resolution >= 2 -> "HD"
-                best.resolution == 1 -> "SD"
-                // A real release that never says its size: "HD" would be a guess, so say nothing.
-                else -> return null
-            },
-            cam = false,
-        )
+        if (real.isEmpty()) {
+            val best = infos.maxByOrNull { it.resolution } ?: return null
+            return Print(camLabel(best.title) ?: "CAM", cam = true)
+        }
+        val top = real.maxWithOrNull(compareBy({ it.resolution }, { it.release })) ?: return null
+        // A real release that never says its size: a guess would be worse than nothing.
+        val quality = top.quality ?: return null
+        val same = real.filter { it.resolution == top.resolution }
+        val hdr = when {
+            same.any { it.dv && !it.dvUnsupported } -> "DV"
+            same.any { "HDR10+" in it.tags } -> "HDR10+"
+            same.any { it.hdr } -> "HDR"
+            else -> null
+        }
+        return Print(listOfNotNull(quality, hdr).joinToString(" "), cam = false)
     }
 
     /** What an IPTV list writes into a row's name: "FHD |", "[4K]", "- SD". */
