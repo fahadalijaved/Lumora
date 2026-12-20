@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -220,6 +221,9 @@ object LumoraGlowDebug {
  * starts no Animatable, coroutine or per-frame redraw per tile. [LocalListScrolling] is read only
  * there, when a colour would fade (never in draw). Pressed, selected and focused light as ever.
  *
+ * [currentShape] lets a moving clip supply its actual shape at draw time. The halo follows
+ * the outline's bounds as well as its corners, even for a narrow mask inside a larger item.
+ *
  * Cheap: at rest it only reads two states and draws the content. Lit, the halo is ONE pre-built
  * alpha-8 mask per (radius, reach) for the whole app, drawn as nine slices (any size, so a button
  * that widens on press needs no new mask) with the paint's colour: no blur, RenderEffect, shader or
@@ -239,6 +243,7 @@ fun Modifier.lumoraGlow(
     halo: Dp = LumoraGlowDefaults.Halo,
     rim: Boolean = true,
     inner: Boolean = false,
+    currentShape: (() -> Shape)? = null,
 ): Modifier {
     val motion = MaterialTheme.motionScheme
     // The page's glow; with no host palette (a sheet's own window, a preview), the theme's primary,
@@ -246,6 +251,7 @@ fun Modifier.lumoraGlow(
     val page = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
     return this then LumoraGlowElement(
         shape = shape,
+        currentShape = currentShape,
         interaction = interaction,
         selected = selected,
         key = key,
@@ -266,6 +272,7 @@ fun Modifier.lumoraGlow(
 
 private data class LumoraGlowElement(
     val shape: Shape,
+    val currentShape: (() -> Shape)?,
     val interaction: InteractionSource?,
     val selected: Boolean,
     val key: String?,
@@ -296,6 +303,7 @@ private data class LumoraGlowElement(
 private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
 
     private var shape = e.shape
+    private var currentShape = e.currentShape
     private var interaction = e.interaction
     private var selected = e.selected
     private var key = e.key
@@ -347,6 +355,7 @@ private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifi
     private var geoSize = Size.Unspecified
     private var geoDir: LayoutDirection? = null
     private var geoShape: Shape? = null
+    private var geoBounds: ComposeRect? = null
     private var radius = 0f
     private var mask: GlowMask? = null
     private var maskKey = Long.MIN_VALUE
@@ -410,6 +419,7 @@ private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifi
         val sourceChanged = e.interaction != interaction
         val colorChanged = e.fixed != fixed || e.page != page || e.accent != accent
         shape = e.shape
+        currentShape = e.currentShape
         interaction = e.interaction
         selected = e.selected
         key = e.key
@@ -664,9 +674,9 @@ private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifi
         val grow = if (!forced && rim && !inner && rest > EPS) {
             reachNow * (LumoraGlowDefaults.TILE_REST_REACH + (1f - LumoraGlowDefaults.TILE_REST_REACH) * l.coerceIn(0f, 1f))
         } else reachNow
-        if (!inner) drawHalo(width, height, level, color, grow)
+        if (!inner) drawHalo(level, color, grow)
         drawContent()
-        if (inner) drawHalo(width, height, level, color, grow)
+        if (inner) drawHalo(level, color, grow)
     }
 
     /** Runs [block] after this draw (never state changes inside draw). Renders only. */
@@ -676,8 +686,10 @@ private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifi
 
     /** The outline's corner radius, read again only when the size, direction or shape changes. */
     private fun ContentDrawScope.measureShape() {
-        val s = shape
+        val s = currentShape?.invoke() ?: shape
         if (s is CornerBasedShape) {
+            geoShape = null
+            geoBounds = null
             // No outline object: the corner size alone (a button that widens on press allocates nothing).
             radius = s.topStart.toPx(size, this)
             return
@@ -686,14 +698,20 @@ private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifi
         geoSize = size
         geoDir = layoutDirection
         geoShape = s
-        radius = when (val o = s.createOutline(size, layoutDirection, this)) {
+        val o = s.createOutline(size, layoutDirection, this)
+        geoBounds = o.bounds
+        radius = when (o) {
             is Outline.Rounded -> o.roundRect.topLeftCornerRadius.x
             is Outline.Rectangle -> 0f
             is Outline.Generic -> min(size.width, size.height) / 4f
         }
     }
 
-    private fun ContentDrawScope.drawHalo(w: Float, h: Float, level: Float, color: Int, grow: Float) {
+    private fun ContentDrawScope.drawHalo(level: Float, color: Int, grow: Float) {
+        val bounds = geoBounds
+        if (bounds != null && bounds.isEmpty) return
+        val w = bounds?.width ?: size.width
+        val h = bounds?.height ?: size.height
         val half = min(w, h) / 2f
         // Floored: rounded up, a pill's two corner slices overlapped by a pixel row and that row
         // was drawn twice (a bright hairline across the halo at the pill's middle).
@@ -713,7 +731,17 @@ private class LumoraGlowNode(e: LumoraGlowElement) : Modifier.Node(), DrawModifi
         paint.isFilterBitmap = true
         paint.color = color
         paint.alpha = a
-        drawIntoCanvas { c -> m.draw(c.nativeCanvas, w, h, paint, dst, grow) }
+        drawIntoCanvas { c ->
+            val canvas = c.nativeCanvas
+            if (bounds == null || (bounds.left == 0f && bounds.top == 0f)) {
+                m.draw(canvas, w, h, paint, dst, grow)
+            } else {
+                canvas.save()
+                canvas.translate(bounds.left, bounds.top)
+                m.draw(canvas, w, h, paint, dst, grow)
+                canvas.restore()
+            }
+        }
     }
 
     private companion object {

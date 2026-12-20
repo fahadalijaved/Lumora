@@ -565,7 +565,10 @@ private class TilePress(base: Shape, private val morphPx: Float) {
     /** The base shape with 0..[morphPx] px more corner, made once per px step (no allocation per frame after). */
     private val shapes = arrayOfNulls<Shape>(morphPx.roundToInt().coerceAtLeast(0) + 1)
 
-    fun shapeAt(p: Float): Shape {
+    // Both the clip and the halo read this in their own draw/layer phase.
+    val currentShape: () -> Shape = { shapeAt(value) }
+
+    private fun shapeAt(p: Float): Shape {
         val i = (p.coerceIn(0f, 1f) * morphPx).roundToInt().coerceIn(0, shapes.size - 1)
         if (i == 0) return base
         return shapes[i] ?: PressMorphShape(base, i.toFloat()).also { shapes[i] = it }
@@ -610,7 +613,7 @@ private fun Modifier.tileSquish(tp: TilePress?): Modifier {
 private fun Modifier.tileClip(shape: Shape, tp: TilePress?): Modifier {
     tp ?: return clip(shape)
     return graphicsLayer {
-        this.shape = tp.shapeAt(tp.value)
+        this.shape = tp.currentShape()
         clip = true
     }
 }
@@ -997,7 +1000,7 @@ fun LumoraPosterTile(
                         .then(if (pictureHeight.isSpecified) Modifier.height(pictureHeight) else Modifier.posterHeight())
                         .tileLaunch(press)
                         .tileSquish(tp)
-                        .lumoraGlow(shape, press, selected = selected, key = glowKey, backdrop = backdrop, poster = url, color = cardGlow, rest = glowRest)
+                        .lumoraGlow(shape, press, selected = selected, key = glowKey, backdrop = backdrop, poster = url, color = cardGlow, rest = glowRest, currentShape = tp?.currentShape)
                         .tileClip(shape, tp)
                         .background(cs.surfaceContainerHighest)
                         .indication(press, ripple()),
@@ -1264,7 +1267,7 @@ fun LumoraWideTile(
                         .size(size)
                         .tileLaunch(press)
                         .tileSquish(tp)
-                        .lumoraGlow(shape, press, selected = selected, key = glowKey, backdrop = (art as? LumoraArt.Wide)?.url, poster = posterUrl, rest = glowRest)
+                        .lumoraGlow(shape, press, selected = selected, key = glowKey, backdrop = (art as? LumoraArt.Wide)?.url, poster = posterUrl, rest = glowRest, currentShape = tp?.currentShape)
                         .tileClip(shape, tp)
                         .background(cs.surfaceContainerHighest)
                         .indication(press, ripple()),
@@ -1734,6 +1737,7 @@ fun LumoraChannelTile(
                         .tileSquish(tp)
                         .lumoraGlow(
                             plateShape, press, selected = selected, key = glowKey, poster = logoUrl, rest = rest,
+                            currentShape = tp?.currentShape,
                             halo = if (strip) LumoraGlowDefaults.HaloSmall else LumoraGlowDefaults.Halo,
                         )
                         .tileClip(plateShape, tp)
@@ -1806,7 +1810,7 @@ fun LumoraLiveTile(
                     .size(size)
                     .tileLaunch(press)
                     .tileSquish(tp)
-                    .lumoraGlow(shape, press, selected = selected, key = glowKey, poster = logoUrl, rest = rest)
+                    .lumoraGlow(shape, press, selected = selected, key = glowKey, poster = logoUrl, rest = rest, currentShape = tp?.currentShape)
                     .tileClip(shape, tp)
                     .indication(press, ripple()),
             ) {
