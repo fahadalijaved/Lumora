@@ -531,6 +531,7 @@ class HeroShowcaseHost(
                 printsAsked -= ch.url
                 return@launch
             }
+            com.fahadali.lumora.data.PerfLog.log("print asking ${'$'}{ch.name}")
             val print = try {
                 load(ch)
             } catch (e: CancellationException) {
@@ -540,8 +541,14 @@ class HeroShowcaseHost(
             } catch (_: Exception) {
                 null
             }
+            // No answer is not an answer: the card asks again when it comes round (a real "no
+            // print" is remembered by the repository, so that re-ask costs nothing).
+            if (print == null) {
+                printsAsked -= ch.url
+                return@launch
+            }
             prints[ch.url] = print
-            if (print == null || picks.none { it.url == ch.url }) return@launch
+            if (picks.none { it.url == ch.url }) return@launch
             extrasPending = true
             main.post { applyExtras() }
         }

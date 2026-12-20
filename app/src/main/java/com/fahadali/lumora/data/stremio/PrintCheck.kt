@@ -45,13 +45,23 @@ object PrintCheck {
         )
     }
 
+    /** What an IPTV list writes into a row's name: "FHD |", "[4K]", "- SD". */
+    private val NAME_QUALITY = Regex("""\b(4k|uhd|2160p?|fhd|1080p?|hd|720p?|sd|480p?|360p?)\b""")
+
     /**
-     * A print read out of one piece of text (an IPTV row's name, a file name). Only a cam-grade
-     * word is taken: "1080p" in an Xtream name says what the list calls it, not what it is.
+     * A print read out of one piece of text (an IPTV row's name, a file name): the cam-grade word
+     * first, then the quality an IPTV list writes into the name itself. It says what the list calls
+     * it, not what was measured - which is exactly what an IPTV row has to go on.
      */
     fun ofText(text: String?): Print? {
         val low = text?.lowercase()?.takeIf { it.isNotBlank() } ?: return null
-        return camLabel(low)?.let { Print(it, cam = true) }
+        camLabel(low)?.let { return Print(it, cam = true) }
+        return when (NAME_QUALITY.find(low)?.groupValues?.get(1)) {
+            null -> null
+            "4k", "uhd", "2160", "2160p" -> Print("4K", cam = false)
+            "sd", "480", "480p", "360", "360p" -> Print("SD", cam = false)
+            else -> Print("HD", cam = false)
+        }
     }
 
     private fun camLabel(text: String?): String? {

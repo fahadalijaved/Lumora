@@ -584,9 +584,12 @@ class PlaylistRepository(
             return null
         }
         val infos = ArrayList<StreamInfo>()
+        var answers = 0
+        val began = PerfLog.now()
         try {
             withTimeoutOrNull(PRINT_SEARCH_MS) {
                 stremioFor(ch.playlistId).streams(type, id).collect { (_, items) ->
+                    answers++
                     items.forEach { infos += StreamInfo.of(it) }
                 }
             }
@@ -595,9 +598,15 @@ class PlaylistRepository(
         } catch (e: Exception) {
             android.util.Log.w("Lumora", "print: no sources for ${'$'}id", e)
         }
-        // Nothing arrived at all: not remembered as "no print" (the addons may have been down).
+        val print = PrintCheck.of(infos)
+        PerfLog.log(
+            "print ${'$'}id ${'$'}{PerfLog.now() - began}ms ${'$'}answers answers ${'$'}{infos.size} sources -> " +
+                (print?.let { "${'$'}{it.label}${'$'}{if (it.cam) " (cam)" else ""}" } ?: "none"),
+        )
+        // Nothing arrived at all: not remembered as "no print" (the addons may have been down, or
+        // the search ran out of time), so the card asks again when it comes round.
         if (infos.isEmpty()) return null
-        return PrintCheck.of(infos).also { printCache[ch.url] = Optional(it) }
+        return print.also { printCache[ch.url] = Optional(it) }
     }
 
     /** A remembered answer, "nothing" included (a plain null would mean "not asked yet"). */
@@ -2040,7 +2049,7 @@ class PlaylistRepository(
         private const val HERO_MIN_PICKS = 3
 
         /** How long a hero card's print search waits for its addons before it takes what came. */
-        private const val PRINT_SEARCH_MS = 7_000L
+        private const val PRINT_SEARCH_MS = 12_000L
         /** The credits save every few seconds; the last finished title is written once in this long. */
         private const val FINISHED_RESAVE_MS = 10 * 60_000L
         // Settings keys (R1-10), each followed by the playlist / profile id where it is per profile.
