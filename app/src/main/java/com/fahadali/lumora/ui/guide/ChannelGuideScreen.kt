@@ -197,7 +197,7 @@ internal fun ChannelGuideScreen(ui: ChannelGuideUi, host: ChannelGuideHost) {
     // None known at all: the system palette's field, as Live TV and the main guide.
     val system = remember(context) { com.fahadali.lumora.ui.lumen.ArtPalette.system(context) }
     CategoryPagesTheme(record = false, playlistId = ui.playlistId) {
-        val roles = if (living) (LocalCategoryPagesPalette.current ?: system).pageDark else null
+        val roles = if (living) (LocalCategoryPagesPalette.current ?: system).page(com.fahadali.lumora.ui.m3e.isNight()) else null
         val base = roles?.let { Color(it.deep).copy(alpha = 1f) }
         val tints = remember(roles) { roles?.let { LumoraFieldTints.of(it) } }
         // The kit's own local (round 4 critics: a private one here left the kit blind to the page's

@@ -34,8 +34,8 @@ class SplashColorTest {
         return java.lang.Long.parseLong(text.removePrefix("#"), 16).toInt()
     }
 
-    @Test fun splashBackgroundIsLumoraPageDeep() {
-        assertEquals("@color/lumora_page_deep", style("Theme.Lumora.Splash").item("windowSplashScreenBackground"))
+    @Test fun splashFollowsWindowMode() {
+        assertEquals("@color/lumora_window", style("Theme.Lumora.Splash").item("windowSplashScreenBackground"))
     }
 
     @Test fun pageDeepIsTheNeutralPalettesDarkPageDeep() {
@@ -68,14 +68,19 @@ class SplashColorTest {
         assertTrue(style("Theme.Lumora.Splash").item("windowSplashScreenBackground")?.contains("oui_") == false)
     }
 
-    /** W3: a stock, always-dark base on Lumora's page deep, edge to edge; no One UI parent or blue. */
-    @Test fun appThemeIsStockDarkOnPageDeep() {
+    @Test fun appThemeFollowsDayNight() {
         val app = style("Theme.Lumora")
-        assertEquals("Theme.AppCompat.NoActionBar", app.getAttribute("parent"))
-        assertEquals("@color/lumora_page_deep", app.item("android:windowBackground"))
+        assertEquals("Theme.AppCompat.DayNight.NoActionBar", app.getAttribute("parent"))
+        assertEquals("@color/lumora_window", app.item("android:windowBackground"))
         assertEquals("@android:color/transparent", app.item("android:statusBarColor"))
         assertEquals("@android:color/transparent", app.item("android:navigationBarColor"))
-        assertEquals("false", app.item("android:windowLightStatusBar"))
+        assertEquals("@bool/lumora_light_bars", app.item("android:windowLightStatusBar"))
+        for ((dir, light) in listOf("values" to true, "values-night" to false)) {
+            val appearance = root("src/main/res/$dir/appearance.xml")
+            assertEquals(light.toString(), appearance.children("bool").single().textContent)
+            val color = appearance.children("color").single().textContent.trim()
+            assertEquals(light, color.substring(3, 5).toInt(16) > 128)
+        }
         assertEquals("false", app.item("android:defaultFocusHighlightEnabled"))
         for (attr in listOf("colorPrimary", "colorAccent", "colorControlActivated")) {
             assertEquals(attr, "@color/lumora_neutral", app.item(attr))

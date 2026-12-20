@@ -122,7 +122,7 @@ internal class StartLight(val base: Color, val glow: Color, val low: Color) {
         /** Lumora's own deep page, warm amber light and ember (no title colour, ever). */
         @Composable
         fun lumora(): StartLight = StartLight(
-            base = colorResource(R.color.lumora_page_deep),
+            base = colorResource(R.color.lumora_window),
             glow = LumoraBrand.Light,
             low = LumoraBrand.Ember,
         )
@@ -197,7 +197,7 @@ class LoadingCurtain(private val activity: MainActivity) {
         // page, so the half-built Home under it (skeleton rows, its centred LoadingIndicator, the
         // strip's placeholder avatar over a mood chip) never shows through (round 4 critics,
         // start_curtain: the curtain was up but drew nothing yet, and the render was bare Home).
-        setBackgroundColor(androidx.core.content.ContextCompat.getColor(activity, R.color.lumora_page_deep))
+        setBackgroundColor(androidx.core.content.ContextCompat.getColor(activity, R.color.lumora_window))
         isVisible = false
         setContent { if (up) Curtain() }
     }
