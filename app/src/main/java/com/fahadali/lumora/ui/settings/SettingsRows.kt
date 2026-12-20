@@ -44,10 +44,12 @@ fun GroupScope.pageLink(
     iconStyle: IconStyle = IconStyle.PLAIN,
     tone: Tone = Tone.PRIMARY,
     enabled: Boolean = true,
+    selected: Boolean = false,
     onClick: () -> Unit,
 ) = entry(
     key = key,
     title = title,
+    selected = selected,
     subtitle = subtitle?.let(::AnnotatedString),
     leading = icon?.let { { RowIcon(it, iconStyle, tone) } },
     trailing = { RowAffordance(Icons.AutoMirrored.Rounded.KeyboardArrowRight) },

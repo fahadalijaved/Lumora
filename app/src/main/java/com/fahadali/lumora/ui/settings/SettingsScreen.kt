@@ -30,6 +30,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.fahadali.lumora.ui.lumen.DeskMetrics
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,10 +85,68 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun SettingsScreen(page: SettingsActivity.Page, shell: PlaylistHost) {
+    // Unfolded (the Fold's inner screen and wider): the main list and the page side by side.
+    val wide = LocalConfiguration.current.screenWidthDp >= DeskMetrics.UNFOLDED_DP
+    if (page == SettingsActivity.Page.MAIN && wide) {
+        SettingsTwoPane(shell)
+        return
+    }
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() as FragmentActivity }
     val env = remember(activity, shell) { SettingsEnv(activity, shell) }
     val host = rememberSettingsHost(onBack = { activity.onBackPressedDispatcher.onBackPressed() })
+    SettingsPageContent(page, env, host)
+}
+
+/** The pages that open beside the main list on a wide screen; the rest still open on their own. */
+private val PanePages = listOf(
+    SettingsActivity.Page.SOURCES, SettingsActivity.Page.APPEARANCE, SettingsActivity.Page.PLAYBACK,
+    SettingsActivity.Page.SUBTITLES, SettingsActivity.Page.DOWNLOADS, SettingsActivity.Page.PARENTAL,
+    SettingsActivity.Page.ABOUT,
+)
+
+/** The main list's width beside the page (the Fold's inner screen: 802dp, the page gets the rest). */
+private val ListPaneWidth = 360.dp
+
+/**
+ * Settings on an unfolded screen, as the system's own: the main list on the start side (the shown
+ * page's row selected), the page beside it with no back arrow. The shown page is saved, so a
+ * rotation keeps it; folding shows the plain main list.
+ */
+@Composable
+private fun SettingsTwoPane(shell: PlaylistHost) {
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() as FragmentActivity }
+    val shown = rememberSaveable { mutableStateOf(SettingsActivity.Page.SOURCES.name) }
+    val selected = SettingsActivity.Page.entries.firstOrNull { it.name == shown.value } ?: SettingsActivity.Page.SOURCES
+    val listEnv = remember(activity, shell) {
+        SettingsEnv(activity, shell) { p -> (p in PanePages).also { if (it) shown.value = p.name } }
+    }
+    val pageEnv = remember(activity, shell) { SettingsEnv(activity, shell) }
+    val listHost = rememberSettingsHost(onBack = { activity.onBackPressedDispatcher.onBackPressed() })
+    Row(Modifier.fillMaxSize()) {
+        Box(Modifier.width(ListPaneWidth).fillMaxHeight()) {
+            SettingsPageContent(SettingsActivity.Page.MAIN, listEnv, listHost, selected)
+        }
+        VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            key(selected) {
+                val pageHost = rememberSettingsHost(onBack = null)
+                SettingsPageContent(selected, pageEnv, pageHost)
+            }
+        }
+    }
+}
+
+/** One page with its host: rebuilt on any change it shows, its saved defaults written once. */
+@Composable
+private fun SettingsPageContent(
+    page: SettingsActivity.Page,
+    env: SettingsEnv,
+    host: SettingsHost,
+    selected: SettingsActivity.Page? = null,
+) {
+    val shell = env.shell
     val active by shell.activePlaylist.collectAsStateWithLifecycle()
     val tableFlow = remember(shell) { shell.playlistsOrNull ?: MutableStateFlow(null) }
     val table by tableFlow.collectAsStateWithLifecycle()
@@ -105,7 +171,7 @@ fun SettingsScreen(page: SettingsActivity.Page, shell: PlaylistHost) {
     }
     CompositionLocalProvider(LocalSettingsHost provides host) {
         when (page) {
-            SettingsActivity.Page.MAIN -> MainPage(env, host)
+            SettingsActivity.Page.MAIN -> MainPage(env, host, selected)
             SettingsActivity.Page.SOURCES -> SourcesPage(env, host)
             SettingsActivity.Page.APPEARANCE -> AppearancePage(env, host)
             SettingsActivity.Page.PLAYBACK -> PlaybackPage(env, host)
@@ -125,7 +191,7 @@ fun SettingsScreen(page: SettingsActivity.Page, shell: PlaylistHost) {
 // ── Main: whose settings these are, then a row per page ──
 
 @Composable
-private fun MainPage(env: SettingsEnv, host: SettingsHost) {
+private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsActivity.Page? = null) {
     host.version
     val last = remember { arrayOfNulls<SettingsEnv.Card>(1) }
     val card = env.card(last[0]).also { last[0] = it }
@@ -146,6 +212,7 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost) {
                     trailing = { RowAffordance(Icons.AutoMirrored.Rounded.KeyboardArrowRight) },
                     maxLines = 3,
                     verticalAlignment = Alignment.CenterVertically,
+                    selected = page == selected,
                 ) { env.open(page) }
             row(
                 "page_sources", SettingsActivity.Page.SOURCES, R.string.settings_sources,
@@ -162,6 +229,7 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost) {
             pageLink(
                 "page_about", env.s(R.string.settings_about), env.s(R.string.pref_version, BuildConfig.VERSION_NAME),
                 Icons.Rounded.Info, IconStyle.TONAL, Tone.PRIMARY,
+                selected = selected == SettingsActivity.Page.ABOUT,
             ) { env.open(SettingsActivity.Page.ABOUT) }
         }
     }

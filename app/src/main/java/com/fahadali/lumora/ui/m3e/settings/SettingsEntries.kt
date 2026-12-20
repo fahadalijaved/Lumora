@@ -74,9 +74,11 @@ fun GroupScope.entry(
     menu: (() -> List<MenuAction>)? = null,
     menuOnClick: Boolean = false,
     verticalAlignment: Alignment.Vertical? = null,
+    /** The page shown beside the list (two-pane Settings): the row wears the selected container. */
+    selected: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) = custom(key, PageBlock.TYPE_LINK) { shapes ->
-    EntryRow(title, subtitle, leading, trailing, enabled, maxLines, menu, menuOnClick, verticalAlignment, shapes, onClick)
+    EntryRow(title, subtitle, leading, trailing, enabled, maxLines, menu, menuOnClick, verticalAlignment, shapes, onClick, selected)
 }
 
 @Composable
@@ -92,6 +94,7 @@ private fun EntryRow(
     verticalAlignment: Alignment.Vertical?,
     shapes: ListItemShapes,
     onClick: (() -> Unit)?,
+    selected: Boolean = false,
 ) {
     val host = LocalSettingsHost.current
     val haptics = LocalHapticFeedback.current
@@ -117,7 +120,7 @@ private fun EntryRow(
                 }
             },
             verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
-            colors = settingsRowColors(),
+            colors = if (selected) settingsRowColors(MaterialTheme.colorScheme.secondaryContainer) else settingsRowColors(),
             content = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         )
         if (menu != null) RowMenu(open, { open = false }, menu)

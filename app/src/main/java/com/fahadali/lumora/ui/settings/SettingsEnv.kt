@@ -26,7 +26,12 @@ import com.fahadali.lumora.ui.main.PlaylistHost
  * helpers (which mode the page is in, whose settings these are, the PIN lines, the language lists).
  * No Compose here: the pages call these while they are built.
  */
-class SettingsEnv(val activity: FragmentActivity, val shell: PlaylistHost) {
+class SettingsEnv(
+    val activity: FragmentActivity,
+    val shell: PlaylistHost,
+    /** Two-pane Settings: shows a page beside the list instead of opening it (true: handled). */
+    private val inPane: ((SettingsActivity.Page) -> Boolean)? = null,
+) {
     val app get() = activity.app
     val prefs get() = app.settings.prefs
     val pinStore get() = ParentalPin(activity)
@@ -34,7 +39,9 @@ class SettingsEnv(val activity: FragmentActivity, val shell: PlaylistHost) {
     fun s(id: Int, vararg args: Any): String = activity.getString(id, *args)
     fun array(id: Int): List<String> = activity.resources.getStringArray(id).toList()
 
-    fun open(page: SettingsActivity.Page) = SettingsActivity.open(activity, page)
+    fun open(page: SettingsActivity.Page) {
+        if (inPane?.invoke(page) != true) SettingsActivity.open(activity, page)
+    }
 
     /**
      * Which mode the page is in. The active id and the last Stremio profile are both written

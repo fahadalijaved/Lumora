@@ -34,7 +34,8 @@ import kotlinx.coroutines.launch
 class SettingsHost internal constructor(
     private val open: MutableState<String?>,
     private val scope: CoroutineScope,
-    val onBack: () -> Unit,
+    /** The bar's back arrow; null: none (the page is the right pane of a two-pane Settings). */
+    val onBack: (() -> Unit)?,
 ) {
     var version by mutableIntStateOf(0)
         private set
@@ -93,7 +94,7 @@ object SettingsNotices {
  * there) so a change made anywhere rebuilds the page.
  */
 @Composable
-fun rememberSettingsHost(onBack: () -> Unit): SettingsHost {
+fun rememberSettingsHost(onBack: (() -> Unit)?): SettingsHost {
     val open = rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val host = remember(open, scope) { SettingsHost(open, scope, onBack) }
