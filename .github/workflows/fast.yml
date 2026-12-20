@@ -56,23 +56,33 @@ jobs:
         run: |
           MAP=$(ls app/build/outputs/mapping/*/mapping.txt | head -1)
           echo "mapping: $MAP"
+          # Looked up by name at runtime, so each must still be there under its own name: the
+          # manifest's cast provider, and every worker WorkManager names in its database.
           for c in \
             com.fahadali.lumora.player.cast.CastOptionsProvider \
-            com.fahadali.lumora.work.RefreshWork \
-            com.fahadali.lumora.work.ExpiryWork \
-            com.fahadali.lumora.work.NewEpisodeWork \
-            com.fahadali.lumora.ui.widget.OnNowWidgetWorker \
-            com.fahadali.lumora.data.download.DownloadItem \
-            com.fahadali.lumora.ui.links.PlayLinks\$Saved \
-            org.libtorrent4j.swig.libtorrent_jni \
-            androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer; do
-            line=$(grep -m1 "^$c -> " "$MAP" || true)
+            com.fahadali.lumora.work.RefreshWorker \
+            com.fahadali.lumora.work.ExpiryWorker \
+            com.fahadali.lumora.work.NewEpisodeWorker \
+            'com.fahadali.lumora.work.EpisodeReminders$EpisodeReminderWorker' \
+            'com.fahadali.lumora.work.Reminders$ReminderWorker' \
+            com.fahadali.lumora.ui.widget.OnNowWidgetWorker; do
+            line=$(grep -m1 -F "$c -> " "$MAP" || true)
             if [ -z "$line" ]; then echo "::error::$c is not in the mapping: R8 removed it"; exit 1; fi
             echo "$line"
             case "$line" in
               "$c -> $c:") ;;
-              *) echo "::warning::$c was renamed by R8 - fine only if nothing looks it up by name" ;;
+              *) echo "::error::$c was RENAMED by R8, and it is looked up by name"; exit 1 ;;
             esac
+          done
+          # Kept because native code calls back into them, and the models stored JSON is keyed by.
+          for prefix in \
+            org.libtorrent4j. \
+            androidx.media3.decoder.ffmpeg. \
+            com.fahadali.lumora.data.download.DownloadItem \
+            'com.fahadali.lumora.ui.links.PlayLinks$Saved'; do
+            n=$(grep -c -F "$prefix" "$MAP" || true)
+            if [ "$n" = "0" ]; then echo "::error::nothing matching $prefix survived R8"; exit 1; fi
+            echo "$prefix: $n lines"
           done
 
       - uses: actions/upload-artifact@v4
