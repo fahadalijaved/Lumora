@@ -545,6 +545,7 @@
     <!-- In-app updates (Settings > About; data/update/Updates) -->
     <string name="update_check">Check for updates</string>
     <string name="update_check_summary">Download and install the newest Lumora</string>
+    <string name="update_check_summary_nightly">Debug channel: the newest build from main</string>
     <string name="update_checking">Checking\u2026</string>
     <string name="update_up_to_date">You have the newest version</string>
     <string name="update_check_failed">Couldn\'t check. Try again when you\'re online.</string>
@@ -566,6 +567,7 @@
     <string name="update_channel">Updates</string>
     <string name="update_channel_desc">A quiet notice when a new version of Lumora is out</string>
     <string name="update_notif_title">Lumora %1$s is out</string>
+    <string name="update_notif_title_nightly">Lumora debug %1$s is ready</string>
     <string name="update_notif_text">Open Settings \u203a About to see what\'s new and install it.</string>
     <string name="update_install_not_allowed">Lumora needs permission to install apps. Allow it in the phone\'s settings and try again.</string>
     <string name="update_install_failed">The update couldn\'t be installed.</string>

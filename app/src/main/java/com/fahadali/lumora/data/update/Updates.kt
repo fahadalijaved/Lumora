@@ -46,7 +46,15 @@ object Updates {
 
     /** Where releases come from. The repo is public: the API needs no key. */
     const val REPO = "fahadalijaved/Lumora"
-    private const val API = "https://api.github.com/repos/$REPO/releases/latest"
+    private const val API_LATEST = "https://api.github.com/repos/$REPO/releases/latest"
+
+    /**
+     * The rolling pre-release the debug build follows. Every push to main replaces its APKs, so a
+     * debug build on a phone keeps itself current without a cable (2026-12-21, the owner: a debug
+     * build should "get updates from a debug channel").
+     */
+    private const val NIGHTLY_TAG = "nightly"
+    private const val API_NIGHTLY = "https://api.github.com/repos/$REPO/releases/tags/$NIGHTLY_TAG"
 
     /** Settings › About › Check automatically (on unless turned off). Exported with the settings. */
     const val KEY_AUTO = "updates_auto"
@@ -82,7 +90,7 @@ object Updates {
     suspend fun latest(context: Context): Release? = withContext(Dispatchers.IO) {
         try {
             val request = Request.Builder()
-                .url(API)
+                .url(if (nightly(context)) API_NIGHTLY else API_LATEST)
                 .header("Accept", "application/vnd.github+json")
                 // The app's own name and version. Nothing identifies the phone or the person.
                 .header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME}")
@@ -93,7 +101,7 @@ object Updates {
                     return@withContext null
                 }
                 val body = response.body?.string() ?: return@withContext null
-                parse(JSONObject(body))
+                parse(JSONObject(body), allowPrerelease = nightly(context))
             }
         } catch (e: CancellationException) {
             throw e
@@ -103,8 +111,9 @@ object Updates {
         }
     }
 
-    internal fun parse(json: JSONObject): Release? {
-        if (json.optBoolean("draft") || json.optBoolean("prerelease")) return null
+    internal fun parse(json: JSONObject, allowPrerelease: Boolean = false): Release? {
+        if (json.optBoolean("draft")) return null
+        if (!allowPrerelease && json.optBoolean("prerelease")) return null
         val tag = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return null
         val assets = ArrayList<Asset>()
         val array = json.optJSONArray("assets")
@@ -275,12 +284,17 @@ object Updates {
     // ── Settings and local state ─────────────────────────────────────────────────────────────────
 
     /**
-     * This build can install a release of Lumora over itself. A debug or fast build cannot: it is
-     * its own app (`com.fahadali.lumora.debug`, and signed with the shared debug key), so a release
-     * APK would arrive as a DIFFERENT package and the install would be refused. Offering an update
-     * that can never apply is worse than not offering one.
+     * Each build updates from its OWN channel, because each is a different app:
+     *  - the release build (`com.fahadali.lumora`, release key) from the published releases;
+     *  - a debug or fast build (`com.fahadali.lumora.debug`, shared debug key) from the rolling
+     *    [NIGHTLY_TAG] pre-release that every push to main replaces.
+     * Crossing them is impossible anyway - a different package id and a different signing key - so
+     * the channel is read from the build rather than offered as a setting.
      */
-    fun canUpdate(context: Context): Boolean = context.packageName == "com.fahadali.lumora"
+    fun nightly(context: Context): Boolean = context.packageName.endsWith(".debug")
+
+    /** Both channels can update themselves; only the TV build has nowhere to send anyone. */
+    fun canUpdate(context: Context): Boolean = true
 
     private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
 

@@ -8,6 +8,14 @@ on:
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+env:
+  # Debug builds are versioned by run number so each is newer than the last: the nightly channel
+  # compares them. "0.1.1.1234" parses as 0 . 1 . 1 . 1234 in Updates.compare.
+  NIGHTLY_VERSION: 0.1.1.${{ github.run_number }}
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -50,8 +58,13 @@ jobs:
             true
           } > local.properties
 
+      # Every debug build is identifiably newer than the last, so "Lumora debug" can update itself
+      # from the nightly channel (data/update/Updates). The build type adds "-debug" to the name.
       - name: Build the debug APK
-        run: ./gradlew :app:assemblePhoneDebug --stacktrace
+        run: |
+          ./gradlew :app:assemblePhoneDebug --stacktrace \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName=${{ env.NIGHTLY_VERSION }}
 
       # One APK per ABI now, plus the universal one: apksigner takes a single file, and they are
       # all signed with the same key, so the universal one answers for the lot.
@@ -66,3 +79,40 @@ jobs:
           path: app/build/outputs/apk/phone/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      # The nightly channel: ONE rolling pre-release whose assets are replaced every time main
+      # moves, so the repo never fills with APKs and the app always has a stable URL to ask about.
+      # Only from main - a pull request must not publish anything.
+      - name: Publish the nightly channel
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ env.NIGHTLY_VERSION }}
+        run: |
+          mkdir -p nightly
+          for f in app/build/outputs/apk/phone/debug/*.apk; do
+            abi=$(basename "$f" | sed -E 's/^app-phone-(.*)-debug\.apk$/\1/')
+            case "$abi" in
+              universal) cp "$f" "nightly/Lumora-debug-$V.apk" ;;
+              *) cp "$f" "nightly/Lumora-debug-$V-$abi.apk" ;;
+            esac
+          done
+          (cd nightly && sha256sum *.apk > SHA256SUMS)
+          NOTES="Lumora debug $V, built from \`${GITHUB_SHA:0:7}\` on main.
+
+          This is the **debug channel**: these APKs are \`com.fahadali.lumora.debug\`, signed with
+          the shared debug key, and they install BESIDE a release build rather than over it. A
+          debug build updates itself from here (Settings > About > Check for updates).
+
+          Not for everyday use: debug builds are slow, and whatever landed on main an hour ago is
+          in them. The real app is on the latest release."
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release edit nightly --title "Nightly (debug channel)" --notes "$NOTES" --prerelease
+            # Replace the assets: one set, always the newest.
+            for a in $(gh release view nightly --json assets -q '.assets[].name'); do
+              gh release delete-asset nightly "$a" -y || true
+            done
+            gh release upload nightly nightly/* --clobber
+          else
+            gh release create nightly nightly/* --title "Nightly (debug channel)" --notes "$NOTES" --prerelease
+          fi
