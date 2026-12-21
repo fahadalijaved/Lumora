@@ -194,7 +194,60 @@ class TopProtectionView(context: Context) : View(context) {
 
     private val plainPage: Int by lazy { PageColor.of(context) }
     private var lumenDeep = 0
-    private val pageColor: Int get() = if (lumenDeep != 0) lumenDeep else plainPage
+
+    /**
+     * The breathing field's colour behind the band, while a page with a field is on screen
+     * ([setFieldTop]; 0: none, the page's deep colour as before). The band hides content scrolling
+     * under the strip; in the field's own colour it reads as the glow carrying on, where the page
+     * colour (the bottom bar's) read as a dark slab over a lit field, and with Pure black as a
+     * black one (the owner, 2026-12-21).
+     */
+    private var fieldTop = 0
+    private var fieldFrom = 0
+    private var fieldTo = 0
+    private var fieldOwner: java.lang.ref.WeakReference<Any>? = null
+    private val fieldAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = com.fahadali.lumora.ui.lumen.LumenHost.FADE_MS
+        interpolator = Motion.STANDARD
+        addUpdateListener { a ->
+            val f = a.animatedFraction
+            fieldTop = if (fieldFrom == 0 || fieldTo == 0) fieldTo else mixArgb(fieldFrom, fieldTo, f)
+            invalidate()
+        }
+    }
+
+    private val pageColor: Int get() = when {
+        fieldTop != 0 -> fieldTop or OPAQUE
+        lumenDeep != 0 -> lumenDeep
+        else -> plainPage
+    }
+
+    /** [owner]'s field is on screen and shows [color] behind the band: the band takes it. */
+    fun setFieldTop(owner: Any, color: Int) {
+        fieldOwner = java.lang.ref.WeakReference(owner)
+        moveFieldTo(color or OPAQUE)
+    }
+
+    /** [owner]'s field left the screen: back to the page colour, unless another field took over. */
+    fun clearFieldTop(owner: Any) {
+        if (fieldOwner?.get() !== owner) return
+        fieldOwner = null
+        moveFieldTo(0)
+    }
+
+    private fun moveFieldTo(c: Int) {
+        if (c == fieldTo) return
+        fieldAnim.cancel()
+        fieldFrom = fieldTop
+        fieldTo = c
+        if (!isAttachedToWindow || !ValueAnimator.areAnimatorsEnabled() || fieldFrom == 0 || c == 0) {
+            // From or to the page colour: the field's own cross-fade covers it; a snap reads cleaner.
+            fieldTop = c
+            invalidate()
+        } else {
+            fieldAnim.start()
+        }
+    }
 
     // Never anti-aliased: the solid part and the fade share an edge, and two partial coverages of one
     // pixel row let the content through ([onDraw]'s seam).
@@ -229,7 +282,14 @@ class TopProtectionView(context: Context) : View(context) {
 
     override fun hasOverlappingRendering() = false
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        (context as? android.app.Activity)?.let { registry[it] = java.lang.ref.WeakReference(this) }
+    }
+
     override fun onDetachedFromWindow() {
+        fieldAnim.cancel()
+        fieldTop = fieldTo
         artAnim.cancel()
         artK = if (overArt) 1f else 0f
         lightAnim.cancel()
@@ -294,6 +354,22 @@ class TopProtectionView(context: Context) : View(context) {
          * The shell's protection in [root] (EdgeToEdge adds it to the shell root, right above the
          * page host), or null before EdgeToEdge.install: MainActivity hands it the strip's state.
          */
+        private val registry = java.util.WeakHashMap<android.app.Activity, java.lang.ref.WeakReference<TopProtectionView>>()
+
+        /** [context]'s activity's protection, once it is attached (main thread). */
+        fun forContext(context: Context): TopProtectionView? {
+            var c: Context? = context
+            while (c != null && c !is android.app.Activity) c = (c as? android.content.ContextWrapper)?.baseContext
+            val activity = c as? android.app.Activity ?: return null
+            return registry[activity]?.get()?.takeIf { it.isAttachedToWindow }
+        }
+
+        /** [a] towards [b] by [f], per channel (a colour step of the band's 600 ms fade). */
+        internal fun mixArgb(a: Int, b: Int, f: Float): Int {
+            fun ch(shift: Int) = ((a shr shift and 0xFF) + ((b shr shift and 0xFF) - (a shr shift and 0xFF)) * f).roundToInt() and 0xFF
+            return OPAQUE or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+        }
+
         fun of(root: android.view.ViewGroup): TopProtectionView? {
             for (i in 0 until root.childCount) (root.getChildAt(i) as? TopProtectionView)?.let { return it }
             return null
@@ -356,7 +432,11 @@ internal object TopScrim {
     /** Content under the top with no strip on it (or the strip tucked away): the fade under the filled status bar. */
     const val BARE_DP = 18f
     /** Content under a strip with buttons: the fade runs out this far under the strip's band (20 → 8)... */
-    const val TAIL_DP = 8f
+    // 2026-12-21 (the owner: "the top shadow during scroll is too big"): the tail 8 -> 2 and the
+    // fade 20 -> 32, so the solid part ends 30dp above the band's bottom (still past the avatar's
+    // centre) and the whole band is 6dp shorter. It now wears the breathing field's colour, so the
+    // fade reads as the glow carrying on rather than a slab.
+    const val TAIL_DP = 2f
     /**
      * ...over this length (48 → 20, round 2 critics). Above it the page colour holds, so the whole
      * strip's line (the avatar's 52dp cookie, 6dp under the status bar, the band 8dp under it) sits
@@ -370,7 +450,7 @@ internal object TopScrim {
      * the long fade from the status bar instead ([underHold]'s light): the solid hold down to its
      * lower edge was a ~94dp slab whose 20dp end cut the first poster row like a hard edge.
      */
-    const val STRIP_FADE_DP = 20f
+    const val STRIP_FADE_DP = 32f
     /** Over art: black at this strength behind the status icons, easing out over [ART_FADE_DP]. */
     const val ART_ALPHA = 0.42f
     const val ART_FADE_DP = 36f
