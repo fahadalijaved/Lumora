@@ -86,8 +86,10 @@ object FieldBitmap {
     }
 
     /** Where Pure black's fade starts and where the page is #000, as fractions of the height. */
-    internal const val PURE_FADE_FROM = 0.18f
-    internal const val PURE_FADE_TO = 0.6f
+    internal const val PURE_FADE_FROM = 0f
+    internal const val PURE_FADE_TO = 0.45f
+    /** Pure black's field at its strongest (the top): a glow, not a coloured page. */
+    internal const val PURE_STRENGTH = 0.75f
 
     /**
      * Pure black (2026-12-21): the field keeps the title's colour behind the hero and the bars and
@@ -100,8 +102,9 @@ object FieldBitmap {
         for (y in 0 until h) {
             val p = ((y + 0.5f) / h - PURE_FADE_FROM) / (PURE_FADE_TO - PURE_FADE_FROM)
             val x = p.coerceIn(0f, 1f)
-            val k = 1f - x * x * (3f - 2f * x) // smoothstep down
-            if (k >= 1f) continue
+            // 2026-12-21, second pass (the owner: "still feels kinda tall and too opaque"): the fade
+            // starts at the top and ends at 45%, at three quarters' strength.
+            val k = PURE_STRENGTH * (1f - x * x * (3f - 2f * x)) // smoothstep down
             for (i in y * w until (y + 1) * w) {
                 val c = argb[i]
                 val r = ((c shr 16 and 0xFF) * k + 0.5f).toInt()
