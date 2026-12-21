@@ -231,7 +231,7 @@ dependencies {
     // ── Stock AndroidX (W3: the Samsung libraries are gone) ──
     implementation(libs.core.ktx)
     implementation(libs.appcompat)
-    implementation("androidx.customview:customview:1.1.0")
+    implementation("androidx.customview:customview:1.2.0")
     implementation(libs.fragment.ktx)
     implementation(libs.recyclerview)
     // PreferenceManager.getDefaultSharedPreferences: the same packageName + "_preferences" file.
@@ -271,13 +271,13 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.svg)
     implementation(libs.gson)
-    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
     // Torrent streaming for Stremio sources (libtorrent via libtorrent4j): phones + emulator ABIs.
     implementation("org.libtorrent4j:libtorrent4j:2.1.0-39")
     implementation("org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39")
     implementation("org.libtorrent4j:libtorrent4j-android-arm:2.1.0-39")
     implementation("org.libtorrent4j:libtorrent4j-android-x86_64:2.1.0-39")
-    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.core:core-splashscreen:1.2.0")
     implementation(libs.paging.runtime)
     implementation(libs.paging.compose)
     implementation(libs.room.paging)
@@ -293,7 +293,7 @@ dependencies {
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.77.0")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit-ktx:1.2.1")
-    testImplementation("androidx.work:work-testing:2.10.0")
+    testImplementation("androidx.work:work-testing:2.12.0")
     // The downloader against a real local HTTP server (ranges, drops, redirects; W6-DLFIX).
     testImplementation(libs.okhttp.mockwebserver)
 }
