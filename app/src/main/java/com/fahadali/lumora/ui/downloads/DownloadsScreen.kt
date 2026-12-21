@@ -50,7 +50,6 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -308,15 +307,16 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                                 enabled = ids.isNotEmpty(),
                                 modifier = Modifier.semantics { contentDescription = label },
                             )
-                            val any = ui.selected.isNotEmpty()
+                            val picked = page.onPage.filter { it.id in ui.selected }
+                            val any = picked.isNotEmpty()
                             IconButton(onClick = { ui.dialog = DownloadsActivity.DIALOG_DELETE_PICKED }, enabled = any) {
                                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                             }
-                            IconButton(onClick = { a.pausePicked() }, enabled = any) {
+                            IconButton(onClick = { a.pausePicked() }, enabled = picked.any { it.state.canPause }) {
                                 Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.download_pause))
                             }
-                            IconButton(onClick = { a.resumePicked() }, enabled = any) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.download_resume))
+                            IconButton(onClick = { a.resumePicked() }, enabled = picked.any { it.state.canResume }) {
+                                Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.download_resume))
                             }
                         } else if (page.ready) {
                             // Pause all / Resume all: only while something on the page moves (or is paused).
@@ -325,7 +325,7 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                             if (moving) {
                                 BarAction(Icons.Rounded.Pause, stringResource(R.string.downloads_pause_all)) { a.pauseAll(page.ids) }
                             } else if (paused) {
-                                BarAction(Icons.Rounded.PlayArrow, stringResource(R.string.downloads_resume_all)) { a.resumeAll(page.ids) }
+                                BarAction(Icons.Rounded.Download, stringResource(R.string.downloads_resume_all)) { a.resumeAll(page.ids) }
                             }
                         }
                     },
@@ -686,7 +686,7 @@ private fun ItemButton(a: DownloadsActivity, item: DownloadItem) {
         waiting -> Icons.Rounded.Download
         running -> Icons.Rounded.Pause
         failed -> Icons.Rounded.Refresh
-        else -> Icons.Rounded.PlayArrow
+        else -> Icons.Rounded.Download
     }
     val description = stringResource(
         when {

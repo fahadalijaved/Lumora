@@ -757,12 +757,12 @@ class DownloadsActivity : AppCompatActivity(), M3eNoticeHost {
     private fun picked(): List<DownloadItem> = downloads.items.value.filter { it.id in ui.selected }
 
     internal fun pausePicked() {
-        picked().filter { it.state != DownloadItem.State.DONE }.forEach { downloads.pause(it.id) }
+        picked().filter { it.state.canPause }.ifEmpty { return }.forEach { downloads.pause(it.id) }
         endSelection()
     }
 
     internal fun resumePicked() {
-        picked().filter { it.state == DownloadItem.State.PAUSED || it.state == DownloadItem.State.FAILED }.forEach { downloads.resume(it.id) }
+        picked().filter { it.state.canResume }.ifEmpty { return }.forEach { downloads.resume(it.id) }
         endSelection()
     }
 
@@ -1120,3 +1120,6 @@ internal object DownloadPlayback {
             .ifEmpty { listOf(item) }
     }
 }
+
+internal val DownloadItem.State.canPause get() = this == DownloadItem.State.RUNNING || this == DownloadItem.State.QUEUED
+internal val DownloadItem.State.canResume get() = this == DownloadItem.State.PAUSED || this == DownloadItem.State.FAILED

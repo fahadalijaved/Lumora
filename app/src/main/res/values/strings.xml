@@ -213,6 +213,8 @@
     <string name="episode_number">E%1$d</string>
 
     <!-- Search -->
+    <string name="search_too_short">Enter at least 2 characters</string>
+    <string name="search_guide_minimum">Use 3 letters or numbers to search the TV guide.</string>
     <string name="search_hint_title">Search everything</string>
     <string name="search_hint">Channels, movies and series from your active playlist</string>
     <string name="no_results">No results</string>

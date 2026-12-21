@@ -2237,6 +2237,8 @@ class SearchFragment : Fragment(), MainActivity.Section, SearchHost, SearchColla
                     EmptyModel(EmptyIcon.SEARCH, noResults, failedText(s), retry = true)
                 addonGrid && s != null && !s.canSearch ->
                     EmptyModel(EmptyIcon.SEARCH, noResults, getString(R.string.search_no_search_addons))
+                live && !SearchR2.guideQuery(q) ->
+                    EmptyModel(EmptyIcon.SEARCH, noResults, getString(R.string.search_guide_minimum))
                 // Only a Stremio search knows people (the person card).
                 else -> EmptyModel(
                     EmptyIcon.SEARCH, noResults,
@@ -2246,6 +2248,13 @@ class SearchFragment : Fragment(), MainActivity.Section, SearchHost, SearchColla
             return
         }
 
+        if (q.length == 1) {
+            ui.idleShown = false
+            shownRecents = null
+            ui.empty = EmptyModel(EmptyIcon.SEARCH, getString(R.string.search_too_short),
+                if (live) getString(R.string.search_guide_minimum) else null)
+            return
+        }
         if (q.length >= 2) {
             // Only punctuation ("--"): the plain hint, never "No results" nor every channel (B15).
             ui.idleShown = false
