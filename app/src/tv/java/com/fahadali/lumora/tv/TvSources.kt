@@ -1002,7 +1002,7 @@ object TvSources {
             retried.clear()
             // Every stream addon for the type answers once (an addon that can't take this id answers
             // empty at once): the same list StremioRepository.streamResults asks.
-            repo.addons.value.filter { it.supports("stream", type) }.forEach { slots += Slot(it) }
+            repo.streamSources(type).forEach { slots += Slot(it) }
             tabsKey = ""
             val notOut = !askAnyway && AirDates.upcoming(airsAt)
             checking = !notOut && !askAnyway && airsAt == null && TvSourcesRules.episodeShowId(type, id) != null

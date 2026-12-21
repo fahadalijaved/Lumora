@@ -262,6 +262,11 @@ dependencies {
     implementation("com.google.android.gms:play-services-cast-framework:22.1.0")
 
     implementation(libs.okhttp)
+    // Plugins (Nuvio-format scrapers): QuickJS, embedded, runs each scraper's JavaScript in its
+    // own sandboxed runtime. quickjs-kt by dokar3, Apache-2.0 (QuickJS itself: MIT). 1.1.4 is the
+    // first release whose Android libraries are 16 KB aligned (the alpha was 4 KB: a warning on
+    // every launch on the Fold, as libtorrent4j's was).
+    implementation("io.github.dokar3:quickjs-kt:1.1.4")
     implementation(libs.coil)
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.svg)
@@ -291,4 +296,13 @@ dependencies {
     testImplementation("androidx.work:work-testing:2.10.0")
     // The downloader against a real local HTTP server (ranges, drops, redirects; W6-DLFIX).
     testImplementation(libs.okhttp.mockwebserver)
+}
+
+// A desktop JVM can't load the Android build of QuickJS: unit tests run the same library's JVM
+// build, which carries the Linux / macOS / Windows engines (quickjs-kt's own instructions).
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("io.github.dokar3:quickjs-kt-android"))
+            .using(module("io.github.dokar3:quickjs-kt-jvm:1.1.4"))
+    }
 }

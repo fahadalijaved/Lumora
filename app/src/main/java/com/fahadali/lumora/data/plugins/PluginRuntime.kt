@@ -1,0 +1,207 @@
+@file:OptIn(ExperimentalUnsignedTypes::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+
+package com.fahadali.lumora.data.plugins
+
+import com.dokar.quickjs.QuickJs
+import com.dokar.quickjs.binding.define
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Runs one scraper: a fresh QuickJS for every run (nothing is shared between scrapers or kept
+ * between runs), Lumora's environment first (assets/plugins/prelude.js), the scraper's file
+ * wrapped as a CommonJS module, then `getStreams(tmdbId, mediaType, season, episode)`.
+ *
+ * Bounded every way it can be: [TIMEOUT_MS] for the whole run (the scraper's own awaits included),
+ * [MEMORY_LIMIT] of heap, [AT_ONCE] runs at a time across the app, and the host's own limits on what
+ * it downloads ([PluginHost]). A scraper that throws, hangs or returns garbage answers with nothing
+ * and its reason; it never takes the sources list down with it.
+ */
+object PluginRuntime {
+
+    const val TIMEOUT_MS = 30_000L
+    private const val MEMORY_LIMIT = 96L * 1024 * 1024
+    private const val AT_ONCE = 4
+
+    private val gate = Semaphore(AT_ONCE)
+    private val engines = Dispatchers.IO.limitedParallelism(AT_ONCE)
+
+    /** What getStreams is called with. [mediaType]: "movie" or "tv". */
+    data class Call(val tmdbId: String, val mediaType: String, val season: Int?, val episode: Int?)
+
+    /** One run's answer: the streams it returned (none on a failure), why it failed, and its console. */
+    class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>)
+
+    suspend fun run(
+        scraperId: String,
+        code: String,
+        prelude: String,
+        call: Call,
+        fetcher: PluginHost.Fetcher,
+        timeoutMs: Long = TIMEOUT_MS,
+    ): Outcome =
+        gate.withPermit {
+            val host = PluginHost(fetcher, scraperId)
+            val answer = CompletableDeferred<Pair<String, String>>()
+            val result = withTimeoutOrNull(timeoutMs) {
+                withContext(engines) {
+                    val js = QuickJs.create(engines)
+                    try {
+                        js.memoryLimit = MEMORY_LIMIT
+                        bind(js, host, call, answer)
+                        js.evaluate<Any?>(prelude, filename = "lumora-prelude.js")
+                        js.evaluate<Any?>(wrap(code), filename = "$scraperId.js")
+                        // The call starts the scraper's async work and returns; its answer arrives
+                        // through __lumora.done. Evaluating in a child lets the answer end the run
+                        // even if the scraper leaves a timer or an interval going.
+                        coroutineScope {
+                            val evaluation = launch {
+                                try {
+                                    js.evaluate<Any?>(CALL, filename = "lumora-call.js")
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Throwable) {
+                                    // Out of memory, a stack overflow: no answer will come.
+                                    answer.complete("[]" to (e.message ?: e.javaClass.simpleName))
+                                }
+                            }
+                            val (json, error) = answer.await()
+                            evaluation.cancel()
+                            json to error
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        "[]" to (e.message ?: e.javaClass.simpleName)
+                    } finally {
+                        runCatching { js.close() }
+                    }
+                }
+            }
+            val log = synchronized(host.log) { host.log.toList() }
+            if (result == null) return@withPermit Outcome(emptyList(), "took longer than ${timeoutMs / 1000} s", log)
+            val (json, error) = result
+            Outcome(PluginStream.parseAll(json), error.takeIf { it.isNotBlank() }, log)
+        }
+
+    private fun bind(js: QuickJs, host: PluginHost, call: Call, answer: CompletableDeferred<Pair<String, String>>) {
+        val args = JsonObject().apply {
+            addProperty("tmdbId", call.tmdbId)
+            addProperty("mediaType", call.mediaType)
+            call.season?.let { addProperty("season", it) }
+            call.episode?.let { addProperty("episode", it) }
+        }.toString()
+        js.define("__lumora") {
+            function("log") { a -> host.log(a.getOrNull(0)?.toString() ?: "log", a.getOrNull(1)?.toString().orEmpty()) }
+            function("scraperId") { _ -> host.scraperId }
+            function("args") { _ -> args }
+            function("done") { a ->
+                answer.complete((a.getOrNull(0)?.toString() ?: "[]") to (a.getOrNull(1)?.toString().orEmpty()))
+                Unit
+            }
+            asyncFunction("sleep") { a -> delay((a.getOrNull(0) as? Number)?.toLong()?.coerceIn(0, TIMEOUT_MS) ?: 0L) }
+            asyncFunction("fetch") { a -> host.fetch(a[0] as String) }
+            function("bodyText") { a -> host.bodyText((a[0] as Number).toInt()) }
+            function("bodyBytes") { a -> host.bodyBytes((a[0] as Number).toInt()) }
+            function("random") { a -> host.random((a[0] as Number).toInt()) }
+            function("digest") { a -> host.digest(a[0] as String, a[1] as UByteArray) }
+            function("hmac") { a -> host.hmac(a[0] as String, a[1] as UByteArray, a[2] as UByteArray) }
+            function("aes") { a ->
+                host.aes(a[0] as String, a[1] as Boolean, a[2] as UByteArray, a[3] as UByteArray, a[4] as UByteArray, (a[5] as Number).toInt())
+            }
+            function("url") { a -> host.url(a[0]?.toString().orEmpty(), a.getOrNull(1)?.toString().orEmpty()) }
+        }
+    }
+
+    /** The scraper's file as a CommonJS module (what Nuvio-format scrapers are written for). */
+    private fun wrap(code: String): String =
+        "var module = { exports: {} };\nvar exports = module.exports;\n(function () {\n$code\n})();\nvoid 0;\n"
+
+    /** Calls getStreams and hands back its answer as JSON, or why there wasn't one. */
+    private val CALL = """
+        (async function () {
+          try {
+            var fn = (typeof module !== 'undefined' && module.exports && module.exports.getStreams) || globalThis.getStreams;
+            if (typeof fn !== 'function') throw new Error('the scraper has no getStreams');
+            var a = JSON.parse(__lumora.args());
+            var r = await fn(a.tmdbId, a.mediaType, a.season == null ? undefined : a.season, a.episode == null ? undefined : a.episode);
+            __lumora.done(JSON.stringify(Array.isArray(r) ? r : []), '');
+          } catch (e) {
+            __lumora.done('[]', String(e && e.message ? e.message : e));
+          }
+        })();
+        void 0;
+    """.trimIndent()
+}
+
+/** One stream a scraper returned, as Nuvio-format scrapers write them. */
+data class PluginStream(
+    val url: String?,
+    val name: String?,
+    val title: String?,
+    val quality: String?,
+    val size: String?,
+    val language: String?,
+    val headers: Map<String, String>,
+    val infoHash: String?,
+    val fileIdx: Int?,
+) {
+    companion object {
+        /** A scraper never returns more than this many streams (past it, the rest are dropped). */
+        private const val MAX_STREAMS = 200
+
+        fun parseAll(json: String): List<PluginStream> {
+            val array = runCatching { JsonParser.parseString(json) }.getOrNull()?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: return emptyList()
+            return array.asSequence()
+                .mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }
+                .mapNotNull(::parse)
+                .take(MAX_STREAMS)
+                .toList()
+        }
+
+        private fun parse(o: JsonObject): PluginStream? {
+            fun s(k: String): String? = o.get(k)?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+            val url = s("url")
+            val hash = s("infoHash")?.lowercase()?.takeIf { it.matches(Regex("[0-9a-f]{40}")) }
+            val usable = url != null && (url.startsWith("https://") || url.startsWith("http://") || url.startsWith("magnet:"))
+            if (!usable && hash == null) return null
+            val headers = LinkedHashMap<String, String>()
+            o.get("headers")?.takeIf { it.isJsonObject }?.asJsonObject?.entrySet()?.forEach { (k, v) ->
+                if (v.isJsonPrimitive && k.isNotBlank()) headers[k] = v.asString
+            }
+            // A bare referer is how several scrapers say what the host needs.
+            if (headers.keys.none { it.equals("referer", true) }) s("referer")?.let { headers["Referer"] = it }
+            val size = o.get("size")?.takeIf { it.isJsonPrimitive }?.let { p ->
+                if (p.asJsonPrimitive.isNumber) human(p.asLong) else p.asString.trim().takeIf { it.isNotEmpty() }
+            }
+            return PluginStream(
+                url = url?.takeIf { usable },
+                name = s("name") ?: s("provider"),
+                title = s("title") ?: s("label"),
+                quality = s("quality"),
+                size = size,
+                language = s("language") ?: s("lang"),
+                headers = headers,
+                infoHash = hash,
+                fileIdx = o.get("fileIdx")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asInt,
+            )
+        }
+
+        private fun human(bytes: Long): String? = when {
+            bytes <= 0 -> null
+            bytes >= 1L shl 30 -> "%.1f GB".format(bytes / (1L shl 30).toDouble())
+            else -> "%d MB".format(bytes / (1L shl 20))
+        }
+    }
+}

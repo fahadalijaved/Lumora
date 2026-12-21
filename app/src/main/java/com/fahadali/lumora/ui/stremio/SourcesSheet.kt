@@ -225,7 +225,7 @@ object SourcesSheet {
         val repo = repo ?: activity.app.stremio
         val token = Any()
         current = java.lang.ref.WeakReference(token)
-        val streamAddons = repo.addons.value.filter { it.supports("stream", type) }
+        val streamAddons = repo.streamSources(type)
         if (streamAddons.isEmpty()) {
             // Nothing can answer: a short sheet that says so, with the way out (add a stream addon).
             // Whether to offer the copy is known before the sheet comes up (it never grows under

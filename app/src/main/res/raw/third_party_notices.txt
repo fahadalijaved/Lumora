@@ -202,6 +202,23 @@ below) and OpenSSL 3.4.0 (https://www.openssl.org, Apache License 2.0, below).
 @=bsl-1.0
 @=apache-2.0
 
+### quickjs | quickjs-kt and QuickJS | 1.1.4 | Apache-2.0
+Plugins: quickjs-kt, a Kotlin binding of the QuickJS engine, runs each plugin scraper in a sandbox
+of its own, with its native libraries for arm64, arm, x86 and x86_64.
+https://github.com/dokar3/quickjs-kt
+Copyright dokar3 and the quickjs-kt contributors, licensed under the Apache License, Version 2.0 (below).
+
+It includes the QuickJS JavaScript engine (https://bellard.org/quickjs/), Copyright (c) 2017-2021
+Fabrice Bellard and Copyright (c) 2017-2021 Charlie Gordon, and c-vector
+(https://github.com/eteran/c-vector), Copyright (c) 2015 Evan Teran, both licensed under the
+MIT License (below).
+
+The plugin format (a repository's manifest.json and each scraper's getStreams) is the one Nuvio
+(https://github.com/NuvioMedia, GPL-3.0) defined, so its community's repositories work here.
+Lumora shares the format, not Nuvio's code.
+@=apache-2.0
+@=mit
+
 ### cast | Google Cast SDK (Google Play services) | 22.1.0 | Android SDK License
 Chromecast (play-services-cast-framework, with the Google Play services libraries it brings).
 Copyright Google LLC.

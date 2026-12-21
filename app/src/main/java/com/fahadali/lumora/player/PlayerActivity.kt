@@ -2114,7 +2114,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
         val repo = stremioRepo
         sourcesJobs.forEach { it.cancel() }
         sourcesJobs.clear()
-        val streamAddons = repo.addons.value.filter { it.supports("stream", type) }
+        val streamAddons = repo.streamSources(type)
         val names = streamAddons.map { it.manifest.name }.distinct()
         val total = streamAddons.size
         // Two addons can share a name (Torrentio set up twice): their answers are merged.

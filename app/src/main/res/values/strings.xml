@@ -545,6 +545,31 @@
     <!-- The recap's tonal choice, short enough for one line beside Play on the 384dp cover screen (round 4). -->
     <string name="recap_replay_short">Replay 2 min</string>
     <!-- In-app updates (Settings > About; data/update/Updates) -->
+    <!-- Plugins (Settings > Sources > Plugins), 2026-12-21 -->
+    <string name="plugins">Plugins</string>
+    <string name="plugins_summary">Scrapers from Nuvio-format repositories, as more sources</string>
+    <string name="plugins_intro">A plugin is a scraper someone else wrote, from a repository you add. It looks for sources for the title you open and shows them next to your addons\' ones. Each runs in Lumora\'s own sandbox: it can reach the web, and nothing else on your phone, not your files, accounts or other apps. Only add repositories you trust.</string>
+    <string name="plugins_use">Use plugins</string>
+    <string name="plugins_add">Add a repository</string>
+    <string name="plugins_add_summary">The address of its manifest.json, or its GitHub page</string>
+    <string name="plugins_add_message">Paste the repository\'s address. A GitHub page works too: Lumora finds its manifest.json.</string>
+    <string name="plugins_added">%1$s added: %2$d scrapers</string>
+    <string name="plugins_add_failed">Couldn\'t read the repository: %1$s</string>
+    <string name="plugins_refresh">Read it again</string>
+    <string name="plugins_remove">Remove repository</string>
+    <string name="plugins_remove_title">Remove %1$s?</string>
+    <string name="plugins_remove_text">Its scrapers stop being sources, and their files are deleted from this phone.</string>
+    <string name="plugins_none">No repositories yet. Add one to see its scrapers here.</string>
+    <string name="plugins_reading">Reading\u2026</string>
+    <string name="plugins_read_when">read %1$s</string>
+    <string name="plugins_last_error">Last time: %1$s</string>
+    <string name="plugins_kind_both">Films and series</string>
+    <string name="plugins_kind_movies">Films</string>
+    <string name="plugins_kind_series">Series</string>
+    <plurals name="plugins_scrapers">
+        <item quantity="one">%d scraper</item>
+        <item quantity="other">%d scrapers</item>
+    </plurals>
     <string name="update_check">Check for updates</string>
     <string name="update_check_summary">Download and install the newest Lumora</string>
     <string name="update_check_summary_nightly">Debug channel: the newest build from main</string>

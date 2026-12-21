@@ -263,6 +263,11 @@ data class Meta(
     val trailer: String? = null,
     /** The title's IMDb id when the meta has one (catalogues keyed by TMDB / Kitsu ids). */
     val imdbId: String? = null,
+    /**
+     * The title's TMDB id (Cinemeta sends it as moviedb_id, for films and series alike; a TMDB-keyed
+     * catalogue's own id). Plugins are called with it: every Nuvio-format scraper takes a TMDB id.
+     */
+    val tmdbId: String? = null,
     // The About card.
     val country: String? = null,
     /** First release (ISO date), "Continuing" / "Ended", writers, awards, age rating. */
@@ -835,6 +840,8 @@ class StremioClient(private val http: OkHttpClient, private val cache: Cache? = 
                 videos = videos,
                 trailer = trailers.firstOrNull(),
                 imdbId = (m.str("imdb_id") ?: m.str("imdbId") ?: preview.id).takeIf { it.startsWith("tt") },
+                tmdbId = (m.str("moviedb_id") ?: m.str("tmdb_id") ?: preview.id.removePrefix("tmdb:").takeIf { preview.id.startsWith("tmdb:") })
+                    ?.trim()?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) },
                 country = m.str("country") ?: m.arr("country").mapNotNull { it.str() }.joinToString(", ").ifEmpty { null },
                 released = m.str("released"),
                 status = m.str("status"),

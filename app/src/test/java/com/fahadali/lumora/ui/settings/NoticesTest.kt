@@ -282,6 +282,7 @@ class NoticesTest {
             "io.coil-kt.coil3" to "coil",
             "com.google.code.gson" to "gson",
             "org.libtorrent4j" to "libtorrent4j",
+            "io.github.dokar3" to "quickjs",
             "com.google.zxing" to "zxing",
         )
     }
