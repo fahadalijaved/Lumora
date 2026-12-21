@@ -68,6 +68,10 @@ object MoodTitles {
         return line(ctx.getString(R.string.lumora_because_template, phrase, MARK), title, maxWidthPx, paint)
     }
 
+    /** The phrase alone ("tense thrillers") for a seed with [genres], or null when no rule matches. */
+    fun phrase(ctx: Context, genres: List<String>, series: Boolean): String? =
+        phraseKey(genres, series)?.let { ctx.getString(phraseRes(it, series)) }
+
     /** [template] (with [MARK] where the title goes) with [title] in it, fitted when a width and paint are given. */
     private fun line(template: String, title: String, maxWidthPx: Int?, paint: TextPaint?): String {
         val at = template.indexOf(MARK)

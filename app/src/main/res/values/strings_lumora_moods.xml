@@ -53,6 +53,8 @@
 
     <!-- Because you watched, titled by mood (G.7): "More tense thrillers like Sicario". -->
     <string name="lumora_because_template">More %1$s like %2$s</string>
+    <!-- The same line when the title doesn't fit beside it: the title goes on the line below. -->
+    <string name="lumora_because_short">More %1$s</string>
     <string name="lumora_phrase_thriller_movie">tense thrillers</string>
     <string name="lumora_phrase_thriller_series">tense thriller series</string>
     <string name="lumora_phrase_horror_movie">chilling horror films</string>

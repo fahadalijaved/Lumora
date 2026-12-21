@@ -6,6 +6,7 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Timer
@@ -39,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +67,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -85,6 +87,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -1063,34 +1066,39 @@ private fun Tile(row: HomeRow, card: HomeCard, index: Int, tile: DpSize, ui: Hom
                     description = look.description,
                     glowRest = 0f,
                 )
-                // The footer: where you are, with Details at its end (one height on every card).
-                // 4dp under the card, then the 44dp line (48dp in all, as before): the info button
-                // never sits flush on the card's edge.
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The footer: Details, where you are ("ⓘ S3 E1"), one 44dp target as wide as its
+                // words, starting under the card's own edge. The button used to sit at the card's
+                // END in a filled circle, 8dp from the next card's words, and read as theirs
+                // ("ⓘ Movie · 2026" under two different films; the owner's Fold, 2026-12-21).
+                val details = look.details
+                val cs = MaterialTheme.colorScheme
+                Row(
+                    Modifier
+                        .padding(top = 4.dp)
+                        .height(44.dp)
+                        .then(
+                            if (details == null) Modifier else Modifier
+                                .clip(CircleShape)
+                                .clickable(onClickLabel = details, role = Role.Button) { host.details(card.p) }
+                                .semantics(mergeDescendants = true) { contentDescription = details }
+                        )
+                        .padding(end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (details != null) {
+                        Icon(
+                            Icons.Outlined.Info, contentDescription = null, tint = cs.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 2.dp, end = 8.dp).size(20.dp),
+                        )
+                    }
                     Text(
                         look.line ?: "",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = cs.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 2.dp),
+                        modifier = Modifier.padding(start = if (details == null) 2.dp else 0.dp),
                     )
-                    look.details?.let { label ->
-                        // Details: a visible tonal circle (36dp, surfaceContainerHighest) with the
-                        // outlined glyph (W3-POLISH-A: the old one read as a dark hole on the card).
-                        val cs = MaterialTheme.colorScheme
-                        FilledTonalIconButton(
-                            onClick = { host.details(card.p) },
-                            shapes = IconButtonDefaults.shapes(),
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = cs.surfaceContainerHighest,
-                                contentColor = cs.onSurface,
-                            ),
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(Icons.Outlined.Info, contentDescription = label, modifier = Modifier.size(20.dp))
-                        }
-                    }
                 }
             }
         }

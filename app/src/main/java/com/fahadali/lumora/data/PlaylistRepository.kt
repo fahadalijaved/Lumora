@@ -351,8 +351,8 @@ class PlaylistRepository(
         return matches
     }
 
-    suspend fun groupPreview(playlistId: Long, kind: String, group: String) =
-        channels.groupPreview(playlistId, kind, group, HOME_ROW_LIMIT)
+    suspend fun groupPreview(playlistId: Long, kind: String, group: String, limit: Int = HOME_ROW_LIMIT) =
+        channels.groupPreview(playlistId, kind, group, limit)
 
     /**
      * "More in <category>" (R1-10, P16): the best rated other titles of [group], [excludeUrl] (the

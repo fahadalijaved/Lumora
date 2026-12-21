@@ -33,6 +33,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
@@ -223,6 +224,15 @@ internal class HomeRowsModel(
 
     val cache = RowCache<HomeCard>()
 
+    /** Each lazy row's cards as the page shows them ([RowVariety]), by cache key: settled once, then kept. */
+    private val varied = mutableStateMapOf<String, List<HomeCard>>()
+
+    /** Rows that turned out to be copies of rows above them (by row key): not on the page. */
+    private val copies = MutableStateFlow<Set<String>>(emptySet())
+
+    /** The page's rows in order, copies included (what [settle] walks). */
+    @Volatile private var onPage: List<HomeRow> = emptyList()
+
     /** Which page's row choices these are ("home", "movie", "series"). */
     val pageKey: String get() = kind ?: "home"
 
@@ -297,13 +307,20 @@ internal class HomeRowsModel(
         }
         // P11: the user's order (Edit rows) first, so a hidden row keeps its place; then what is
         // hidden (a row, or a whole block by its token).
-        combine(all, settings.hiddenRowsFlow(p.id, pageKey), HomeRowPrefs.orderFlow(settings.prefs, p.id, pageKey)) { rows, hidden, order ->
+        combine(all, settings.hiddenRowsFlow(p.id, pageKey), HomeRowPrefs.orderFlow(settings.prefs, p.id, pageKey), copies) { rows, hidden, order, same ->
             val arranged = HomeRowPrefs.apply(rows, order, { it.key }, { it.block })
             allRows = arranged
-            withFeatured(
-                HomeRowPrefs.visible(arranged, hidden, { it.key }, { it.block })
-                    .filter { it.cards.isNotEmpty() || it.loader != null }
-            )
+            val visible = HomeRowPrefs.visible(arranged, hidden, { it.key }, { it.block })
+                .filter { it.cards.isNotEmpty() || it.loader != null }
+            // Edit rows moved, hid or brought back a row: which one shows a title first changed.
+            val moved = onPage.filter { varies(it) }.map { it.key } != visible.filter { varies(it) }.map { it.key }
+            onPage = visible
+            if (moved) {
+                varied.clear()
+                copies.value = emptySet()
+                settle()
+            }
+            withFeatured(visible.filter { it.key !in same })
         }
     }
 
@@ -329,6 +346,46 @@ internal class HomeRowsModel(
         val i = HomeRowLayout.featuredIndex(rows.map { it.style == RowStyle.RANKED }, rows.map { isCatalogRow(it) })
         if (i < 0) return rows
         return rows.mapIndexed { j, r -> if (j == i) r.copy(style = RowStyle.FEATURED) else r }
+    }
+
+    // ── Variety: no title leads two rows ──
+
+    /** A row whose order [RowVariety] may change: an addon's catalog or a playlist's category, never one with ranks. */
+    private fun varies(r: HomeRow): Boolean =
+        r.loader != null && !r.deferred && r.style != RowStyle.RANKED && r.style.poster && r.block == HomeRowPrefs.BLOCK_CATEGORIES
+
+    /**
+     * Settles the loaded rows that aren't yet, in the page's order: what leads each one, and which
+     * are copies. A settled row stays as it is (a row never reshuffles under the finger); a refresh
+     * brings new cache keys, so new rows. Only a Stremio catalog can be a copy: a playlist's
+     * categories are the provider's own shelves, and each stays where the user expects it.
+     */
+    private fun settle() {
+        val rows = onPage
+        varied.keys.retainAll { cache[it] != null }
+        val heads = HashMap<String, List<String>>()
+        fun keyOf(c: HomeCard) = RowVariety.titleKey(if (c is HomeCard.Channel) c.ch.url else (c as HomeCard.Resume).p.url)
+        for (r in rows) {
+            val shown = r.cards.ifEmpty { if (varies(r)) varied[r.cacheKey].orEmpty() else cache[r.cacheKey].orEmpty() }
+            if (shown.isNotEmpty() && r.style != RowStyle.LOGO) heads[r.key] = RowVariety.head(shown, ::keyOf)
+        }
+        val same = copies.value.toMutableSet()
+        for (r in rows) {
+            if (!varies(r) || r.cacheKey in varied) continue
+            val cards = cache[r.cacheKey] ?: continue
+            val seen = HashSet<String>()
+            for ((key, head) in heads) if (key != r.key && key !in same) seen += head
+            val a = RowVariety.arrange(
+                cards, seen, mayHide = (r.seeAll as? SeeAll.Catalog) != null, key = ::keyOf,
+                done = { it is HomeCard.Channel && ticked(it.ch) },
+            )
+            varied[r.cacheKey] = a.cards
+            if (a.copy) same += r.key else {
+                same -= r.key
+                heads[r.key] = RowVariety.head(a.cards, ::keyOf)
+            }
+        }
+        copies.value = same
     }
 
     private fun isCatalogRow(r: HomeRow): Boolean =
@@ -489,7 +546,7 @@ internal class HomeRowsModel(
                     key = "cat:$kk:$name", title = title, style = RowStyle.POSTER,
                     cards = emptyList(),
                     seeAll = SeeAll.Catalog(p.id, kk, name),
-                    loader = { repo.groupPreview(p.id, kk, name).toCards() },
+                    loader = { repo.groupPreview(p.id, kk, name, RowVariety.POOL).toCards() },
                     loadKey = "${p.id}:${p.updatedAt}:$kk:$name",
                     block = HomeRowPrefs.BLOCK_CATEGORIES,
                     heading = RowTitles.editorial(RowTitles.catalog(title, w, addon = info.addonOf[kk to name]), w),
@@ -589,12 +646,18 @@ internal class HomeRowsModel(
             loader = { relatedCards(p.id, seed) },
             loadKey = "${p.id}:${p.updatedAt}:because:${seed.key}",
             deferred = true,
-            heading = RowTitles.because(title, words, moodTitle = moodBecause(p, seed)),
+            heading = moodBecause(p, seed) ?: RowTitles.because(title, words),
         )
     }.also { seedKeys = seeds.map { s -> s.key } }
 
-    /** The Because row's mood title (G.7, MoodTitles), fitted to one line of the header. */
-    private suspend fun moodBecause(p: PlaylistEntity, seed: Seed): String? {
+    /**
+     * The Because row's mood title (G.7, MoodTitles): "More tense thrillers like Sicario" when all
+     * of it fits the header's one line. When it doesn't, the line keeps the phrase and the title it
+     * is about goes under it, whole: "More gripping crime stories", "Because you watched How I Met
+     * Your Mother" (2026-12-21: the cover screen read "More gripping crime stories like …", which
+     * cut the only word that said why).
+     */
+    private suspend fun moodBecause(p: PlaylistEntity, seed: Seed): RowTitles.Heading? {
         val genres = seedGenres[seed.key] ?: run {
             val meta = quietlyOrNull("seed meta") { app.stremioFor(p.id).savedMeta(seed.type, seed.id) } ?: return null
             meta.preview.genres.also { seedGenres[seed.key] = it }
@@ -602,7 +665,11 @@ internal class HomeRowsModel(
         val d = context.resources.displayMetrics.density
         val inset = CineSizes.insetDp(pageDp)
         val maxPx = ((pageDp - 2 * inset - HEADER_CHEVRON_DP) * d).toInt()
-        return MoodTitles.becauseOrNull(context, seed.name, genres, seed.type == Stremio.TYPE_SERIES, maxPx.takeIf { it > 0 }, headerPaint)
+        val series = seed.type == Stremio.TYPE_SERIES
+        val whole = MoodTitles.becauseOrNull(context, seed.name, genres, series, null, null) ?: return null
+        val w = words
+        return if (maxPx <= 0 || headerPaint.measureText(whole) <= maxPx) RowTitles.because(whole, w)
+        else RowTitles.Heading(s(R.string.lumora_because_short, MoodTitles.phrase(context, genres, series).orEmpty()), w.becauseYouWatched(seed.name))
     }
 
     /** Titles like [seed]: the row made in the last day first (on disk), else from the addons. Null: no addon answered. */
@@ -650,7 +717,7 @@ internal class HomeRowsModel(
                 HomeRow(
                     key = "cat:${g.name}", title = g.name, style = RowStyle.POSTER, cards = emptyList(),
                     seeAll = SeeAll.All(p.id, k, g.name),
-                    loader = { repo.groupPreview(p.id, k, g.name).toCards() },
+                    loader = { repo.groupPreview(p.id, k, g.name, RowVariety.POOL).toCards() },
                     loadKey = "${p.id}:${p.updatedAt}:${g.name}",
                     block = HomeRowPrefs.BLOCK_CATEGORIES,
                     heading = RowTitles.plain(RowTitles.catalog(g.name, w)),
@@ -696,7 +763,12 @@ internal class HomeRowsModel(
         val lazy = row.loader ?: return
         if (row.cards.isNotEmpty()) return
         val key = row.cacheKey
-        if (cache[key] != null || cache.isLoading(key)) return
+        if (cache[key] != null) {
+            // Loaded behind a curtain that lifted before every row was in: settled now.
+            if (varies(row) && key !in varied) settle()
+            return
+        }
+        if (cache.isLoading(key)) return
         if (row.deferred && cache.failed[key] == true) return
         if (row.key == ROW_MOOD && cache.moodFailed[key] == true) return
         scope.launch {
@@ -705,14 +777,15 @@ internal class HomeRowsModel(
                 if (row.key == ROW_MOOD) cache.moodFailed[key] = true
                 else if (row.deferred) cache.failed[key] = true
             }
-            done(row, cards)
+            if (cards != null && varies(row)) settle()
+            done(row, if (cards == null) null else shownCards(row) ?: cards)
         }
     }
 
     /** The cards a lazy row shows now: its cache, else what it showed last (a refresh), else none yet. */
     fun shownCards(row: HomeRow): List<HomeCard>? {
         if (row.loader == null || row.cards.isNotEmpty()) return row.cards
-        val cached = cache[row.cacheKey]
+        val cached = varied[row.cacheKey] ?: cache[row.cacheKey]?.let { if (varies(row)) it.take(RowVariety.ROW) else it }
         if (cached != null) {
             cache.lastShown[row.stateKey] = cached
             return cached
@@ -756,7 +829,8 @@ internal class HomeRowsModel(
             todo.map { row -> async { gate.withPermit { if (cache[row.cacheKey] == null) cache.load(row.cacheKey, row.loader!!) } } }
                 .forEach { it.await() }
         }
-        val urls = shown.flatMap { r -> r.cards.ifEmpty { cache[r.cacheKey].orEmpty() }.take(POSTER_PREFETCH) }
+        settle()
+        val urls = shown.filter { it.key !in copies.value }.flatMap { r -> shownCards(r).orEmpty().take(POSTER_PREFETCH) }
             .mapNotNull { c ->
                 when (c) {
                     is HomeCard.Channel -> c.ch.logo
