@@ -306,6 +306,21 @@ object FieldBitmap {
     private const val NOISE_SEED = 0x4C554DL
 
     /** The mean colour of [argb] (opaque): what a dropped layer leaves behind for a moment. */
+    /**
+     * The field's colour where the top bar sits: the mean of the rows the screen's top shows. The
+     * field is drawn at 112% of its host, centred, so the screen's top is ~5% down the bitmap; the
+     * band behind the status bar and the strip covers about the next tenth.
+     */
+    fun topMean(argb: IntArray, w: Int, h: Int): Int {
+        if (w <= 0 || h <= 0 || argb.size < w * h) return mean(argb)
+        val from = (h * TOP_FROM).toInt().coerceIn(0, h - 1)
+        val to = (h * TOP_TO).toInt().coerceIn(from + 1, h)
+        return mean(argb.copyOfRange(from * w, to * w))
+    }
+
+    internal const val TOP_FROM = 0.05f
+    internal const val TOP_TO = 0.15f
+
     fun mean(argb: IntArray): Int {
         if (argb.isEmpty()) return 0xFF000000.toInt()
         var r = 0L; var g = 0L; var b = 0L

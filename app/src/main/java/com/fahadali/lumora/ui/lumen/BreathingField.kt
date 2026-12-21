@@ -61,7 +61,8 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
             updateMotion()
         }
 
-    private class Layer(val bitmap: Bitmap?, val color: Int, val start: Long)
+    /** [top]: the colour behind the top bar ([FieldBitmap.topMean]; a flat layer's own colour). */
+    private class Layer(val bitmap: Bitmap?, val color: Int, val start: Long, val top: Int = color)
 
     private class Request(val palette: ArtPalette?, val backdrop: String?, val poster: String?)
 
@@ -152,7 +153,11 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
                         px.argb, px.width, px.height, hostW, hostH, isDark, pal.neutral, accentHue, tint,
                         pureBlack = com.fahadali.lumora.data.ThemePrefs.pureBlack,
                     )?.let { f ->
-                        Bitmap.createBitmap(f.argb, f.width, f.height, Bitmap.Config.ARGB_8888) to FieldBitmap.mean(f.argb)
+                        Triple(
+                            Bitmap.createBitmap(f.argb, f.width, f.height, Bitmap.Config.ARGB_8888),
+                            FieldBitmap.mean(f.argb),
+                            FieldBitmap.topMean(f.argb, f.width, f.height),
+                        )
                     }
                 }
             } catch (e: CancellationException) {
@@ -167,7 +172,7 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
                 val top = layers.lastOrNull()
                 if (top == null || top.bitmap != null || top.color != base) push(Layer(null, base, 0L), animate)
             } else {
-                push(Layer(field.first, field.second, 0L), animate)
+                push(Layer(field.first, field.second, 0L, field.third), animate)
             }
         }
     }
@@ -176,9 +181,10 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
         val canAnimate = animate && isAttachedToWindow && ValueAnimator.areAnimatorsEnabled() && layers.isNotEmpty()
         if (!canAnimate) {
             layers.clear()
-            layers += Layer(layer.bitmap, layer.color, 0L)
+            layers += Layer(layer.bitmap, layer.color, 0L, layer.top)
             hasFloor = false
             invalidate()
+            tellTop()
             return
         }
         if (layers.size >= 2) {
@@ -187,8 +193,20 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
             floor = dropped.color
             hasFloor = true
         }
-        layers += Layer(layer.bitmap, layer.color, SystemClock.uptimeMillis())
+        layers += Layer(layer.bitmap, layer.color, SystemClock.uptimeMillis(), layer.top)
         postInvalidateOnAnimation()
+        tellTop()
+    }
+
+    /**
+     * The shell's top band takes this field's colour while the field is on screen (the owner,
+     * 2026-12-21: the band "should be reflecting the glow behind the hero", not the page colour the
+     * bottom bar wears; with Pure black that was a black slab over a warm field).
+     */
+    private fun tellTop() {
+        val top = com.fahadali.lumora.ui.common.TopProtectionView.forContext(context) ?: return
+        val l = layers.lastOrNull()
+        if (attached && shown && l != null) top.setFieldTop(this, l.top) else top.clearFieldTop(this)
     }
 
     private fun alphaOf(l: Layer, now: Long): Float {
@@ -204,7 +222,7 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
         val top = layers.last()
         if (layers.size > 1 && alphaOf(top, now) >= 1f) {
             layers.clear()
-            layers += Layer(top.bitmap, top.color, 0L)
+            layers += Layer(top.bitmap, top.color, 0L, top.top)
             hasFloor = false
         }
         dst.set(0f, 0f, width.toFloat(), height.toFloat())
@@ -285,6 +303,7 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
         layers.clear()
         if (base != null) layers += Layer(null, base, 0L)
         hasFloor = false
+        com.fahadali.lumora.ui.common.TopProtectionView.forContext(context)?.clearFieldTop(this)
         super.onDetachedFromWindow()
     }
 
@@ -292,6 +311,7 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
         super.onVisibilityAggregated(isVisible)
         shown = isVisible
         updateMotion()
+        tellTop()
     }
 
     // ---- Drift ----
