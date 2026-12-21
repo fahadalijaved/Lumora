@@ -175,6 +175,24 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
         }
     }
 
+    /**
+     * Moves the ongoing notification along. Notifications can be refused (Android 13+), so the
+     * permission is checked and a SecurityException still caught: a download must never die
+     * because its progress could not be drawn.
+     */
+    private fun tell(done: Long, total: Long) {
+        val nm = androidx.core.app.NotificationManagerCompat.from(applicationContext)
+        if (!nm.areNotificationsEnabled()) return
+        try {
+            nm.notify(
+                UpdateDownloadWork.NOTIFICATION_ID,
+                UpdateDownloadWork.notification(applicationContext, version, done, total),
+            )
+        } catch (_: SecurityException) {
+            // Nothing to do: the bytes keep arriving either way.
+        }
+    }
+
     override suspend fun doWork(): Result {
         val release = UpdateDownloadWork.releaseOf(inputData) ?: return Result.failure()
         val asset = UpdateDownloadWork.assetOf(inputData) ?: return Result.failure()
@@ -195,10 +213,7 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
                         .putLong(UpdateDownloadWork.KEY_TOTAL, total)
                         .build(),
                 )
-                runCatching {
-                    androidx.core.app.NotificationManagerCompat.from(applicationContext)
-                        .notify(UpdateDownloadWork.NOTIFICATION_ID, UpdateDownloadWork.notification(applicationContext, version, done, total))
-                }
+                tell(done, total)
             }
             val out = UpdateDownloadWork.describe(inputData)
             if (file == null) Result.failure(out.build())
