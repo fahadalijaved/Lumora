@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -334,6 +335,8 @@ internal interface HomeHost {
     fun noticeDismiss()
     fun emptyAction()
     fun pickMood(mood: com.fahadali.lumora.data.moods.Mood?)
+    /** "Pick for me": one title, chosen for this profile (ui/pick). */
+    fun pickForMe()
     fun tonightPlay()
     fun tonightOpen(index: Int)
     fun tonightBedtime()
@@ -558,7 +561,7 @@ internal fun HomeScreen(ui: HomeUi, host: HomeHost, activity: Activity?) {
                     // Not over an empty page: the empty state is the one thing it says.
                     if (ui.strip && ui.empty == null) {
                         item(key = KEY_MOODS, contentType = KEY_MOODS) {
-                            HomeMoods(ui.mood, host::pickMood, Modifier.padding(top = RemoteGaps.Chips))
+                            HomeMoods(ui.mood, host::pickMood, Modifier.padding(top = RemoteGaps.Chips), onPickForMe = host::pickForMe)
                         }
                         if (ui.tonightShown) {
                             item(key = KEY_TONIGHT, contentType = KEY_TONIGHT) {
@@ -972,6 +975,12 @@ private fun RowHeader(row: HomeRow, heading: RowTitles.Heading, loading: Boolean
         seeAllLabel = stringResource(R.string.cine_see_all_of, heading.title.ifBlank { row.title }),
         onLongClick = { host.rowMenu(row, bounds.bounds()) },
         titleModifier = Modifier.tileBounds(bounds),
+        // For you: the dice picks one of these for you.
+        trailing = if (row.key == HomeRowsModel.ROW_FOR_YOU) ({
+            com.fahadali.lumora.ui.m3e.components.LumoraRowHeaderAction(
+                androidx.compose.material.icons.Icons.Rounded.Casino, stringResource(R.string.pick_for_me), host::pickForMe,
+            )
+        }) else null,
         // A mood "Because you watched" title is fitted to this line by the model (MoodTitles,
         // measured with LumoraHeaders.rowHeaderPaint): only its seed title is ever cut. Should a
         // measure still be a hair off, the line steps down a little rather than cutting the phrase.

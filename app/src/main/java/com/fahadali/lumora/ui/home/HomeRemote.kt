@@ -36,7 +36,7 @@ import java.util.Locale
  * from the page's saved mood and a new plan. Taps go to [HomeHost].
  */
 @Composable
-internal fun HomeMoods(state: MoodChipsState, onPick: (Mood?) -> Unit, modifier: Modifier = Modifier) {
+internal fun HomeMoods(state: MoodChipsState, onPick: (Mood?) -> Unit, modifier: Modifier = Modifier, onPickForMe: () -> Unit) {
     MoodChips(
         state,
         onPick = { m ->
@@ -44,6 +44,7 @@ internal fun HomeMoods(state: MoodChipsState, onPick: (Mood?) -> Unit, modifier:
             onPick(m)
         },
         modifier = modifier.fillMaxWidth(),
+        onPickForMe = onPickForMe,
     )
 }
 

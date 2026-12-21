@@ -54,6 +54,7 @@ class SettingsActivity : AppCompatActivity(), PlaylistHost, M3eNoticeHost {
         LICENCES(R.string.licences),
         SOURCE_FILTERS(R.string.sources_filters),
         PLUGINS(R.string.plugins),
+        SERVICES(R.string.services),
     }
 
     private val page: Page

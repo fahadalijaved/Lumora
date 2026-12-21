@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -523,6 +524,7 @@ object ItemActions {
         R.string.category_hide to { HIDE_ICON },
         R.string.category_show to { SHOW_ICON },
         R.string.r2h_row_hide to { HIDE_ICON },
+        R.string.not_for_me to { androidx.compose.material.icons.Icons.Outlined.ThumbDown },
         R.string.edit_rows to { LumoraIcons.Menu.reorder },
         R.string.event_watch_feeds to { FEEDS_ICON },
         // Coming up's episode cards (Library, the calendar): the same bells as the calendar's menu.

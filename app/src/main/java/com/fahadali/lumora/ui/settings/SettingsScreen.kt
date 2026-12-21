@@ -181,6 +181,7 @@ private fun SettingsPageContent(
             SettingsActivity.Page.ABOUT -> AboutPage(env, host)
             SettingsActivity.Page.SOURCE_FILTERS -> SourceFiltersPage(env, host)
             SettingsActivity.Page.PLUGINS -> PluginsPage(env, host)
+            SettingsActivity.Page.SERVICES -> ServicesPage(env, host)
             SettingsActivity.Page.SUBTITLE_STYLE -> SubtitleStylePage()
             SettingsActivity.Page.LICENCES -> LicencesPage()
             // View pages (SettingsActivity keeps their shell).
@@ -318,6 +319,8 @@ private fun SourcesPage(env: SettingsEnv, host: SettingsHost) {
                     "stremio_addons", env.s(R.string.stremio_addons),
                     profileName?.let { env.s(R.string.r3_lists_for, it) } ?: env.s(R.string.stremio_addons_summary),
                 ) { env.open(SettingsActivity.Page.ADDONS) }
+                // What is on Netflix, Prime... as rows on Home.
+                pageLink("services", env.s(R.string.services), env.s(R.string.services_summary)) { env.open(SettingsActivity.Page.SERVICES) }
                 // Nuvio-format scrapers: more sources for the same titles, next to the addons.
                 pageLink("plugins", env.s(R.string.plugins), env.s(R.string.plugins_summary)) { env.open(SettingsActivity.Page.PLUGINS) }
             }

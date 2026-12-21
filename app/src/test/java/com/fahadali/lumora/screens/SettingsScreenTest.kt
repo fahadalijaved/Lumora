@@ -40,6 +40,7 @@ class SettingsScreenTest {
 
     @Test fun main() = render(SettingsActivity.Page.MAIN)
     @Test fun plugins() = render(SettingsActivity.Page.PLUGINS)
+    @Test fun services() = render(SettingsActivity.Page.SERVICES)
 
     /** The open Fold: the list with a page beside it. */
     @Test @Config(qualifiers = Screens.UNFOLDED)

@@ -270,6 +270,9 @@ internal class HomeRowsModel(
             becauseYouWatched = { t -> s(R.string.r1_home_because, t) },
             pair = { a, b -> s(R.string.cine_home_sub_pair, a, b) },
             editorial = ::editorialName,
+            service = { name, kind ->
+                kind?.let { s(R.string.row_service_kind, name, it.lowercase(context.resources.configuration.locales[0])) } ?: name
+            },
         )
     }
 
@@ -367,7 +370,9 @@ internal class HomeRowsModel(
 
     /** A row whose order [RowVariety] may change: an addon's catalog or a playlist's category, never one with ranks. */
     private fun varies(r: HomeRow): Boolean =
-        r.loader != null && !r.deferred && r.style != RowStyle.RANKED && r.style.poster && r.block == HomeRowPrefs.BLOCK_CATEGORIES
+        r.loader != null && !r.deferred && r.style != RowStyle.RANKED && r.style.poster && r.block == HomeRowPrefs.BLOCK_CATEGORIES &&
+            // An addon's own Top 10 is an order; moving a title would make it wrong.
+            !r.title.contains("Top 10", ignoreCase = true)
 
     /**
      * Settles the loaded rows that aren't yet, in the page's order: what leads each one, and which
@@ -437,6 +442,7 @@ internal class HomeRowsModel(
             val favLiveTitle = s(R.string.home_fav_channels)
             listOfNotNull(
                 HomeRow(ROW_RESUME, continueTitle, RowStyle.WIDE, resume.map { HomeCard.Resume(it) }, heading = RowTitles.continueWatching(continueTitle, w)),
+                forYouRow(p, null),
                 HomeRow("myList", listTitle, RowStyle.POSTER, myList.toCards(), heading = RowTitles.myList(listTitle, listCount, w), seeAll = SeeAll.MyList(p.id, null)),
                 moreFrom(p, resume),
                 HomeRow("recent", recentTitle, RowStyle.LOGO, recent.toCards(), heading = RowTitles.channels(recentTitle, w), seeAll = SeeAll.LiveTab),
@@ -537,6 +543,7 @@ internal class HomeRowsModel(
                 HomeRow("favLive", favLiveTitle, RowStyle.LOGO, favLive.toCards(), heading = RowTitles.channels(favLiveTitle, w)),
             )
             val because = if (k == null) becauseRows(p, becauseSeeds(p, resume)) else emptyList()
+            val mine = listOf(forYouRow(p, k))
             val channels = liveNames.map { name ->
                 val title = "$name · ${s(R.string.tab_live)}"
                 HomeRow(
@@ -554,7 +561,8 @@ internal class HomeRowsModel(
             val chartKinds = gs.filter { (kk, name) -> top[kk] == name }.mapTo(HashSet()) { it.first }
             val chartKind = HomeRowLayout.top10Kind(k, chartKinds)
             val (charts, catalogs) = gs.partition { (kk, name) -> kk == chartKind && top[kk] == name }
-            fixed + because + charts.map { (kk, name) -> topRow(p, kk, name) } + channels + catalogs.map { (kk, name) ->
+            // For you right under what is being watched: the first thing that is about this profile.
+            fixed.take(1) + mine + fixed.drop(1) + because + charts.map { (kk, name) -> topRow(p, kk, name) } + channels + catalogs.map { (kk, name) ->
                 val kindLabel = s(if (kk == Kind.SERIES) R.string.tab_series else R.string.tab_movies)
                 val title = if (k == null) "$name · $kindLabel" else name
                 HomeRow(
@@ -602,6 +610,46 @@ internal class HomeRowsModel(
             heading = RowTitles.top10(title, words),
             seeAll = SeeAll.Catalog(p.id, kk, name),
         )
+    }
+
+    // ── For you (data/taste) ──
+
+    /**
+     * What this profile would like, from what it watched ([ForYouEngine]; an IPTV playlist's comes
+     * off its own shelves, [PlaylistForYou]). Deferred: never behind the curtain. Too little watched
+     * yet, or nothing to say: the row takes no space. A new one each day.
+     */
+    private fun forYouRow(p: PlaylistEntity, k: String?): HomeRow {
+        val title = s(R.string.for_you)
+        val today = java.time.LocalDate.now().toEpochDay()
+        return HomeRow(
+            key = ROW_FOR_YOU,
+            title = title,
+            style = RowStyle.POSTER,
+            cards = emptyList(),
+            loader = { forYouCards(p, k) },
+            loadKey = "${p.id}:${p.updatedAt}:foryou:$today",
+            deferred = true,
+            heading = RowTitles.Heading(title, s(R.string.for_you_line)),
+        )
+    }
+
+    private suspend fun forYouCards(p: PlaylistEntity, k: String?): List<HomeCard>? {
+        if (!p.isStremio) {
+            val list = com.fahadali.lumora.data.taste.PlaylistForYou.picks(app, p.id).filter { k == null || it.kind == k }
+            return if (list.size < MIN_RELATED) emptyList() else list.toCards()
+        }
+        delay(RELATED_AFTER_MS)
+        val r = com.fahadali.lumora.data.taste.ForYouEngine(app, p.id).picks(app.isMetered())
+        if (r.failed) return null
+        val list = r.picks.mapIndexed { i, pick -> pick.preview.toTransientRow(p.id, i) }.filter { k == null || it.kind == k }
+        return if (list.size < MIN_RELATED) emptyList() else list.take(RowVariety.ROW).toCards()
+    }
+
+    /** "Not for me" on a card: gone from the row at once (the engine leaves it out from now on). */
+    fun dropFromForYou(url: String) {
+        val key = cache.loaded.keys.firstOrNull { ":foryou:" in it } ?: return
+        cache.loaded[key] = cache.loaded[key].orEmpty().filterNot { it is HomeCard.Channel && it.ch.url == url }
     }
 
     // ── Because you watched (P1) ──
@@ -720,6 +768,7 @@ internal class HomeRowsModel(
             val listTitle = s(R.string.r1_home_my_list)
             listOf(
                 HomeRow(ROW_RESUME, continueTitle, RowStyle.WIDE, resume.map { HomeCard.Resume(it) }, heading = RowTitles.continueWatching(continueTitle, w)),
+                forYouRow(p, k),
                 HomeRow("new", newTitle, RowStyle.POSTER, fresh.toCards(), heading = RowTitles.newTitles(newTitle, addedThisWeek(fresh), w),
                     seeAll = SeeAll.All(p.id, k, null, SORT_NEWEST, newTitle)),
                 HomeRow("top", topTitle, RowStyle.POSTER, top.toCards(), heading = RowTitles.topRated(topTitle, p.name),
@@ -912,6 +961,8 @@ internal class HomeRowsModel(
     companion object {
         /** Continue watching's row key (also in the user's row order and hidden set). */
         const val ROW_RESUME = "resume"
+        /** What this profile would like (data/taste). */
+        const val ROW_FOR_YOU = "forYou"
         /** The mood row (F.8 item 7): not in Edit rows, placed by the remote's order. */
         const val ROW_MOOD = "lumora_mood"
         /** A tab's Continue watching (P13): at most this many, as Home's. */

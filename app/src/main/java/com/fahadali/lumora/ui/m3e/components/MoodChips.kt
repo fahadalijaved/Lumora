@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,16 +72,20 @@ val MoodGlowReach: Dp = 10.dp
  * on the expressive spring), and a pressed chip dips a little ([lumoraPressScale]). No glow halo (it
  * read as a dark box). A tap on the selected mood
  * clears it ([onPick] null).
+ *
+ * [onPickForMe]: "Pick for me" stands first, in the page's main colour: the one chip that decides
+ * instead of asking (ui/pick).
  */
 @Composable
-fun MoodChips(state: MoodChipsState, onPick: (Mood?) -> Unit, modifier: Modifier = Modifier) {
+fun MoodChips(state: MoodChipsState, onPick: (Mood?) -> Unit, modifier: Modifier = Modifier, onPickForMe: (() -> Unit)? = null) {
     val list = rememberLazyListState()
     val moods = Mood.entries
     LaunchedEffect(state.reveal) {
         val s = state.selected ?: return@LaunchedEffect
         val visible = list.layoutInfo.visibleItemsInfo
-        val fully = visible.any { it.index == s.ordinal && it.offset >= 0 && it.offset + it.size <= list.layoutInfo.viewportEndOffset }
-        if (!fully) list.scrollToItem(s.ordinal)
+        val at = s.ordinal + if (onPickForMe != null) 1 else 0
+        val fully = visible.any { it.index == at && it.offset >= 0 && it.offset + it.size <= list.layoutInfo.viewportEndOffset }
+        if (!fully) list.scrollToItem(at)
     }
     val ctx = LocalContext.current
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -87,6 +95,20 @@ fun MoodChips(state: MoodChipsState, onPick: (Mood?) -> Unit, modifier: Modifier
         contentPadding = PaddingValues(horizontal = state.inset),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (onPickForMe != null) item(key = "pick") {
+            val press = remember { MutableInteractionSource() }
+            Button(
+                onClick = onPickForMe,
+                shapes = ButtonDefaults.shapesFor(MoodChipHeight),
+                interactionSource = press,
+                contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
+                modifier = Modifier.height(MoodChipHeight).lumoraPressScale(press, LumoraPressScale.CHIP),
+            ) {
+                Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.pick_for_me), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
         itemsIndexed(moods, key = { _, m -> m.key }) { i, m ->
             val on = state.selected == m
             val art = m.palette().art

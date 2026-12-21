@@ -64,6 +64,8 @@ internal object RowTitles {
          * A function, not fixed words, so a translation can put the kind wherever its grammar wants it.
          */
         val editorial: (which: Editorial, kind: String?) -> String,
+        /** A streaming service's row ("Netflix movies"); [kind] null (a tab of one kind): its name. */
+        val service: (name: String, kind: String?) -> String = { name, kind -> listOfNotNull(name, kind).joinToString(KIND_SEPARATOR) },
     )
 
     /** The catalogs every addon has, by what they are rather than by what each addon calls them. */
@@ -195,7 +197,10 @@ internal object RowTitles {
             "year", "by year", "new", "new releases", "latest", "latest releases" -> Editorial.NEW
             "language", "by language" -> Editorial.WORLD
             "airing today" -> Editorial.ON_TV_TODAY
-            else -> return Heading(h.title, null)
+            else -> {
+                val service = com.fahadali.lumora.data.stremio.StreamingServices.serviceOf(h.title) ?: return Heading(h.title, null)
+                return Heading(w.service(service, kind), null)
+            }
         }
         return Heading(w.editorial(which, if (which == Editorial.ON_TV_TODAY) null else kind), null)
     }

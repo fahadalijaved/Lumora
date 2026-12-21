@@ -1310,6 +1310,18 @@ class HomeFragment : Fragment(), MainActivity.Section {
         )
     }
 
+    /** "Not for me" on a poster: the taste remembers (with Undo), and For you drops it. */
+    private fun notForMe(ch: ChannelEntity) {
+        val ctx = context ?: return
+        val store = com.fahadali.lumora.data.taste.TasteStore.of(ctx)
+        val key = com.fahadali.lumora.data.stremio.Related.titleKey(ch.url) ?: ch.url
+        store.dismiss(ch.playlistId, key)
+        model?.dropFromForYou(ch.url)
+        Hud.show(ctx, getString(R.string.not_for_me_done, com.fahadali.lumora.ui.common.Titles.clean(ch.name)), getString(R.string.undo)) {
+            store.undo(ch.playlistId, key)
+        }
+    }
+
     private fun hideRow(row: HomeRow) {
         val p = shell.activePlaylist.value ?: return
         val m = model ?: return
@@ -2240,7 +2252,10 @@ class HomeFragment : Fragment(), MainActivity.Section {
             scope.launch {
                 val actions = quietlyOrNull("tile menu") {
                     when (card) {
-                        is HomeCard.Channel -> ItemActions.channelActions(ctx, scope, card.ch)
+                        is HomeCard.Channel -> ItemActions.channelActions(ctx, scope, card.ch) + listOfNotNull(
+                            // Suggestions leave it out from now on (data/taste); it goes from For you at once.
+                            if (card.ch.kind == Kind.LIVE) null else getString(R.string.not_for_me) to { notForMe(card.ch) },
+                        )
                         is HomeCard.Resume -> ItemActions.resumeActions(ctx, scope, card.p)
                     }
                 }.orEmpty()
@@ -2303,6 +2318,12 @@ class HomeFragment : Fragment(), MainActivity.Section {
         }
 
         override fun pickMood(mood: Mood?) = this@HomeFragment.pickMood(mood)
+
+        override fun pickForMe() {
+            val act = activity as? androidx.appcompat.app.AppCompatActivity ?: return
+            val p = shell.activePlaylist.value ?: return
+            com.fahadali.lumora.ui.pick.PickSheet.show(act, p.id, p.isStremio, model?.kind)
+        }
 
         override fun tonightPlay() {
             val plan = tonightPlan ?: return

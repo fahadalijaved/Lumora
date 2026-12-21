@@ -102,6 +102,37 @@
     <!-- Home -->
     <string name="home_continue">Continue watching</string>
     <string name="home_recent_channels">Recently watched</string>
+    <!-- Settings › Sources › Streaming services. -->
+    <string name="services">Streaming services</string>
+    <string name="services_summary">What\'s on Netflix, Prime Video, Apple TV+ and others, on Home</string>
+    <string name="services_intro">Pick the services you like, and what\'s popular on each becomes a row on Home. They play from your own sources, like everything else.</string>
+    <string name="services_save">Show these on Home</string>
+    <string name="services_save_line">Your catalogs reload, then the rows appear</string>
+    <string name="services_saved">Saved. The new rows appear on Home in a moment.</string>
+    <string name="services_removed">Streaming services removed from Home</string>
+    <string name="services_about">The lists come from Streaming Catalogs, a community addon by rleroi, with data from JustWatch. Its server counts its visitors, so it sees your IP address and the services you pick, never what you watch. You can also remove it in Stremio addons.</string>
+    <!-- A service's row: "Netflix movies". %2$s: Movies or Series, in lower case. -->
+    <string name="row_service_kind">%1$s %2$s</string>
+
+    <!-- For you (data/taste): a row of what this profile would like, and the picker that chooses one. -->
+    <string name="for_you">For you</string>
+    <string name="for_you_line">Picked from what you watch</string>
+    <string name="pick_for_me">Pick for me</string>
+    <string name="pick_title">How about this?</string>
+    <string name="pick_another">Something else</string>
+    <string name="pick_short">Short</string>
+    <string name="pick_why_person">More with %1$s</string>
+    <!-- %1$s: a genre in lower case, "crime". -->
+    <string name="pick_why_genre">You watch a lot of %1$s</string>
+    <!-- %1$s: a category of an IPTV playlist, as the provider wrote it. -->
+    <string name="pick_why_shelf">From %1$s, where you watch most</string>
+    <string name="pick_why_popular">People are watching this right now</string>
+    <string name="pick_none">That\'s all for now</string>
+    <string name="pick_none_hint">Take a chip off for more, or come back tomorrow for new picks.</string>
+    <string name="pick_offline">Couldn\'t reach your addons</string>
+    <string name="pick_offline_hint">Check your connection, then try again.</string>
+    <string name="not_for_me">Not for me</string>
+    <string name="not_for_me_done">%1$s won\'t be suggested again</string>
     <string name="home_fav_channels">Favourite channels</string>
     <string name="home_new_movies">New movies</string>
     <string name="home_new_series">New series</string>

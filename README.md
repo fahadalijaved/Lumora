@@ -133,7 +133,8 @@ lent to plugins that need them),
 [OkHttp](https://github.com/square/okhttp) and Room. Metadata from the
 [Stremio addon protocol](https://github.com/Stremio/stremio-addon-sdk) (Cinemeta), skip times from
 IntroDB and [AniSkip](https://aniskip.com), subtitles from [OpenSubtitles](https://www.opensubtitles.com).
-Plugins use the scraper format of [Nuvio](https://github.com/NuvioMedia)'s community repositories,
+Streaming-service rows come from the [Streaming Catalogs](https://github.com/rleroi/Stremio-Streaming-Catalogs-Addon)
+addon by rleroi, with JustWatch's data. Plugins use the scraper format of [Nuvio](https://github.com/NuvioMedia)'s community repositories,
 so those repositories work in Lumora as they are.
 Fonts: Google Sans Flex, Roboto Flex and Bricolage Grotesque (SIL Open Font License).
 

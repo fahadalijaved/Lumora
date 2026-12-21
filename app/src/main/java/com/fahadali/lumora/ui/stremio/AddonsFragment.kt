@@ -100,7 +100,7 @@ object AddonsFragment {
      * A parental PIN is set and this path can't ask it (no dialog can be shown): nothing is
      * installed, and the notice says where it can be done. False: no PIN, go on.
      */
-    private fun pinRefuses(context: Context): Boolean {
+    internal fun pinRefuses(context: Context): Boolean {
         if (!com.fahadali.lumora.data.ParentalPin(context).isSet) return false
         com.fahadali.lumora.ui.common.Hud.show(context, R.string.r3s_addon_pin_needed, long = true)
         return true
