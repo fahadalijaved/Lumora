@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.update.Updates
+import com.fahadali.lumora.work.UpdateDownloadWork
 import com.fahadali.lumora.ui.m3e.components.LumoraDialogMainAction
 import com.fahadali.lumora.ui.m3e.settings.FormDialog
 import java.io.File
@@ -157,6 +158,36 @@ internal fun UpdatePrompt(
             }
         },
     )
+}
+
+/**
+ * The download job's state, as About draws it ([UpdateDownloadWork]). Null: no job has run, so the
+ * page shows whatever the last check found.
+ *
+ * The job outlives the page on purpose, so this is read from WorkManager rather than held in the
+ * composition: come back to About mid-download and the progress is where it really is.
+ */
+internal fun jobState(info: androidx.work.WorkInfo?): UpdateUi? {
+    val work = info ?: return null
+    // The job echoes what it is fetching into both (WorkInfo never carries a worker's input).
+    val said = if (work.progress.keyValueMap.isNotEmpty()) work.progress else work.outputData
+    val release = UpdateDownloadWork.releaseOf(said) ?: return null
+    val asset = UpdateDownloadWork.assetOf(said) ?: return null
+    return when (work.state) {
+        androidx.work.WorkInfo.State.ENQUEUED, androidx.work.WorkInfo.State.RUNNING -> UpdateUi.Downloading(
+            release,
+            work.progress.getLong(UpdateDownloadWork.KEY_DONE, 0L),
+            work.progress.getLong(UpdateDownloadWork.KEY_TOTAL, asset.size).takeIf { it > 0 } ?: asset.size,
+        )
+
+        androidx.work.WorkInfo.State.SUCCEEDED ->
+            work.outputData.getString(UpdateDownloadWork.KEY_FILE)?.let { UpdateUi.Ready(release, File(it)) }
+                ?: UpdateUi.DownloadFailed(release, asset)
+
+        androidx.work.WorkInfo.State.FAILED -> UpdateUi.DownloadFailed(release, asset)
+        androidx.work.WorkInfo.State.CANCELLED -> null
+        androidx.work.WorkInfo.State.BLOCKED -> UpdateUi.Downloading(release, 0L, asset.size)
+    }
 }
 
 /** "24.9 MB", the way a download reads. */

@@ -196,9 +196,15 @@ class ArtPalette(
             ink = Target(0.97f, 0.015f, false),
             accent = Target(0.70f, 0.20f, true),
         )
+        // 2026-12-21: the light page carries the title's colour, like the dark one does (the
+        // owner: "why only accent changes to top/bottom bar and not [the page]"). It was tuned by
+        // halving the dark page's chroma, which is backwards: the SAME chroma reads far weaker at
+        // L 0.94 than at L 0.19, so the chrome (mid, accent) came out coloured and the page under
+        // it came out white. deep and mid now carry about the chroma the dark page's do. Every set
+        // still goes through the B.4 fallbacks below, so ink keeps 7:1 on deep and 4.5:1 on mid.
         private val PAGE_LIGHT = Targets(
-            deep = Target(0.945f, 0.045f, false),
-            mid = Target(0.89f, 0.07f, false),
+            deep = Target(0.94f, 0.085f, false),
+            mid = Target(0.885f, 0.115f, false),
             glow = Target(0.55f, 0.19f, true),
             ink = Target(0.20f, 0.04f, false),
             accent = Target(0.52f, 0.20f, true),
