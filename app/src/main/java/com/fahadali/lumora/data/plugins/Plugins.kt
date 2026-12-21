@@ -122,6 +122,12 @@ object Plugins {
      * scraper threw or ran out of time): the sources list shows that as a failed source with a
      * retry, never as "no sources". [tmdbOf] finds a TMDB id from an IMDb id (the title's meta).
      */
+    /** A scraper that never ran says why on the Plugins page, instead of failing without a word. */
+    private fun skipped(scraper: PluginScraper, why: String): List<StreamItem>? {
+        lastRun[scraper.key] = PluginRuntime.Outcome(emptyList(), why, emptyList())
+        return null
+    }
+
     suspend fun streams(
         a: Addon,
         type: String,
@@ -141,9 +147,9 @@ object Plugins {
             } catch (_: Exception) {
                 null
             }
-        } ?: return null
-        val code = ready.store.code(scraper) ?: return null
-        val prelude = prelude(ready.context) ?: return null
+        } ?: return skipped(scraper, "couldn't find this title's TMDB id")
+        val code = ready.store.code(scraper) ?: return skipped(scraper, "its code isn't on the phone; read the repository again")
+        val prelude = prelude(ready.context) ?: return skipped(scraper, "Lumora's plugin setup is missing")
         val outcome = PluginRuntime.run(
             scraperId = scraper.id,
             code = code,

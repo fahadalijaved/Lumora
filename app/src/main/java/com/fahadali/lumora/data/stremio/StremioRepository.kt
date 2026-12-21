@@ -906,13 +906,26 @@ class StremioRepository(
     }
 
     /**
+     * A title's TMDB id, for plugin scrapers: the copy kept on disk first, then a fresh one, then
+     * Cinemeta itself. A copy kept by a build older than 2026-12-21 never stored the id, and the
+     * meta can come from an addon that doesn't send one; without this the plugin was skipped
+     * without a word (the owner: FlixIndia never showed in the sources list).
+     */
+    private suspend fun tmdbIdOf(type: String, imdbId: String): String? {
+        meta(type, imdbId, saved = true)?.tmdbId?.let { return it }
+        meta(type, imdbId)?.tmdbId?.let { return it }
+        val cinemeta = _addons.value.firstOrNull { it.manifest.id == GenreCatalogs.CINEMETA_ID } ?: PUBLIC_CINEMETA
+        return client.meta(cinemeta, type, imdbId)?.tmdbId
+    }
+
+    /**
      * One attempt at an addon's streams. Null means it failed or timed out (as opposed to an empty
      * list, which means it answered and had nothing). Cancellation is never swallowed.
      */
     private suspend fun tryStreams(a: Addon, type: String, id: String): List<StreamItem>? {
         // A plugin runs in Lumora's own sandbox, on its own clock (PluginRuntime.TIMEOUT_MS).
         if (com.fahadali.lumora.data.plugins.Plugins.isPlugin(a)) {
-            return com.fahadali.lumora.data.plugins.Plugins.streams(a, type, id) { t, imdb -> meta(t, imdb, saved = true)?.tmdbId }
+            return com.fahadali.lumora.data.plugins.Plugins.streams(a, type, id, ::tmdbIdOf)
         }
         return addonStreams(a, type, id)
     }
