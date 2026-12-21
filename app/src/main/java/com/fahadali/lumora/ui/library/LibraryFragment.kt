@@ -695,7 +695,7 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
                         subtitle = getString(R.string.cine_lib_live_tv),
                     )
                 }
-                // Always there, first (its rows follow the downloads live: LibraryUi.downloads).
+                // Always there, under the Continue card (its rows follow the downloads live: LibraryUi.downloads).
                 LibraryRules.Section.DOWNLOADS -> LibrarySection.Downloads
                 LibraryRules.Section.TOOLS -> LibrarySection.Tools(getString(R.string.tools))
             }
@@ -1069,16 +1069,17 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
             total = 0, skeleton = true,
         )
         val card = LibrarySection.ContinueCard(null)
-        // Downloads first in the loading shapes too: its rows are known at once (LibraryUi.downloads).
+        // The page's own order in the loading shapes too: Continue, then Downloads (its rows are
+        // known at once, LibraryUi.downloads).
         return if (stremio) listOf(
-            LibrarySection.Downloads,
             card,
+            LibrarySection.Downloads,
             myList,
             // Watched's tiles have "S2 E8" under the name: the same height while loading.
             row(LibrarySection.KEY_WATCHED, LibraryRules.Shape.POSTER, subtitle = true),
         ) else listOf(
-            LibrarySection.Downloads,
             card,
+            LibrarySection.Downloads,
             row(LibrarySection.KEY_FAV_CHANNELS, LibraryRules.Shape.LOGO),
             myList,
         )

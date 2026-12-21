@@ -123,12 +123,12 @@ class LibraryRulesTest {
 
     // ── Sections ──
 
-    @Test fun stremioOrderStartsWithDownloadsThenTheContinueCardThenNewEpisodesAndHasNoTvTools() {
+    @Test fun stremioOrderStartsWithTheContinueCardThenDownloadsThenNewEpisodesAndHasNoTvTools() {
         val order = LibraryRules.order(stremio = true)
         assertEquals(
             listOf(
-                LibraryRules.Section.DOWNLOADS,
-                LibraryRules.Section.CARD, LibraryRules.Section.CONTINUE, LibraryRules.Section.NEW,
+                LibraryRules.Section.CARD, LibraryRules.Section.DOWNLOADS,
+                LibraryRules.Section.CONTINUE, LibraryRules.Section.NEW,
                 LibraryRules.Section.MY_LIST, LibraryRules.Section.COMING_UP, LibraryRules.Section.WATCHED,
             ),
             order.take(7),
@@ -137,10 +137,10 @@ class LibraryRulesTest {
         assertFalse(LibraryRules.Section.RECENT in order)
     }
 
-    @Test fun iptvOrderHasDownloadsThenTheCardThenChannelsAndEndsWithTheTools() {
+    @Test fun iptvOrderHasTheCardThenDownloadsThenChannelsAndEndsWithTheTools() {
         val order = LibraryRules.order(stremio = false)
-        assertEquals("W6-DLVISIBLE: Downloads first", LibraryRules.Section.DOWNLOADS, order.first())
-        assertEquals(LibraryRules.Section.CARD, order[1])
+        assertEquals("carrying on first (the owner, 2026-12-22)", LibraryRules.Section.CARD, order.first())
+        assertEquals("downloads right under it", LibraryRules.Section.DOWNLOADS, order[1])
         assertEquals(LibraryRules.Section.CONTINUE, order[2])
         assertEquals(LibraryRules.Section.FAV_CHANNELS, order[3])
         assertEquals(LibraryRules.Section.TOOLS, order.last())

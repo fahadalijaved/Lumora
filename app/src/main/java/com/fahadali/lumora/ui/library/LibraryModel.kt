@@ -103,18 +103,20 @@ internal object LibraryRules {
         CineSizes.tile(CineSizes.Tile.CONTINUE, columnDp, insetDp).let { it.w to it.h }
 
     /**
-     * The sections in page order (W6-DLVISIBLE: Downloads FIRST, always): then the Continue card,
-     * the rest of Continue watching under it, then Stremio's New episodes, My List, Coming up,
-     * Watched and channels; IPTV's channels, My List, recent channels, Watched and the TV tools.
+     * The sections in page order: the Continue card FIRST (2026-12-22, the owner's call: Library is
+     * opened to carry on watching far more often than to manage files; Downloads led before,
+     * W6-DLVISIBLE), then Downloads right under it, still on the first screen, and the rest of
+     * Continue watching. Then Stremio's New episodes, My List, Coming up, Watched and channels;
+     * IPTV's channels, My List, recent channels, Watched and the TV tools.
      */
     fun order(stremio: Boolean): List<Section> = if (stremio) {
         listOf(
-            Section.DOWNLOADS, Section.CARD, Section.CONTINUE, Section.NEW, Section.MY_LIST, Section.COMING_UP,
+            Section.CARD, Section.DOWNLOADS, Section.CONTINUE, Section.NEW, Section.MY_LIST, Section.COMING_UP,
             Section.WATCHED, Section.FAV_CHANNELS,
         )
     } else {
         listOf(
-            Section.DOWNLOADS, Section.CARD, Section.CONTINUE, Section.FAV_CHANNELS, Section.MY_LIST, Section.RECENT,
+            Section.CARD, Section.DOWNLOADS, Section.CONTINUE, Section.FAV_CHANNELS, Section.MY_LIST, Section.RECENT,
             Section.WATCHED, Section.TOOLS,
         )
     }

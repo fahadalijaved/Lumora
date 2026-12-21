@@ -133,9 +133,8 @@ class TabsScreenTest {
     /**
      * Waits (up to ~8 s) until the Library page draws its sections (More to continue, New episodes or
      * My List, and a scroller), then checks it isn't its empty state: a seed that didn't take fails
-     * here, loudly, instead of passing an empty library off as the filled one. W6-DLVISIBLE put
-     * Downloads (four seeded rows) first, so on the cover screen the top shows Downloads and the
-     * Continue card's "More to continue" and New episodes / My List are below the fold; the
+     * here, loudly, instead of passing an empty library off as the filled one. The Continue card and
+     * Downloads (four seeded rows) fill the cover screen's top, so "More to continue" and New episodes / My List are below the fold; the
      * Downloads header alone doesn't count (it comes from the downloads seed, not seedLibrary).
      */
     private fun awaitSections(scenario: ActivityScenario<MainActivity>) {

@@ -250,11 +250,11 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
                             contentPadding = PaddingValues(start = m.side, end = m.side, bottom = bottom + 12.dp),
                         ) {
                             item(key = "title", contentType = "title") { TitleBlock(ui.subtitle, m, top) }
-                            // The open Fold: Downloads and the Continue card share a line (each is
+                            // The open Fold: the Continue card and Downloads share a line (each is
                             // capped at the card's width: alone, a quarter of the page stood empty
-                            // beside them, and Continue began below the fold).
-                            val pair = if (m.widthDp >= SIDE_BY_SIDE_FROM_DP && v.sections.getOrNull(0) is LibrarySection.Downloads) {
-                                v.sections.getOrNull(1) as? LibrarySection.ContinueCard
+                            // beside them, one under the other).
+                            val pair = if (m.widthDp >= SIDE_BY_SIDE_FROM_DP && v.sections.getOrNull(0) is LibrarySection.ContinueCard) {
+                                v.sections.getOrNull(1) as? LibrarySection.Downloads
                             } else null
                             val shown = if (pair == null) v.sections else v.sections.filterNot { it === pair }
                             itemsIndexed(shown, key = { _, s -> s.key }, contentType = { _, s -> s::class.simpleName }) { i, s ->
