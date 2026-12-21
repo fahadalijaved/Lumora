@@ -313,11 +313,11 @@ class LoadingCurtain(private val activity: MainActivity) {
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // The Lumora mark in the scheme's colours (never the launcher tile's blue / magenta),
-                    // with the main action's halo at rest in the title's light.
-                    LumoraMark(ICON_SIZE, ICON_SHAPE, glow = startLight.glow)
-                    Spacer(Modifier.height(40.dp))
-                    LumoraLoading(contained = true, size = 56.dp)
+                    if (!words || actionLabel == null) {
+                        LumoraMark(ICON_SIZE, ICON_SHAPE, glow = startLight.glow)
+                        Spacer(Modifier.height(40.dp))
+                        LumoraLoading(contained = true, size = 56.dp)
+                    }
                     val title = message.takeIf { words }
                     val hint = detail.takeIf { words }
                     val action = actionLabel.takeIf { words }

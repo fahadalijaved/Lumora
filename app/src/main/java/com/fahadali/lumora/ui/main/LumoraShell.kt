@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.SideEffect
@@ -161,7 +162,10 @@ class ShellTopStrip(
         val keys = items.map { it.key } + listOfNotNull(anchor?.key) + listOfNotNull(bar.nav?.key)
         bar.anchor = anchor
         bar.foldable = anchor != null && items.isNotEmpty()
-        bar.ringKey = anchor?.key ?: items.lastOrNull()?.key
+        bar.more = if (bar.foldable && !suppressed) {
+            TopBarItem(KEY_MORE, context.getString(R.string.more_options), Icons.Rounded.MoreVert, null)
+        } else null
+        bar.ringKey = R.id.action_downloads
         if (keys != builtKeys) {
             builtKeys = keys
             rects.keys.retainAll(keys.toSet())
@@ -200,14 +204,7 @@ class ShellTopStrip(
     private fun clicked(key: Int) {
         when (key) {
             KEY_NAV -> onBack()
-            bar.anchor?.key -> {
-                // Folded: open the strip. Open: the profile itself. Over search (only the avatar
-                // is shown) it is the profile at once: the actions never fold out over the field.
-                if (collapsed && bar.foldable && !suppressed) expand() else {
-                    collapseSoon(now = true)
-                    onAction(key)
-                }
-            }
+            KEY_MORE -> expand()
             else -> {
                 collapseSoon(now = true)
                 onAction(key)
@@ -473,6 +470,7 @@ class ShellTopStrip(
 
         /** The back button's key (not an action). */
         const val KEY_NAV = -2
+        private const val KEY_MORE = -3
     }
 }
 

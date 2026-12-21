@@ -106,6 +106,7 @@ class TopBarItem(
 class TopBarState {
     var nav by mutableStateOf<TopBarItem?>(null)
     var items by mutableStateOf<List<TopBarItem>>(emptyList())
+    var more by mutableStateOf<TopBarItem?>(null)
     var anchor by mutableStateOf<TopBarItem?>(null)
     var foldable by mutableStateOf(false)
     var expanded by mutableStateOf(true)
@@ -285,6 +286,7 @@ fun TopBarEnd(
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (!open) state.more?.let { BarButton(it, actionFill, actionInk, state, onClick, onPlaced) }
         if (items.isNotEmpty()) {
             // The actions' strip, as wide as [t] lets it be, anchored at its end (by the avatar).
             Row(
