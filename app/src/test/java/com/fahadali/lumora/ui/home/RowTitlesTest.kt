@@ -23,6 +23,7 @@ class RowTitlesTest {
         titles = { n -> if (n == 1) "1 title" else "$n titles" },
         becauseYouWatched = { t -> "Because you watched $t" },
         pair = { a, b -> "$a · $b" },
+        editorial = { _, kind -> kind.orEmpty() },
     )
 
     /** The same table in Arabic: the kind labels and the joiner are the app's own words. */
@@ -37,6 +38,7 @@ class RowTitlesTest {
         titles = { n -> "$n عناوين" },
         becauseYouWatched = { t -> "لأنك شاهدت $t" },
         pair = { a, b -> "$a · $b" },
+        editorial = { _, kind -> kind.orEmpty() },
     )
 
     // ── Catalog rows ──

@@ -2,6 +2,7 @@ package com.fahadali.lumora.data.torrent
 
 import android.content.Context
 import android.util.Log
+import com.fahadali.lumora.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -39,6 +40,13 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class TorrentEngine(context: Context) {
     private val appContext = context.applicationContext
+
+    /**
+     * A reason the player shows ("Couldn't start this torrent: …"), in the app's language. Only the
+     * stream's: a download's reasons become kinds (DirectFetch.kindOf reads "No peers" in the
+     * message), so they stay as they are and are never shown.
+     */
+    private fun words(id: Int, vararg args: Any): String = appContext.getString(id, *args)
     private val dir = File(context.cacheDir, "torrents")
     private val session = SessionManager(false)
     @Volatile private var started = false
@@ -226,7 +234,7 @@ class TorrentEngine(context: Context) {
                 val files = ti.files()
                 val save = th.savePath()
                 val pick = TorrentOwners.pick(packFiles(files, save), fileIdx, anyFile = true)
-                    ?: throw IOException("This torrent has no files")
+                    ?: throw IOException(words(R.string.torrent_no_files))
                 // A file the stream creates here (in the downloads folder) that no download owns
                 // goes with the handle; one already on disk (a finished episode) is never touched.
                 owners.streamFile(hash, pick.index, created = pick.path.takeIf { !File(it).exists() })
@@ -244,17 +252,17 @@ class TorrentEngine(context: Context) {
             } else {
                 val magnet = magnet(hash, trackers)
                 val bytes = session.fetchMagnet(magnet, METADATA_TIMEOUT_S, dir)
-                    ?: throw IOException("No peers answered for this torrent")
+                    ?: throw IOException(words(R.string.torrent_no_peers))
                 // fetchMagnet blocks for up to a minute and ignores cancellation: if the user picked another
                 // source meanwhile, stop here rather than start a torrent nobody is waiting for.
                 ensureActive()
                 val ti = TorrentInfo(bytes)
                 val files = ti.files()
                 val pick = TorrentOwners.pick(packFiles(files, dir.absolutePath), fileIdx, anyFile = true)
-                    ?: throw IOException("This torrent has no files")
+                    ?: throw IOException(words(R.string.torrent_no_files))
                 val index = pick.index
                 val size = pick.size
-                if (size > dir.usableSpace) throw IOException("Not enough free space for this source (${size / 1_000_000_000.0} GB)")
+                if (size > dir.usableSpace) throw IOException(words(R.string.torrent_no_space, android.text.format.Formatter.formatShortFileSize(appContext, size)))
                 owners.streamFile(hash, index)
 
                 val priorities = Array(files.numFiles()) { if (it == index) Priority.TOP_PRIORITY else Priority.IGNORE }
@@ -266,7 +274,7 @@ class TorrentEngine(context: Context) {
                     if (handle?.isValid == true) break
                     delay(100)
                 }
-                val th = handle?.takeIf { it.isValid } ?: throw IOException("Couldn't start the torrent")
+                val th = handle?.takeIf { it.isValid } ?: throw IOException(words(R.string.torrent_couldnt_start))
                 made = th
                 shared[hash] = Shared(th, ti)
                 a = Active(
@@ -289,7 +297,7 @@ class TorrentEngine(context: Context) {
             val deadline = System.currentTimeMillis() + START_TIMEOUT_MS
             while (need.any { !th.havePiece(it) }) {
                 if (active !== a) throw IOException("Stopped")
-                if (System.currentTimeMillis() > deadline) throw IOException("The torrent is too slow to start (not enough peers)")
+                if (System.currentTimeMillis() > deadline) throw IOException(words(R.string.torrent_too_slow))
                 val st = th.status()
                 onStatus(Status.Downloading(st.numPeers(), st.downloadPayloadRate().toLong(), need.count { th.havePiece(it) } * 100 / need.size))
                 delay(500)

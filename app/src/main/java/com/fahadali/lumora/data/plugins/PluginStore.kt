@@ -1,5 +1,7 @@
 package com.fahadali.lumora.data.plugins
 
+import android.content.Context
+import com.fahadali.lumora.R
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -25,6 +27,25 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 /**
+ * A plugin failure a person reads (the Plugins page, a notice), as a string resource: the store
+ * and the manifest reader have no Context, so whoever shows it puts it in words ([words],
+ * [PluginStore.reason]). The app is being prepared for translation (2026-12-21): an English
+ * sentence made here would stay English in every language.
+ *
+ * [text] is a string resource, or a plurals one when [quantity] is set.
+ */
+class PluginProblem(
+    private val text: Int,
+    private val args: List<Any> = emptyList(),
+    private val quantity: Int? = null,
+) : IOException() {
+    fun words(context: Context): String {
+        val a = args.toTypedArray()
+        return if (quantity != null) context.resources.getQuantityString(text, quantity, *a) else context.getString(text, *a)
+    }
+}
+
+/**
  * The plugin repositories this phone follows, which of their scrapers are on, and each scraper's
  * JavaScript, kept in `filesDir/plugins` (internal storage).
  *
@@ -44,6 +65,12 @@ class PluginStore(
     private val http: OkHttpClient,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
+    /**
+     * A repository's error in words, as it is kept and shown ([PluginRepo.error]): the app's
+     * strings ([reason] with the app's Context). Unit tests, which have no resources, keep the
+     * default and never read the words.
+     */
+    private val words: (Throwable) -> String = { it.message ?: it.javaClass.simpleName },
 ) {
     data class State(
         val loaded: Boolean = false,
@@ -142,8 +169,8 @@ class PluginStore(
     suspend fun add(input: String): Result<PluginRepo> {
         ensureLoaded()
         val url = PluginManifests.normalizeUrl(input)
-            ?: return Result.failure(IllegalArgumentException("that isn't a web address"))
-        if (_state.value.repos.any { it.url == url }) return Result.failure(IllegalArgumentException("that repository is already added"))
+            ?: return Result.failure(PluginProblem(R.string.plugins_reason_not_web))
+        if (_state.value.repos.any { it.url == url }) return Result.failure(PluginProblem(R.string.plugins_reason_already_added))
         return refresh(url, adding = true)
     }
 
@@ -159,13 +186,15 @@ class PluginStore(
             val result = try {
                 val text = withContext(io) { fetch(url, MAX_MANIFEST_BYTES) }
                 val repo = PluginManifests.parse(url, text)
-                if (repo.scrapers.isEmpty()) throw IllegalArgumentException("the repository lists no scrapers Lumora can run")
+                if (repo.scrapers.isEmpty()) throw PluginProblem(R.string.plugins_reason_no_scrapers)
                 val failed = withContext(io) { download(repo) }
                 manifests[url] = text
                 Result.success(
                     repo.copy(
                         updatedAt = now(),
-                        error = if (failed == 0) null else "$failed of ${repo.scrapers.size} scrapers couldn't be downloaded",
+                        error = if (failed == 0) null else words(
+                            PluginProblem(R.plurals.plugins_some_not_downloaded, listOf(failed, repo.scrapers.size), quantity = repo.scrapers.size),
+                        ),
                     ),
                 )
             } catch (e: CancellationException) {
@@ -178,7 +207,7 @@ class PluginStore(
                 val i = repos.indexOfFirst { it.url == url }
                 result.fold(
                     onSuccess = { repo -> if (i >= 0) repos[i] = repo else if (adding) repos += repo },
-                    onFailure = { e -> if (i >= 0) repos[i] = repos[i].copy(error = reason(e)) },
+                    onFailure = { e -> if (i >= 0) repos[i] = repos[i].copy(error = words(e)) },
                 )
                 s.copy(repos = repos)
             }
@@ -253,12 +282,12 @@ class PluginStore(
     private fun fetch(url: String, maxBytes: Long): String {
         val request = Request.Builder().url(url).header("User-Agent", USER_AGENT).build()
         http.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("the server answered ${response.code}")
-            val body = response.body ?: throw IOException("the server sent nothing")
-            if (body.contentLength() > maxBytes) throw IOException("the file is too large")
+            if (!response.isSuccessful) throw PluginProblem(R.string.plugins_reason_http, listOf(response.code))
+            val body = response.body ?: throw PluginProblem(R.string.plugins_reason_empty)
+            if (body.contentLength() > maxBytes) throw PluginProblem(R.string.plugins_reason_too_large)
             val source = body.source()
             // request(n) is true when at least n bytes arrive: one past the limit is too many.
-            if (source.request(maxBytes + 1)) throw IOException("the file is too large")
+            if (source.request(maxBytes + 1)) throw PluginProblem(R.string.plugins_reason_too_large)
             return source.readUtf8()
         }
     }
@@ -271,11 +300,15 @@ class PluginStore(
         private const val DOWNLOADS_AT_ONCE = 4
         private const val USER_AGENT = "Lumora"
 
-        /** An exception as a short reason for the Plugins page. */
-        fun reason(e: Throwable): String = when (e) {
-            is java.net.UnknownHostException -> "no connection, or the address is wrong"
-            is java.net.SocketTimeoutException -> "the server took too long"
-            else -> e.message?.takeIf { it.isNotBlank() }?.take(160) ?: "it couldn't be read"
+        /**
+         * An exception as a short reason for the Plugins page, in the app's language. Any other
+         * exception's own message (the system's or the server's) is shown as it came.
+         */
+        fun reason(context: Context, e: Throwable): String = when (e) {
+            is PluginProblem -> e.words(context)
+            is java.net.UnknownHostException -> context.getString(R.string.plugins_reason_no_connection)
+            is java.net.SocketTimeoutException -> context.getString(R.string.plugins_reason_timeout)
+            else -> e.message?.takeIf { it.isNotBlank() }?.take(160) ?: context.getString(R.string.plugins_reason_unreadable)
         }
     }
 

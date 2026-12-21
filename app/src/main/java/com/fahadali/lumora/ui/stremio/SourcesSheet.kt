@@ -1209,7 +1209,8 @@ private enum class Badge { STRONG, QUALITY, NEUTRAL, LAST, INSTANT, GOOD, WARN }
 @Composable
 private fun SourceBadges(s: StreamItem, info: StreamInfo, torrent: Boolean, lastPlayed: Boolean) {
     val badges = ArrayList<Pair<String, Badge>>(10)
-    (info.quality ?: if (torrent) "Torrent" else null)?.let { badges += it to if (info.resolution >= 4) Badge.STRONG else Badge.QUALITY }
+    val torrentWord = stringResource(R.string.sources_badge_torrent)
+    (info.quality ?: if (torrent) torrentWord else null)?.let { badges += it to if (info.resolution >= 4) Badge.STRONG else Badge.QUALITY }
     // How big, beside the quality.
     info.size?.let { badges += it to Badge.NEUTRAL }
     if (lastPlayed) badges += stringResource(R.string.sources_last_played) to Badge.LAST
@@ -1225,7 +1226,7 @@ private fun SourceBadges(s: StreamItem, info: StreamInfo, torrent: Boolean, last
     }
     // Audio a TV can play: safe to cast to Chromecast / Google TV.
     val audioSafe = remember(s) { com.fahadali.lumora.player.cast.Casting.audioSafe(listOfNotNull(s.name, s.title, s.filename).joinToString(" ")) }
-    if (audioSafe) badges += "TV" to Badge.GOOD
+    if (audioSafe) badges += stringResource(R.string.sources_badge_tv) to Badge.GOOD
     if (badges.isEmpty()) return
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),

@@ -1,5 +1,6 @@
 package com.fahadali.lumora.data.plugins
 
+import com.fahadali.lumora.R
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -132,20 +133,20 @@ object PluginManifests {
 
     /**
      * A manifest, in either shape repositories use: an object (`name`, `version`, `scrapers`) or
-     * the bare list of scrapers. Throws [IllegalArgumentException] with a readable reason.
+     * the bare list of scrapers. Throws [PluginProblem] with a readable reason.
      */
     fun parse(repoUrl: String, text: String): PluginRepo {
         val root: JsonElement = try {
             JsonParser.parseString(text)
         } catch (_: Exception) {
-            throw IllegalArgumentException("not a manifest (the file isn't JSON)")
+            throw PluginProblem(R.string.plugins_reason_not_json)
         }
         val (meta, list) = when {
             root.isJsonArray -> null to root.asJsonArray
             root.isJsonObject -> root.asJsonObject to (root.asJsonObject.arr("scrapers") ?: root.asJsonObject.arr("providers"))
             else -> null to null
         }
-        list ?: throw IllegalArgumentException("not a manifest (no list of scrapers)")
+        list ?: throw PluginProblem(R.string.plugins_reason_no_list)
         val seen = HashSet<String>()
         val scrapers = list.asSequence()
             .mapNotNull { it.takeIf(JsonElement::isJsonObject)?.asJsonObject }

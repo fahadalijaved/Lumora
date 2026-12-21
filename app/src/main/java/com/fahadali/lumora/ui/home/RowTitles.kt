@@ -58,7 +58,16 @@ internal object RowTitles {
         val becauseYouWatched: (title: String) -> String,
         /** Two parts of a subtitle: "Series · TMDB". */
         val pair: (first: String, second: String) -> String,
+        /**
+         * Lumora's name for a catalog every addon has ([editorial]): "Popular movies", "Movies from
+         * around the world"; [kind] is the catalog's kind label as written, null when it named none.
+         * A function, not fixed words, so a translation can put the kind wherever its grammar wants it.
+         */
+        val editorial: (which: Editorial, kind: String?) -> String,
     )
+
+    /** The catalogs every addon has, by what they are rather than by what each addon calls them. */
+    enum class Editorial { POPULAR, TOP_RATED, TRENDING, NEW, WORLD, ON_TV_TODAY }
 
     /**
      * The providers a catalog name may start with ("TMDB Top Rated"), stripped into the subtitle
@@ -179,16 +188,16 @@ internal object RowTitles {
     fun editorial(h: Heading, w: Words): Heading {
         val parts = h.subtitle?.split(SUB_SEPARATOR)?.map { it.trim() }.orEmpty()
         val kind = parts.firstOrNull { p -> w.kinds.any { it.equals(p, ignoreCase = true) } }
-        fun with(word: String) = listOfNotNull(word, kind?.lowercase()).joinToString(" ")
-        return when (h.title.trim().lowercase()) {
-            "popular", "most popular", "top" -> Heading(with("Popular"), null)
-            "featured", "top rated", "imdb rating", "highest rated", "best rated" -> Heading(with("Top rated"), null)
-            "trending", "trending now" -> Heading(with("Trending"), null)
-            "year", "by year", "new", "new releases", "latest", "latest releases" -> Heading(with("New"), null)
-            "language", "by language" -> Heading(kind?.let { "$it from around the world" } ?: "From around the world", null)
-            "airing today" -> Heading("On TV today", null)
-            else -> Heading(h.title, null)
+        val which = when (h.title.trim().lowercase()) {
+            "popular", "most popular", "top" -> Editorial.POPULAR
+            "featured", "top rated", "imdb rating", "highest rated", "best rated" -> Editorial.TOP_RATED
+            "trending", "trending now" -> Editorial.TRENDING
+            "year", "by year", "new", "new releases", "latest", "latest releases" -> Editorial.NEW
+            "language", "by language" -> Editorial.WORLD
+            "airing today" -> Editorial.ON_TV_TODAY
+            else -> return Heading(h.title, null)
         }
+        return Heading(w.editorial(which, if (which == Editorial.ON_TV_TODAY) null else kind), null)
     }
 
     private const val SUB_SEPARATOR = "·"

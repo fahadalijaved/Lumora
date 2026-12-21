@@ -239,6 +239,10 @@
     <string name="track_n">Track %1$d</string>
     <string name="no_tracks">No other tracks in this stream</string>
     <string name="off">Off</string>
+    <string name="on">On</string>
+    <!-- An audio track's channels, after its name in the track list and in Stream info. -->
+    <string name="audio_stereo">Stereo</string>
+    <string name="audio_mono">Mono</string>
     <string name="auto">Automatic</string>
 
     <!-- Settings -->
@@ -387,6 +391,12 @@
     <string name="torrent_finding_peers">Finding peers…</string>
     <string name="torrent_progress">%1$d peers · %2$s/s · %3$d%%</string>
     <string name="torrent_failed">Couldn\'t start this torrent: %1$s</string>
+    <!-- Why a torrent didn't start playing (after torrent_failed). %1$s in torrent_no_space is a size, "4.2 GB". -->
+    <string name="torrent_no_files">This torrent has no files</string>
+    <string name="torrent_no_peers">No peers answered for this torrent</string>
+    <string name="torrent_no_space">Not enough free space for this source (%1$s)</string>
+    <string name="torrent_couldnt_start">Couldn\'t start the torrent</string>
+    <string name="torrent_too_slow">The torrent is too slow to start (not enough peers)</string>
     <string name="stremio_reload_summary">Reload catalogs and your Stremio library</string>
     <string name="dv_unsupported">DV · may not play</string>
     <string name="profile_default_name">Me</string>
@@ -571,6 +581,28 @@
         <item quantity="one">%d scraper</item>
         <item quantity="other">%d scrapers</item>
     </plurals>
+    <!-- Why a plugin or a repository failed, shown after plugins_last_error ("Last time: …") or
+         plugins_add_failed ("Couldn't read the repository: …"): lower case, they end a sentence. -->
+    <string name="plugins_skip_no_tmdb">couldn\'t find this title\'s TMDB id</string>
+    <string name="plugins_skip_no_code">its code isn\'t on the phone; read the repository again</string>
+    <string name="plugins_skip_no_setup">Lumora\'s plugin setup is missing</string>
+    <string name="plugins_timed_out">took longer than %1$d s</string>
+    <!-- %1$d of %2$d: the quantity is %2$d, the scrapers the repository lists. -->
+    <plurals name="plugins_some_not_downloaded">
+        <item quantity="one">%1$d of %2$d scraper couldn\'t be downloaded</item>
+        <item quantity="other">%1$d of %2$d scrapers couldn\'t be downloaded</item>
+    </plurals>
+    <string name="plugins_reason_no_connection">no connection, or the address is wrong</string>
+    <string name="plugins_reason_timeout">the server took too long</string>
+    <string name="plugins_reason_unreadable">it couldn\'t be read</string>
+    <string name="plugins_reason_not_web">that isn\'t a web address</string>
+    <string name="plugins_reason_already_added">that repository is already added</string>
+    <string name="plugins_reason_no_scrapers">the repository lists no scrapers Lumora can run</string>
+    <string name="plugins_reason_http">the server answered %1$d</string>
+    <string name="plugins_reason_empty">the server sent nothing</string>
+    <string name="plugins_reason_too_large">the file is too large</string>
+    <string name="plugins_reason_not_json">not a manifest (the file isn\'t JSON)</string>
+    <string name="plugins_reason_no_list">not a manifest (no list of scrapers)</string>
     <string name="update_check">Check for updates</string>
     <string name="update_check_summary">Download and install the newest Lumora</string>
     <string name="update_check_summary_nightly">Debug channel: the newest build from main</string>
@@ -606,4 +638,33 @@
     <string name="update_install_not_allowed">Lumora needs permission to install apps. Allow it in the phone\'s settings and try again.</string>
     <string name="update_install_failed">The update couldn\'t be installed.</string>
     <string name="update_install_signature">This build can\'t be updated to a release build: they are signed with different keys. Install the release APK yourself once, and updates will work from then on.</string>
+
+    <!-- Home's names for the catalogs every addon has (RowTitles.editorial). %1$s is the kind in
+         lower case ("movies", "series"), or the kind as written in row_world_kind ("Movies"). -->
+    <string name="row_popular">Popular</string>
+    <string name="row_popular_kind">Popular %1$s</string>
+    <string name="row_top_rated_kind">Top rated %1$s</string>
+    <string name="row_trending">Trending</string>
+    <string name="row_trending_kind">Trending %1$s</string>
+    <string name="row_new">New</string>
+    <string name="row_new_kind">New %1$s</string>
+    <string name="row_world">From around the world</string>
+    <string name="row_world_kind">%1$s from around the world</string>
+    <string name="row_on_tv_today">On TV today</string>
+
+    <!-- A source's badges in the sources list: a torrent with no quality in its name, and audio a TV can play (safe to cast). -->
+    <string name="sources_badge_torrent">Torrent</string>
+    <string name="sources_badge_tv">TV</string>
+
+    <!-- A download that has no link at all (after download_failed). -->
+    <string name="download_err_no_link">No link to download</string>
+
+    <!-- The player's swipe-to-seek preview: the time it lands on, then how far ("1:02:10  (+45s)"). %2$s is + or -, %3$d seconds. -->
+    <string name="player_seek_preview">%1$s  (%2$s%3$ds)</string>
+
+    <!-- Why a playlist or the guide couldn't be read (shown where the playlist is added or refreshed). -->
+    <string name="playlist_no_channels">No channels found. Is this an M3U playlist?</string>
+    <string name="xtream_no_channels">The server returned no channels for this account.</string>
+    <string name="epg_download_failed">Guide download failed (HTTP %1$d)</string>
+    <string name="epg_empty">Empty guide</string>
 </resources>

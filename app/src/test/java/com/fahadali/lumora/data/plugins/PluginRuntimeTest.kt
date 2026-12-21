@@ -2,7 +2,6 @@ package com.fahadali.lumora.data.plugins
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -141,7 +140,9 @@ class PluginRuntimeTest {
     @Test fun aHangingScraperRunsOutOfTime() {
         val out = run("module.exports.getStreams = () => new Promise(() => {});", timeoutMs = 1_500)
         assertTrue(out.streams.isEmpty())
-        assertNotNull(out.error)
+        // Said in the app's language by the Plugins page, not as an English error here.
+        assertTrue(out.timedOut)
+        assertTrue(out.failed)
     }
 
     @Test fun aTimerLeftRunningNeverHoldsTheAnswer() {

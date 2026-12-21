@@ -100,7 +100,7 @@ class DownloadService : Service() {
                     val speed = app.downloads.speeds.value.filterKeys { k -> items.any { it.id == k } }.values.sum()
                     val title = if (items.size == 1) items[0].title else getString(R.string.downloads_n, items.size)
                     val pct = if (total > 0) (done * 100 / total).toInt() else 0
-                    val text = "$pct%  ·  ${Formatter.formatShortFileSize(this@DownloadService, speed)}/s"
+                    val text = "$pct%  ·  ${getString(R.string.dlv_speed, Formatter.formatShortFileSize(this@DownloadService, speed))}"
                     getSystemService(NotificationManager::class.java)
                         .notify(NOTIFICATION_ID, build(title, pct, total <= 0, text, items.singleOrNull()?.id))
                 }

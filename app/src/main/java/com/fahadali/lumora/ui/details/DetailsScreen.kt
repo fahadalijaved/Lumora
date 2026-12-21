@@ -1898,6 +1898,7 @@ private val ACTION_SLACK = 2.dp
 @Composable
 private fun NotifyCard(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place: Modifier? = null) {
     val cs = MaterialTheme.colorScheme
+    val state = stringResource(if (ui.notifyOn) R.string.on else R.string.off)
     AnimatedVisibility(
         ui.notifyShown,
         enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -1913,7 +1914,7 @@ private fun NotifyCard(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place: 
                     .then(if (m.wide && place == null) Modifier.width(m.body) else Modifier.fillMaxWidth())
                     .clip(RoundedCornerShape(28.dp))
                     .clickable(role = Role.Switch) { host.onNotify(!ui.notifyOn) }
-                    .semantics { stateDescription = if (ui.notifyOn) "On" else "Off" },
+                    .semantics { stateDescription = state },
             )
         }
     }

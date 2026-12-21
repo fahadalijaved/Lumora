@@ -67,8 +67,8 @@ class EpgRepository(
                         .header("User-Agent", playlist.userAgent ?: PlaylistRepository.DEFAULT_USER_AGENT)
                         .build()
                     http.newCall(request).execute().use { r ->
-                        if (!r.isSuccessful) throw IOException("Guide download failed (HTTP ${r.code})")
-                        val body = r.body ?: throw IOException("Empty guide")
+                        if (!r.isSuccessful) throw IOException(context.getString(com.fahadali.lumora.R.string.epg_download_failed, r.code))
+                        val body = r.body ?: throw IOException(context.getString(com.fahadali.lumora.R.string.epg_empty))
                         tmp.outputStream().use { body.byteStream().copyTo(it) }
                     }
                     files += tmp
@@ -77,7 +77,7 @@ class EpgRepository(
                     failure = e
                 }
             }
-            if (files.isEmpty()) throw failure ?: IOException("No guide")
+            if (files.isEmpty()) throw failure ?: IOException(context.getString(com.fahadali.lumora.R.string.no_epg))
 
             val now = System.currentTimeMillis()
             val from = now - KEEP_PAST_MS
