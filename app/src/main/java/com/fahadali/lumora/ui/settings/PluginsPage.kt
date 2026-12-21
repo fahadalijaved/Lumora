@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.R
+import com.fahadali.lumora.data.plugins.PluginManifests
 import com.fahadali.lumora.data.plugins.PluginRepo
 import com.fahadali.lumora.data.plugins.PluginScraper
 import com.fahadali.lumora.data.plugins.PluginStore
@@ -79,7 +80,7 @@ internal fun PluginsPage(env: SettingsEnv, host: SettingsHost) {
             header(repo.name, "repo:${repo.url}")
             group("repo:${repo.url}") {
                 val reading = repo.url in state.refreshing
-                info("about:${repo.url}", hostOf(repo.url), repoSummary(env, repo, reading))
+                info("about:${repo.url}", PluginManifests.label(repo.url), repoSummary(env, repo, reading))
                 for (s in repo.scrapers) {
                     switch(
                         key = "scraper:${s.key}",
@@ -123,17 +124,19 @@ private fun removeKey(url: String) = "plugins_remove:$url"
 /** Stands in while the store is being set up (the first second after a cold start). */
 private val emptyState = MutableStateFlow(PluginStore.State())
 
-private fun hostOf(url: String): String =
-    runCatching { java.net.URI(url).host }.getOrNull()?.removePrefix("www.") ?: url
-
 /** "42 scrapers · read 2 hours ago", the last error, or "Reading…". */
 private fun repoSummary(env: SettingsEnv, repo: PluginRepo, reading: Boolean): String {
     if (reading) return env.s(R.string.plugins_reading)
     val count = env.activity.resources.getQuantityString(R.plurals.plugins_scrapers, repo.scrapers.size, repo.scrapers.size)
-    val read = if (repo.updatedAt > 0) {
-        DateUtils.getRelativeTimeSpanString(repo.updatedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
-    } else null
-    val line = listOfNotNull(count, read?.let { env.s(R.string.plugins_read_when, it) }).joinToString(" · ")
+    val now = System.currentTimeMillis()
+    val read = when {
+        repo.updatedAt <= 0 -> null
+        // DateUtils says "0 minutes ago" for the first minute.
+        now - repo.updatedAt < DateUtils.MINUTE_IN_MILLIS -> env.s(R.string.plugins_read_now)
+        else -> env.s(R.string.plugins_read_when,
+            DateUtils.getRelativeTimeSpanString(repo.updatedAt, now, DateUtils.MINUTE_IN_MILLIS).toString())
+    }
+    val line = listOfNotNull(count, read).joinToString(" · ")
     return repo.error?.let { "$line\n${env.s(R.string.plugins_last_error, it)}" } ?: line
 }
 

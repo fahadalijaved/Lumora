@@ -562,6 +562,7 @@
     <string name="plugins_none">No repositories yet. Add one to see its scrapers here.</string>
     <string name="plugins_reading">Reading\u2026</string>
     <string name="plugins_read_when">read %1$s</string>
+    <string name="plugins_read_now">read just now</string>
     <string name="plugins_last_error">Last time: %1$s</string>
     <string name="plugins_kind_both">Films and series</string>
     <string name="plugins_kind_movies">Films</string>
