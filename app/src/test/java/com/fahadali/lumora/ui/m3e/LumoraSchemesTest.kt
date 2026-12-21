@@ -2,6 +2,7 @@ package com.fahadali.lumora.ui.m3e
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.materialkolor.PaletteStyle
@@ -52,6 +53,25 @@ class LumoraSchemesTest {
         assertSame(LumoraSchemes.scheme(LumoraSchemes.neutralKey()), LumoraSchemes.scheme(LumoraSchemes.keyFor(null, livingArt = true)))
         // Another key is another scheme.
         assertNotSame(a, LumoraSchemes.scheme(LumoraSchemes.keyFor(Color(0xFFE3A257))))
+    }
+
+    /**
+     * Pure black (asked for on X, 2026-12-21): the dark page is #000, the containers keep their lift
+     * off it (a card still reads as a card), the ink stays legible, and a light scheme is untouched.
+     */
+    @Test fun pureBlackIsABlackPageWithCardsStillOnIt() {
+        for (seed in listOf(Color(0xFF3FA7D6), Color(0xFFE3A257), Color(0xFF8E24AA))) {
+            val plain = LumoraSchemes.scheme(LumoraSchemes.Key(LumoraSchemes.keyFor(seed).seed, PaletteStyle.Content, dark = true, pure = false))
+            val pure = LumoraSchemes.scheme(LumoraSchemes.Key(LumoraSchemes.keyFor(seed).seed, PaletteStyle.Content, dark = true, pure = true))
+            assertNotSame(plain, pure)
+            for (c in listOf(pure.background, pure.surface, pure.surfaceDim, pure.surfaceContainerLowest)) assertEquals(opaque(Color.Black), opaque(c))
+            assertEquals(plain.surfaceContainer, pure.surfaceContainer)
+            assertEquals(plain.surfaceBright, pure.surfaceBright)
+            assertTrue("a card stands off the black page", contrast(pure.surfaceBright, pure.surface) > 1.3)
+            assertTrue("ink reads on black", contrast(pure.onSurface, pure.surface) >= 7.0)
+        }
+        val light = LumoraSchemes.Key(LumoraSchemes.keyFor(Color(0xFF3FA7D6)).seed, PaletteStyle.Content, dark = false, pure = true)
+        assertTrue("a light page is never made black", LumoraSchemes.scheme(light).surface.luminance() > 0.5f)
     }
 
     @Test fun cacheIsBounded() {

@@ -18,6 +18,26 @@ object ThemePrefs {
 
     const val KEY_MODE = "lumora_theme_mode"
 
+    /**
+     * Pure black (2026-12-21, asked for on X: "an AMOLED black theme"): in dark mode the page and the
+     * theme's surfaces are true black (#000), which an OLED screen leaves unlit. The title's colours,
+     * the glow and the breathing art stay; cards and sheets keep their lift off the page.
+     */
+    const val KEY_PURE_BLACK = "lumora_pure_black"
+
+    /**
+     * The switch as the whole process reads it ([apply] sets it at start, [setPureBlack] on a change):
+     * ArtPalette.page and LumoraSchemes' keys read it on every call, from any thread.
+     */
+    @Volatile
+    var pureBlack: Boolean = false
+        private set
+
+    fun setPureBlack(context: Context, on: Boolean) {
+        prefs(context).edit { putBoolean(KEY_PURE_BLACK, on) }
+        pureBlack = on
+    }
+
     /** Preserve the current dark appearance until the viewer makes a choice. */
     fun get(context: Context): Mode {
         val saved = prefs(context).getString(KEY_MODE, null)
@@ -35,6 +55,7 @@ object ThemePrefs {
      * already right. The system's copy (for the launch splash) is [syncSystem], off the main thread.
      */
     fun apply(context: Context) {
+        pureBlack = prefs(context).getBoolean(KEY_PURE_BLACK, false)
         AppCompatDelegate.setDefaultNightMode(get(context).nightMode)
     }
 

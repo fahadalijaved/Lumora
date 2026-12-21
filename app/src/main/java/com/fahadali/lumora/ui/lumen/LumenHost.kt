@@ -83,10 +83,11 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
     private val entries = ArrayList<Entry>()
     private var seq = 0L
     private val listeners = ArrayList<(Frame) -> Unit>()
-    private var current = Frame(system.art, system.pageDark, system.pageLight, 1f)
+    private var current = Frame(system.art, system.page(true), system.pageLight, 1f)
     private var animator: ValueAnimator? = null
     private val createdAt = SystemClock.uptimeMillis()
     private var livingArt = LumoraPrefs.livingArt(activity)
+    private val pureBlack = com.fahadali.lumora.data.ThemePrefs.pureBlack
     private var destroyed = false
 
     /** Until this uptime, changes snap (no animation). */
@@ -96,6 +97,12 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
         activity.lifecycle.addObserver(LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> {
+                    // Pure black changes every theme's surfaces, which are built once per screen:
+                    // a screen made before the switch moved is made again.
+                    if (pureBlack != com.fahadali.lumora.data.ThemePrefs.pureBlack) {
+                        activity.recreate()
+                        return@LifecycleEventObserver
+                    }
                     // Settings may have turned Living art (or the wallpaper accent) over meanwhile.
                     val now = LumoraPrefs.livingArt(activity)
                     val sys = ArtPalette.system(activity)
@@ -176,11 +183,11 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
         state.value = target
         if (same && animator?.isRunning == true) return
         val snap = !animate || SystemClock.uptimeMillis() < snapUntil || !ValueAnimator.areAnimatorsEnabled() ||
-            (current.art == target.art && current.pageDark == target.pageDark && current.pageLight == target.pageLight)
+            (current.art == target.art && current.pageDark == target.page(true) && current.pageLight == target.pageLight)
         animator?.cancel()
         animator = null
         if (snap) {
-            current = Frame(target.art, target.pageDark, target.pageLight, 1f)
+            current = Frame(target.art, target.page(true), target.pageLight, 1f)
             dispatch()
             return
         }
@@ -188,7 +195,7 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
         val fromDark = RolesLab(current.pageDark)
         val fromLight = RolesLab(current.pageLight)
         val toArt = RolesLab(target.art)
-        val toDark = RolesLab(target.pageDark)
+        val toDark = RolesLab(target.page(true))
         val toLight = RolesLab(target.pageLight)
         val a = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = FADE_MS
@@ -196,7 +203,7 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
         }
         a.addUpdateListener { va ->
             val t = va.animatedValue as Float
-            current = if (t >= 1f) Frame(target.art, target.pageDark, target.pageLight, 1f)
+            current = if (t >= 1f) Frame(target.art, target.page(true), target.pageLight, 1f)
             else Frame(fromArt.mix(toArt, t), fromDark.mix(toDark, t), fromLight.mix(toLight, t), t)
             dispatch()
         }
@@ -209,7 +216,7 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
             override fun onAnimationEnd(animation: Animator) {
                 if (animator === animation) animator = null
                 if (!cancelled && current.t < 1f) {
-                    current = Frame(target.art, target.pageDark, target.pageLight, 1f)
+                    current = Frame(target.art, target.page(true), target.pageLight, 1f)
                     dispatch()
                 }
             }
