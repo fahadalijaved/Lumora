@@ -526,8 +526,11 @@ private fun Art(now: CastNow, actions: CastRemoteActions, modifier: Modifier, fi
         Box(
             Modifier
                 .then(
-                    // Wide: the area's full height (its width allowing); narrow: up to ART_MAX_W wide.
-                    if (fillHeight) Modifier.fillMaxHeight().aspectRatio(ratio, matchHeightConstraintsFirst = true)
+                    // Wide: as tall as the area, or as wide where that comes first; narrow: up to
+                    // ART_MAX_W wide. Never a fixed height here (fillMaxHeight): the ratio then
+                    // couldn't give way, and on the open Fold the poster ran off the left edge and
+                    // under the title.
+                    if (fillHeight) Modifier.aspectRatio(ratio, matchHeightConstraintsFirst = true)
                     else Modifier.widthIn(max = ART_MAX_W).aspectRatio(ratio),
                 )
                 // Lit at rest: the title on the TV is this page's one subject. Its rim and halo take

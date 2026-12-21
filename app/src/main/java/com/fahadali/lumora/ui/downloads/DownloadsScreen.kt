@@ -203,12 +203,18 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
     // Side by side from DeskMetrics.TWO_PANE_DP (the Fold's open inner screen upright, 802dp): the
     // list stays on the start side and a show's episodes stand beside it instead of replacing it.
     // Narrower, the page is as it was: one list, the show's view in its place.
-    val twoPane = widthDp >= DeskMetrics.TWO_PANE_DP
+    val wide = widthDp >= DeskMetrics.TWO_PANE_DP
     // Side by side the page under the bar is always the list; the show has its own pane.
-    val page = a.page(if (twoPane) null else ui.shownShow)
+    val page = a.page(if (wide) null else ui.shownShow)
+    // Only while there is a show to stand beside the list: with films alone the second half said
+    // "No show open" about a list that has none (the owner's Fold, one film downloading). The first
+    // show is there until one is picked.
+    val firstShow = if (wide) page.groups.firstNotNullOfOrNull { g -> g.rows.firstNotNullOfOrNull { (it as? DlRow.Show)?.showKey } } else null
+    val paneShow = ui.shownShow ?: firstShow
+    val twoPane = wide && paneShow != null
     // The open show's pane: null side by side with nothing open, or when its downloads are gone
     // (page() answers the list then). Never built on a narrow screen.
-    val showPane = if (twoPane) ui.shownShow?.let { s -> a.page(s).takeIf { it.show != null } } else null
+    val showPane = if (twoPane) paneShow?.let { s -> a.page(s).takeIf { it.show != null } } else null
 
     if (page.ready) {
         // Picked ones that left the page aren't picked any more; open profiles that went (or
@@ -217,7 +223,8 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
         LaunchedEffect(onPage) { a.pruneSelection(onPage) }
         if (page.show == null) LaunchedEffect(page.openOwners) { a.keepOwners(page.openOwners) }
     }
-    BackHandler(enabled = a.backStays) { a.back() }
+    // Side by side a show isn't a step in: Back leaves the page (or ends a selection).
+    BackHandler(enabled = a.backStays && (!twoPane || ui.selecting)) { a.back() }
 
     // A quick settle: the bar never rests half collapsed after a fling.
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
@@ -271,11 +278,11 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                     }
                     .pointerInput(Unit) { }
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-                // Side by side the bar's row belongs over the list pane (the back arrow at the
-                // window's start edge), not centred over the two panes.
-                contentAlignment = if (twoPane) Alignment.TopStart else Alignment.TopCenter,
+                // Side by side the bar spans both panes, edge to edge: Back over the list, the
+                // actions at the window's end (they hung in the middle of the second pane).
+                contentAlignment = Alignment.TopCenter,
             ) {
-                Box(Modifier.widthIn(max = MaxPageWidth).fillMaxWidth()) {
+                Box(Modifier.widthIn(max = if (twoPane) Dp.Unspecified else MaxPageWidth).fillMaxWidth()) {
                 LumoraTopAppBar(
                     title = title,
                     subtitle = if (selecting) null else page.subtitle,
@@ -347,7 +354,7 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                 Row(Modifier.fillMaxSize()) {
                     Box(Modifier.width(LIST_PANE_DP.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                         // Lit from the tap (openShow), not from shownShow: the row must not wait for the meta read.
-                        PaneList(a, ui, page, listState, contentPadding, stillWidth, scrollBehavior, live = true, selectedShow = ui.openShow)
+                        PaneList(a, ui, page, listState, contentPadding, stillWidth, scrollBehavior, live = true, selectedShow = ui.openShow ?: firstShow)
                     }
                     VerticalDivider(color = cs.outlineVariant.copy(alpha = 0.4f))
                     Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {

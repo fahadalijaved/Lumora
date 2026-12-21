@@ -249,6 +249,11 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
     val q = query.trim()
     val split = remember(all, filter, q) { all?.let { ExploreList.split(it, filter, q) } }
 
+    // Side by side the pane is never empty while the list isn't: the first addon stands in it until
+    // one is picked ("No addon open" beside a full list was half a screen of nothing). Not a saved
+    // pick: narrower, nothing comes up as a sheet by itself.
+    val paneId = detailsId ?: split?.let { it.official.firstOrNull() ?: it.community.firstOrNull() }?.addon?.manifest?.id
+
     // The open sheet's addon gone (the lists came back without it) or the lists failed: closed.
     LaunchedEffect(all, state.failed, detailsId) {
         val id = detailsId ?: return@LaunchedEffect
@@ -292,7 +297,8 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
             // column ([COLUMN_MAX]), so the header starts where the rows start (round 3 critics: the
             // header pinned to the screen's edge ~280px left of a centred list read as broken). The
             // band is drawn here across the whole width; the bar itself draws nothing (clear at both
-            // ends), so it never paints a narrower block of its own inside the band.
+            // ends), so it never paints a narrower block of its own inside the band. Side by side
+            // there is no centred column: the panes fill the window and the header with them.
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -302,7 +308,7 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
                     .windowInsetsPadding(horizontal),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                Column(Modifier.widthIn(max = COLUMN_MAX).fillMaxWidth()) {
+                Column(Modifier.widthIn(max = if (twoPane) Dp.Unspecified else COLUMN_MAX).fillMaxWidth()) {
                     Box {
                         LumoraTopAppBar(
                             title = stringResource(R.string.r2acc_explore_title),
@@ -388,7 +394,7 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
                         split, state, list,
                         onOpen = { detailsId = it.addon.manifest.id },
                         actions,
-                        selectedId = if (twoPane) detailsId else null,
+                        selectedId = if (twoPane) paneId else null,
                     )
                 }
             }
@@ -397,7 +403,7 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
             if (twoPane) {
                 VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 Box(Modifier.weight(1f).fillMaxHeight()) {
-                    val shown = detailsId?.let { id -> all?.firstOrNull { it.addon.manifest.id == id } }
+                    val shown = paneId?.let { id -> all?.firstOrNull { it.addon.manifest.id == id } }
                     if (shown == null) {
                         Message {
                             LumoraEmptyState(
