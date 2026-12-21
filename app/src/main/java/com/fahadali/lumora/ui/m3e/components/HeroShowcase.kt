@@ -867,7 +867,13 @@ private fun CarouselItemScope.HeroCard(
     onPeekTap: () -> Unit,
 ) {
     val s = state.sizes
-    val scheme = MaterialTheme.colorScheme
+    // The card's BASE and its scrim are dark whatever the app's theme, for the same reason the
+    // overlay over them is ([HeroOverlay]'s wrap): a hero card is artwork with white text and a
+    // white MetaHub logo on it. The overlay alone was made dark on 2026-12-21 and the art box was
+    // missed, so in light mode the base came out surfaceContainerHighest near-white and
+    // [HeroScrim]'s surfaceContainerLowest came out WHITE: the picture washed into a white card
+    // and the white eyebrow, meta line and Resume pill over it went with it (the owner's Home,
+    // 2026-12-21). Read inside the dark theme, never from the page around it.
     val shape = RoundedCornerShape(HeroCardRadius)
     val press = remember { MutableInteractionSource() }
     val density = LocalDensity.current
@@ -905,54 +911,57 @@ private fun CarouselItemScope.HeroCard(
     }
     val radius = with(density) { HeroCardRadius.toPx() }
     val currentMask = remember(info, radius) { HeroMaskShapes(info, radius) }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .onPlaced { light.coordinates = it }
-            .graphicsLayer {
-                val current = carousel.currentItem
-                val moving = carousel.isScrollInProgress
-                val mask = currentMask()
-                this.shape = mask
-                clip = true
-                // The overlay's width: the card in the middle's MASK at rest, the card actually
-                // drawn. Every item is laid out wider than that (the large keyline's size before
-                // the mask narrows it), so the item's own width put the title and Play ~45px
-                // outside the card, over the gap and the left peek, unfolded (round 3 critics).
-                // Written only when it changes (at rest, never per frame of a swipe).
-                if (page == current && !moving) {
-                    val w = mask.rect.width.coerceAtMost(size.width).roundToInt()
-                    if (w > 0 && state.cardWidthPx != w) state.cardWidthPx = w
+    LumoraTheme(dark = true) {
+        val scheme = MaterialTheme.colorScheme
+        Box(
+            Modifier
+                .fillMaxSize()
+                .onPlaced { light.coordinates = it }
+                .graphicsLayer {
+                    val current = carousel.currentItem
+                    val moving = carousel.isScrollInProgress
+                    val mask = currentMask()
+                    this.shape = mask
+                    clip = true
+                    // The overlay's width: the card in the middle's MASK at rest, the card actually
+                    // drawn. Every item is laid out wider than that (the large keyline's size before
+                    // the mask narrows it), so the item's own width put the title and Play ~45px
+                    // outside the card, over the gap and the left peek, unfolded (round 3 critics).
+                    // Written only when it changes (at rest, never per frame of a swipe).
+                    if (page == current && !moving) {
+                        val w = mask.rect.width.coerceAtMost(size.width).roundToInt()
+                        if (w > 0 && state.cardWidthPx != w) state.cardWidthPx = w
+                    }
+                }
+                // Lumora's glow, inward from the edge (the mask clips anything outside it).
+                .lumoraGlow(shape, press, halo = HeroGlowReach, inner = true, currentShape = currentMask)
+                .background(scheme.surfaceContainerHighest)
+                .combinedClickable(
+                    interactionSource = press,
+                    indication = ripple(),
+                    onClickLabel = openLabel,
+                    onLongClickLabel = moreLabel.takeIf { centered },
+                    onClick = { if (page == carousel.currentItem) actions.onOpen(now()) else onPeekTap() },
+                    onLongClick = if (centered) ({ actions.onLongPress(now()) }) else null,
+                )
+                .semantics { contentDescription = described },
+        ) {
+            HeroArtLayer(art)
+            if (art.backdrop == null && item.poster != null) {
+                // A tiny wash can appear immediately. Keep a full poster legible if the backdrop fails.
+                val ctx = LocalContext.current
+                var cover by remember(item.poster, wPx, hPx) { mutableStateOf<ImageBitmap?>(null) }
+                LaunchedEffect(item.poster, wPx, hPx) {
+                    if (!item.backdrop.isNullOrBlank()) delay(500)
+                    cover = loadHeroArt(ctx, item.poster ?: return@LaunchedEffect, wPx / 2, hPx * 2 / 3)
+                }
+                cover?.let {
+                    Image(it, null, contentScale = ContentScale.Fit, alignment = Alignment.TopCenter,
+                        modifier = Modifier.fillMaxWidth().height((s.cardHeightDp * 0.6f).dp).padding(top = 8.dp))
                 }
             }
-            // Lumora's glow, inward from the edge (the mask clips anything outside it).
-            .lumoraGlow(shape, press, halo = HeroGlowReach, inner = true, currentShape = currentMask)
-            .background(scheme.surfaceContainerHighest)
-            .combinedClickable(
-                interactionSource = press,
-                indication = ripple(),
-                onClickLabel = openLabel,
-                onLongClickLabel = moreLabel.takeIf { centered },
-                onClick = { if (page == carousel.currentItem) actions.onOpen(now()) else onPeekTap() },
-                onLongClick = if (centered) ({ actions.onLongPress(now()) }) else null,
-            )
-            .semantics { contentDescription = described },
-    ) {
-        HeroArtLayer(art)
-        if (art.backdrop == null && item.poster != null) {
-            // A tiny wash can appear immediately. Keep a full poster legible if the backdrop fails.
-            val ctx = LocalContext.current
-            var cover by remember(item.poster, wPx, hPx) { mutableStateOf<ImageBitmap?>(null) }
-            LaunchedEffect(item.poster, wPx, hPx) {
-                if (!item.backdrop.isNullOrBlank()) delay(500)
-                cover = loadHeroArt(ctx, item.poster ?: return@LaunchedEffect, wPx / 2, hPx * 2 / 3)
-            }
-            cover?.let {
-                Image(it, null, contentScale = ContentScale.Fit, alignment = Alignment.TopCenter,
-                    modifier = Modifier.fillMaxWidth().height((s.cardHeightDp * 0.6f).dp).padding(top = 8.dp))
-            }
+            HeroScrim(s.wide, state)
         }
-        HeroScrim(s.wide, state)
     }
 }
 
@@ -1080,7 +1089,9 @@ private fun HeroArtLayer(art: HeroArt) {
  */
 @Composable
 private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
-    // Near-black: the card composes in a DARK scheme whatever the app's theme is ([HeroCardContent]).
+    // Near-black: BOTH halves of the card compose in a dark scheme whatever the app's theme is
+    // (the art box in [HeroCard], the overlay over it in [HeroOverlay]). Read here, inside that
+    // theme: in a light scheme surfaceContainerLowest is WHITE, and a white scrim is no scrim.
     val deep = MaterialTheme.colorScheme.surfaceContainerLowest
     Box(
         Modifier
