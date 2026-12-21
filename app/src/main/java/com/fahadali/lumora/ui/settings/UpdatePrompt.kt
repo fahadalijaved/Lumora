@@ -196,6 +196,28 @@ internal fun jobState(info: androidx.work.WorkInfo?): UpdateUi? {
     }
 }
 
+/** The release an update state is about; null for the states that have none. */
+internal fun updateVersion(state: UpdateUi): String? = when (state) {
+    is UpdateUi.Found -> state.release.version
+    is UpdateUi.Downloading -> state.release.version
+    is UpdateUi.Ready -> state.release.version
+    is UpdateUi.DownloadFailed -> state.release.version
+    else -> null
+}
+
+/**
+ * What About shows: the download job's state, unless the last check found a NEWER release than the
+ * job is about, then that. A finished or failed job for an older version stays in WorkManager
+ * until it is pruned, and taking it first kept offering a version that had already been replaced.
+ * With no newer find, the job wins: it is where the bytes really are.
+ */
+internal fun newestUpdate(fromJob: UpdateUi?, asked: UpdateUi): UpdateUi {
+    val job = fromJob ?: return asked
+    val jobV = updateVersion(job) ?: return asked
+    val askedV = updateVersion(asked) ?: return job
+    return if (Updates.compare(askedV, jobV) > 0) asked else job
+}
+
 /** "24.9 MB", the way a download reads. */
 private fun mb(bytes: Long): String = "%.1f MB".format(bytes / 1_048_576.0)
 

@@ -343,7 +343,9 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
     var asked by remember { mutableStateOf<UpdateUi>(UpdateUi.Idle) }
     val job by com.fahadali.lumora.work.UpdateDownloadWork.flow(context)
         .collectAsStateWithLifecycle(initialValue = null)
-    val update = jobState(job) ?: asked
+    // The newer of the two wins: a download job is history once a check has found something
+    // newer (a stale 0.1.1.69 download must never hide 0.1.1.70; the owner, 2026-12-21).
+    val update = newestUpdate(jobState(job), asked)
     var autoUpdate by remember { mutableStateOf(Updates.autoCheck(context)) }
     // The installer is NEVER opened by the page itself, only by the Install button. A finished
     // download stays in WorkManager, so an effect that installed whenever the page saw "ready"
@@ -370,6 +372,12 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
                 return@launch
             }
             Updates.markTold(context, release.version)
+            // A download still held for an older version is dropped, not offered next to this one.
+            jobState(job)?.let { held ->
+                if (updateVersion(held)?.let { Updates.compare(it, release.version) < 0 } == true) {
+                    com.fahadali.lumora.work.UpdateDownloadWork.cancel(context)
+                }
+            }
             asked = UpdateUi.Found(release, asset)
             host.open(UPDATE_DIALOG_KEY)
         }
