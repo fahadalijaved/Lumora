@@ -3,6 +3,8 @@
      "As built" H) and the view tags the kit uses. -->
 <resources>
     <string name="appearance_theme">Theme</string>
+    <string name="appearance_pure_black">Pure black</string>
+    <string name="appearance_pure_black_summary">A true black page for OLED screens, which saves battery. The title\'s colours stay.</string>
     <string name="appearance_font">App font</string>
     <string name="appearance_glow">Glow around controls</string>
     <string name="appearance_motion_summary">Move the backdrop and advance featured titles automatically</string>

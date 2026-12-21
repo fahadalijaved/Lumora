@@ -33,8 +33,18 @@ class ArtPalette(
 ) {
     enum class Source { BACKDROP, POSTER, MOOD, SYSTEM }
 
-    /** The page roles of the theme: [pageDark] when [dark], else [pageLight]. */
-    fun page(dark: Boolean): Roles = if (dark) pageDark else pageLight
+    /**
+     * The page roles of the theme: [pageDark] when [dark], else [pageLight]. With Pure black on
+     * (ThemePrefs.pureBlack) the dark page's [Roles.deep] is #000. Nothing else moves: every dark
+     * role's contrast was already checked over black (SESL_PAGE_DARK is #000 in [derive]).
+     */
+    fun page(dark: Boolean): Roles = when {
+        !dark -> pageLight
+        com.fahadali.lumora.data.ThemePrefs.pureBlack -> pureDark
+        else -> pageDark
+    }
+
+    private val pureDark: Roles by lazy { pageDark.copy(deep = SESL_PAGE_DARK) }
 
     /** The Play pill's label and glyph colour (E, M.2): [Roles.deep] of [art] when it is 7:1 on white, else #0B0B0C. */
     fun playLabel(): Int = playLabelOf(art)

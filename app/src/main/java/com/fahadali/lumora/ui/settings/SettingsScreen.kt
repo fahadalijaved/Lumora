@@ -441,6 +441,16 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
                 com.fahadali.lumora.data.ThemePrefs.set(env.activity, com.fahadali.lumora.data.ThemePrefs.Mode.valueOf(value))
                 host.changed()
             }
+            // Dark mode only: a light page has nothing to make black. The theme is built once per
+            // screen, so this one is made again now; the others when they come back (LumenHost).
+            val night = (env.activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            if (night) {
+                switchPref(env, SettingsKeys.PURE_BLACK, R.string.appearance_pure_black, R.string.appearance_pure_black_summary) { on ->
+                    com.fahadali.lumora.data.ThemePrefs.setPureBlack(env.activity, on)
+                    env.activity.recreate()
+                }
+            }
             listPref(env, host, SettingsKeys.FONT, R.string.appearance_font) { value ->
                 SettingsKeys.FONT.set(env.prefs, value)
                 com.fahadali.lumora.ui.cine.LumoraFonts.select(env.activity, value)

@@ -54,8 +54,16 @@ object LumoraSchemes {
     /** Finished schemes kept app-wide (each is ~50 colours: a few hundred bytes). */
     const val CAPACITY = 32
 
-    /** A scheme's identity: [seed] as the theme takes it (ARGB, after [lumoraSeed]), [style], [dark]. */
-    data class Key(val seed: Int, val style: PaletteStyle, val dark: Boolean)
+    /**
+     * A scheme's identity: [seed] as the theme takes it (ARGB, after [lumoraSeed]), [style], [dark],
+     * and [pure]: a dark scheme with Pure black on (ThemePrefs.pureBlack), taken when the key is made.
+     */
+    data class Key(
+        val seed: Int,
+        val style: PaletteStyle,
+        val dark: Boolean,
+        val pure: Boolean = dark && com.fahadali.lumora.data.ThemePrefs.pureBlack,
+    )
 
     private val cache = object : LinkedHashMap<Key, ColorScheme>(CAPACITY, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, ColorScheme>?): Boolean = size > CAPACITY
@@ -127,14 +135,28 @@ object LumoraSchemes {
         // again at the same tone: the contrast holds.
         val neutral = key.style == PaletteStyle.Neutral
         fun Color.inGraphite(): Color = if (neutral) lumoraGrey() else this
-        return cs.copy(
+        val finished = cs.copy(
             onPrimary = legibleOnPrimary(cs.primary, cs.onPrimary).inGraphite(),
             onSecondaryContainer = legibleOnContainer(cs.secondaryContainer, cs.onSecondaryContainer).inGraphite(),
             onTertiaryContainer = legibleOnContainer(cs.tertiaryContainer, cs.onTertiaryContainer).inGraphite(),
             primaryContainer = priC.inGraphite(),
             onPrimaryContainer = legibleOnContainer(priC, cs.onPrimaryContainer).inGraphite(),
         )
+        return if (key.pure && key.dark) finished.pureBlack() else finished
     }
+
+    /**
+     * Pure black: the page itself (background, surface and the lowest steps) is #000; every
+     * container above it keeps its tone, so a card, a sheet or a menu still stands off the page
+     * (material-kolor's own AMOLED mode darkens the containers too, and rows sank into the page).
+     * Ink is untouched: it was legible on the dark surface and is more so on black.
+     */
+    internal fun ColorScheme.pureBlack(): ColorScheme = copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceContainerLowest = Color.Black,
+    )
 
     /** Clears the cache (tests). */
     internal fun clear() {
