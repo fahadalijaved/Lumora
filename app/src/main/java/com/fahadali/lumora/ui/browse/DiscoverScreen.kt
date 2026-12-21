@@ -78,7 +78,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -360,8 +359,13 @@ internal fun DiscoverScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             // The bar and the filter row read as one bar: the row takes the bar's colour as it collapses.
+            // The band is painted HERE and only here (the bar and the chip row read as one bar,
+            // so the bar itself is handed Color.Transparent): a translucent band painted twice
+            // comes out at double strength over the bar's own width.
             Column(
-                Modifier.drawBehind { drawRect(lerp(rest, scrolled, bandIn())) },
+                Modifier.drawBehind {
+                    drawRect(com.fahadali.lumora.ui.m3e.components.barBand(rest, scrolled, bandIn()))
+                },
             ) {
                 // The bar's back arrow glyph and its title sit 16dp in (its own 4dp + 12dp); the chips
                 // and the grid sit on the page inset (24dp unfolded): the bar is moved in by the
@@ -372,8 +376,8 @@ internal fun DiscoverScreen(
                         scrollBehavior = scrollBehavior,
                         onBack = onBack,
                         onTitleTap = toTop,
-                        containerColor = rest,
-                        scrolledContainerColor = scrolled,
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
                     )
                 }
                 // A set chip is the page accent's tonal fill. With no title colour yet (loading, the
@@ -466,7 +470,7 @@ internal fun DiscoverScreen(
                     .drawBehind {
                         val f = bandIn()
                         if (f > 0f) {
-                            val c = lerp(rest, scrolled, f)
+                            val c = com.fahadali.lumora.ui.m3e.components.barBand(rest, scrolled, f)
                             drawRect(Brush.verticalGradient(0f to c, 0.45f to c.copy(alpha = c.alpha * 0.6f), 1f to c.copy(alpha = 0f)))
                         }
                     },

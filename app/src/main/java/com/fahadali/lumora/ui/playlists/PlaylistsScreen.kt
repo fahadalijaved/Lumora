@@ -148,7 +148,7 @@ private fun PlaylistsPage(shell: PlaylistHost) {
         // in 3 days" read as bold body text), never the page's own accent (round 1, 2026-11-05),
         // made to read on the row's card.
         val error = pageColors.error
-        val warning = warnings.of(pageColors.primary, pageColors.surfaceBright)
+        val warning = warnings.of(pageColors.primary, com.fahadali.lumora.ui.m3e.settings.settingsCardOf(pageColors))
         val inUse = rows.filter { it.active }
         val others = rows.filterNot { it.active }
         fun rowsOf(list: List<PlaylistRow>, groupKey: String) = group(groupKey) {

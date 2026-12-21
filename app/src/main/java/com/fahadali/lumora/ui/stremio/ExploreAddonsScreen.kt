@@ -80,7 +80,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import com.fahadali.lumora.ui.lumen.Lumen
 import com.fahadali.lumora.ui.lumen.LumoraPrefs
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
@@ -298,7 +297,7 @@ private fun ExploreAddonsPage(state: ExploreState, actions: ExploreActions) {
                 Modifier
                     .fillMaxWidth()
                     .drawBehind {
-                        drawRect(lerp(rest, scrolled, FastOutLinearInEasing.transform(barState.collapsedFraction)))
+                        drawRect(com.fahadali.lumora.ui.m3e.components.barBand(rest, scrolled, FastOutLinearInEasing.transform(barState.collapsedFraction)))
                     }
                     .windowInsetsPadding(horizontal),
                 contentAlignment = Alignment.TopCenter,
@@ -473,7 +472,7 @@ private fun FilterChips(selected: ExploreList.Filter, onPick: (ExploreList.Filte
             // the kit's own colours.
             val cs = MaterialTheme.colorScheme
             val lifted = if (rememberAddonsPageBrush() != null) {
-                cs.copy(surfaceContainerHigh = cs.surfaceContainerHighest, surfaceContainerHighest = cs.surfaceBright)
+                cs.copy(surfaceContainerHigh = cs.surfaceContainerHighest, surfaceContainerHighest = com.fahadali.lumora.ui.m3e.settings.settingsCardOf(cs))
             } else cs
             MaterialTheme(colorScheme = lifted, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes, motionScheme = MaterialTheme.motionScheme) {
                 for (f in ExploreList.Filter.entries) {
