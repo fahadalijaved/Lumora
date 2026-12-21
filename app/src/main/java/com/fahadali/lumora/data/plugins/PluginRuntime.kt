@@ -42,6 +42,15 @@ object PluginRuntime {
     /** One run's answer: the streams it returned (none on a failure), why it failed, and its console. */
     class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>)
 
+    /**
+     * The libraries a scraper's [code] asks for, by the file each lives in under assets/plugins/lib.
+     * cheerio is ~400 KB of JavaScript: only a scraper that names it pays to evaluate it.
+     */
+    fun libsFor(code: String): List<String> = buildList {
+        if ("cheerio" in code) add("cheerio.js")
+        if ("crypto-js" in code) add("crypto-js.js")
+    }
+
     suspend fun run(
         scraperId: String,
         code: String,
@@ -49,6 +58,8 @@ object PluginRuntime {
         call: Call,
         fetcher: PluginHost.Fetcher,
         timeoutMs: Long = TIMEOUT_MS,
+        /** Lent libraries to evaluate after the prelude: (file name, source) ([libsFor]). */
+        libraries: List<Pair<String, String>> = emptyList(),
     ): Outcome =
         gate.withPermit {
             val host = PluginHost(fetcher, scraperId)
@@ -60,6 +71,7 @@ object PluginRuntime {
                         js.memoryLimit = MEMORY_LIMIT
                         bind(js, host, call, answer)
                         js.evaluate<Any?>(prelude, filename = "lumora-prelude.js")
+                        for ((name, source) in libraries) js.evaluate<Any?>(source, filename = name)
                         js.evaluate<Any?>(wrap(code), filename = "$scraperId.js")
                         // The call starts the scraper's async work and returns; its answer arrives
                         // through __lumora.done. Evaluating in a child lets the answer end the run

@@ -347,6 +347,11 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
     // newer (a stale 0.1.1.69 download must never hide 0.1.1.70; the owner, 2026-12-21).
     val update = newestUpdate(jobState(job), asked)
     var autoUpdate by remember { mutableStateOf(Updates.autoCheck(context)) }
+    val installing by UpdateInstaller.state.collectAsStateWithLifecycle()
+    // Back from "Install unknown apps": an install the user asked for carries on by itself.
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        scope.launch { UpdateInstaller.resumed(context) }
+    }
     // The installer is NEVER opened by the page itself, only by the Install button. A finished
     // download stays in WorkManager, so an effect that installed whenever the page saw "ready"
     // threw Android's install dialog up on every visit and again each time the user backed out of
@@ -436,6 +441,9 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
                     }
                 },
                 onDismiss = { host.dismiss() },
+                installing = installing,
+                onAllow = { UpdateInstaller.askForPermission(context) },
+                onConfirmAgain = { UpdateInstaller.confirmAgain(context) },
             )
         }
         // What is kept and what is sent: paragraphs under their headers, not crammed into a row.

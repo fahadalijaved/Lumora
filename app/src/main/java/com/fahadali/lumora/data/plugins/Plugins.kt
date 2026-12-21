@@ -156,6 +156,7 @@ object Plugins {
             prelude = prelude,
             call = PluginRuntime.Call(tmdb, PluginScraper.mediaTypeOf(type), target.season, target.episode),
             fetcher = ready.fetcher,
+            libraries = PluginRuntime.libsFor(code).mapNotNull { name -> lib(ready.context, name)?.let { name to it } },
         )
         lastRun[scraper.key] = outcome
         if (outcome.error != null && outcome.streams.isEmpty()) return null
@@ -166,6 +167,13 @@ object Plugins {
     val lastRun = ConcurrentHashMap<String, PluginRuntime.Outcome>()
 
     @Volatile private var preludeText: String? = null
+
+    private val libText = ConcurrentHashMap<String, String>()
+
+    /** A lent library's source (assets/plugins/lib), read once and kept. */
+    private fun lib(context: Context, name: String): String? =
+        libText[name] ?: runCatching { context.assets.open("plugins/lib/$name").bufferedReader().use { it.readText() } }
+            .getOrNull()?.also { libText[name] = it }
 
     private fun prelude(context: Context): String? =
         preludeText ?: runCatching { context.assets.open("plugins/prelude.js").bufferedReader().use { it.readText() } }

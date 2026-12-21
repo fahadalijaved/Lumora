@@ -35,6 +35,49 @@ class PluginRuntimeTest {
     private fun run(code: String, web: PluginHost.Fetcher = FakeWeb(emptyMap()), call: PluginRuntime.Call = MOVIE, timeoutMs: Long = 10_000) =
         runBlocking { PluginRuntime.run("test", code, prelude, call, web, timeoutMs) }
 
+    private fun lent(code: String) =
+        PluginRuntime.libsFor(code).map { it to File("src/main/assets/plugins/lib/$it").readText() }
+
+    /**
+     * The shape scrapers built with esbuild take (FlixIndia's, 2026-12-21): cheerio under its React
+     * Native name, required at the top of the file through the __toESM interop, and crypto-js.
+     */
+    @Test fun aScraperReadsHtmlWithCheerioAndDecryptsWithCryptoJs() {
+        val page = """<ul><li>Size <i>9</i></li><li>File Size <i>1.2 GB</i></li></ul><a id="download" href="https://gen.example/x">go</a>"""
+        val web = FakeWeb(mapOf("https://site.example/m/27205" to page))
+        val code = """
+            var __toESM = (mod) => (mod && mod.__esModule ? mod : { default: mod });
+            var import_cheerio = __toESM(require("cheerio-without-node-native"));
+            var CryptoJS = require("crypto-js");
+            async function getStreams(tmdbId) {
+              const ${'$'} = import_cheerio.default.load(await (await fetch('https://site.example/m/' + tmdbId)).text());
+              const size = ${'$'}("li").filter((_, el) => ${'$'}(el).text().includes("File Size")).find("i").text().trim();
+              const sealed = CryptoJS.AES.encrypt(${'$'}("a#download").attr("href"), "key").toString();
+              const url = CryptoJS.AES.decrypt(sealed, "key").toString(CryptoJS.enc.Utf8);
+              return [{ name: 'Lent', title: CryptoJS.MD5("a").toString() + ' ' + ${'$'}("li").length, url: url, size: size }];
+            }
+            module.exports = { getStreams };
+        """.trimIndent()
+        assertEquals(listOf("cheerio.js", "crypto-js.js"), PluginRuntime.libsFor(code))
+        val out = runBlocking { PluginRuntime.run("test", code, prelude, MOVIE, web, 20_000, lent(code)) }
+        assertNull(out.error)
+        val s = out.streams.single()
+        assertEquals("https://gen.example/x", s.url)
+        assertEquals("1.2 GB", s.size)
+        assertEquals("0cc175b9c0f1b6a831c399e269772661 2", s.title)
+    }
+
+    @Test fun aLibraryNobodyLentIsNotAvailable() {
+        val out = run(
+            """
+            var cheerio = require("cheerio");
+            async function getStreams() { return []; }
+            module.exports = { getStreams };
+            """.trimIndent().replace("cheerio", "jsdom"),
+        )
+        assertTrue(out.error.orEmpty().contains("'jsdom' is not available"))
+    }
+
     @Test fun aScraperFindsStreamsThroughTheHost() {
         val web = FakeWeb(
             mapOf(

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fahadali.lumora.R
+import com.fahadali.lumora.data.update.UpdateInstaller
 import com.fahadali.lumora.data.update.Updates
 import com.fahadali.lumora.work.UpdateDownloadWork
 import com.fahadali.lumora.ui.m3e.components.LumoraDialogMainAction
@@ -72,6 +73,10 @@ internal fun UpdatePrompt(
     onDownload: () -> Unit,
     onInstall: () -> Unit,
     onDismiss: () -> Unit,
+    /** Where an install the user started stands: after Install, the dialog follows it. */
+    installing: UpdateInstaller.Phase = UpdateInstaller.Phase.Idle,
+    onAllow: () -> Unit = {},
+    onConfirmAgain: () -> Unit = {},
 ) {
     val release = when (state) {
         is UpdateUi.Found -> state.release
@@ -108,10 +113,27 @@ internal fun UpdatePrompt(
                         }
                     }
 
-                    is UpdateUi.Ready -> Text(
-                        stringResource(R.string.update_ready),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    is UpdateUi.Ready -> when (installing) {
+                        UpdateInstaller.Phase.Idle -> Text(
+                            stringResource(R.string.update_ready),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+
+                        is UpdateInstaller.Phase.NeedsPermission -> Text(
+                            stringResource(R.string.update_installing_permission),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+
+                        is UpdateInstaller.Phase.Preparing -> {
+                            Text(stringResource(R.string.update_installing_preparing), style = MaterialTheme.typography.bodyMedium)
+                            LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
+                        }
+
+                        is UpdateInstaller.Phase.Confirming -> {
+                            Text(stringResource(R.string.update_installing_confirm), style = MaterialTheme.typography.bodyMedium)
+                            LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
+                        }
+                    }
 
                     is UpdateUi.DownloadFailed -> Text(
                         stringResource(R.string.update_download_failed),
@@ -121,7 +143,8 @@ internal fun UpdatePrompt(
                     else -> Unit
                 }
                 val notes = remember(release.notes) { Updates.dialogNotes(release.notes) }
-                if (notes.isNotBlank() && state !is UpdateUi.Downloading) {
+                val busy = state is UpdateUi.Ready && installing != UpdateInstaller.Phase.Idle
+                if (notes.isNotBlank() && state !is UpdateUi.Downloading && !busy) {
                     Text(
                         notes,
                         Modifier
@@ -140,10 +163,28 @@ internal fun UpdatePrompt(
                     onClick = onDownload,
                 )
 
-                is UpdateUi.Ready -> LumoraDialogMainAction(
-                    label = stringResource(R.string.update_install),
-                    onClick = onInstall,
-                )
+                is UpdateUi.Ready -> when (installing) {
+                    UpdateInstaller.Phase.Idle -> LumoraDialogMainAction(
+                        label = stringResource(R.string.update_install),
+                        onClick = onInstall,
+                    )
+
+                    is UpdateInstaller.Phase.NeedsPermission -> LumoraDialogMainAction(
+                        label = stringResource(R.string.update_open_settings),
+                        onClick = onAllow,
+                    )
+
+                    is UpdateInstaller.Phase.Confirming -> if (installing.confirm != null) {
+                        LumoraDialogMainAction(
+                            label = stringResource(R.string.update_show_again),
+                            onClick = onConfirmAgain,
+                        )
+                    } else {
+                        Box(Modifier.padding(horizontal = 12.dp)) { LoadingIndicator() }
+                    }
+
+                    is UpdateInstaller.Phase.Preparing -> Box(Modifier.padding(horizontal = 12.dp)) { LoadingIndicator() }
+                }
 
                 is UpdateUi.DownloadFailed -> LumoraDialogMainAction(
                     label = stringResource(R.string.update_try_again),

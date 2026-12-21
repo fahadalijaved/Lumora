@@ -127,7 +127,9 @@ Built with [Jetpack Compose](https://developer.android.com/compose) and Material
 [Media3 / ExoPlayer](https://github.com/androidx/media) with
 [Jellyfin's FFmpeg decoder](https://github.com/jellyfin/jellyfin-androidx-media),
 [libtorrent4j](https://github.com/aldenml/libtorrent4j), [Coil](https://github.com/coil-kt/coil),
-[QuickJS](https://bellard.org/quickjs/) through [quickjs-kt](https://github.com/dokar3/quickjs-kt),
+[QuickJS](https://bellard.org/quickjs/) through [quickjs-kt](https://github.com/dokar3/quickjs-kt)
+(with [cheerio](https://github.com/cheeriojs/cheerio) and [crypto-js](https://github.com/brix/crypto-js)
+lent to plugins that need them),
 [OkHttp](https://github.com/square/okhttp) and Room. Metadata from the
 [Stremio addon protocol](https://github.com/Stremio/stremio-addon-sdk) (Cinemeta), skip times from
 IntroDB and [AniSkip](https://aniskip.com), subtitles from [OpenSubtitles](https://www.opensubtitles.com).

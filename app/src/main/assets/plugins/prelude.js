@@ -588,9 +588,21 @@
     buffer: { Buffer: Buffer },
     url: { URL: URL, URLSearchParams: URLSearchParams },
   };
+  // The libraries Lumora lends (assets/plugins/lib): evaluated before the scraper, only when its
+  // code names them, each registering itself in __lumoraModules. Scrapers ask for cheerio under
+  // the names of its React Native builds too.
+  var lent = {
+    'cheerio': 'cheerio',
+    'cheerio-without-node-native': 'cheerio',
+    'react-native-cheerio': 'cheerio',
+    'crypto-js': 'crypto-js',
+  };
   G.require = function (name) {
     var key = String(name).replace(/^node:/, '');
     if (Object.prototype.hasOwnProperty.call(modules, key)) return modules[key];
+    var lib = lent[key] || (key.indexOf('crypto-js/') === 0 ? 'crypto-js' : null);
+    var loaded = G.__lumoraModules && lib ? G.__lumoraModules[lib] : null;
+    if (loaded) return loaded;
     throw new Error("Lumora plugins: the module '" + name + "' is not available");
   };
 

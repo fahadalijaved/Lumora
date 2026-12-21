@@ -27,6 +27,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val confirm = confirmIntent(intent) ?: return
+                UpdateInstaller.confirming(intent.getStringExtra(UpdateInstaller.EXTRA_VERSION).orEmpty(), Intent(confirm))
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 runCatching { app.startActivity(confirm) }
                     .onFailure { Log.w(TAG, "update: couldn't open the install dialog", it) }
@@ -34,17 +35,20 @@ class UpdateInstallReceiver : BroadcastReceiver() {
 
             PackageInstaller.STATUS_SUCCESS -> {
                 Log.i(TAG, "update: installed")
+                UpdateInstaller.finished()
                 Updates.clear(app)
             }
 
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
                 // The user said no. Nothing to report; the file stays for a second try.
                 Log.i(TAG, "update: the install was refused")
+                UpdateInstaller.finished()
             }
 
             else -> {
                 val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
                 Log.w(TAG, "update: install failed ($status) $message")
+                UpdateInstaller.finished()
                 // A release APK offered to a debug build (or the other way round) can never install:
                 // Android sees two different apps, because they are signed with different keys.
                 val text = if (message.contains("SIGNATURE", ignoreCase = true) ||
