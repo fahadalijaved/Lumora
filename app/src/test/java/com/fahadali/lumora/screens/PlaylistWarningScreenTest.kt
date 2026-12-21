@@ -54,7 +54,7 @@ class PlaylistWarningScreenTest {
             app.settings.activePlaylistId = gold
         }
         val light = LumoraSchemes.scheme(LumoraSchemes.lightKey())
-        val warning = warningTone(light.primary, light.surfaceBright).toArgb()
+        val warning = warningTone(light.primary, com.fahadali.lumora.ui.m3e.settings.settingsCardOf(light)).toArgb()
         val error = light.error.toArgb()
         val accent = light.primary.toArgb()
         // The page's two warm colours must be apart to begin with, or this proves nothing.

@@ -250,7 +250,7 @@ private fun ProfileCard(card: SettingsEnv.Card, onTap: () -> Unit) {
             .padding(bottom = 16.dp)
             .semantics { onClick(label = card.tapLabel) { onTap(); true } },
         shape = MaterialTheme.shapes.extraLarge,
-        color = cs.surfaceBright,
+        color = com.fahadali.lumora.ui.m3e.settings.settingsCardColor(),
     ) {
         Row(
             Modifier.heightIn(min = 96.dp).padding(horizontal = 20.dp, vertical = 16.dp),

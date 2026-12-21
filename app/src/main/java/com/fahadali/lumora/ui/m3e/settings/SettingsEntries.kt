@@ -224,9 +224,10 @@ private fun ReorderRow(
         MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "rowLift",
     )
-    val liftedColor = cs.primary.copy(alpha = 0.14f).compositeOver(cs.surfaceBright)
+    val card = settingsCardColor()
+    val liftedColor = cs.primary.copy(alpha = 0.14f).compositeOver(card)
     val container by animateColorAsState(
-        if (lifted) liftedColor else cs.surfaceBright,
+        if (lifted) liftedColor else card,
         MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "rowLiftColor",
     )

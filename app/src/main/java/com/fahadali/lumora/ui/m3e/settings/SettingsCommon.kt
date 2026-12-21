@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -70,7 +71,7 @@ fun RowIcon(icon: ImageVector, style: IconStyle = IconStyle.PLAIN, tone: Tone = 
 @Composable
 fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, onCheckedChange: ((Boolean) -> Unit)? = null) {
     val cs = MaterialTheme.colorScheme
-    val card = cs.surfaceBright
+    val card = settingsCardColor()
     fun mix(c: Color, amount: Float) = lerp(card, c, amount)
     // The thumb's check / close is tinted here: left to the switch, the check came out near-black on
     // the dark checked thumb (round 3 critics). Checked: the light primary on the onPrimary thumb.
@@ -112,11 +113,32 @@ fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, onCheckedChange: (
     )
 }
 
-/** A settings row's colours: a card lighter than the page (surfaceBright on surfaceContainer). */
+/**
+ * A card raised off the page, the ONE colour every settings card, row, switch and profile tile
+ * takes ([settingsCardColor]).
+ *
+ * Dark: `surfaceBright` (tone 24 over the page's tone 6), the card lighter than the page.
+ * Light (2026-12-21): `surfaceContainerLow`. M3's LIGHT scheme puts `surfaceBright` and `surface`
+ * at the SAME tone (98), so "a card lighter than the page" is a no-op there: every row, the switch
+ * behind its track and the profile tile came out the page's own white, and the page read as one
+ * flat sheet with no cards on it at all (the owner, 2026-12-21: "the cards main is all white in
+ * light mode"). M3's light rule is the other way round: a raised container is a step DOWN the
+ * container ladder, not up. On a page wearing the title's light (deep ~tone 93) the same tone 96
+ * card still reads above it, so one rule covers both pages.
+ *
+ * Not composable, so the contrast tests judge the colour a card really has (PlaylistWarningToneTest).
+ */
+fun settingsCardOf(cs: androidx.compose.material3.ColorScheme): Color =
+    if (cs.surface.luminance() < 0.5f) cs.surfaceBright else cs.surfaceContainerLow
+
+/** [settingsCardOf] for the scheme in use. */
+@Composable
+fun settingsCardColor(): Color = settingsCardOf(MaterialTheme.colorScheme)
+
+/** A settings row's colours: a card raised off the page ([settingsCardOf]). */
 @Composable
 fun settingsRowColors(container: Color = Color.Unspecified): ListItemColors {
-    val cs = MaterialTheme.colorScheme
-    val color = if (container.isSpecified) container else cs.surfaceBright
+    val color = if (container.isSpecified) container else settingsCardColor()
     return ListItemDefaults.segmentedColors(containerColor = color, disabledContainerColor = color)
 }
 

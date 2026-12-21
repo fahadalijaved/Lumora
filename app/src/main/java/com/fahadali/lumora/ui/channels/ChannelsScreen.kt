@@ -96,7 +96,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -620,8 +619,16 @@ private fun ChannelsPage(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             // The bar and the filter row read as one bar: the row takes the bar's colour as it collapses.
+            // The band is painted HERE and only here (the bar is handed Color.Transparent below):
+            // a translucent band painted twice comes out at double strength over the bar's width.
             Column(
-                Modifier.drawBehind { drawRect(lerp(rest, scrolled, FastOutLinearInEasing.transform(barState.collapsedFraction))) },
+                Modifier.drawBehind {
+                    drawRect(
+                        com.fahadali.lumora.ui.m3e.components.barBand(
+                            rest, scrolled, FastOutLinearInEasing.transform(barState.collapsedFraction),
+                        ),
+                    )
+                },
             ) {
                 // The live list stops growing at LIVE_MAX_WIDTH, centred (as Live TV): so does the bar,
                 // so its title keeps the rows' start edge. The band behind it (above) stays full width.
@@ -636,8 +643,8 @@ private fun ChannelsPage(
                         scrollBehavior = scrollBehavior,
                         onBack = { activity.finish() },
                         onTitleTap = toTop,
-                        containerColor = rest,
-                        scrolledContainerColor = scrolled,
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
                         search = if (!searching) {
                             null
                         } else {
