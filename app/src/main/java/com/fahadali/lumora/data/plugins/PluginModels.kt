@@ -109,6 +109,19 @@ object PluginManifests {
         return "$base/manifest.json"
     }
 
+    /**
+     * Where a repository lives, the way a person would say it: "mkv9903/NuvioProviders" for one on
+     * GitHub (its raw address says only raw.githubusercontent.com, true of every repository there),
+     * else the site's own name.
+     */
+    fun label(repoUrl: String): String {
+        val uri = runCatching { java.net.URI(repoUrl) }.getOrNull() ?: return repoUrl
+        val host = uri.host?.removePrefix("www.") ?: return repoUrl
+        val parts = uri.path.orEmpty().split('/').filter { it.isNotEmpty() }
+        val onGithub = host == "raw.githubusercontent.com" || host == "github.com"
+        return if (onGithub && parts.size >= 2) "${parts[0]}/${parts[1]}" else host
+    }
+
     /** The address of a scraper's file: [filename] relative to the manifest [repoUrl]. */
     fun fileUrl(repoUrl: String, filename: String): String? {
         val f = filename.trim().removePrefix("./")

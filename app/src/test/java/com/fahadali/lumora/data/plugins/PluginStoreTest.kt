@@ -86,6 +86,13 @@ class PluginStoreTest {
         assertNull(PluginManifests.normalizeUrl("   "))
     }
 
+    @Test fun aRepositoryIsNamedTheWayAPersonWouldSayIt() {
+        assertEquals("mkv9903/NuvioProviders",
+            PluginManifests.label("https://raw.githubusercontent.com/mkv9903/NuvioProviders/HEAD/manifest.json"))
+        assertEquals("owner/repo", PluginManifests.label("https://github.com/owner/repo/blob/main/manifest.json"))
+        assertEquals("example.com", PluginManifests.label("https://www.example.com/repo/manifest.json"))
+    }
+
     @Test fun aScraperFileNeverClimbsOutOfItsRepository() {
         assertNull(PluginManifests.fileUrl(repoUrl, "../secret.js"))
         assertNull(PluginManifests.fileUrl(repoUrl, "https://elsewhere.example/x.js"))
