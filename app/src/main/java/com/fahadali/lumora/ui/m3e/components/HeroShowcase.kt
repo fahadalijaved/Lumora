@@ -961,7 +961,7 @@ private fun CarouselItemScope.HeroCard(
                         modifier = Modifier.fillMaxWidth().height((s.cardHeightDp * 0.6f).dp).padding(top = 8.dp))
                 }
             }
-            HeroScrim(s.wide, state)
+            HeroScrim(s.wide, state, info, s.peekDp.dp)
         }
     }
 }
@@ -1089,7 +1089,11 @@ private fun HeroArtLayer(art: HeroArt) {
  * rebuilds the cache of every card on screen per frame.
  */
 @Composable
-private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
+private fun HeroScrim(wide: Boolean, state: HeroShowcaseState, info: CarouselItemDrawInfo, peek: Dp) {
+    // The text block's height, HELD: while the cards move the overlay steps back and re-measures,
+    // and a scrim that followed it switched from one geometry to the other in a frame as the card
+    // settled. The last real height is used until a new one lands.
+    val held = remember { floatArrayOf(0f) }
     // Near-black: BOTH halves of the card compose in a dark scheme whatever the app's theme is
     // (the art box in [HeroCard], the overlay over it in [HeroOverlay]). Read here, inside that
     // theme: in a light scheme surfaceContainerLowest is WHITE, and a white scrim is no scrim.
@@ -1141,25 +1145,45 @@ private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
                     val stops = arrayOf(0f to deep.copy(alpha = 0.8f), 0.38f to deep.copy(alpha = 0.42f), 0.66f to Color.Transparent)
                     if (ltr) Brush.horizontalGradient(*stops) else Brush.horizontalGradient(*stops, startX = size.width, endX = 0f)
                 } else null
+                // A side card's own scrim: just enough at the bottom to sit on the page, so its
+                // picture shows end to end (it carries no text). The full scrim below is for the
+                // text block of the card in the middle.
+                val side = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.55f to deep.copy(alpha = 0.18f),
+                    1f to deep.copy(alpha = 0.55f),
+                )
                 onDrawBehind {
+                    // How far this card is in the middle, read per frame from its own mask (the
+                    // glow's measure, heroBloomFraction): 0 a peek, 1 the card in the middle. Every
+                    // card used to wear the MIDDLE card's text scrim, peeks included (black slabs
+                    // with their art hidden), and it switched in one frame as a card settled (the
+                    // owner, 2026-12-21: the edge card "glitches" and is "not even end to end").
+                    // Now it builds with the swipe and leaves with it.
+                    val mask = info.maskRect.visibleIn(w, h)
+                    val k = if (mask.isEmpty) 0f else heroBloomFraction(mask.width, peek.toPx(), info.maxSize)
+                    drawRect(side, alpha = 1f - k)
+                    if (k <= 0f) return@onDrawBehind
                     // Read here: a new overlay height redraws (no rebuild, no recomposition).
-                    val overlay = state.overlayPx.coerceIn(0f, h)
+                    val measured = state.overlayPx
+                    if (measured > 0f) held[0] = measured
+                    val overlay = held[0].coerceIn(0f, h)
                     if (overlay <= 0f) {
-                        drawRect(plain)
+                        drawRect(plain, alpha = k)
                     } else {
                         val top = h - overlay
                         // From [ScrimRamp] above the overlay, never into the card's clear top
                         // (unless that leaves the ramp under [ScrimRampMin]), never above the card.
                         val from = min(max(top - rampMax, clear), top - rampMin).coerceAtLeast(0f)
                         val len = top - from
-                        if (len > 0f) translate(top = from) { scale(1f, len, pivot = Offset.Zero) { drawRect(ramp, size = Size(w, 1f)) } }
+                        if (len > 0f) translate(top = from) { scale(1f, len, pivot = Offset.Zero) { drawRect(ramp, size = Size(w, 1f), alpha = k) } }
                         if (tail == null) {
-                            drawRect(tailColor, topLeft = Offset(0f, top), size = Size(w, overlay))
+                            drawRect(tailColor, topLeft = Offset(0f, top), size = Size(w, overlay), alpha = k)
                         } else {
-                            translate(top = top) { scale(1f, overlay, pivot = Offset.Zero) { drawRect(tail, size = Size(w, 1f)) } }
+                            translate(top = top) { scale(1f, overlay, pivot = Offset.Zero) { drawRect(tail, size = Size(w, 1f), alpha = k) } }
                         }
                     }
-                    start?.let { drawRect(it) }
+                    start?.let { drawRect(it, alpha = k) }
                 }
             },
     )
