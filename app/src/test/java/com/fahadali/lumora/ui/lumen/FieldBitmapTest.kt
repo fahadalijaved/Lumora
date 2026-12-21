@@ -19,6 +19,22 @@ class FieldBitmapTest {
         return px
     }
 
+    /** Pure black: the top keeps the title's colour, everything from PURE_FADE_TO down is #000. */
+    @Test
+    fun pureBlackFadesTheFieldToBlackBelowTheHero() {
+        val px = randomPixels(24 * 14, 7)
+        val plain = FieldBitmap.build(px, 24, 14, 1080, 2520, dark = true, neutral = false, accentHue = 30f, tint = 0xFF8E2442.toInt())!!
+        val pure = FieldBitmap.build(px, 24, 14, 1080, 2520, dark = true, neutral = false, accentHue = 30f, tint = 0xFF8E2442.toInt(), pureBlack = true)!!
+        val w = pure.width
+        val h = pure.height
+        assertArrayEquals("the top is untouched", plain.argb.copyOfRange(0, w), pure.argb.copyOfRange(0, w))
+        val blackFrom = kotlin.math.ceil(FieldBitmap.PURE_FADE_TO * h).toInt()
+        for (y in blackFrom until h) for (x in 0 until w) assertEquals(0xFF000000.toInt(), pure.argb[y * w + x])
+        // A light field is never faded: Pure black is a dark-mode switch.
+        val light = FieldBitmap.build(px, 24, 14, 1080, 2520, dark = false, neutral = false, accentHue = 30f, pureBlack = true)!!
+        assertTrue(Contrast.luminance(light.argb.last()) >= FieldBitmap.MIN_LIGHT_Y)
+    }
+
     @Test
     fun darkToneStaysDark() {
         for (c in FieldBitmap.toneDark(randomPixels(2_000, 1))) {

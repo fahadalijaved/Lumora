@@ -148,7 +148,10 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
             val field = try {
                 val px = ArtPixels.cached(app, req.backdrop, 24, 14) ?: ArtPixels.cached(app, req.poster, 16, 24)
                 if (px == null) null else withContext(Dispatchers.Default) {
-                    FieldBitmap.build(px.argb, px.width, px.height, hostW, hostH, isDark, pal.neutral, accentHue, tint)?.let { f ->
+                    FieldBitmap.build(
+                        px.argb, px.width, px.height, hostW, hostH, isDark, pal.neutral, accentHue, tint,
+                        pureBlack = com.fahadali.lumora.data.ThemePrefs.pureBlack,
+                    )?.let { f ->
                         Bitmap.createBitmap(f.argb, f.width, f.height, Bitmap.Config.ARGB_8888) to FieldBitmap.mean(f.argb)
                     }
                 }
