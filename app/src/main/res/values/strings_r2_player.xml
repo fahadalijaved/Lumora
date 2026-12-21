@@ -3,7 +3,7 @@
      the Episodes panel, the post-play picks and the seek bar. -->
 <resources>
     <!-- An episode in plain words: "S1 · E4", or "E4" when there's no season (anime). -->
-    <string name="r2p_episode_se">S%1$d · E%2$d</string>
+    <string name="r2p_episode_se">S%1$d E%2$d</string>
     <string name="r2p_episode_e">E%1$d</string>
 
     <!-- Sources panel (P55). Later answers collect under this row while a finger holds the list. -->

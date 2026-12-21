@@ -30,7 +30,7 @@ jobs:
           - name: home
             tests: HomeScreenTest TabsScreenTest ShellScreenTest NavBarModesScreenTest StartScreenTest ProfileFabScreenTest
           - name: titles
-            tests: DetailsScreenTest DiscoverScreenTest TilesScreenTest TileLaunchScreenTest MenusScreenTest ExploreAddonsScreenTest
+            tests: DetailsScreenTest DiscoverScreenTest TilesScreenTest TileLaunchScreenTest MenusScreenTest ExploreAddonsScreenTest SourcesScreenTest
           - name: live
             tests: LiveScreenTest ChannelsScreenTest GuideScreenTest CastMultiViewScreenTest ListPagesScreenTest OnNowWidgetThemeScreenTest
           - name: settings

@@ -1304,7 +1304,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
             EditRowsActivity.intent(
                 requireContext(), p.id, m.pageKey,
                 keys = rows.map { it.key },
-                titles = rows.map { it.title },
+                titles = m.editTitles(rows),
                 blocks = rows.map { it.block.orEmpty() },
             )
         )
@@ -1314,7 +1314,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
         val p = shell.activePlaylist.value ?: return
         val m = model ?: return
         m.hideRow(p.id, row)
-        Hud.show(requireContext(), getString(R.string.r2h_row_hidden, row.title), getString(R.string.undo)) {
+        Hud.show(requireContext(), getString(R.string.r2h_row_hidden, m.editTitles(listOf(row)).first()), getString(R.string.undo)) {
             m.unhideRow(p.id, row.key)
         }
     }

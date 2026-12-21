@@ -299,7 +299,7 @@ private fun summary(context: android.content.Context, r: PlaylistRow, error: Col
     }
     val parts: List<CharSequence?> = when {
         r.refreshing -> listOf(res.getString(R.string.updating))
-        p.lastError != null -> listOf(ending, flagged(keepTogether(res.getString(R.string.last_error, p.lastError)), error))
+        p.lastError != null -> listOf(ending, flagged(keepTogether(playlistError(res, p.lastError)), error))
         p.updatedAt == 0L -> listOf(ending, res.getString(R.string.never_updated))
         else -> listOf(
             ending,
@@ -335,3 +335,20 @@ private fun keepTogether(part: String): String =
 
 /** Parts up to this long ("2 connections", "Expires 3 Mar 2027") stay on one line. */
 private const val KEEP_TOGETHER_MAX = 28
+
+/**
+ * Why a playlist's last update failed, in words: what a bare "HTTP 404" means for the person whose
+ * playlist it is, with the code kept for their provider. Anything else is said as it came.
+ */
+internal fun playlistError(res: android.content.res.Resources, raw: String): String {
+    val code = HTTP_ONLY.matchEntire(raw.trim())?.groupValues?.get(1)?.toIntOrNull()
+    val words = when (code) {
+        404, 410 -> R.string.playlist_error_gone
+        401, 403 -> R.string.playlist_error_refused
+        in 500..599 -> R.string.playlist_error_server
+        else -> R.string.last_error
+    }
+    return res.getString(words, raw)
+}
+
+private val HTTP_ONLY = Regex("""HTTP (\d{3})""")

@@ -339,6 +339,21 @@ internal class HomeRowsModel(
     fun editableRows(): List<HomeRow> = allRows.filter { it.cards.isNotEmpty() || it.loader != null }
 
     /**
+     * What Edit rows (and "<row> hidden") calls each of [rows]: a catalog goes by the name the page
+     * shows it under ("New movies", "Movies from around the world"), not by the addon's ("Year ·
+     * Movies", "Language · Movies"), so a switch there can be matched to a row here. Two that the
+     * page names alike keep the addon's own name behind it.
+     */
+    fun editTitles(rows: List<HomeRow>): List<String> {
+        fun shown(r: HomeRow) = r.heading?.title?.takeIf { r.block == HomeRowPrefs.BLOCK_CATEGORIES && it.isNotBlank() } ?: r.title
+        val times = rows.groupingBy { shown(it) }.eachCount()
+        return rows.map { r ->
+            val name = shown(r)
+            if (name != r.title && (times[name] ?: 0) > 1) "$name (${r.title})" else name
+        }
+    }
+
+    /**
      * The page's ONE featured row (docs 5.2): the first catalog row after the Top 10, or the first
      * catalog row on a page without one ([HomeRowLayout.featuredIndex]).
      */

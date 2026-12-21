@@ -325,7 +325,7 @@ class AccountDialog : M3eDialogFragment() {
                 if (playlist.updatedAt > 0) ctx.getString(R.string.last_updated, DateUtils.getRelativeTimeSpanString(playlist.updatedAt))
                 else ctx.getString(R.string.never_updated),
             ),
-            playlist.lastError?.let { AccountLine(Icons.Rounded.ErrorOutline, ctx.getString(R.string.last_error, it), error = true) },
+            playlist.lastError?.let { AccountLine(Icons.Rounded.ErrorOutline, playlistError(ctx.resources, it), error = true) },
         )
     }
 

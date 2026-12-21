@@ -39,6 +39,19 @@ class SettingsScreenTest {
     }
 
     @Test fun main() = render(SettingsActivity.Page.MAIN)
+    @Test fun plugins() = render(SettingsActivity.Page.PLUGINS)
+
+    /** The open Fold: the list with a page beside it. */
+    @Test @Config(qualifiers = Screens.UNFOLDED)
+    fun mainUnfolded() {
+        Screens.watchdog("settings_main_unfolded", 300)
+        Screens.seedStremioProfile()
+        val intent = Intent(ApplicationProvider.getApplicationContext(), SettingsActivity::class.java).putExtra("page", SettingsActivity.Page.APPEARANCE.name)
+        ActivityScenario.launch<SettingsActivity>(intent).use { scenario ->
+            Screens.settle(2500)
+            scenario.onActivity { Screens.capture(it, "settings_two_pane_unfolded_dark") }
+        }
+    }
     @Test fun sources() = render(SettingsActivity.Page.SOURCES)
     @Test fun appearance() = render(SettingsActivity.Page.APPEARANCE)
 

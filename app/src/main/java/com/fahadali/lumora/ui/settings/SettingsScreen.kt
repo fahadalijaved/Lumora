@@ -359,7 +359,9 @@ private fun SourcesPage(env: SettingsEnv, host: SettingsHost) {
                 }
             }
         }
-        if (stremio) {
+        // Only the trackers this build can sign in to: without their keys the page ended in two dead
+        // accounts and four greyed switches, all "Not available yet".
+        if (stremio && env.app.trackers.all.any { it.configured }) {
             // Tracking accounts, kept per profile: the header says whose.
             header(profileName?.let { env.s(R.string.r3_lists_accounts_for, it) } ?: env.s(R.string.pref_cat_accounts), "accounts")
             group("accounts") {
@@ -372,7 +374,7 @@ private fun SourcesPage(env: SettingsEnv, host: SettingsHost) {
 
 /**
  * A Trakt / Simkl account (for the Stremio profile in use): "Not connected" / "Signed in as …", or
- * "Not available yet" without the app's key (then the row and its two switches are disabled). A tap links it (a code to enter on the
+ * nothing at all in a build without that service's key (its row and switches were dead). A tap links it (a code to enter on the
  * service's site) or, once linked, offers to import again or sign out. Then its two switches.
  */
 private fun com.fahadali.lumora.ui.m3e.settings.GroupScope.trackerRows(
@@ -384,21 +386,18 @@ private fun com.fahadali.lumora.ui.m3e.settings.GroupScope.trackerRows(
     import: SettingsKeys.Bool,
 ) {
     val sync = env.app.trackers
-    val tracker = sync.all.firstOrNull { it.id == id } ?: return
+    val tracker = sync.all.firstOrNull { it.id == id && it.configured } ?: return
     val profile = env.stremioProfile?.id
     val summary = when {
-        !tracker.configured -> env.s(R.string.tracker_not_set_up)
         profile == null -> env.s(R.string.tracker_stremio_only)
         sync.isLinked(tracker, profile) -> sync.userName(tracker, profile)?.let { env.s(R.string.tracker_signed_in_as, it) }
             ?: env.s(R.string.tracker_signed_in)
         else -> env.s(R.string.tracker_not_connected)
     }
     val manageKey = "tracker|$id"
-    val available = tracker.configured
-    link("account_$id", env.s(title), summary, enabled = available) {
+    link("account_$id", env.s(title), summary) {
         val p = profile ?: return@link
         when {
-            !tracker.configured -> host.snack(env.s(R.string.tracker_not_set_up))
             !sync.isLinked(tracker, p) -> host.open("link|$id|$p")
             else -> host.open(manageKey)
         }
@@ -421,8 +420,8 @@ private fun com.fahadali.lumora.ui.m3e.settings.GroupScope.trackerRows(
         )
     }
     if (profile != null) dialog("link|$id|$profile") { TrackerLinkPrompt(id, profile) }
-    switchPref(env, mark, R.string.pref_tracker_mark, enabled = available)
-    switchPref(env, import, R.string.pref_tracker_import, enabled = available)
+    switchPref(env, mark, R.string.pref_tracker_mark)
+    switchPref(env, import, R.string.pref_tracker_import)
 }
 
 // ── Appearance ──

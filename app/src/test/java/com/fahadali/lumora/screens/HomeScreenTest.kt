@@ -51,6 +51,26 @@ class HomeScreenTest {
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun homeUnfoldedDark() = stremioHome("unfolded")
 
+    /** Pure black: the glow at the top only, and #000 under the rows. */
+    @Test fun homePureBlackCover() {
+        Screens.watchdog("home_pure_black", 300)
+        val pid = Screens.seedStremioProfile()
+        seedProgress(pid)
+        val theme = com.fahadali.lumora.data.ThemePrefs
+        theme.setPureBlack(Screens.app(), true)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                Screens.settle(6000)
+                scenario.onActivity { shot(it, "home_pure_black_cover_1") }
+                scenario.onActivity { a -> scrollPage(a, a.resources.displayMetrics.heightPixels * 0.9f) }
+                Screens.settle(2500)
+                scenario.onActivity { shot(it, "home_pure_black_cover_2") }
+            }
+        } finally {
+            theme.setPureBlack(Screens.app(), false)
+        }
+    }
+
     private fun stremioHome(size: String) {
         Screens.watchdog("home_$size", 400)
         val pid = Screens.seedStremioProfile()

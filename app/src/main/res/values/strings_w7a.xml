@@ -15,6 +15,6 @@
         <item quantity="other">%d feeds</item>
     </plurals>
     <string name="event_watch_feeds">Watch feeds side by side</string>
-    <string name="event_minutes_in">%1$d′ in</string>
+    <string name="event_minutes_in">%1$d min in</string>
     <string name="event_at">at %1$s</string>
 </resources>

@@ -70,8 +70,15 @@ object FixtureInterceptor : Interceptor {
      */
     @Volatile var delayFor: (okhttp3.HttpUrl) -> Long = { 0L }
 
+    /** A test's own answers, by whole url (an addon written for it): asked before the recorded files. */
+    val answers = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val req = chain.request()
+        answers[req.url.toString()]?.let { json ->
+            return Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body(json.toResponseBody("application/json".toMediaType())).build()
+        }
         // A cache-only request (Coil with the network DISABLED: the palettes' and the soft art's
         // small decodes) never reaches the network in the app: its clients have no HTTP cache, so
         // OkHttp answers "only-if-cached" with a 504 at once. Served from the fixtures here, it

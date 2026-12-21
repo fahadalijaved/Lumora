@@ -999,7 +999,8 @@ private val UNTITLED_GAP = 16.dp
 /** A strip's tile: the 72dp plate with room for its name (it was 76dp under a 72dp plate). */
 private val STRIP_TILE = 80.dp
 private val STRIP_GAP = 4.dp
-private val STRIP_INSET = 12.dp
+/** The plates start where the page's titles and rows do (at 12dp they hung 4dp out). */
+private val STRIP_INSET = 16.dp
 
 /** The strip tile's plate (LumoraChannelTile's STRIP style: 72dp, 20dp corners, 4dp under the tile's top). */
 private val STRIP_PLATE = 72.dp

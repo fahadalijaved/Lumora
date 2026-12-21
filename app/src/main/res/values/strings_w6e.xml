@@ -5,7 +5,6 @@
     <string name="tracker_simkl" translatable="false">Simkl</string>
     <string name="pref_tracker_mark">Mark what I finish as watched</string>
     <string name="pref_tracker_import">Bring over what I\'ve watched</string>
-    <string name="tracker_not_set_up">Not available yet</string>
     <string name="tracker_stremio_only">For Stremio profiles</string>
     <string name="tracker_not_connected">Not connected</string>
     <string name="tracker_signed_in">Signed in</string>

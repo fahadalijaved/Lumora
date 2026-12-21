@@ -142,7 +142,8 @@ class ExploreAddonsScreenTest {
             Screens.settle(1200)
             capture(first, "explore_details_${size}_dark")
             assertTrue("the sheet is up: ${popupTexts(first)}", sheetUp(first, source))
-            assertTrue("with Install", first.getString(R.string.addon_install) in popupTexts(first))
+            val install = first.getString(R.string.addon_install)
+            assertTrue("with Install", if (sideBySide(first)) has(first, install) else install in popupTexts(first))
 
             // Recreated from its saved state (a fold): the filter, the words and the sheet are back.
             val second = recreate(page)
@@ -263,8 +264,13 @@ class ExploreAddonsScreenTest {
             a.getString(R.string.r2acc_details_version, e.addon.manifest.version),
             a.getString(if (e.official) R.string.r2acc_details_official else R.string.r2acc_details_community),
         ).joinToString(" · ")
+        // Side by side (the open Fold) the details stand in the page, not in a sheet over it.
+        if (sideBySide(a)) return has(a, name(e)) && has(a, meta)
         return name(e) in texts && meta in texts
     }
+
+    private fun sideBySide(a: Activity): Boolean =
+        a.resources.configuration.screenWidthDp >= com.fahadali.lumora.ui.lumen.DeskMetrics.TWO_PANE_DP
 
     // ── Helpers ──
 

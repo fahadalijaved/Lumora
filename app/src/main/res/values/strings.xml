@@ -26,6 +26,10 @@
     <string name="channel_count">%1$d channels</string>
     <string name="never_updated">Not loaded yet</string>
     <string name="last_error">Error: %1$s</string>
+    <!-- A playlist's last update, from the server's answer. %1$s: "HTTP 404", for whoever runs it. -->
+    <string name="playlist_error_gone">The address doesn\'t work any more (%1$s)</string>
+    <string name="playlist_error_refused">The provider refused the login (%1$s)</string>
+    <string name="playlist_error_server">The provider\'s server has a problem (%1$s)</string>
 
     <string name="favorites">Favourites</string>
     <string name="all_channels">All channels</string>
@@ -98,7 +102,7 @@
     <!-- Home -->
     <string name="home_continue">Continue watching</string>
     <string name="home_recent_channels">Recently watched</string>
-    <string name="home_fav_channels">Favorite channels</string>
+    <string name="home_fav_channels">Favourite channels</string>
     <string name="home_new_movies">New movies</string>
     <string name="home_new_series">New series</string>
     <string name="home_top_rated">Top rated</string>
