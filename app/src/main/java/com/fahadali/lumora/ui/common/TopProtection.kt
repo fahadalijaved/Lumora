@@ -308,7 +308,7 @@ class TopProtectionView(context: Context) : View(context) {
                 builtColor = c
                 fade.shader = unitFade(c and 0x00FFFFFF, 1f)
             }
-            val a = (pageK * 255).roundToInt()
+            val a = (pageK * TopScrim.BAND_ALPHA * 255).roundToInt()
             // ONE curve at every progress: the page colour solid down to [start] (nothing at rest:
             // round 4's opaque strip over a fade read as a band), then the fade, which leaves the
             // solid part flat at full strength (no seam where it ends) and reaches clear flat.
@@ -430,13 +430,21 @@ internal object TopScrim {
         if (limit > status) minOf(fade, limit - status) else fade
 
     /** Content under the top with no strip on it (or the strip tucked away): the fade under the filled status bar. */
-    const val BARE_DP = 18f
+    const val BARE_DP = 12f
     /** Content under a strip with buttons: the fade runs out this far under the strip's band (20 → 8)... */
-    // 2026-12-21 (the owner: "the top shadow during scroll is too big"): the tail 8 -> 2 and the
-    // fade 20 -> 32, so the solid part ends 30dp above the band's bottom (still past the avatar's
-    // centre) and the whole band is 6dp shorter. It now wears the breathing field's colour, so the
-    // fade reads as the glow carrying on rather than a slab.
+    // 2026-12-21 (the owner: "the top shadow during scroll is too big", then "still too tall and
+    // too opaque"): the tail 8 -> 2 and the fade 20 -> 40, so the band holds full only to 38dp
+    // above its bottom (the avatar's centre sits at the top of the fade, ~0.97) and ends 6dp
+    // sooner; the bare fade under a tucked strip 18 -> 12; at most BAND_ALPHA strong. It wears
+    // the breathing field's colour, so it reads as the glow carrying on rather than a slab.
     const val TAIL_DP = 2f
+
+    /**
+     * The band's strength at its most (2026-12-21, the owner: the band during scroll felt "too
+     * opaque"): content under it stays faintly visible, the status icons still read on it. With
+     * the band in the field's own colour, a solid band read as a wall across the top.
+     */
+    const val BAND_ALPHA = 0.8f
     /**
      * ...over this length (48 → 20, round 2 critics). Above it the page colour holds, so the whole
      * strip's line (the avatar's 52dp cookie, 6dp under the status bar, the band 8dp under it) sits
@@ -450,7 +458,7 @@ internal object TopScrim {
      * the long fade from the status bar instead ([underHold]'s light): the solid hold down to its
      * lower edge was a ~94dp slab whose 20dp end cut the first poster row like a hard edge.
      */
-    const val STRIP_FADE_DP = 32f
+    const val STRIP_FADE_DP = 40f
     /** Over art: black at this strength behind the status icons, easing out over [ART_FADE_DP]. */
     const val ART_ALPHA = 0.42f
     const val ART_FADE_DP = 36f
