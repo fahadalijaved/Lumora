@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.m3e.LumoraTheme
 import com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow
@@ -44,6 +46,11 @@ internal object ComposeSheet {
 
     fun show(
         activity: AppCompatActivity,
+        /**
+         * Called once when the sheet is gone, however it went: closed, or its page destroyed with it
+         * still up (a fold recreates the page). Callers hold a "one at a time" flag on it: without
+         * the second, a fold left the flag set and the sheet never opened again.
+         */
         onClosed: () -> Unit = {},
         /** The sheet's own seed (a title it shows: its palette's accent), read in composition; null: the page's. */
         seed: () -> Color? = { null },
@@ -59,6 +66,19 @@ internal object ComposeSheet {
         if (activity.isFinishing || activity.isDestroyed) return
         val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val view = ComposeView(activity)
+        val closed = object : LifecycleEventObserver {
+            private var told = false
+            override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+                if (event == Lifecycle.Event.ON_DESTROY) tell()
+            }
+            fun tell() {
+                if (told) return
+                told = true
+                activity.lifecycle.removeObserver(this)
+                onClosed()
+            }
+        }
+        activity.lifecycle.addObserver(closed)
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
         view.setContent {
             val own = seed()
@@ -91,7 +111,7 @@ internal object ComposeSheet {
                     } else {
                         LaunchedEffect(Unit) {
                             root.post { root.removeView(view) }
-                            onClosed()
+                            closed.tell()
                             val run = after
                             after = null
                             if (run != null && !activity.isFinishing && !activity.isDestroyed &&

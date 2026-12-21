@@ -152,6 +152,7 @@ private fun PickContent(
             stringResource(R.string.pick_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
+            color = cs.onSurface,
             modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
         )
         Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
