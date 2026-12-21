@@ -107,8 +107,8 @@ JetBrains s.r.o.
 All licensed under the Apache License, Version 2.0 (below).
 @=apache-2.0
 
-### kotlin | Kotlin and kotlinx.coroutines | 2.4.21 | Apache-2.0
-The Kotlin standard library 2.4.21, kotlinx.coroutines 1.10.2 and kotlinx.serialization (core) 1.7.3.
+### kotlin | Kotlin and kotlinx.coroutines | 2.5.0 | Apache-2.0
+The Kotlin standard library 2.5.0, kotlinx.coroutines 1.10.2 and kotlinx.serialization (core) 1.7.3.
 https://kotlinlang.org  ·  https://github.com/Kotlin/kotlinx.coroutines
 Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
 Licensed under the Apache License, Version 2.0 (below).

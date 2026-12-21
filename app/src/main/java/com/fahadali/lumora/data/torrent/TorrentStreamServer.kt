@@ -33,7 +33,7 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
         if (t !is SocketException) Log.w("Lumora-Torrent", "stream error", t)
     }
 
-    private fun serve(client: Socket) = client.use { s ->
+    private fun serve(client: Socket): Unit = client.use { s ->
         val reader = BufferedReader(InputStreamReader(s.getInputStream()))
         val requestLine = reader.readLine() ?: return
         var range: String? = null
