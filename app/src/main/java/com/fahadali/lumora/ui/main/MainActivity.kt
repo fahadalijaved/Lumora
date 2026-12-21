@@ -645,18 +645,28 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             if (!fromLink && settings.prefs.getBoolean(KEY_ASK_SOURCE, true)) {
                 // Keep explicit launch choices and PIN gates synchronous. A cold empty StateFlow
                 // is not a first run, so wait for Room before skipping the default chooser.
+                // Two seconds, then the chooser: Room failing to open must not hold the splash.
                 if (settings.prefs.contains(KEY_ASK_SOURCE) || (lastWasStremio() && lastProfileLocked())) {
                     chooser.show()
                     releaseSplashNow()
                 } else lifecycleScope.launch {
-                    val only = raw.first { it != null }?.singleOrNull()
-                    if (only == null || only.id != settings.activePlaylistId) {
-                        chooser.show()
-                        releaseSplashNow()
-                    } else if (only.isStremio && (app.profileLock.isLocked(only.id) ||
-                            settings.prefs.getBoolean(KEY_ASK_PROFILE, false))) {
-                        profilePicker.show()
-                        releaseSplashNow()
+                    val loaded = StartupSourceRules.awaitPlaylists(raw)
+                    when (StartupSourceRules.next(
+                        playlists = loaded,
+                        activeId = settings.activePlaylistId,
+                        isLocked = { app.profileLock.isLocked(it) },
+                        askProfile = settings.prefs.getBoolean(KEY_ASK_PROFILE, false),
+                    )) {
+                        StartupSourceRules.Next.CHOOSER -> {
+                            chooser.show()
+                            releaseSplashNow()
+                        }
+                        StartupSourceRules.Next.PROFILE_PICKER -> {
+                            profilePicker.show()
+                            releaseSplashNow()
+                        }
+                        // One active unlocked source: Home releases the splash once its rows are up.
+                        StartupSourceRules.Next.HOME -> Unit
                     }
                 }
             } else if (lastWasStremio() && (lastProfileLocked() || (!fromLink && settings.prefs.getBoolean(KEY_ASK_PROFILE, false)))) {
