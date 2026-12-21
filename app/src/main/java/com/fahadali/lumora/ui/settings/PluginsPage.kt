@@ -1,0 +1,153 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package com.fahadali.lumora.ui.settings
+
+import android.text.format.DateUtils
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fahadali.lumora.R
+import com.fahadali.lumora.data.plugins.PluginRepo
+import com.fahadali.lumora.data.plugins.PluginScraper
+import com.fahadali.lumora.data.plugins.PluginStore
+import com.fahadali.lumora.data.plugins.Plugins
+import com.fahadali.lumora.ui.m3e.settings.MessageDialog
+import com.fahadali.lumora.ui.m3e.settings.PromptDialog
+import com.fahadali.lumora.ui.m3e.settings.SettingsHost
+import com.fahadali.lumora.ui.m3e.settings.SettingsPage
+import com.fahadali.lumora.ui.m3e.settings.notice
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+
+/**
+ * Settings › Sources › Plugins (2026-12-21): the repositories of Nuvio-format scrapers this phone
+ * follows, a switch per scraper, and one for them all. A scraper that's on is a source in every
+ * title's sources list, next to the addons.
+ *
+ * The page says plainly what a plugin is: someone else's code, run in Lumora's sandbox, which can
+ * reach the web and nothing else. Adding a repository is the user's own choice, as adding an addon is.
+ */
+@Composable
+internal fun PluginsPage(env: SettingsEnv, host: SettingsHost) {
+    host.version
+    val scope = rememberCoroutineScope()
+    val store = Plugins.store
+    val state by (store?.state ?: emptyState).collectAsStateWithLifecycle()
+    // Opening the page reads again any repository not read in a while.
+    LaunchedEffect(store) { store?.refreshDue() }
+
+    fun added(result: Result<PluginRepo>) {
+        result.fold(
+            onSuccess = { repo -> notice(env.activity, env.s(R.string.plugins_added, repo.name, repo.scrapers.size)) },
+            onFailure = { e -> notice(env.activity, env.s(R.string.plugins_add_failed, PluginStore.reason(e)), long = true) },
+        )
+    }
+
+    SettingsPage(title = stringResource(R.string.plugins)) {
+        description(env.s(R.string.plugins_intro), "intro")
+        if (store == null || !state.loaded) {
+            loading("loading")
+            return@SettingsPage
+        }
+        group("main") {
+            mainSwitch("enabled", env.s(R.string.plugins_use), checked = state.enabled) { on ->
+                scope.launch { store.setEnabled(on) }
+            }
+            action("add", env.s(R.string.plugins_add), env.s(R.string.plugins_add_summary)) { host.open(ADD_DIALOG) }
+        }
+        dialog(ADD_DIALOG) {
+            PromptDialog(
+                title = stringResource(R.string.plugins_add),
+                initial = "",
+                message = stringResource(R.string.plugins_add_message),
+                keyboardType = KeyboardType.Uri,
+            ) { typed ->
+                if (typed.isNotBlank()) scope.launch { added(store.add(typed)) }
+            }
+        }
+
+        if (state.repos.isEmpty()) {
+            description(env.s(R.string.plugins_none), "none")
+        }
+        for (repo in state.repos) {
+            header(repo.name, "repo:${repo.url}")
+            group("repo:${repo.url}") {
+                val reading = repo.url in state.refreshing
+                info("about:${repo.url}", hostOf(repo.url), repoSummary(env, repo, reading))
+                for (s in repo.scrapers) {
+                    switch(
+                        key = "scraper:${s.key}",
+                        title = s.name,
+                        subtitle = scraperSummary(env, s),
+                        checked = state.isOn(s),
+                        enabled = state.enabled,
+                    ) { on -> scope.launch { store.setOn(s, on) } }
+                }
+                action(
+                    "refresh:${repo.url}",
+                    env.s(R.string.plugins_refresh),
+                    enabled = !reading,
+                    trailing = if (reading) ({ LoadingIndicator() }) else null,
+                ) {
+                    scope.launch {
+                        store.refresh(repo.url).onFailure { e ->
+                            notice(env.activity, env.s(R.string.plugins_add_failed, PluginStore.reason(e)), long = true)
+                        }
+                    }
+                }
+                action("remove:${repo.url}", env.s(R.string.plugins_remove), destructive = true) { host.open(removeKey(repo.url)) }
+            }
+            dialog(removeKey(repo.url)) {
+                MessageDialog(
+                    title = stringResource(R.string.plugins_remove_title, repo.name),
+                    text = stringResource(R.string.plugins_remove_text),
+                    confirm = stringResource(R.string.plugins_remove) to { scope.launch { store.remove(repo.url) }; Unit },
+                    dismissLabel = stringResource(android.R.string.cancel),
+                    destructive = true,
+                )
+            }
+        }
+    }
+}
+
+private const val ADD_DIALOG = "plugins_add"
+
+private fun removeKey(url: String) = "plugins_remove:$url"
+
+/** Stands in while the store is being set up (the first second after a cold start). */
+private val emptyState = MutableStateFlow(PluginStore.State())
+
+private fun hostOf(url: String): String =
+    runCatching { java.net.URI(url).host }.getOrNull()?.removePrefix("www.") ?: url
+
+/** "42 scrapers · read 2 hours ago", the last error, or "Reading…". */
+private fun repoSummary(env: SettingsEnv, repo: PluginRepo, reading: Boolean): String {
+    if (reading) return env.s(R.string.plugins_reading)
+    val count = env.activity.resources.getQuantityString(R.plurals.plugins_scrapers, repo.scrapers.size, repo.scrapers.size)
+    val read = if (repo.updatedAt > 0) {
+        DateUtils.getRelativeTimeSpanString(repo.updatedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+    } else null
+    val line = listOfNotNull(count, read?.let { env.s(R.string.plugins_read_when, it) }).joinToString(" · ")
+    return repo.error?.let { "$line\n${env.s(R.string.plugins_last_error, it)}" } ?: line
+}
+
+/** What it finds and in which languages: "Films and series · fr". */
+private fun scraperSummary(env: SettingsEnv, s: PluginScraper): String {
+    val kinds = when {
+        PluginScraper.TYPE_MOVIE in s.types && PluginScraper.TYPE_TV in s.types -> env.s(R.string.plugins_kind_both)
+        PluginScraper.TYPE_TV in s.types -> env.s(R.string.plugins_kind_series)
+        else -> env.s(R.string.plugins_kind_movies)
+    }
+    val last = Plugins.lastRun[s.key]?.error?.let { env.s(R.string.plugins_last_error, it) }
+    return listOfNotNull(
+        listOfNotNull(kinds, s.languages.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(" · "),
+        s.description,
+        last,
+    ).joinToString("\n")
+}

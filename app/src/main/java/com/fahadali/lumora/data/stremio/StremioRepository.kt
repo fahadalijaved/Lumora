@@ -878,12 +878,24 @@ class StremioRepository(
         return listOf(id, imdb + suffix)
     }
 
-    /** Each addon that serves [resource] for [type], with the id it understands (null = none). */
-    private suspend fun targets(resource: String, type: String, id: String): List<Pair<Addon, String?>> {
+    /**
+     * Each addon that serves [resource] for [type], with the id it understands (null = none).
+     * [plugins]: the plugin scrapers that are on, as stream sources too (the sources list asks
+     * them; autoplay never waits on one).
+     */
+    private suspend fun targets(resource: String, type: String, id: String, plugins: Boolean = false): List<Pair<Addon, String?>> {
         val ids = idsFor(type, id)
-        return _addons.value.filter { it.supports(resource, type) }
-            .map { a -> a to ids.firstOrNull { a.supports(resource, type, it) } }
+        val sources = _addons.value.filter { it.supports(resource, type) } +
+            if (plugins && resource == "stream") com.fahadali.lumora.data.plugins.Plugins.streamAddons(type) else emptyList()
+        return sources.map { a -> a to ids.firstOrNull { a.supports(resource, type, it) } }
     }
+
+    /**
+     * Every source the sources list asks for [type]: the stream addons, then the plugin scrapers
+     * that are on. What the list counts its answers against.
+     */
+    fun streamSources(type: String): List<Addon> =
+        _addons.value.filter { it.supports("stream", type) } + com.fahadali.lumora.data.plugins.Plugins.streamAddons(type)
 
     /** What one addon said. A [Failed] answer is NOT the same as "this title has no sources". */
     sealed interface AddonResult {
@@ -897,7 +909,15 @@ class StremioRepository(
      * One attempt at an addon's streams. Null means it failed or timed out (as opposed to an empty
      * list, which means it answered and had nothing). Cancellation is never swallowed.
      */
-    private suspend fun tryStreams(a: Addon, type: String, id: String): List<StreamItem>? =
+    private suspend fun tryStreams(a: Addon, type: String, id: String): List<StreamItem>? {
+        // A plugin runs in Lumora's own sandbox, on its own clock (PluginRuntime.TIMEOUT_MS).
+        if (com.fahadali.lumora.data.plugins.Plugins.isPlugin(a)) {
+            return com.fahadali.lumora.data.plugins.Plugins.streams(a, type, id) { t, imdb -> meta(t, imdb, saved = true)?.tmdbId }
+        }
+        return addonStreams(a, type, id)
+    }
+
+    private suspend fun addonStreams(a: Addon, type: String, id: String): List<StreamItem>? =
         withTimeoutOrNull(STREAM_TIMEOUT_MS) {
             try {
                 client.streams(a, type, id)
@@ -929,11 +949,13 @@ class StremioRepository(
      * used to look exactly like a title with no sources.
      */
     fun streamResults(type: String, id: String): Flow<AddonResult> = channelFlow {
-        targets("stream", type, id).forEach { (a, useId) ->
+        targets("stream", type, id, plugins = true).forEach { (a, useId) ->
             launch {
                 if (useId == null) { send(AddonResult.Ok(a, emptyList())); return@launch }
                 val first = tryStreams(a, type, useId)
                 if (first == null) { send(AddonResult.Failed(a)); return@launch }
+                // A plugin isn't asked twice: a scraper's run is long, and its answer is its answer.
+                if (com.fahadali.lumora.data.plugins.Plugins.isPlugin(a)) { send(AddonResult.Ok(a, first)); return@launch }
                 if (first.isNotEmpty()) { send(AddonResult.Ok(a, first)); return@launch }
                 delay(STREAM_RETRY_DELAY_MS)
                 val again = tryStreams(a, type, useId)
@@ -944,7 +966,7 @@ class StremioRepository(
 
     /** One addon asked again (the sources list's retry on an addon that failed). */
     suspend fun streamResultFrom(a: Addon, type: String, id: String): AddonResult {
-        val useId = targets("stream", type, id).firstOrNull { it.first === a }?.second
+        val useId = targets("stream", type, id, plugins = true).firstOrNull { it.first === a }?.second
             ?: return AddonResult.Ok(a, emptyList())
         return tryStreams(a, type, useId)?.let { AddonResult.Ok(a, it) } ?: AddonResult.Failed(a)
     }
@@ -969,7 +991,7 @@ class StremioRepository(
         private set
 
     /** How many answers [streams] will send (every stream addon for the type; unusable ones answer empty at once). */
-    fun streamAddonCount(type: String, id: String) = _addons.value.count { it.supports("stream", type) }
+    fun streamAddonCount(type: String, id: String) = streamSources(type).size
 
     /**
      * Picks a stream without asking (next episode, Continue watching, live zapping): the source

@@ -20,6 +20,12 @@
 -keep class org.libtorrent4j.** { *; }
 -dontwarn org.libtorrent4j.**
 
+# QuickJS (plugins, quickjs-kt): its native library calls back into the binding classes by name
+# (host functions, async bindings, errors). The library ships rules for the classes it knows of;
+# the whole binding is kept as well, so an R8 change can never cost a plugin run (libtorrent4j's lesson).
+-keep class com.dokar.quickjs.** { *; }
+-dontwarn com.dokar.quickjs.**
+
 # Media3's FFmpeg audio decoder (Jellyfin build): JNI on both sides, keep it whole.
 -keep class androidx.media3.decoder.ffmpeg.** { *; }
 

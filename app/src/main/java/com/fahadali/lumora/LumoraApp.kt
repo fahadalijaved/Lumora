@@ -261,6 +261,8 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
         // Where each TMDB-keyed title's logo lives, so it is known before its meta loads.
         com.fahadali.lumora.data.stremio.TitleLogos.init(this)
         com.fahadali.lumora.data.stremio.TitleBackdrops.init(this)
+        // Plugin scrapers (Settings > Sources > Plugins): set up on appScope, nothing on this thread.
+        com.fahadali.lumora.data.plugins.Plugins.install(this, { http }, appScope)
         // Once: the watched ticks from before each profile had its own go to every Stremio profile.
         appScope.launch {
             try {

@@ -78,6 +78,7 @@ jobs:
           # Kept because native code calls back into them, and the models stored JSON is keyed by.
           for prefix in \
             org.libtorrent4j. \
+            com.dokar.quickjs. \
             androidx.media3.decoder.ffmpeg. \
             com.fahadali.lumora.data.download.DownloadItem \
             'com.fahadali.lumora.ui.links.PlayLinks$Saved'; do

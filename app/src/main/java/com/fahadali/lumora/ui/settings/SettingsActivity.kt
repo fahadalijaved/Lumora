@@ -53,6 +53,7 @@ class SettingsActivity : AppCompatActivity(), PlaylistHost, M3eNoticeHost {
         ADDONS(R.string.stremio_addons),
         LICENCES(R.string.licences),
         SOURCE_FILTERS(R.string.sources_filters),
+        PLUGINS(R.string.plugins),
     }
 
     private val page: Page
