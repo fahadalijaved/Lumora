@@ -487,14 +487,18 @@ fun androidx.compose.material3.ColorScheme.lumoraGraphite(amount: Float = 1f): a
 }
 
 /**
- * [onPrimary] when it already reads on [primary] at [ON_PRIMARY_MIN] or better; else the primary's
- * own hue at tone 10 (dark theme: primary is a light tone), and plain black when even that falls short.
+ * [onPrimary] when it already reads on [primary] at [ON_PRIMARY_MIN] or better; else whichever end
+ * reads better on it: the primary's own hue at tone 10 (a dark theme's primary is a light tone),
+ * plain black when even that falls short, or white on a light theme's dark primary. It only ever
+ * went dark, so a light theme's Install and Resume were black on brown at 3.4:1, where M3's own
+ * white (about 6.5:1) had been turned down for missing 7 (the owner's Fold, 2026-12-21).
  */
 internal fun legibleOnPrimary(primary: Color, onPrimary: Color): Color {
-    val p = primary.toArgb()
-    if (wcagContrast(onPrimary.copy(alpha = 1f).toArgb(), p or 0xFF000000.toInt()) >= ON_PRIMARY_MIN) return onPrimary
-    val dark = com.materialkolor.hct.Hct.fromInt(p).withTone(10.0).toInt()
-    return if (wcagContrast(dark, p or 0xFF000000.toInt()) >= ON_PRIMARY_MIN) Color(dark) else Color.Black
+    val p = primary.toArgb() or 0xFF000000.toInt()
+    if (wcagContrast(onPrimary.copy(alpha = 1f).toArgb(), p) >= ON_PRIMARY_MIN) return onPrimary
+    val hue = com.materialkolor.hct.Hct.fromInt(p).withTone(10.0).toInt()
+    val dark = if (wcagContrast(hue, p) >= ON_PRIMARY_MIN) Color(hue) else Color.Black
+    return if (wcagContrast(Color.White.toArgb(), p) > wcagContrast(dark.toArgb(), p)) Color.White else dark
 }
 
 /** A filled main action's label against its fill: comfortably past AA (4.5:1) for a label. */

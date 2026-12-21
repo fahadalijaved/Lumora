@@ -74,6 +74,16 @@ class LumoraSchemesTest {
         assertTrue("a light page is never made black", LumoraSchemes.scheme(light).surface.luminance() > 0.5f)
     }
 
+    /** A light theme's primary is dark: its label is white, as M3 has it, never black at 3:1. */
+    @Test fun mainActionsReadInLightModeToo() {
+        for (seed in seeds) {
+            val cs = LumoraSchemes.scheme(seed, dark = false)
+            assertTrue("%08X on %08X".format(opaque(cs.onPrimary), opaque(cs.primary)), contrast(cs.onPrimary, cs.primary) >= 4.5)
+        }
+        val brown = LumoraSchemes.scheme(Color(0xFF8A5100), dark = false)
+        assertTrue("white on a dark brown", brown.onPrimary.luminance() > 0.8f)
+    }
+
     @Test fun cacheIsBounded() {
         LumoraSchemes.clear()
         // Greens (outside the baseline and error bands, so every seed is its own key) from dark to light.
