@@ -180,6 +180,14 @@ class CineSizesTest {
         assertDp("large: at most 560", 560f, CineSizes.titleHeaderHeightDp(1280, 1600f))
     }
 
+    /** The cover screen's header ends a title block under its picture, not 100dp of black later. */
+    @Test fun titleCoverHeaderFollowsItsPicture() {
+        val art = CineSizes.titleArtHeightDp(cover.toFloat(), 555f)
+        assertDp("384 x 896", 457.2f, CineSizes.titleCoverHeaderDp(555f, art))
+        assertDp("a short window is left as it was", 352f, CineSizes.titleCoverHeaderDp(352f, CineSizes.titleArtHeightDp(320f, 352f)))
+        assertDp("a picture as tall as the header", 400f, CineSizes.titleCoverHeaderDp(400f, 400f))
+    }
+
     @Test fun textColumnAndLogoBox() {
         assertDp("cover column", 352f, CineSizes.columnDp(cover))
         assertDp("unfolded column (W x 0.5)", 401f, CineSizes.columnDp(unfolded))

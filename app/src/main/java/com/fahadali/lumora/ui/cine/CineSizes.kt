@@ -198,6 +198,19 @@ object CineSizes {
     fun titleArtHeightDp(artWidthDp: Float, headerDp: Float): Float =
         max(0f, min(headerDp, artWidthDp * TITLE_ART_MAX_RATIO))
 
+    /**
+     * The title page's header on the cover screen, [fullDp] being [titleHeaderHeightDp]'s: no taller
+     * than its picture ([artDp]) and what the title block needs under it. The picture was capped and
+     * the header wasn't, so ~100dp of plain black stood between Inception's street and its name, and
+     * Play sat below the middle of the screen (2026-12-21). The badge and a tall logo reach up over
+     * the picture's faded foot. 384 x 896: 457dp (was 555).
+     */
+    fun titleCoverHeaderDp(fullDp: Float, artDp: Float): Float =
+        if (artDp >= fullDp) fullDp else min(fullDp, artDp + TITLE_UNDER_ART_DP)
+
+    /** How far the title page's header goes on under its picture (the cover screen). */
+    const val TITLE_UNDER_ART_DP = 150f
+
     /** The tallest the title page's picture is, as a share of its width (5:4). */
     const val TITLE_ART_MAX_RATIO = 0.8f
 

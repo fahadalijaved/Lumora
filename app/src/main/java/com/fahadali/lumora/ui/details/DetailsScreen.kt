@@ -267,7 +267,9 @@ internal class PageMetrics(val widthDp: Int, val heightDp: Float) {
     val body: Dp = if (wide) minOf(column, widthDp - 2 * inset.value).dp else (widthDp - 2 * inset.value).dp
     // Wide, a little shorter: the art's top (often plain sky) stood as an empty band above the
     // picture, and the controls and the synopsis come up the page with it.
-    val heroHeight: Dp = minOf(CineSizes.titleHeaderHeightDp(widthDp, heightDp), heightDp * if (wide) 0.5f else 0.62f).dp
+    // The cover screen's ends a title block under its picture (CineSizes.titleCoverHeaderDp).
+    val heroHeight: Dp = minOf(CineSizes.titleHeaderHeightDp(widthDp, heightDp), heightDp * if (wide) 0.5f else 0.62f)
+        .let { full -> if (wide) full else CineSizes.titleCoverHeaderDp(full, CineSizes.titleArtHeightDp(widthDp.toFloat(), full)) }.dp
     /**
      * Where the picture starts. Wide, it stands to the right of the title column instead of under
      * it (the NEW EPISODE badge and the SOUTH PARK logo sat on a face, the meta line on bright
@@ -277,7 +279,7 @@ internal class PageMetrics(val widthDp: Int, val heightDp: Float) {
     /**
      * How tall the picture is drawn: the hero's height, but on the cover screen never so tall for
      * its width that a centre crop keeps only a sliver of a 16:9 backdrop (CineSizes.titleArtHeightDp,
-     * [artCapped]): 307dp at the top of a 555dp hero, its foot fading out above the title block.
+     * [artCapped]): 307dp at the top of a 457dp hero, its foot fading out above the title block.
      * Wide, the picture stands beside the title column and keeps the hero's height (as before).
      */
     val artHeight: Dp = if (wide) heroHeight else CineSizes.titleArtHeightDp(widthDp - artStart.value, heroHeight.value).dp
