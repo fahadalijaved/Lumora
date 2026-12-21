@@ -27,13 +27,7 @@ class FieldBitmapTest {
         val pure = FieldBitmap.build(px, 24, 14, 1080, 2520, dark = true, neutral = false, accentHue = 30f, tint = 0xFF8E2442.toInt(), pureBlack = true)!!
         val w = pure.width
         val h = pure.height
-        // The top keeps the colour, quieter: never brighter than the plain field, never black.
-        for (x in 0 until w) {
-            val a = plain.argb[x]
-            val b = pure.argb[x]
-            assertTrue(Contrast.luminance(b) <= Contrast.luminance(a) + 1e-4)
-            assertTrue("still a glow at the top", (b and 0xFFFFFF) != 0 || (a and 0xFFFFFF) == 0)
-        }
+        assertArrayEquals("the top is untouched", plain.argb.copyOfRange(0, w), pure.argb.copyOfRange(0, w))
         val blackFrom = kotlin.math.ceil(FieldBitmap.PURE_FADE_TO * h).toInt()
         for (y in blackFrom until h) for (x in 0 until w) assertEquals(0xFF000000.toInt(), pure.argb[y * w + x])
         // A light field is never faded: Pure black is a dark-mode switch.
