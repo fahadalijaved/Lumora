@@ -107,12 +107,12 @@ jobs:
           Not for everyday use: debug builds are slow, and whatever landed on main an hour ago is
           in them. The real app is on the latest release."
           if gh release view nightly >/dev/null 2>&1; then
-            gh release edit nightly --title "Nightly (debug channel)" --notes "$NOTES" --prerelease
+            gh release edit nightly --title "Nightly $V (debug channel)" --notes "$NOTES" --prerelease
             # Replace the assets: one set, always the newest.
             for a in $(gh release view nightly --json assets -q '.assets[].name'); do
               gh release delete-asset nightly "$a" -y || true
             done
             gh release upload nightly nightly/* --clobber
           else
-            gh release create nightly nightly/* --title "Nightly (debug channel)" --notes "$NOTES" --prerelease
+            gh release create nightly nightly/* --title "Nightly $V (debug channel)" --notes "$NOTES" --prerelease
           fi
