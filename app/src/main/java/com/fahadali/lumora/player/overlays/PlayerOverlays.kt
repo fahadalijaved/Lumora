@@ -638,7 +638,10 @@ private suspend fun buildField(ctx: android.content.Context, spec: CoverField, p
     val accentHue = Oklch.hue(Oklch.toLab(ArtPalette.system(app).art.accent))
     val tint = palette.page(true).mid
     return withContext(Dispatchers.Default) {
-        FieldBitmap.build(px.argb, px.width, px.height, w, h, dark = true, neutral = palette.neutral, accentHue = accentHue, tint = tint)
+        FieldBitmap.build(
+            px.argb, px.width, px.height, w, h, dark = true, neutral = palette.neutral, accentHue = accentHue, tint = tint,
+            pureBlack = com.fahadali.lumora.data.ThemePrefs.pureBlack,
+        )
             ?.let { f -> android.graphics.Bitmap.createBitmap(f.argb, f.width, f.height, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap() }
     }
 }

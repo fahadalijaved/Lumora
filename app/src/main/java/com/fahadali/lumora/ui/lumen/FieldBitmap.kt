@@ -72,13 +72,44 @@ object FieldBitmap {
     fun build(
         pixels: IntArray, srcW: Int, srcH: Int, hostW: Int, hostH: Int,
         dark: Boolean, neutral: Boolean, accentHue: Float, tint: Int? = null,
+        /** Pure black: the colour stays at the top and fades to #000 ([fadeToBlack]). */
+        pureBlack: Boolean = false,
     ): Field? {
         if (srcW <= 0 || srcH <= 0 || pixels.size < srcW * srcH) return null
         val t = if (neutral) null else tint
         val toned = if (dark) toneDark(pixels, t) else toneLight(pixels, neutral, accentHue, t)
         val size = outSize(hostW, hostH)
         val up = upscale(toned, srcW, srcH, size[0], size[1])
-        return Field(stackBlur(up, size[0], size[1], BLUR_RADIUS), size[0], size[1])
+        val field = stackBlur(up, size[0], size[1], BLUR_RADIUS)
+        if (dark && pureBlack) fadeToBlack(field, size[0], size[1])
+        return Field(field, size[0], size[1])
+    }
+
+    /** Where Pure black's fade starts and where the page is #000, as fractions of the height. */
+    internal const val PURE_FADE_FROM = 0.18f
+    internal const val PURE_FADE_TO = 0.6f
+
+    /**
+     * Pure black (2026-12-21): the field keeps the title's colour behind the hero and the bars and
+     * fades to true black below [PURE_FADE_TO], so the rows sit on #000 (the owner: "Pure amoled
+     * only shows in settings and in bottombar": a whole-page field defeated it). Baked into the
+     * ~48 px bitmap once, so drawing it costs nothing more.
+     */
+    internal fun fadeToBlack(argb: IntArray, w: Int, h: Int) {
+        if (w <= 0 || h <= 0) return
+        for (y in 0 until h) {
+            val p = ((y + 0.5f) / h - PURE_FADE_FROM) / (PURE_FADE_TO - PURE_FADE_FROM)
+            val x = p.coerceIn(0f, 1f)
+            val k = 1f - x * x * (3f - 2f * x) // smoothstep down
+            if (k >= 1f) continue
+            for (i in y * w until (y + 1) * w) {
+                val c = argb[i]
+                val r = ((c shr 16 and 0xFF) * k + 0.5f).toInt()
+                val g = ((c shr 8 and 0xFF) * k + 0.5f).toInt()
+                val b = ((c and 0xFF) * k + 0.5f).toInt()
+                argb[i] = (c and 0xFF000000.toInt()) or (r shl 16) or (g shl 8) or b
+            }
+        }
     }
 
     /** [tint]'s a / b scaled to chroma [TINT_C] (null: no tint, or a grey tint). */
