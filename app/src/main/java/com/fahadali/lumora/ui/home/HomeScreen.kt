@@ -68,8 +68,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -496,15 +494,13 @@ internal fun HomeScreen(ui: HomeUi, host: HomeHost, activity: Activity?) {
     val scrolling = rememberListScrolling(list)
 
     CompositionLocalProvider(LocalPlaceholderPulse provides pulse, LocalListScrolling provides scrolling) {
-        val surface = MaterialTheme.colorScheme.surface
-        val neutral = Color(surface.green, surface.green, surface.green)
-        Box(Modifier.fillMaxSize().shellBarScroll(activity).drawBehind {
-            val first = list.layoutInfo.visibleItemsInfo.firstOrNull()
-            val bottom = if (ui.heroShown && first?.index == 0) (first.offset + first.size).toFloat() else 0f
-            if (bottom <= 0f) drawRect(neutral)
-            else drawRect(Brush.verticalGradient(listOf(Color.Transparent, neutral),
-                startY = bottom * 0.7f, endY = bottom))
-        }) {
+        // No veil over the rows (2026-12-21). #35 laid a hue-free grey (surface's green channel in
+        // all three) over the breathing field below the hero, to calm colour spill on Home. In
+        // dark mode that grey is near-black and read as the field; in light mode it is WHITE, and
+        // the page lost the title's colour everywhere but the bars (the owner: "the page is still
+        // white"). The field already keeps text legible on its own (FieldBitmap: Y <= 0.042 dark,
+        // Y >= 0.80 light), so the rows sit on it directly, as they did before #35.
+        Box(Modifier.fillMaxSize().shellBarScroll(activity)) {
             PullToRefreshBox(
                 isRefreshing = ui.refreshing,
                 onRefresh = host::refresh,
