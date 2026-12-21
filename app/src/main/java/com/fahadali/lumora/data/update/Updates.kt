@@ -125,12 +125,35 @@ object Updates {
         }
         return Release(
             tag = tag,
-            version = tag.removePrefix("v"),
+            version = versionOf(tag, assets),
             notes = json.optString("body").trim(),
             assets = assets,
             pageUrl = json.optString("html_url"),
         )
     }
+
+    /**
+     * What version a release IS, as [isNewer] compares it.
+     *
+     * Normally its tag: `v0.1.1` is `0.1.1`. A ROLLING tag carries no version of its own: the debug
+     * channel is always tagged [NIGHTLY_TAG] so each build can replace its files in place, and
+     * "nightly" compares as nothing at all, so every check answered "You have the newest version"
+     * however old the build was (2026-12-21, the owner: "It doesnt find update"). For one of those
+     * the version comes out of the APK names the workflow wrote,
+     * `Lumora[-debug]-<version>[-<abi>].apk`: the newest one the release carries.
+     */
+    internal fun versionOf(tag: String, assets: List<Asset>): String {
+        val fromTag = tag.removePrefix("v")
+        if (fromTag.firstOrNull()?.isDigit() == true) return fromTag
+        return assets.asSequence()
+            .filter { it.name.endsWith(".apk", ignoreCase = true) }
+            .mapNotNull { VERSION_IN_NAME.find(it.name)?.groupValues?.get(1) }
+            .maxWithOrNull { a, b -> compare(a, b) }
+            ?: fromTag
+    }
+
+    /** A dotted version in an asset's name: the first `-1.2.3` of `Lumora-debug-1.2.3-arm64-v8a.apk`. */
+    private val VERSION_IN_NAME = Regex("-(\\d+(?:\\.\\d+)+)")
 
     // ── Which file, and is it newer ──────────────────────────────────────────────────────────────
 
