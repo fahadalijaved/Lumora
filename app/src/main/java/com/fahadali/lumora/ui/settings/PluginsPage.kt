@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.plugins.PluginManifests
 import com.fahadali.lumora.data.plugins.PluginRepo
+import com.fahadali.lumora.data.plugins.PluginRuntime
 import com.fahadali.lumora.data.plugins.PluginScraper
 import com.fahadali.lumora.data.plugins.PluginStore
 import com.fahadali.lumora.data.plugins.Plugins
@@ -46,7 +47,7 @@ internal fun PluginsPage(env: SettingsEnv, host: SettingsHost) {
     fun added(result: Result<PluginRepo>) {
         result.fold(
             onSuccess = { repo -> notice(env.activity, env.s(R.string.plugins_added, repo.name, repo.scrapers.size)) },
-            onFailure = { e -> notice(env.activity, env.s(R.string.plugins_add_failed, PluginStore.reason(e)), long = true) },
+            onFailure = { e -> notice(env.activity, env.s(R.string.plugins_add_failed, PluginStore.reason(env.activity, e)), long = true) },
         )
     }
 
@@ -98,7 +99,7 @@ internal fun PluginsPage(env: SettingsEnv, host: SettingsHost) {
                 ) {
                     scope.launch {
                         store.refresh(repo.url).onFailure { e ->
-                            notice(env.activity, env.s(R.string.plugins_add_failed, PluginStore.reason(e)), long = true)
+                            notice(env.activity, env.s(R.string.plugins_add_failed, PluginStore.reason(env.activity, e)), long = true)
                         }
                     }
                 }
@@ -147,7 +148,9 @@ private fun scraperSummary(env: SettingsEnv, s: PluginScraper): String {
         PluginScraper.TYPE_TV in s.types -> env.s(R.string.plugins_kind_series)
         else -> env.s(R.string.plugins_kind_movies)
     }
-    val last = Plugins.lastRun[s.key]?.error?.let { env.s(R.string.plugins_last_error, it) }
+    val last = Plugins.lastRun[s.key]
+        ?.let { o -> o.error ?: if (o.timedOut) env.s(R.string.plugins_timed_out, PluginRuntime.TIMEOUT_MS / 1000) else null }
+        ?.let { env.s(R.string.plugins_last_error, it) }
     return listOfNotNull(
         listOfNotNull(kinds, s.languages.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(" · "),
         s.description,

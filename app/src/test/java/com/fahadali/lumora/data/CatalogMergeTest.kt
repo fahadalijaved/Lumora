@@ -44,6 +44,7 @@ class CatalogMergeTest {
                 CatalogSlot("Popular", CatalogFetch.Ok(listOf(meta("tt3"), meta("tt4")))),
             ),
             stride,
+            unreachableMessage = "No catalog answered",
             toRow = toRow,
         )
         assertEquals(listOf(0, 1), rows[0].map { it.position })
@@ -65,6 +66,7 @@ class CatalogMergeTest {
                 CatalogSlot("Popular", CatalogFetch.Ok(listOf(meta("tt3")))),
             ),
             stride,
+            unreachableMessage = "No catalog answered",
             toRow = toRow,
         )
         assertTrue(rows[0].isEmpty())
@@ -98,6 +100,7 @@ class CatalogMergeTest {
                 CatalogSlot("B", CatalogFetch.Ok(listOf(meta("tt2"), meta("tt2"), meta("err", name = "Error loading catalog"), meta("tt3")))),
             ),
             stride,
+            unreachableMessage = "No catalog answered",
             toRow = toRow,
         )
         assertEquals(listOf("stremio:movie:tt2", "stremio:movie:tt3"), rows[1].map { it.url })

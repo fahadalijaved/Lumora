@@ -16,7 +16,11 @@ object DownloadText {
         DownloadItem.ErrorKind.ERROR_CLIP -> context.getString(R.string.r2dl_err_clip)
         DownloadItem.ErrorKind.BAD_FILE -> context.getString(R.string.dlfix_err_bad_file)
         DownloadItem.ErrorKind.MISSING -> context.getString(R.string.dlfix_err_missing)
-        null -> context.getString(R.string.download_failed, item.error.orEmpty())
+        // No link at all: DirectFetch's own note is for the log, the row says it in the app's language.
+        null -> context.getString(
+            R.string.download_failed,
+            if (item.url.isNullOrBlank() && item.infoHash == null) context.getString(R.string.download_err_no_link) else item.error.orEmpty(),
+        )
     }
 
     /**

@@ -259,7 +259,21 @@ internal class HomeRowsModel(
             titles = { n -> context.resources.getQuantityString(R.plurals.cine_home_sub_titles, n, n) },
             becauseYouWatched = { t -> s(R.string.r1_home_because, t) },
             pair = { a, b -> s(R.string.cine_home_sub_pair, a, b) },
+            editorial = ::editorialName,
         )
+    }
+
+    /** "Popular movies": the kind joins the name in lower case, the app language's own (row_* strings). */
+    private fun editorialName(which: RowTitles.Editorial, kind: String?): String {
+        val lower = kind?.lowercase(context.resources.configuration.locales[0])
+        return when (which) {
+            RowTitles.Editorial.POPULAR -> lower?.let { s(R.string.row_popular_kind, it) } ?: s(R.string.row_popular)
+            RowTitles.Editorial.TOP_RATED -> lower?.let { s(R.string.row_top_rated_kind, it) } ?: s(R.string.home_top_rated)
+            RowTitles.Editorial.TRENDING -> lower?.let { s(R.string.row_trending_kind, it) } ?: s(R.string.row_trending)
+            RowTitles.Editorial.NEW -> lower?.let { s(R.string.row_new_kind, it) } ?: s(R.string.row_new)
+            RowTitles.Editorial.WORLD -> kind?.let { s(R.string.row_world_kind, it) } ?: s(R.string.row_world)
+            RowTitles.Editorial.ON_TV_TODAY -> s(R.string.row_on_tv_today)
+        }
     }
 
     /** The row header's title paint (titleLarge 20sp / 700), for fitting a mood title on one line. */

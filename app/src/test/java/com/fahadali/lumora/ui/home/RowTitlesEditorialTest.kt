@@ -8,8 +8,21 @@ class RowTitlesEditorialTest {
     private val words = RowTitles.Words(
         kinds = listOf("Movies", "Series", "Live TV"), liveTv = "Live TV", continueWatching = "", because = "",
         top10 = "", newThisWeek = "", newRecently = "", titles = { "$it titles" }, becauseYouWatched = { it },
-        pair = { a, b -> "$a · $b" },
+        pair = { a, b -> "$a · $b" }, editorial = ::english,
     )
+
+    /** The app's row_* strings, in English. */
+    private fun english(which: RowTitles.Editorial, kind: String?): String {
+        val k = kind?.lowercase()
+        return when (which) {
+            RowTitles.Editorial.POPULAR -> listOfNotNull("Popular", k).joinToString(" ")
+            RowTitles.Editorial.TOP_RATED -> listOfNotNull("Top rated", k).joinToString(" ")
+            RowTitles.Editorial.TRENDING -> listOfNotNull("Trending", k).joinToString(" ")
+            RowTitles.Editorial.NEW -> listOfNotNull("New", k).joinToString(" ")
+            RowTitles.Editorial.WORLD -> kind?.let { "$it from around the world" } ?: "From around the world"
+            RowTitles.Editorial.ON_TV_TODAY -> "On TV today"
+        }
+    }
     private fun ed(raw: String, addon: String? = null) = RowTitles.editorial(RowTitles.catalog(raw, words, addon), words)
 
     @Test fun theCatalogsEveryoneHasReadAsWords() {

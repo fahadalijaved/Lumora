@@ -482,8 +482,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
                     f.codecs ?: f.sampleMimeType?.substringAfter('/'),
                     when {
                         f.channelCount > 2 -> "${f.channelCount - 1}.1"
-                        f.channelCount == 2 -> "Stereo"
-                        f.channelCount == 1 -> "Mono"
+                        f.channelCount == 2 -> getString(R.string.audio_stereo)
+                        f.channelCount == 1 -> getString(R.string.audio_mono)
                         else -> null
                     },
                     f.sampleRate.takeIf { it > 0 }?.let { "${it / 1000.0} kHz".replace(".0 ", " ") },
@@ -2885,7 +2885,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
                     val secret = hide && !watched && fraction <= 0.01f && i != index
                     val blur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                     PlayerSheet.Episode(
-                        title = EPISODE_NAME.find(ch.name)?.let { m -> "E${m.groupValues[1]} · ${m.groupValues[2]}" } ?: ch.name,
+                        title = EPISODE_NAME.find(ch.name)?.let { m ->
+                            val n = m.groupValues[1].toIntOrNull()
+                            if (n == null) ch.name else "${getString(R.string.episode_number, n)} · ${m.groupValues[2]}"
+                        } ?: ch.name,
                         detail = episodeDetail(watched, fraction, left, fact),
                         // Before Android 12 there's no blur: the show's own picture instead (never the still).
                         image = if (secret && !blur) episodeShowArt ?: showPoster(queueItems.getOrNull(i)?.detailsChannelId) else ch.logo,
@@ -5558,7 +5561,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
         val sign = if (diff >= 0) "+" else "-"
         showIndicator(
             if (diff >= 0) PlayerOverlaysState.IndicatorKind.SEEK_FORWARD else PlayerOverlaysState.IndicatorKind.SEEK_BACK,
-            "${formatTime(target)}  ($sign${abs(diff)}s)", null,
+            getString(R.string.player_seek_preview, formatTime(target), sign, abs(diff).toInt()), null,
         )
     }
 
@@ -5845,8 +5848,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
                 val lang = f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage }?.takeIf { it.isNotBlank() }
                 val channels = when {
                     f.channelCount > 2 -> "${f.channelCount - 1}.1"
-                    f.channelCount == 2 -> "Stereo"
-                    f.channelCount == 1 -> "Mono"
+                    f.channelCount == 2 -> getString(R.string.audio_stereo)
+                    f.channelCount == 1 -> getString(R.string.audio_mono)
                     else -> null
                 }
                 val extra = listOfNotNull(channels, f.codecs?.substringBefore('.')?.uppercase()).joinToString(" / ")

@@ -1343,7 +1343,7 @@ class PlaylistRepository(
                     }
                 }
                 if (batch.isNotEmpty()) channels.insertAll(withTitleKeys(batch))
-                if (count == 0) throw IOException("No channels found. Is this an M3U playlist?")
+                if (count == 0) throw IOException(context.getString(com.fahadali.lumora.R.string.playlist_no_channels))
                 for (ref in refs) progress.setDetails(ref.progressPlaylistId, ref.progressUrl, channels.byUrl(playlist.id, ref.channelUrl)?.id)
                 // Only what this refresh learned: a rename or a user-agent change made while it
                 // ran has to survive it.
@@ -1468,7 +1468,7 @@ class PlaylistRepository(
                     }
                     if (batch.isNotEmpty()) channels.insertAll(withTitleKeys(batch))
                 }
-                if (total == 0) throw IOException("The server returned no channels for this account.")
+                if (total == 0) throw IOException(context.getString(com.fahadali.lumora.R.string.xtream_no_channels))
                 for (ref in refs) progress.setDetails(ref.progressPlaylistId, ref.progressUrl, channels.byUrl(playlist.id, ref.channelUrl)?.id)
                 // Only what this refresh learned (see updateAfterRefresh): a password changed
                 // mid-refresh used to be reverted to the one the refresh started with.

@@ -39,8 +39,14 @@ object PluginRuntime {
     /** What getStreams is called with. [mediaType]: "movie" or "tv". */
     data class Call(val tmdbId: String, val mediaType: String, val season: Int?, val episode: Int?)
 
-    /** One run's answer: the streams it returned (none on a failure), why it failed, and its console. */
-    class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>)
+    /**
+     * One run's answer: the streams it returned (none on a failure), why it failed ([error]: the
+     * scraper's own words, or Lumora's), whether it ran out of time ([timedOut]: the page says so
+     * in the app's language, so no English is made here), and its console.
+     */
+    class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>, val timedOut: Boolean = false) {
+        val failed: Boolean get() = error != null || timedOut
+    }
 
     /**
      * The libraries a scraper's [code] asks for, by the file each lives in under assets/plugins/lib.
@@ -101,7 +107,7 @@ object PluginRuntime {
                 }
             }
             val log = synchronized(host.log) { host.log.toList() }
-            if (result == null) return@withPermit Outcome(emptyList(), "took longer than ${timeoutMs / 1000} s", log)
+            if (result == null) return@withPermit Outcome(emptyList(), null, log, timedOut = true)
             val (json, error) = result
             Outcome(PluginStream.parseAll(json), error.takeIf { it.isNotBlank() }, log)
         }

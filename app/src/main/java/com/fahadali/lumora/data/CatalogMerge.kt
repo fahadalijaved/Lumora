@@ -44,7 +44,8 @@ object CatalogMerge {
     fun mergeCatalogRows(
         slots: List<CatalogSlot>,
         stride: Int,
-        unreachableMessage: String = "No catalog answered",
+        /** What the user reads when nothing answered: the caller's string resource (no English default). */
+        unreachableMessage: String,
         toRow: (m: MetaPreview, group: String, position: Int) -> ChannelEntity,
     ): List<List<ChannelEntity>> {
         if (slots.isNotEmpty() && slots.none { it.fetch is CatalogFetch.Ok }) {

@@ -1,6 +1,7 @@
 package com.fahadali.lumora.data.plugins
 
 import android.content.Context
+import com.fahadali.lumora.R
 import com.fahadali.lumora.data.stremio.Addon
 import com.fahadali.lumora.data.stremio.Manifest
 import com.fahadali.lumora.data.stremio.ResourceDef
@@ -46,7 +47,7 @@ object Plugins {
         scope.launch {
             if (installed != null) return@launch
             val client = http()
-            val store = PluginStore(File(app.filesDir, "plugins"), client)
+            val store = PluginStore(File(app.filesDir, "plugins"), client, words = { e -> PluginStore.reason(app, e) })
             installed = Installed(app, store, PluginHost.OkHttpFetcher(client), scope)
             runCatching { store.ensureLoaded() }
         }
@@ -147,9 +148,9 @@ object Plugins {
             } catch (_: Exception) {
                 null
             }
-        } ?: return skipped(scraper, "couldn't find this title's TMDB id")
-        val code = ready.store.code(scraper) ?: return skipped(scraper, "its code isn't on the phone; read the repository again")
-        val prelude = prelude(ready.context) ?: return skipped(scraper, "Lumora's plugin setup is missing")
+        } ?: return skipped(scraper, ready.context.getString(R.string.plugins_skip_no_tmdb))
+        val code = ready.store.code(scraper) ?: return skipped(scraper, ready.context.getString(R.string.plugins_skip_no_code))
+        val prelude = prelude(ready.context) ?: return skipped(scraper, ready.context.getString(R.string.plugins_skip_no_setup))
         val outcome = PluginRuntime.run(
             scraperId = scraper.id,
             code = code,
@@ -159,7 +160,7 @@ object Plugins {
             libraries = PluginRuntime.libsFor(code).mapNotNull { name -> lib(ready.context, name)?.let { name to it } },
         )
         lastRun[scraper.key] = outcome
-        if (outcome.error != null && outcome.streams.isEmpty()) return null
+        if (outcome.failed && outcome.streams.isEmpty()) return null
         return outcome.streams.mapNotNull { it.toItem(a.manifest.name) }
     }
 

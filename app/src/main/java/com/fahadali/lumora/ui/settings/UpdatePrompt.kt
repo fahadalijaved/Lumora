@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fahadali.lumora.R
@@ -93,9 +94,10 @@ internal fun UpdatePrompt(
                 when (state) {
                     is UpdateUi.Downloading -> {
                         val total = state.total
+                        val context = LocalContext.current
                         Text(
                             if (total > 0) {
-                                stringResource(R.string.update_downloading_of, mb(state.done), mb(total))
+                                stringResource(R.string.update_downloading_of, mb(context, state.done), mb(context, total))
                             } else {
                                 stringResource(R.string.update_downloading)
                             },
@@ -260,7 +262,8 @@ internal fun newestUpdate(fromJob: UpdateUi?, asked: UpdateUi): UpdateUi {
 }
 
 /** "24.9 MB", the way a download reads. */
-private fun mb(bytes: Long): String = "%.1f MB".format(bytes / 1_048_576.0)
+/** A size in the phone's own units and language ("12 MB", "12 Mo"). */
+private fun mb(context: android.content.Context, bytes: Long): String = android.text.format.Formatter.formatShortFileSize(context, bytes)
 
 /** The second line of About's "Check for updates" row. Plain: the settings group builds its rows
  * outside a composition, so this only reads strings. */
