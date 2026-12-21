@@ -17,11 +17,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.update.Updates
+import com.fahadali.lumora.work.UpdateDownloadWork
 import com.fahadali.lumora.ui.m3e.components.LumoraDialogMainAction
 import com.fahadali.lumora.ui.m3e.settings.FormDialog
 import java.io.File
@@ -118,9 +120,10 @@ internal fun UpdatePrompt(
 
                     else -> Unit
                 }
-                if (release.notes.isNotBlank() && state !is UpdateUi.Downloading) {
+                val notes = remember(release.notes) { Updates.dialogNotes(release.notes) }
+                if (notes.isNotBlank() && state !is UpdateUi.Downloading) {
                     Text(
-                        release.notes,
+                        notes,
                         Modifier
                             .padding(top = if (state is UpdateUi.Found) 0.dp else 16.dp)
                             .heightIn(max = 320.dp)
@@ -159,6 +162,62 @@ internal fun UpdatePrompt(
     )
 }
 
+/**
+ * The download job's state, as About draws it ([UpdateDownloadWork]). Null: no job has run, so the
+ * page shows whatever the last check found.
+ *
+ * The job outlives the page on purpose, so this is read from WorkManager rather than held in the
+ * composition: come back to About mid-download and the progress is where it really is.
+ */
+internal fun jobState(info: androidx.work.WorkInfo?): UpdateUi? {
+    val work = info ?: return null
+    // The job echoes what it is fetching into both (WorkInfo never carries a worker's input).
+    val said = if (work.progress.keyValueMap.isNotEmpty()) work.progress else work.outputData
+    val release = UpdateDownloadWork.releaseOf(said) ?: return null
+    val asset = UpdateDownloadWork.assetOf(said) ?: return null
+    // A job for a version this install already has (or is past) is history, not an offer: after
+    // updating to 0.1.1.69 the finished 0.1.1.69 job is still in WorkManager, and it must not say
+    // "ready to install" about the version that is running.
+    if (!Updates.isNewer(release.version)) return null
+    return when (work.state) {
+        androidx.work.WorkInfo.State.ENQUEUED, androidx.work.WorkInfo.State.RUNNING -> UpdateUi.Downloading(
+            release,
+            work.progress.getLong(UpdateDownloadWork.KEY_DONE, 0L),
+            work.progress.getLong(UpdateDownloadWork.KEY_TOTAL, asset.size).takeIf { it > 0 } ?: asset.size,
+        )
+
+        androidx.work.WorkInfo.State.SUCCEEDED ->
+            work.outputData.getString(UpdateDownloadWork.KEY_FILE)?.let { UpdateUi.Ready(release, File(it)) }
+                ?: UpdateUi.DownloadFailed(release, asset)
+
+        androidx.work.WorkInfo.State.FAILED -> UpdateUi.DownloadFailed(release, asset)
+        androidx.work.WorkInfo.State.CANCELLED -> null
+        androidx.work.WorkInfo.State.BLOCKED -> UpdateUi.Downloading(release, 0L, asset.size)
+    }
+}
+
+/** The release an update state is about; null for the states that have none. */
+internal fun updateVersion(state: UpdateUi): String? = when (state) {
+    is UpdateUi.Found -> state.release.version
+    is UpdateUi.Downloading -> state.release.version
+    is UpdateUi.Ready -> state.release.version
+    is UpdateUi.DownloadFailed -> state.release.version
+    else -> null
+}
+
+/**
+ * What About shows: the download job's state, unless the last check found a NEWER release than the
+ * job is about, then that. A finished or failed job for an older version stays in WorkManager
+ * until it is pruned, and taking it first kept offering a version that had already been replaced.
+ * With no newer find, the job wins: it is where the bytes really are.
+ */
+internal fun newestUpdate(fromJob: UpdateUi?, asked: UpdateUi): UpdateUi {
+    val job = fromJob ?: return asked
+    val jobV = updateVersion(job) ?: return asked
+    val askedV = updateVersion(asked) ?: return job
+    return if (Updates.compare(askedV, jobV) > 0) asked else job
+}
+
 /** "24.9 MB", the way a download reads. */
 private fun mb(bytes: Long): String = "%.1f MB".format(bytes / 1_048_576.0)
 
@@ -172,5 +231,7 @@ internal fun updateRowSummary(state: UpdateUi, env: SettingsEnv): String = when 
     is UpdateUi.Downloading -> env.s(R.string.update_downloading)
     is UpdateUi.Ready -> env.s(R.string.update_ready_short, state.release.version)
     is UpdateUi.DownloadFailed -> env.s(R.string.update_download_failed_short)
-    UpdateUi.Idle -> env.s(R.string.update_check_summary)
+    UpdateUi.Idle ->
+        if (Updates.nightly(env.activity)) env.s(R.string.update_check_summary_nightly)
+        else env.s(R.string.update_check_summary)
 }

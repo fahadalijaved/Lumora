@@ -69,6 +69,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.WavyProgressIndicatorDefaults
+import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.material3.carousel.CarouselItemScope
 import androidx.compose.material3.carousel.CarouselState
 import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
@@ -82,6 +83,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -129,6 +131,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -145,6 +149,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -159,6 +164,7 @@ import coil3.size.Scale
 import coil3.toBitmap
 import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.cine.CineSizes
+import com.fahadali.lumora.ui.m3e.LumoraTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -314,7 +320,7 @@ object HeroShowcaseSizes {
     const val STATUS_RESERVE_DP = 40f
     const val MIN_CARD_DP = 180f
     const val GAP_DP = 8f
-    const val MAX_ASPECT = 1.45f
+    const val MAX_ASPECT = 1.2f
 
     /** The card in the middle is never wider than this (unfolded: wider peeks instead). */
     const val MAX_CARD_DP = 620f
@@ -455,11 +461,19 @@ class HeroShowcaseState(
     }
 }
 
-/** A small LRU of decoded backdrops (main thread only). */
+/** A source smaller than the requested card is already at its best for that request. */
+@Immutable
+internal class HeroBackdrop(val bitmap: ImageBitmap, val requested: IntSize) {
+    fun covers(target: IntSize): Boolean =
+        (bitmap.width >= target.width && bitmap.height >= target.height) ||
+            (requested.width >= target.width && requested.height >= target.height)
+}
+
+/** One decode per URL, retained across resizes and replaced when a larger one arrives. */
 internal class HeroArtCache(private val max: Int) {
-    private val map = LinkedHashMap<String, ImageBitmap>(8, 0.75f, true)
-    operator fun get(url: String): ImageBitmap? = map[url]
-    operator fun set(url: String, b: ImageBitmap) {
+    private val map = LinkedHashMap<String, HeroBackdrop>(8, 0.75f, true)
+    operator fun get(url: String): HeroBackdrop? = map[url]
+    operator fun set(url: String, b: HeroBackdrop) {
         map[url] = b
         while (map.size > max) map.remove(map.keys.first())
     }
@@ -492,7 +506,7 @@ private const val LOOPS = 1_000
  *   into the theme's deepest surface. Over the card in the middle, ONE overlay ([HeroOverlay],
  *   driven by the focus, never by a page's own composition): an eyebrow, the logo (or the name),
  *   the meta line, the resume line and a still LinearWavyProgressIndicator, then an M3E
- *   ButtonGroup: Play / Resume / Episodes (filled, with Lumora's glow at rest) and My List and
+ *   ButtonGroup: Play / Resume / Episodes (filled) and My List and
  *   Details as tonal icon buttons. It steps back while the cards move and the next title's rise in.
  * - The theme is the page's (LumoraTheme follows the activity's LumenHost): the host points the
  *   page at the card in the middle, so its buttons, eyebrow and dashes take that title's colours.
@@ -658,7 +672,14 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     val focusedKey = items[page.mod(n)].key
     val scrolling = carousel.isScrollInProgress
     val pulled by remember { derivedStateOf { state.stretchPx > 0f } }
-    val canRun = loops && state.autoAdvance && !state.held && !scrolling && !pulled &&
+    val manager = LocalContext.current.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+    var exploring by remember(manager) { mutableStateOf(manager.isTouchExplorationEnabled) }
+    DisposableEffect(manager) {
+        val listener = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { exploring = it }
+        manager.addTouchExplorationStateChangeListener(listener)
+        onDispose { manager.removeTouchExplorationStateChangeListener(listener) }
+    }
+    val canRun = loops && !exploring && state.autoAdvance && !state.held && !scrolling && !pulled &&
         state.menu == null && state.artReady[focusedKey] == true
     LaunchedEffect(canRun, page) {
         if (!canRun) return@LaunchedEffect
@@ -678,9 +699,8 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     val cardPx = with(density) { s.cardHeightDp.dp.roundToPx() }
     // The overlay is exactly as wide as the card the carousel laid out (its sizes' width until then).
     val cardW = with(density) { if (state.cardWidthPx > 0) state.cardWidthPx.toDp() else s.cardWidthDp.dp }
-    Box(Modifier.fillMaxWidth()) {
-        // The bloom behind the card in the middle (W4-MOTION): drawn first, under the cards.
-        HeroBloom(state, items, carousel, Modifier.matchParentSize())
+    val bloom = remember { HeroBloom() }
+    Box(Modifier.fillMaxWidth().heroBloom(bloom, peek, items)) {
         HorizontalCenteredHeroCarousel(
             state = carousel,
             modifier = Modifier
@@ -720,6 +740,7 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
             HeroCard(
                 item = items[p.mod(n)],
                 page = p,
+                bloom = bloom,
                 index = p.mod(n),
                 n = n,
                 state = state,
@@ -758,129 +779,64 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
 }
 
 /**
- * The hero's bloom (W4-MOTION): a soft light behind the card in the middle, in that title's glow
- * colour (PaletteStore.cached, else the page's glow, which the host points at the title), drawn with
- * the glow's own halo mask ([drawLumoraHalo]: nine slices of one alpha-8 mask, never a blur). When
- * the card in the middle changes, the old light slides out the way the cards go and fades while the
- * new one slides in from the other side and fades up, on the carousel's default spatial spring; once
- * it lands it is still (one draw, nothing per frame). Animations off or power saver: it snaps.
+ * Material clips each carousel item to its rectangular mask. Paint outside that clip on the
+ * carousel host, but let each mounted card own its light, including its live mask and position.
+ * Reading both at draw time follows the item's layer translation even during a reversed drag.
  */
-@Composable
-private fun HeroBloom(state: HeroShowcaseState, items: List<HeroItem>, carousel: CarouselState, modifier: Modifier) {
-    val n = items.size
-    val ctx = LocalContext.current
-    val page = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
-    val pageGlow = rememberUpdatedState(page.toArgb())
-    val latest by rememberUpdatedState(items)
-    val bloom = remember { HeroBloomState() }
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val living = remember { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(ctx) }
-    LaunchedEffect(carousel, n) {
-        var last = -1
-        snapshotFlow { carousel.currentItem }
-            .distinctUntilChanged()
-            // Latest: a change while one runs starts from where the light is now.
-            .collectLatest { p ->
-                val key = latest.getOrNull(p.mod(n))?.paletteKey?.takeIf { living }
-                val first = last < 0
-                val dir = if (p > last) 1f else -1f
-                // The strip's jump back to its middle shows the same card: the light stays.
-                val same = !first && p.mod(n) == last.mod(n)
-                last = p
-                if (same) return@collectLatest
-                if (first) {
-                    bloom.fromKey = key
-                    bloom.toKey = key
-                    bloom.t.snapTo(1f)
-                } else {
-                    bloom.fromKey = bloom.toKey
-                    bloom.toKey = key
-                    bloom.dir = dir
-                    if (HeroBloomPower.saver(ctx)) {
-                        bloom.t.snapTo(1f)
-                    } else {
-                        bloom.t.snapTo(0f)
-                        bloom.t.animateTo(1f, spec)
-                    }
-                }
-            }
+private class HeroBloom {
+    var host by mutableStateOf<LayoutCoordinates?>(null)
+    val cards = mutableStateMapOf<Int, Card>()
+
+    class Card(val info: CarouselItemDrawInfo) {
+        var coordinates by mutableStateOf<LayoutCoordinates?>(null)
     }
-    val paint = remember { android.graphics.Paint() }
-    val dst = remember { android.graphics.RectF() }
-    val density = LocalDensity.current
-    val radius = with(density) { HeroCardRadius.toPx() }
-    val reach = with(density) { HeroBloomReach.toPx() }
-    Box(
-        modifier.drawBehind {
-            val cardW = state.cardWidthPx.takeIf { it > 0 }?.toFloat() ?: state.sizes.cardWidthDp.dp.toPx()
-            // Never wider than the card the carousel shows in the middle: the page minus its inset,
-            // a peek and a gap on each side. The sizes' card width (before the carousel has measured
-            // its mask) can be the whole page, and the halo's bright rim then ran edge to edge behind
-            // the peeks as a straight-edged band, a box of light instead of a halo (round 1 critics).
-            val sz = state.sizes
-            val visible = size.width - 2f * (sz.edgeDp + sz.peekDp + sz.gapDp).dp.toPx()
-            val w = min(cardW, if (visible > 0f) visible else size.width)
-            val h = size.height
-            if (w <= 0f || h <= 0f) return@drawBehind
-            val left = (size.width - w) / 2f
-            val t = bloom.t.value
-            val slide = w * BLOOM_SLIDE
-            val fallback = pageGlow.value
-            drawIntoCanvas { c ->
-                val canvas = c.nativeCanvas
-                if (t < 1f) {
-                    val old = bloomColor(bloom.fromKey, fallback)
-                    canvas.save()
-                    canvas.translate(left - bloom.dir * slide * t, 0f)
-                    drawLumoraHalo(canvas, w, h, radius, reach, old, BLOOM_LEVEL * (1f - t).coerceIn(0f, 1f), paint, dst)
-                    canvas.restore()
-                }
-                val now = bloomColor(bloom.toKey, fallback)
-                canvas.save()
-                canvas.translate(left + bloom.dir * slide * (1f - t), 0f)
-                drawLumoraHalo(canvas, w, h, radius, reach, now, BLOOM_LEVEL * t.coerceIn(0f, 1f), paint, dst)
-                canvas.restore()
-            }
-        },
-    )
 }
 
-/** The bloom's two lights: the one leaving ([fromKey]) and the one arriving ([toKey]), [t] of the way. */
-@Stable
-private class HeroBloomState {
-    var fromKey: String? by mutableStateOf(null)
-    var toKey: String? by mutableStateOf(null)
-    var dir by mutableFloatStateOf(0f)
-    val t = Animatable(1f)
+@Composable
+private fun Modifier.heroBloom(bloom: HeroBloom, peek: Dp, items: List<HeroItem>): Modifier {
+    val ctx = LocalContext.current
+    if (!com.fahadali.lumora.ui.lumen.LumoraPrefs.glow(ctx)) return this
+    val living = remember(ctx) { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(ctx) }
+    val page = LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary
+    val paint = remember { android.graphics.Paint() }
+    val dst = remember { android.graphics.RectF() }
+    return onPlaced { bloom.host = it }.drawBehind {
+        val host = bloom.host?.takeIf { it.isAttached } ?: return@drawBehind
+        val radius = HeroCardRadius.toPx()
+        val reach = HeroBloomReach.toPx()
+        drawIntoCanvas { c ->
+            val canvas = c.nativeCanvas
+            for ((pageIndex, card) in bloom.cards) {
+                val coords = card.coordinates?.takeIf { it.isAttached } ?: continue
+                val mask = card.info.maskRect.visibleIn(coords.size.width.toFloat(), coords.size.height.toFloat())
+                if (mask.isEmpty) continue
+                val strength = if (items.size == 1) 1f else heroBloomFraction(mask.width, peek.toPx(), card.info.maxSize)
+                if (strength <= 0f) continue
+                val origin = host.localPositionOf(coords, mask.topLeft)
+                val key = if (living) items[pageIndex.mod(items.size)].paletteKey else null
+                val color = bloomColor(key, page.toArgb())
+                canvas.save()
+                canvas.translate(origin.x, origin.y)
+                drawLumoraHalo(canvas, mask.width, mask.height, radius, reach, color, BLOOM_LEVEL * strength, paint, dst)
+                canvas.restore()
+            }
+        }
+    }
 }
+
+/** A peek is unlit. The two moving cards trade light as their visible widths change. */
+internal fun heroBloomFraction(width: Float, peek: Float, full: Float): Float =
+    if (full <= peek) 0f else ((width - peek) / (full - peek)).coerceIn(0f, 1f)
 
 /** A title's glow (its cached palette), else the page's [fallback]. */
 private fun bloomColor(key: String?, fallback: Int): Int =
     key?.let { com.fahadali.lumora.ui.lumen.PaletteStore.cached(it)?.art?.glow } ?: fallback
 
-/** Power saver, read at most every 2 s (a binder call), only when the card in the middle changes. */
-private object HeroBloomPower {
-    private var at = 0L
-    private var saver = false
-
-    fun saver(c: Context): Boolean {
-        val now = android.os.SystemClock.uptimeMillis()
-        if (at == 0L || now - at > 2_000L) {
-            at = now
-            saver = c.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
-        }
-        return saver
-    }
-}
-
 /** How far the bloom reaches out of the card. */
 private val HeroBloomReach = 30.dp
 
 /** The bloom's strength (a share of the glow's peak): a soft light, under a selected poster's. */
-private const val BLOOM_LEVEL = 0.75f
-
-/** How far the bloom slides on a change, as a share of the card's width. */
-private const val BLOOM_SLIDE = 0.22f
+private const val BLOOM_LEVEL = 0.16f
 
 /** [key]'s place in [items] (0: not there, or none asked for). */
 private fun anchorIndex(key: String?, items: List<HeroItem>): Int =
@@ -903,6 +859,7 @@ private fun nearestPage(cur: Int, i: Int, n: Int, count: Int): Int {
 private fun CarouselItemScope.HeroCard(
     item: HeroItem,
     page: Int,
+    bloom: HeroBloom,
     index: Int,
     n: Int,
     state: HeroShowcaseState,
@@ -911,7 +868,13 @@ private fun CarouselItemScope.HeroCard(
     onPeekTap: () -> Unit,
 ) {
     val s = state.sizes
-    val scheme = MaterialTheme.colorScheme
+    // The card's BASE and its scrim are dark whatever the app's theme, for the same reason the
+    // overlay over them is ([HeroOverlay]'s wrap): a hero card is artwork with white text and a
+    // white MetaHub logo on it. The overlay alone was made dark on 2026-12-21 and the art box was
+    // missed, so in light mode the base came out surfaceContainerHighest near-white and
+    // [HeroScrim]'s surfaceContainerLowest came out WHITE: the picture washed into a white card
+    // and the white eyebrow, meta line and Resume pill over it went with it (the owner's Home,
+    // 2026-12-21). Read inside the dark theme, never from the page around it.
     val shape = RoundedCornerShape(HeroCardRadius)
     val press = remember { MutableInteractionSource() }
     val density = LocalDensity.current
@@ -921,7 +884,8 @@ private fun CarouselItemScope.HeroCard(
         state.artReady[item.key] = true
         actions.onArtShown(item, backdrop)
     }
-    val openLabel = stringResource(R.string.action_details)
+    val centered = page == carousel.currentItem
+    val openLabel = if (centered) stringResource(R.string.action_details) else stringResource(R.string.hero_show_title, item.title)
     val moreLabel = stringResource(R.string.m3e_hero_more)
     val slide = if (n > 1) stringResource(R.string.cine_hero_slide, index + 1, n) else null
     val print = item.print?.let { stringResource(if (it.cam) R.string.hero_print_cam_spoken else R.string.hero_print_spoken, it.label) }
@@ -941,41 +905,64 @@ private fun CarouselItemScope.HeroCard(
     // W5-HERO: the mask is an analytic round rect ([HeroMaskShape]: Outline.Rounded, the layer's
     // fast round-rect clip), never a Path, and one shape per mask rect ([HeroMaskShapes]).
     val info = carouselItemDrawInfo
-    val masks = remember { HeroMaskShapes() }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                val current = carousel.currentItem
-                val moving = carousel.isScrollInProgress
-                val mask = info.maskRect
-                this.shape = masks.of(mask, HeroCardRadius.toPx())
-                clip = true
-                // The overlay's width: the card in the middle's MASK at rest, the card actually
-                // drawn. Every item is laid out wider than that (the large keyline's size before
-                // the mask narrows it), so the item's own width put the title and Play ~45px
-                // outside the card, over the gap and the left peek, unfolded (round 3 critics).
-                // Written only when it changes (at rest, never per frame of a swipe).
-                if (page == current && !moving) {
-                    val w = mask.width.coerceAtMost(size.width).roundToInt()
-                    if (w > 0 && state.cardWidthPx != w) state.cardWidthPx = w
+    val light = remember(info) { HeroBloom.Card(info) }
+    DisposableEffect(bloom, page, light) {
+        bloom.cards[page] = light
+        onDispose { bloom.cards.remove(page) }
+    }
+    val radius = with(density) { HeroCardRadius.toPx() }
+    val currentMask = remember(info, radius) { HeroMaskShapes(info, radius) }
+    HeroCardTheme(item) {
+        val scheme = MaterialTheme.colorScheme
+        Box(
+            Modifier
+                .fillMaxSize()
+                .onPlaced { light.coordinates = it }
+                .graphicsLayer {
+                    val current = carousel.currentItem
+                    val moving = carousel.isScrollInProgress
+                    val mask = currentMask()
+                    this.shape = mask
+                    clip = true
+                    // The overlay's width: the card in the middle's MASK at rest, the card actually
+                    // drawn. Every item is laid out wider than that (the large keyline's size before
+                    // the mask narrows it), so the item's own width put the title and Play ~45px
+                    // outside the card, over the gap and the left peek, unfolded (round 3 critics).
+                    // Written only when it changes (at rest, never per frame of a swipe).
+                    if (page == current && !moving) {
+                        val w = mask.rect.width.coerceAtMost(size.width).roundToInt()
+                        if (w > 0 && state.cardWidthPx != w) state.cardWidthPx = w
+                    }
+                }
+                // Lumora's glow, inward from the edge (the mask clips anything outside it).
+                .lumoraGlow(shape, press, halo = HeroGlowReach, inner = true, currentShape = currentMask)
+                .background(scheme.surfaceContainerHighest)
+                .combinedClickable(
+                    interactionSource = press,
+                    indication = ripple(),
+                    onClickLabel = openLabel,
+                    onLongClickLabel = moreLabel.takeIf { centered },
+                    onClick = { if (page == carousel.currentItem) actions.onOpen(now()) else onPeekTap() },
+                    onLongClick = if (centered) ({ actions.onLongPress(now()) }) else null,
+                )
+                .semantics { contentDescription = described },
+        ) {
+            HeroArtLayer(art)
+            if (art.backdrop == null && item.poster != null) {
+                // A tiny wash can appear immediately. Keep a full poster legible if the backdrop fails.
+                val ctx = LocalContext.current
+                var cover by remember(item.poster, wPx, hPx) { mutableStateOf<ImageBitmap?>(null) }
+                LaunchedEffect(item.poster, wPx, hPx) {
+                    if (!item.backdrop.isNullOrBlank()) delay(500)
+                    cover = loadHeroArt(ctx, item.poster ?: return@LaunchedEffect, wPx / 2, hPx * 2 / 3)
+                }
+                cover?.let {
+                    Image(it, null, contentScale = ContentScale.Fit, alignment = Alignment.TopCenter,
+                        modifier = Modifier.fillMaxWidth().height((s.cardHeightDp * 0.6f).dp).padding(top = 8.dp))
                 }
             }
-            // Lumora's glow, inward from the edge (the mask clips anything outside it).
-            .lumoraGlow(shape, press, halo = HeroGlowReach, inner = true)
-            .background(scheme.surfaceContainerHighest)
-            .combinedClickable(
-                interactionSource = press,
-                indication = ripple(),
-                onClickLabel = openLabel,
-                onLongClickLabel = moreLabel,
-                onClick = { if (page == carousel.currentItem) actions.onOpen(now()) else onPeekTap() },
-                onLongClick = { if (page == carousel.currentItem) actions.onLongPress(now()) },
-            )
-            .semantics { contentDescription = described },
-    ) {
-        HeroArtLayer(art)
-        HeroScrim(s.wide, state)
+            HeroScrim(s.wide, state, info, s.peekDp.dp)
+        }
     }
 }
 
@@ -985,7 +972,7 @@ private fun CarouselItemScope.HeroCard(
  * from the cache (no fade).
  */
 @Immutable
-private class HeroArt(val backdrop: ImageBitmap?, val standIn: ImageBitmap?, val instant: Boolean)
+private class HeroArt(val backdrop: HeroBackdrop?, val standIn: ImageBitmap?, val instant: Boolean)
 
 /** A backdrop slower than this gets the poster's blurred stand-in under it meanwhile. */
 private const val STAND_IN_AFTER_MS = 250L
@@ -1002,31 +989,36 @@ private fun rememberHeroArt(item: HeroItem, wPx: Int, hPx: Int, cache: HeroArtCa
     val ctx = LocalContext.current
     val backdrop = item.backdrop?.takeIf { it.isNotBlank() }
     val poster = item.poster?.takeIf { it.isNotBlank() }
-    var art by remember(backdrop, poster) {
+    val target = IntSize(wPx.coerceAtLeast(1), hPx.coerceAtLeast(1))
+    // Keep the current picture on screen through a resize, even if the upgrade fails.
+    var art by remember(backdrop, poster, cache) {
         mutableStateOf(HeroArt(backdrop?.let { cache[it] }, standIn = null, instant = true))
     }
     val done by rememberUpdatedState(onDone)
-    LaunchedEffect(backdrop, poster) {
-        if (art.backdrop != null) {
+    LaunchedEffect(backdrop, poster, cache, target) {
+        val previous = art.backdrop
+        if (previous?.covers(target) == true) {
             done(backdrop)
             return@LaunchedEffect
         }
         coroutineScope {
-            val standIn = poster?.let { url ->
+            val standIn = poster?.takeIf { previous == null && art.standIn == null }?.let { url ->
                 launch {
                     delay(STAND_IN_AFTER_MS)
                     val p = loadHeroArt(ctx, url, 32, 48)
                     if (p != null && art.backdrop == null) art = HeroArt(null, p, instant = false)
                 }
             }
-            val b = backdrop?.let { loadHeroArt(ctx, it, wPx, hPx) }
-            if (b != null) {
-                standIn?.cancel()
-                cache[backdrop] = b
-                art = HeroArt(b, art.standIn, instant = false)
+            val bitmap = backdrop?.let { loadHeroArt(ctx, it, target.width, target.height) }
+            standIn?.cancel()
+            if (bitmap != null) {
+                val loaded = HeroBackdrop(bitmap, target)
+                cache[backdrop] = loaded
+                art = HeroArt(loaded, art.standIn, instant = previous != null)
+                done(backdrop)
+            } else if (previous != null) {
                 done(backdrop)
             } else {
-                standIn?.cancel()
                 if (art.standIn == null && poster != null) {
                     loadHeroArt(ctx, poster, 32, 48)?.let { art = HeroArt(null, it, instant = false) }
                 }
@@ -1060,7 +1052,7 @@ private fun HeroArtLayer(art: HeroArt) {
         // The stand-in sits back: it is only a wash of the title's colours.
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
     }
-    val bmp = art.backdrop ?: return
+    val bmp = art.backdrop?.bitmap ?: return
     val motion = MaterialTheme.motionScheme
     val alpha = remember(bmp) { Animatable(if (art.instant) 1f else 0f) }
     val fade = motion.slowEffectsSpec<Float>()
@@ -1097,7 +1089,14 @@ private fun HeroArtLayer(art: HeroArt) {
  * rebuilds the cache of every card on screen per frame.
  */
 @Composable
-private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
+private fun HeroScrim(wide: Boolean, state: HeroShowcaseState, info: CarouselItemDrawInfo, peek: Dp) {
+    // The text block's height, HELD: while the cards move the overlay steps back and re-measures,
+    // and a scrim that followed it switched from one geometry to the other in a frame as the card
+    // settled. The last real height is used until a new one lands.
+    val held = remember { floatArrayOf(0f) }
+    // Near-black: BOTH halves of the card compose in a dark scheme whatever the app's theme is
+    // (the art box in [HeroCard], the overlay over it in [HeroOverlay]). Read here, inside that
+    // theme: in a light scheme surfaceContainerLowest is WHITE, and a white scrim is no scrim.
     val deep = MaterialTheme.colorScheme.surfaceContainerLowest
     Box(
         Modifier
@@ -1146,37 +1145,52 @@ private fun HeroScrim(wide: Boolean, state: HeroShowcaseState) {
                     val stops = arrayOf(0f to deep.copy(alpha = 0.8f), 0.38f to deep.copy(alpha = 0.42f), 0.66f to Color.Transparent)
                     if (ltr) Brush.horizontalGradient(*stops) else Brush.horizontalGradient(*stops, startX = size.width, endX = 0f)
                 } else null
+                // A side card's own scrim: just enough at the bottom to sit on the page, so its
+                // picture shows end to end (it carries no text). The full scrim below is for the
+                // text block of the card in the middle.
+                val side = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.55f to deep.copy(alpha = 0.18f),
+                    1f to deep.copy(alpha = 0.55f),
+                )
                 onDrawBehind {
+                    // How far this card is in the middle, read per frame from its own mask (the
+                    // glow's measure, heroBloomFraction): 0 a peek, 1 the card in the middle. Every
+                    // card used to wear the MIDDLE card's text scrim, peeks included (black slabs
+                    // with their art hidden), and it switched in one frame as a card settled (the
+                    // owner, 2026-12-21: the edge card "glitches" and is "not even end to end").
+                    // Now it builds with the swipe and leaves with it.
+                    val mask = info.maskRect.visibleIn(w, h)
+                    val k = if (mask.isEmpty) 0f else heroBloomFraction(mask.width, peek.toPx(), info.maxSize)
+                    drawRect(side, alpha = 1f - k)
+                    if (k <= 0f) return@onDrawBehind
                     // Read here: a new overlay height redraws (no rebuild, no recomposition).
-                    val overlay = state.overlayPx.coerceIn(0f, h)
+                    val measured = state.overlayPx
+                    if (measured > 0f) held[0] = measured
+                    val overlay = held[0].coerceIn(0f, h)
                     if (overlay <= 0f) {
-                        drawRect(plain)
+                        drawRect(plain, alpha = k)
                     } else {
                         val top = h - overlay
                         // From [ScrimRamp] above the overlay, never into the card's clear top
                         // (unless that leaves the ramp under [ScrimRampMin]), never above the card.
                         val from = min(max(top - rampMax, clear), top - rampMin).coerceAtLeast(0f)
                         val len = top - from
-                        if (len > 0f) translate(top = from) { scale(1f, len, pivot = Offset.Zero) { drawRect(ramp, size = Size(w, 1f)) } }
+                        if (len > 0f) translate(top = from) { scale(1f, len, pivot = Offset.Zero) { drawRect(ramp, size = Size(w, 1f), alpha = k) } }
                         if (tail == null) {
-                            drawRect(tailColor, topLeft = Offset(0f, top), size = Size(w, overlay))
+                            drawRect(tailColor, topLeft = Offset(0f, top), size = Size(w, overlay), alpha = k)
                         } else {
-                            translate(top = top) { scale(1f, overlay, pivot = Offset.Zero) { drawRect(tail, size = Size(w, 1f)) } }
+                            translate(top = top) { scale(1f, overlay, pivot = Offset.Zero) { drawRect(tail, size = Size(w, 1f), alpha = k) } }
                         }
                     }
-                    start?.let { drawRect(it) }
+                    start?.let { drawRect(it, alpha = k) }
                 }
             },
     )
 }
 
-/**
- * How far above the overlay the scrim ramps in. Round 1 critics: at 120dp a backdrop's printed
- * title (MetaHub's Spider-Man) still read in full right above our logo; 190dp with a deeper middle
- * sinks it while the top of the picture stays clear. Round 3: still read at 190dp; 220dp, near
- * solid in its lower half.
- */
-private val ScrimRamp = 220.dp
+/** Leave the top of a compact backdrop visible above the title and controls. */
+private val ScrimRamp = 148.dp
 
 /** The top share of the card the ramp never climbs into (round 2 critics: artwork-first). */
 private const val SCRIM_CLEAR_TOP = 0.4f
@@ -1294,8 +1308,52 @@ private fun HeroOverlay(state: HeroShowcaseState, items: List<HeroItem>, moving:
         // with: with an unchanged contentKey it keeps handing the content the value it started
         // with, so anything that lands after the card is up (an extra, a print) never showed.
         val live = items.firstOrNull { it.key == shownItem.key } ?: shownItem
-        HeroCardContent(live, state, cardW, active = !moving, actions = actions, fade = fade)
+        // The card is ALWAYS dark, whatever the app's theme (2026-12-21). Everything on it is drawn
+        // over artwork: a title's logo is white with a transparent background (MetaHub's are, and
+        // they are not ours to change), and the title, meta line and progress are white over the
+        // picture. In a light scheme the scrim went pale and took all of them with it. The same
+        // door the player uses over video - LumoraTheme(dark = true) - keeps the scrim, the text
+        // and the buttons agreeing with each other; the page around the hero stays light.
+        HeroCardTheme(live) {
+            HeroCardContent(live, state, cardW, active = !moving, actions = actions, fade = fade)
+        }
     }
+}
+
+/**
+ * A hero card's theme: DARK whatever the app's theme (white logos and white text over artwork need
+ * a dark ground), and seeded from the card's OWN title, never the page's.
+ *
+ * Plain `LumoraTheme(dark = true)` followed the activity's palette, which is the title in the
+ * middle: every card, the peeks and the one sliding in included, wore the CURRENT title's dark
+ * ground, so a card arrived in the last title's colour and snapped to its own once the page caught
+ * up (X-Men's lower half Tulsa King's brown for two frames, then teal; the peeks as brown slabs;
+ * the owner, 2026-12-21: "the side hero card glitches a bit"). Each card now takes its own palette
+ * from PaletteStore (cache only, never a fetch), so it arrives already right.
+ *
+ * A title's scheme is built OFF the main thread the first time (a few ms of HCT work, which on a
+ * swipe would be a dropped frame): until it is ready the card keeps the page's dark scheme, then
+ * cross-fades into its own on the theme's spring. A title with no palette yet (never shown, Living
+ * art off) simply keeps the page's, as before.
+ */
+@Composable
+private fun HeroCardTheme(item: HeroItem, content: @Composable () -> Unit) {
+    val ctx = LocalContext.current
+    val living = remember(ctx) { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(ctx) }
+    val seed = item.paletteKey
+        ?.takeIf { living }
+        ?.let { com.fahadali.lumora.ui.lumen.PaletteStore.cached(it) }
+        ?.takeIf { it.source != com.fahadali.lumora.ui.lumen.ArtPalette.Source.SYSTEM }
+        ?.let { Color(it.art.accent) }
+    val key = remember(seed) { seed?.let { com.fahadali.lumora.ui.m3e.LumoraSchemes.keyFor(it, dark = true) } }
+    val ready by produceState(key != null && com.fahadali.lumora.ui.m3e.LumoraSchemes.peek(key) != null, key) {
+        if (key == null || value) return@produceState
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.fahadali.lumora.ui.m3e.LumoraSchemes.scheme(key)
+        }
+        value = true
+    }
+    LumoraTheme(seed = if (ready) seed else null, dark = true, content = content)
 }
 
 /** A new title's fade starts once every title on its way out is under this (a fade-through). */
@@ -1675,7 +1733,7 @@ private fun rememberLogoOf(urls: List<String>, onShown: (String) -> Unit): LogoS
     return if (logo.failed && more) LogoState(null, false) else logo
 }
 
-/** Play / Resume / Episodes (filled, glowing at rest), My List and Details (tonal icons). */
+/** Play / Resume / Episodes (filled), My List and Details (tonal icons). */
 @Composable
 private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: HeroShowcaseActions) {
     val h = when {
@@ -1730,7 +1788,7 @@ private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: 
                         .weight(1f)
                         .height(h)
                         .animateWidth(src)
-                        .lumoraGlow(shapes.shape, src, rest = LumoraGlowDefaults.ACTION_REST, halo = HeroPlayReach, rim = false),
+                        .lumoraGlow(shapes.shape, src, rest = 0f, halo = HeroPlayReach, rim = false),
                 ) {
                     FittedPlayContent(
                         if (item.playOpens) Icons.AutoMirrored.Rounded.List else Icons.Rounded.PlayArrow,
@@ -1753,7 +1811,7 @@ private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: 
                     interactionSource = src,
                     modifier = Modifier.size(h).animateWidth(src),
                 ) {
-                    Icon(if (item.listed) Icons.Rounded.Check else Icons.Rounded.Add, contentDescription = list)
+                    Icon(if (item.listed) LumoraIcons.inMyList else LumoraIcons.myList, contentDescription = list)
                 }
             },
             menuContent = { m -> DropdownMenuItem(text = { Text(list) }, onClick = { m.dismiss(); actions.onList(item) }) },
@@ -1894,6 +1952,10 @@ private val DashOn = 22.dp
 private val DashOff = 6.dp
 private val DashGap = 5.dp
 
+/** The art and its outer light use the same bounds, including a mask wider than its item. */
+private fun Rect.visibleIn(width: Float, height: Float): Rect =
+    if (left >= 0f && top >= 0f && right <= width && bottom <= height) this else intersect(0f, 0f, width, height)
+
 /**
  * A carousel card's mask: [rect] (the carousel's mask for the card, as it is now) with the card's
  * corners ([radiusPx], at most half the mask's shorter side: a narrow neighbour's mask is a pill, as
@@ -1904,22 +1966,23 @@ private val DashGap = 5.dp
  */
 internal data class HeroMaskShape(val rect: Rect, val radiusPx: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val l = max(rect.left, 0f)
-        val t = max(rect.top, 0f)
-        val r = min(rect.right, size.width)
-        val b = min(rect.bottom, size.height)
-        if (r <= l || b <= t) return Outline.Rectangle(Rect.Zero)
-        val radius = min(radiusPx, min(r - l, b - t) / 2f).coerceAtLeast(0f)
-        return Outline.Rounded(RoundRect(l, t, r, b, CornerRadius(radius)))
+        val mask = rect.visibleIn(size.width, size.height)
+        if (mask.isEmpty) return Outline.Rectangle(Rect.Zero)
+        val radius = min(radiusPx, min(mask.width, mask.height) / 2f).coerceAtLeast(0f)
+        return Outline.Rounded(RoundRect(mask.left, mask.top, mask.right, mask.bottom, CornerRadius(radius)))
     }
 }
 
 /** One card's mask shape, made again only when the mask's rect changes (nothing made at rest). */
-private class HeroMaskShapes {
+private class HeroMaskShapes(
+    private val info: CarouselItemDrawInfo,
+    private val radiusPx: Float,
+) : () -> HeroMaskShape {
     private var last: HeroMaskShape? = null
 
-    fun of(rect: Rect, radiusPx: Float): HeroMaskShape {
-        last?.let { if (it.rect == rect && it.radiusPx == radiusPx) return it }
+    override fun invoke(): HeroMaskShape {
+        val rect = info.maskRect
+        last?.let { if (it.rect == rect) return it }
         return HeroMaskShape(rect, radiusPx).also { last = it }
     }
 }

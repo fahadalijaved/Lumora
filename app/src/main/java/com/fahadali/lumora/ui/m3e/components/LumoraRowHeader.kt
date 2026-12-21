@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -79,23 +80,22 @@ fun LumoraRowHeader(
     titleAutoSize: TextAutoSize? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val pressable = onSeeAll != null || onLongClick != null
     // A chevron or an action at the end: its own 12dp of padding is pulled into the inset, so the
     // glyph (or a TextButton's label) ends where the tiles end.
-    val actions = onSeeAll != null || trailing != null
+    val actions = onSeeAll != null || trailing != null || onLongClick != null
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = LumoraRowHeaderDefaults.MinHeight)
             .then(
-                if (pressable) {
+                if (onSeeAll != null) {
                     Modifier
                         .clip(LumoraRowHeaderDefaults.PressShape)
                         .combinedClickable(
-                            onClickLabel = if (onSeeAll != null) seeAllLabel else null,
-                            role = if (onSeeAll != null) Role.Button else null,
+                            onClickLabel = seeAllLabel,
+                            role = Role.Button,
                             onLongClick = onLongClick,
-                            onClick = { onSeeAll?.invoke() },
+                            onClick = onSeeAll,
                         )
                 } else {
                     Modifier
@@ -135,6 +135,9 @@ fun LumoraRowHeader(
             }
         }
         trailing?.invoke(this)
+        if (onLongClick != null && onSeeAll == null) {
+            LumoraRowHeaderAction(Icons.Rounded.MoreVert, stringResource(R.string.more_options), onLongClick)
+        }
         if (onSeeAll != null) {
             LumoraRowHeaderAction(Icons.AutoMirrored.Rounded.KeyboardArrowRight, seeAllLabel, onSeeAll)
         }
@@ -193,8 +196,8 @@ object LumoraRowHeaderDefaults {
     val PressShape = RoundedCornerShape(16.dp)
 
     /** Ink white (DESIGN_ONE_SYSTEM 1): the title and the chevron. */
-    val Ink: Color = Color.White
+    val Ink: Color @Composable get() = MaterialTheme.colorScheme.onSurface
 
     /** Secondary ink, white 70%: the line under the title and worded actions. */
-    val SecondaryInk: Color = Color.White.copy(alpha = 0.7f)
+    val SecondaryInk: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 }

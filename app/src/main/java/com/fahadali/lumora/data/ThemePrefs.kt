@@ -5,7 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 
 /**
- * Night mode, process-wide (AppCompatDelegate). Lumora is always dark ([get]); [apply] runs at
+ * Night mode, process-wide (AppCompatDelegate). [apply] runs at
  * process start so the first screen is already right, and [syncSystem] makes the launch splash
  * dark too.
  */
@@ -16,16 +16,13 @@ object ThemePrefs {
         DARK(AppCompatDelegate.MODE_NIGHT_YES),
     }
 
-    private const val PREFS_NAME = "theme_prefs"
-    private const val KEY_MODE = "mode"
+    const val KEY_MODE = "lumora_theme_mode"
 
-    /**
-     * Always [Mode.DARK] (the owner, 2026-10-29: "Always dark."). Lumora is a dark cinema app: no
-     * light mode and no following the system's schedule, which had a title page come up light
-     * next to a dark Home at sunrise. A choice saved by an older build is ignored.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    fun get(context: Context): Mode = Mode.DARK
+    /** Preserve the current dark appearance until the viewer makes a choice. */
+    fun get(context: Context): Mode {
+        val saved = prefs(context).getString(KEY_MODE, null)
+        return Mode.entries.firstOrNull { it.name == saved } ?: Mode.DARK
+    }
 
     fun set(context: Context, mode: Mode) {
         prefs(context).edit { putString(KEY_MODE, mode.name) }
@@ -70,5 +67,5 @@ object ThemePrefs {
     private const val SYSTEM_TOLD = "theme_system_told"
 
     private fun prefs(context: Context) =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
 }

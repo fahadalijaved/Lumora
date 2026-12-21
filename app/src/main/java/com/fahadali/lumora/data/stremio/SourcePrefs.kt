@@ -104,6 +104,10 @@ object SourcePrefs {
     fun torrentsBlocked(p: SharedPreferences, metered: Boolean) =
         !p.getBoolean(KEY_TORRENTS, TORRENTS_DEFAULT) || (metered && p.getBoolean(KEY_TORRENTS_WIFI_ONLY, false))
 
+    fun activeFilterCount(p: SharedPreferences): Int =
+        p.getStringSet(KEY_HIDE, emptySet()).orEmpty().size + excludedWords(p).size +
+            (if (maxBytes(p) != null) 1 else 0)
+
     private fun maxBytes(p: SharedPreferences): Long? =
         p.getString(KEY_MAX_SIZE, "any")?.toLongOrNull()?.takeIf { it > 0 }?.let { it * 1_000_000_000L }
 
@@ -149,26 +153,33 @@ object SourcePrefs {
     }
 
     /**
-     * What is shown of [list] and how many were left out by the camera rule and the filters (they
-     * come back when nothing else is left, so a title never shows nothing because of a filter).
+     * What is shown of [list] and how many were left out by the camera rule and the filters (only
+     * soft filters relax automatically, camera recordings need an explicit reveal).
      * Torrents the user switched off (or Wi-Fi only, on mobile data) never come back.
      */
-    fun visible(p: SharedPreferences, list: List<Pair<StreamItem, StreamInfo>>, metered: Boolean = false): Pair<List<Pair<StreamItem, StreamInfo>>, Int> {
+    fun visible(p: SharedPreferences, list: List<Pair<StreamItem, StreamInfo>>, metered: Boolean = false, reveal: Boolean = false): Pair<List<Pair<StreamItem, StreamInfo>>, Int> {
         val allowed = if (torrentsBlocked(p, metered)) list.filterNot { it.first.torrent } else list
-        val cams = hideCam(p)
-        val kept = allowed.filterNot { (s, i) -> (cams && isCam(i)) || filteredOut(p, s, i) }
-        return if (kept.isEmpty()) allowed to 0 else kept to (allowed.size - kept.size)
+        if (reveal) return allowed to 0
+        val eligible = if (hideCam(p)) allowed.filterNot { isCam(it.second) } else allowed
+        val kept = eligible.filterNot { (s, i) -> filteredOut(p, s, i) }.ifEmpty { eligible }
+        return kept to (allowed.size - kept.size)
     }
 
     /** How many torrents [visible] left out by the torrent rules (the sheet says why). */
     fun torrentsLeftOut(p: SharedPreferences, list: List<Pair<StreamItem, StreamInfo>>, metered: Boolean): Int =
         if (torrentsBlocked(p, metered)) list.count { it.first.torrent } else 0
 
+    fun automatic(p: SharedPreferences, stream: StreamItem, metered: Boolean): Boolean {
+        if (!stream.playable || (stream.torrent && torrentsBlocked(p, metered))) return false
+        val info = StreamInfo.of(stream)
+        return withinCap(info, maxResolution(p)) && !(hideCam(p) && isCam(info))
+    }
+
     /** Playable streams, best first, as the user wants them ([visible], then [comparator]). */
     fun rank(context: Context, streams: List<StreamItem>) = rank(prefs(context), streams)
 
     fun rank(p: SharedPreferences, streams: List<StreamItem>, profileId: Long = -1, metered: Boolean = false): List<StreamItem> =
-        visible(p, streams.filter { it.playable }.map { it to StreamInfo.of(it) }, metered).first
+        visible(p, streams.filter { automatic(p, it, metered) }.map { it to StreamInfo.of(it) }, metered).first
             .sortedWith(comparator(p, pinned(p, profileId), metered, mainAddon(p, profileId).takeIf { profileId > 0 })).map { it.first }
 
     /** "1080p · WEB-DL · Torrentio": what was picked, for the player's notice. */

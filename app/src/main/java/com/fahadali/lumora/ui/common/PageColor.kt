@@ -78,7 +78,7 @@ object PageColor {
         if (context.theme.resolveAttribute(android.R.attr.colorBackground, tv, true) &&
             tv.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT
         ) return tv.data or (0xFF shl 24)
-        return ContextCompat.getColor(context, R.color.lumora_page_deep)
+        return ContextCompat.getColor(context, R.color.lumora_window)
     }
 
     private fun activityOf(context: Context): Activity? {

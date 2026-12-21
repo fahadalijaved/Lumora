@@ -250,7 +250,7 @@ private fun ProfileCard(card: SettingsEnv.Card, onTap: () -> Unit) {
             .padding(bottom = 16.dp)
             .semantics { onClick(label = card.tapLabel) { onTap(); true } },
         shape = MaterialTheme.shapes.extraLarge,
-        color = cs.surfaceBright,
+        color = com.fahadali.lumora.ui.m3e.settings.settingsCardColor(),
     ) {
         Row(
             Modifier.heightIn(min = 96.dp).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -428,18 +428,35 @@ private fun com.fahadali.lumora.ui.m3e.settings.GroupScope.trackerRows(
 private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
     host.version
     SettingsPage(title = stringResource(R.string.pref_cat_appearance)) {
-        // No light / dark choice: Lumora is always dark (ThemePrefs).
+        group("display") {
+            // Light mode is UNFINISHED and stays out of releases until it is fixed (2026-12-21):
+            // a title's logo is white artwork and disappears on a light hero, the top strip's band
+            // no longer matches the page so it flickers in as you scroll, and the surfaces are flat
+            // white with no container ladder to separate rows from the page. The choice is here in
+            // debug builds so the work can carry on; drop this guard when those three are done.
+            if (BuildConfig.DEBUG) listPref(env, host, SettingsKeys.THEME, R.string.appearance_theme) { value ->
+                com.fahadali.lumora.data.ThemePrefs.set(env.activity, com.fahadali.lumora.data.ThemePrefs.Mode.valueOf(value))
+                host.changed()
+            }
+            listPref(env, host, SettingsKeys.FONT, R.string.appearance_font) { value ->
+                SettingsKeys.FONT.set(env.prefs, value)
+                com.fahadali.lumora.ui.cine.LumoraFonts.select(env.activity, value)
+                host.changed()
+            }
+        }
         header(env.s(R.string.lumora_pref_cat), "lumora")
         group("lumora") {
-            val living = SettingsKeys.LIVING_ART.get(env.prefs)
             switchPref(env, SettingsKeys.LIVING_ART, R.string.lumora_pref_living_art, R.string.lumora_pref_living_art_summary)
-            switchPref(env, SettingsKeys.BREATHING, R.string.lumora_pref_breathing, enabled = living)
+            switchPref(env, SettingsKeys.GLOW, R.string.appearance_glow) {
+                com.fahadali.lumora.ui.lumen.LumoraPrefs.setGlow(env.activity, it)
+            }
+            switchPref(env, SettingsKeys.BREATHING, R.string.lumora_pref_breathing, R.string.appearance_motion_summary)
             listPref(env, host, SettingsKeys.TRAILERS, R.string.lumora_pref_trailers)
-            listPref(env, host, SettingsKeys.COVER_HOME, R.string.lumora_pref_cover_home)
-            switchPref(env, SettingsKeys.TONIGHT, R.string.lumora_pref_tonight)
         }
         header(env.s(R.string.r2hp_pref_cat_home), "home")
         group("home") {
+            listPref(env, host, SettingsKeys.COVER_HOME, R.string.lumora_pref_cover_home)
+            switchPref(env, SettingsKeys.TONIGHT, R.string.lumora_pref_tonight)
             switchPref(env, SettingsKeys.HOME_POSTER_TITLES, R.string.r2hp_pref_poster_titles, R.string.r2hp_pref_poster_titles_summary)
         }
         header(env.s(R.string.pref_cat_navigation), "navigation")

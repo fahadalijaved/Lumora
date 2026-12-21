@@ -182,9 +182,12 @@ private fun SettingsPageBody(
                     Box(
                         Modifier
                             .fillMaxWidth()
+                            // The band is painted HERE and only here (the bar is handed
+                            // Color.Transparent below): drawing it twice over the bar's own width
+                            // doubled a translucent band and left a seam down the page column.
                             .drawBehind {
                                 drawRect(
-                                    androidx.compose.ui.graphics.lerp(
+                                    com.fahadali.lumora.ui.m3e.components.barBand(
                                         rest, scrolled,
                                         androidx.compose.animation.core.FastOutLinearInEasing.transform(barState.collapsedFraction),
                                     ),
@@ -202,8 +205,8 @@ private fun SettingsPageBody(
                             onBack = host.onBack,
                             actions = actions,
                             topInset = topInset,
-                            containerColor = rest,
-                            scrolledContainerColor = scrolled,
+                            containerColor = Color.Transparent,
+                            scrolledContainerColor = Color.Transparent,
                         )
                     }
                 }

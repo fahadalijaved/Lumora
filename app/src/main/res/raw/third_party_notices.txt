@@ -82,7 +82,7 @@ Copyright (c) 2025 Jordon de Hoog).
 ### androidx | AndroidX Jetpack |  | Apache-2.0
 The Jetpack libraries both apps are built on:
 - Core 1.19.1 and Core SplashScreen 1.0.1
-- AppCompat 1.7.1, Fragment 1.8.9
+- AppCompat 1.7.1, Fragment 1.8.9, CustomView 1.1.0
 - Activity 1.13.0 (with Activity Compose)
 - Lifecycle 2.11.0 (with ViewModel and Lifecycle Compose)
 - RecyclerView 1.4.0, Preference 1.2.1
@@ -240,7 +240,9 @@ Licensed under the SIL Open Font License, Version 1.1 (below).
 ### google-sans-flex | Google Sans Flex (Google Sans Rounded) | 5.000 | OFL-1.1
 Lumora's header face, "Google Sans Rounded": SemiBold and Bold static instances cut from the
 variable Google Sans Flex at ROND 100 (fully rounded), opsz 24, wdth 100 and wght 600 / 700,
-subset to Latin and punctuation; nothing else changed.
+subset to Latin and punctuation.
+The optional Google Sans Flex family uses the original font at its default axes
+with static instances at weights 400, 500, 600 and 700.
 https://github.com/googlefonts/googlesans-flex
 Copyright 2015 The Google Sans Flex Authors (https://github.com/googlefonts/googlesans-flex)
 The font files: Copyright 2015 Google LLC.

@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.fahadali.lumora.ui.m3e.LumoraSchemes
 import com.fahadali.lumora.ui.m3e.wcagContrast
+import com.fahadali.lumora.ui.m3e.settings.settingsCardOf
 import com.materialkolor.hct.Hct
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,7 +28,7 @@ class PlaylistWarningToneTest {
 
     @Test fun warningIsNotTheAccentOnLumoraLight() {
         val cs = LumoraSchemes.scheme(LumoraSchemes.lightKey())
-        val w = warningTone(cs.primary, cs.surfaceBright)
+        val w = warningTone(cs.primary, settingsCardOf(cs))
         val p = hct(cs.primary)
         val h = hct(w)
         val what = "warning ${describe(w)}, primary ${describe(cs.primary)}, error ${describe(cs.error)}"
@@ -38,15 +39,15 @@ class PlaylistWarningToneTest {
         // Not the error's pale coral either ("Expired").
         val e = hct(cs.error)
         assertTrue(what, hueGap(h.hue, e.hue) >= 10.0 || abs(h.tone - e.tone) >= 8.0)
-        assertTrue(what, wcagContrast(w.toArgb(), cs.surfaceBright.toArgb()) >= 4.5)
+        assertTrue(what, wcagContrast(w.toArgb(), settingsCardOf(cs).toArgb()) >= 4.5)
     }
 
     @Test fun warningReadsOnEveryTitleScheme() {
         for (hue in 0 until 360 step 15) for (chroma in listOf(4.0, 30.0, 80.0)) {
             val cs = LumoraSchemes.scheme(Color(Hct.from(hue.toDouble(), chroma, 60.0).toInt()))
-            val w = warningTone(cs.primary, cs.surfaceBright)
+            val w = warningTone(cs.primary, settingsCardOf(cs))
             val what = "seed hue $hue chroma $chroma: warning ${describe(w)}, primary ${describe(cs.primary)}"
-            assertTrue(what, wcagContrast(w.toArgb(), cs.surfaceBright.toArgb()) >= 4.5)
+            assertTrue(what, wcagContrast(w.toArgb(), settingsCardOf(cs).toArgb()) >= 4.5)
             if (hct(cs.primary).chroma >= 16.0) assertTrue(what, hueGap(hct(w).hue, hct(cs.primary).hue) >= 15.0)
         }
     }

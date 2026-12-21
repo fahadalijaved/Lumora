@@ -90,7 +90,20 @@ android {
     }
 
     buildTypes {
+        /**
+         * A debug build is its OWN app: `com.fahadali.lumora.debug`, labelled "Lumora debug". It
+         * sits beside the release one on the same phone instead of fighting it (2026-12-20: the
+         * owner is on the release build from the Release page, and a debug APK can never install
+         * over it - the release key and the shared debug key are different identities). Its
+         * settings, downloads and profiles are its own, as they are for any other package.
+         */
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "Lumora debug"
+        }
         release {
+            manifestPlaceholders["appLabel"] = "@string/app_name"
             signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -105,10 +118,31 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            // Same app as the debug build (same key, same id): a fast build replaces it, and both
+            // stay out of the release build's way.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-fast"
+            manifestPlaceholders["appLabel"] = "Lumora debug"
             // Profileable from the shell (W5): `dumpsys gfxinfo`, Perfetto and simpleperf on a build
             // that runs like a release one. Judge it after `cmd package compile -f -m speed-profile`.
             isProfileable = true
         }
+    }
+
+    /**
+     * Android Lint, as a GATE on new problems rather than a wall of old ones. The first run on this
+     * codebase found 121 errors and 330 warnings (2026-12-20), all of them pre-existing: failing a
+     * build on those teaches everyone to ignore the check. `lint-baseline.xml` records exactly that
+     * set, so lint passes on what is already here and fails on anything NEW.
+     *
+     * To refresh the baseline after fixing a batch: delete the file and run `:app:lintPhoneDebug`
+     * once (it writes a new one), then commit it. Never add to it to silence a problem you added.
+     */
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        warningsAsErrors = false
+        checkDependencies = false
     }
 
     compileOptions {
@@ -197,6 +231,7 @@ dependencies {
     // ── Stock AndroidX (W3: the Samsung libraries are gone) ──
     implementation(libs.core.ktx)
     implementation(libs.appcompat)
+    implementation("androidx.customview:customview:1.1.0")
     implementation(libs.fragment.ktx)
     implementation(libs.recyclerview)
     // PreferenceManager.getDefaultSharedPreferences: the same packageName + "_preferences" file.

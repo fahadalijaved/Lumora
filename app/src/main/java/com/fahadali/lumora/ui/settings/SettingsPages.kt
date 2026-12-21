@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.BuildConfig
 import com.fahadali.lumora.R
 import com.fahadali.lumora.Relock
@@ -42,7 +43,6 @@ internal fun PlaybackPage(env: SettingsEnv, host: SettingsHost) {
     val p = env.prefs
     SettingsPage(title = stringResource(R.string.pref_cat_playback)) {
         group("main") {
-            if (stremio) listPref(env, host, SettingsKeys.STREMIO_RESUME_MODE, R.string.pref_stremio_resume)
             switchPref(env, SettingsKeys.RESUME_PLAYBACK, R.string.pref_resume, R.string.pref_resume_summary)
             switchPref(env, SettingsKeys.AUTOPLAY_NEXT, R.string.pref_autoplay, R.string.pref_autoplay_summary)
             // "Still watching?" after three untouched episodes: only while the next one plays by itself.
@@ -70,6 +70,7 @@ internal fun PlaybackPage(env: SettingsEnv, host: SettingsHost) {
             // How a source is chosen (Stremio only).
             header(env.s(R.string.pref_cat_sources), "sources")
             group("sources") {
+                listPref(env, host, SettingsKeys.STREMIO_RESUME_MODE, R.string.pref_stremio_resume)
                 listPref(env, host, SettingsKeys.SOURCE_PLAY_MODE, R.string.pref_source_play)
                 listPref(env, host, SettingsKeys.SOURCE_MAX_QUALITY, R.string.pref_source_quality)
                 switchPref(env, SettingsKeys.SOURCE_HIDE_CAM, R.string.pref_source_hide_cam, R.string.pref_source_hide_cam_summary)
@@ -334,55 +335,57 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
     // Lumora updates itself from its GitHub releases (data/update/Updates): nobody has to open a
     // browser and pick the right file. The page holds where the update is; the row's second line
     // and the prompt both read it, so they can never disagree.
-    var update by remember { mutableStateOf<UpdateUi>(UpdateUi.Idle) }
+    // Checking is a one-second request and lives here; DOWNLOADING does not. It is a job
+    // (UpdateDownloadWork): a foreground worker that keeps going with the app closed and the screen
+    // off. Running it in this scope meant leaving the page, locking the phone or folding it
+    // cancelled the download and threw away every byte (the owner, 2026-12-21). The page now just
+    // WATCHES the job, so it can be left and come back to mid-download.
+    var asked by remember { mutableStateOf<UpdateUi>(UpdateUi.Idle) }
+    val job by com.fahadali.lumora.work.UpdateDownloadWork.flow(context)
+        .collectAsStateWithLifecycle(initialValue = null)
+    // The newer of the two wins: a download job is history once a check has found something
+    // newer (a stale 0.1.1.69 download must never hide 0.1.1.70; the owner, 2026-12-21).
+    val update = newestUpdate(jobState(job), asked)
     var autoUpdate by remember { mutableStateOf(Updates.autoCheck(context)) }
+    // The installer is NEVER opened by the page itself, only by the Install button. A finished
+    // download stays in WorkManager, so an effect that installed whenever the page saw "ready"
+    // threw Android's install dialog up on every visit and again each time the user backed out of
+    // it: it could not be dismissed (the owner, 2026-12-21). Ready shows the prompt's Install.
 
     fun check() {
         if (update is UpdateUi.Checking || update is UpdateUi.Downloading) return
         scope.launch {
-            update = UpdateUi.Checking
+            asked = UpdateUi.Checking
             val release = Updates.latest(context)
             if (release == null) {
-                update = UpdateUi.Failed
+                asked = UpdateUi.Failed
                 return@launch
             }
             Updates.markChecked(context)
             if (!Updates.isNewer(release.version)) {
-                update = UpdateUi.UpToDate
+                asked = UpdateUi.UpToDate
                 return@launch
             }
             val asset = Updates.assetFor(release)
             if (asset == null) {
-                update = UpdateUi.Failed
+                asked = UpdateUi.Failed
                 return@launch
             }
             Updates.markTold(context, release.version)
-            update = UpdateUi.Found(release, asset)
+            // A download still held for an older version is dropped, not offered next to this one.
+            jobState(job)?.let { held ->
+                if (updateVersion(held)?.let { Updates.compare(it, release.version) < 0 } == true) {
+                    com.fahadali.lumora.work.UpdateDownloadWork.cancel(context)
+                }
+            }
+            asked = UpdateUi.Found(release, asset)
             host.open(UPDATE_DIALOG_KEY)
         }
     }
 
+    /** Hands the download to the job; the row and the prompt follow it from there. */
     fun download(release: Updates.Release, asset: Updates.Asset) {
-        scope.launch {
-            update = UpdateUi.Downloading(release, 0L, asset.size)
-            // The progress comes from the download thread, a chunk at a time: only every 1% is
-            // written to the state, so a 26 MB file doesn't ask for 400 recompositions.
-            var step = -1L
-            val file = Updates.download(context, release, asset) { done, total ->
-                val mark = if (total > 0) done * 100 / total else done
-                if (mark != step) {
-                    step = mark
-                    update = UpdateUi.Downloading(release, done, total)
-                }
-            }
-            if (file == null) {
-                update = UpdateUi.DownloadFailed(release, asset)
-                return@launch
-            }
-            update = UpdateUi.Ready(release, file)
-            // Straight to the system's "Update this app?" dialog: the user asked for this already.
-            UpdateInstaller.start(context, file, release.version)
-        }
+        com.fahadali.lumora.work.UpdateDownloadWork.start(context, release, asset)
     }
 
     SettingsPage(title = stringResource(R.string.settings_about)) {

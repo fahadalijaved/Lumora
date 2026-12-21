@@ -108,7 +108,7 @@ class SourceChooser(
         }
         val page = FrameLayout(activity).apply {
             // The page's deep colour under the Compose field (it paints over it at once).
-            setBackgroundColor(ContextCompat.getColor(activity, R.color.lumora_page_deep))
+            setBackgroundColor(ContextCompat.getColor(activity, R.color.lumora_window))
             isClickable = true // eats touches meant for the page underneath
             elevation = 100 * d
             addView(compose, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

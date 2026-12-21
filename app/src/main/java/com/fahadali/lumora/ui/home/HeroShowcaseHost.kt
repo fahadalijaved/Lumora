@@ -691,7 +691,8 @@ class HeroShowcaseHost(
      * resumed, and animations on (with "Remove animations" nothing moves by itself).
      */
     private fun sync() {
-        val run = wanted && !covered && onScreen && resumed && ValueAnimator.areAnimatorsEnabled()
+        val run = wanted && !covered && onScreen && resumed && ValueAnimator.areAnimatorsEnabled() &&
+            com.fahadali.lumora.ui.lumen.LumoraPrefs.breathing(ctx)
         if (state.autoAdvance != run) state.autoAdvance = run
     }
 

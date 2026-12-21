@@ -118,7 +118,6 @@ import com.fahadali.lumora.ui.m3e.components.LumoraLiveTile
 import com.fahadali.lumora.ui.m3e.components.LumoraLoading
 import com.fahadali.lumora.ui.m3e.components.LumoraRowHeader
 import com.fahadali.lumora.ui.m3e.components.LumoraPlaceholder
-import com.fahadali.lumora.ui.m3e.components.LumoraGlowDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraPosterTile
 import com.fahadali.lumora.ui.m3e.components.LumoraRankedTile
 import com.fahadali.lumora.ui.m3e.components.LumoraTileDefaults
@@ -495,6 +494,12 @@ internal fun HomeScreen(ui: HomeUi, host: HomeHost, activity: Activity?) {
     val scrolling = rememberListScrolling(list)
 
     CompositionLocalProvider(LocalPlaceholderPulse provides pulse, LocalListScrolling provides scrolling) {
+        // No veil over the rows (2026-12-21). #35 laid a hue-free grey (surface's green channel in
+        // all three) over the breathing field below the hero, to calm colour spill on Home. In
+        // dark mode that grey is near-black and read as the field; in light mode it is WHITE, and
+        // the page lost the title's colour everywhere but the bars (the owner: "the page is still
+        // white"). The field already keeps text legible on its own (FieldBitmap: Y <= 0.042 dark,
+        // Y >= 0.80 light), so the rows sit on it directly, as they did before #35.
         Box(Modifier.fillMaxSize().shellBarScroll(activity)) {
             PullToRefreshBox(
                 isRefreshing = ui.refreshing,
@@ -1056,7 +1061,7 @@ private fun Tile(row: HomeRow, card: HomeCard, index: Int, tile: DpSize, ui: Hom
                     pillAccent = look.chipAccent,
                     progress = look.progress,
                     description = look.description,
-                    glowRest = LumoraGlowDefaults.ROW_REST,
+                    glowRest = 0f,
                 )
                 // The footer: where you are, with Details at its end (one height on every card).
                 // 4dp under the card, then the 44dp line (48dp in all, as before): the info button
@@ -1129,7 +1134,7 @@ private fun Tile(row: HomeRow, card: HomeCard, index: Int, tile: DpSize, ui: Hom
                         rating = look.rating,
                         ticked = look.ticked,
                         newEpisode = look.newEpisode,
-                        glowRest = LumoraGlowDefaults.ROW_REST,
+                        glowRest = 0f,
                     )
                 }
                 else -> {
@@ -1154,7 +1159,7 @@ private fun Tile(row: HomeRow, card: HomeCard, index: Int, tile: DpSize, ui: Hom
                         decodeWidth = tile.width,
                         description = look.description,
                         statusPill = look.pill,
-                        glowRest = LumoraGlowDefaults.ROW_REST,
+                        glowRest = 0f,
                     )
                 }
             }

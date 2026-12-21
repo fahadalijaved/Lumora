@@ -165,7 +165,8 @@ private fun subPageTints(active: Boolean): LumoraFieldTints? {
     val living = remember(context) { LumoraPrefs.livingArt(context) }
     val host = remember(context) { (context.findActivity() as? FragmentActivity)?.let { LumenHost.of(it) } }
     val palette = if (active && living) host?.palette?.collectAsStateWithLifecycle()?.value else null
-    return remember(palette) { palette?.let { LumoraFieldTints.of(it.pageDark) } }
+    val nightMode = com.fahadali.lumora.ui.m3e.isNight()
+    return remember(palette, nightMode) { palette?.let { LumoraFieldTints.of(it.page(nightMode)) } }
 }
 
 /**

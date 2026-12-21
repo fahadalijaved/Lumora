@@ -16,6 +16,7 @@ import com.fahadali.lumora.ui.m3e.components.HeroItem
 import com.fahadali.lumora.ui.m3e.components.HeroMaskShape
 import com.fahadali.lumora.ui.m3e.components.HeroMotionRules
 import com.fahadali.lumora.ui.m3e.components.HeroShowcaseSizes
+import com.fahadali.lumora.ui.m3e.components.heroBloomFraction
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -84,8 +85,8 @@ class HeroShowcaseRulesTest {
         val s = HeroShowcaseSizes.of(384, 896f, 16f)
         assertEquals(24f, s.peekDp, 0.01f)
         assertEquals(320f, s.cardWidthDp, 0.01f)
-        // The old hero's 555dp budget less the status bar's reserve and the chip line.
-        assertEquals(447.5f, s.cardHeightDp, 0.5f)
+        // Leave room for the shelf below without entering compact mode.
+        assertEquals(384f, s.cardHeightDp, 0.5f)
         assertFalse(s.compact)
         assertFalse(s.wide)
         assertTrue(s.footerDp > 0f)
@@ -193,6 +194,14 @@ class HeroShowcaseRulesTest {
         assertEquals(-1f, HeroMotionRules.dashTarget(0f, 4, 5), 0f)
         assertEquals(3f, HeroMotionRules.dashTarget(1f, 3, 5), 0f)
         assertEquals(1f, HeroMotionRules.dashTarget(0f, 1, 2), 0f)
+    }
+
+    @Test fun theBloomFollowsTheVisibleWidthInEitherDirection() {
+        // A 24px peek grows into a 320px card. Reversing the drag retraces the same levels.
+        val widths = listOf(0f, 24f, 98f, 172f, 320f, 172f, 98f, 24f)
+        assertEquals(listOf(0f, 0f, 0.25f, 0.5f, 1f, 0.5f, 0.25f, 0f),
+            widths.map { heroBloomFraction(it, 24f, 320f) })
+        assertEquals(0f, heroBloomFraction(0f, 0f, 0f), 0f)
     }
 
     @Test fun theMaskIsARoundRectNeverAPath() {

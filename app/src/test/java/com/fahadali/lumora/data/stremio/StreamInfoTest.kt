@@ -72,14 +72,25 @@ class StreamInfoTest {
         val pinnedHd = link("[RD⚡] Comet 1080p", "Movie.1080p.WEBRip", addon = "Comet")
         val cam = link("[RD+] Torrentio\n1080p", "Movie.1080p.CAM", addon = "Torrentio")
         assertEquals("within 1080p first, the pinned addon first in it, camera copies out",
-            listOf(pinnedHd, hd, fourK), SourcePrefs.rank(p, listOf(fourK, cam, hd, pinnedHd)))
+            listOf(pinnedHd, hd), SourcePrefs.rank(p, listOf(fourK, cam, hd, pinnedHd)))
         // Pinned first is a switch.
         p.edit().putBoolean(SourcePrefs.KEY_PREFER_PINNED, false).apply()
-        assertEquals(listOf(hd, pinnedHd, fourK), SourcePrefs.rank(p, listOf(fourK, cam, hd, pinnedHd)))
-        // Nothing but camera copies: those, rather than nothing.
+        assertEquals(listOf(hd, pinnedHd), SourcePrefs.rank(p, listOf(fourK, cam, hd, pinnedHd)))
+        assertTrue(SourcePrefs.rank(p, listOf(fourK)).isEmpty())
+        assertTrue(!SourcePrefs.automatic(p, fourK, false))
+        assertTrue(SourcePrefs.rank(p, listOf(cam)).isEmpty())
         val (shown, hidden) = SourcePrefs.visible(p, listOf(cam).map { it to StreamInfo.of(it) })
-        assertEquals(listOf(cam), shown.map { it.first })
-        assertEquals(0, hidden)
+        assertTrue(shown.isEmpty())
+        assertEquals(1, hidden)
+        assertEquals(cam, SourcePrefs.visible(p, listOf(cam to StreamInfo.of(cam)), reveal = true).first.single().first)
+        p.edit().putBoolean(SourcePrefs.KEY_HIDE_CAM, false).apply()
+        assertEquals(listOf(cam), SourcePrefs.rank(p, listOf(cam)))
+    }
+
+    @Test fun presentationKeepsTheEpisodeAndLeavesTheSourceIntact() {
+        val info = StreamInfo.of(link("4K", "Film.S01E05.2160p.BluRay.Group"))
+        assertEquals("Film S01E05 Group", info.displayTitle)
+        assertEquals("Film.S01E05.2160p.BluRay.Group", info.title)
     }
 
     @Test fun theOrderKeepsTheSortContract() {

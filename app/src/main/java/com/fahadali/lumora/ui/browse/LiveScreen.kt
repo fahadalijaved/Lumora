@@ -378,8 +378,9 @@ private fun LiveContent(ui: LiveUi, host: LiveHost) {
     // grey slabs on a blood-red field). Off: the scheme's containers on its plain surface.
     val context = LocalContext.current
     val pagePalette = LocalCategoryPagesPalette.current
-    val tints = remember(ui.livingArt, pagePalette, context) {
-        if (!ui.livingArt) null else LumoraFieldTints.of((pagePalette ?: ArtPalette.system(context)).pageDark)
+    val nightMode = com.fahadali.lumora.ui.m3e.isNight()
+    val tints = remember(ui.livingArt, pagePalette, context, nightMode) {
+        if (!ui.livingArt) null else LumoraFieldTints.of((pagePalette ?: ArtPalette.system(context)).page(nightMode))
     }
     val longPress = rememberTileLongPress()
     var menu by remember { mutableStateOf<Pair<String, List<Pair<String, () -> Unit>>>?>(null) }

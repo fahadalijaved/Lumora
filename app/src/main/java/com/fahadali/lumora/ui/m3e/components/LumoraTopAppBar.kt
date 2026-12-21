@@ -526,7 +526,7 @@ private fun LumoraTopAppBarLayout(
                     Modifier
                 }
             )
-            .drawBehind { drawRect(lerp(rest, scrolled, FastOutLinearInEasing.transform(barFraction(state)))) }
+            .drawBehind { drawRect(barBand(rest, scrolled, FastOutLinearInEasing.transform(barFraction(state)))) }
             // The bar takes the touches over it: the rows scrolled under it are not tapped through it.
             .pointerInput(Unit) { }
             // A tap outside its buttons (they take their own taps): back to the top of the page.
@@ -636,6 +636,26 @@ private fun scaleLayer(state: TopAppBarState, morph: BarMorph, endScale: Float, 
     scaleY = s
     transformOrigin = origin
     alpha = if (morph.crossfade) fadeOut(f) else 1f
+}
+
+/**
+ * The band's colour [f] of the way through a collapse, from [rest] to [scrolled].
+ *
+ * A clear band ([rest] fully transparent: a page whose own light shows through at rest) fades the
+ * BAND'S OWN colour in, never Compose's `Color.Transparent`, which is transparent BLACK: lerping
+ * from it carried the band through a dark mix on its way in, and on Lumora's near-black page that
+ * was invisible while in light mode it flashed a grey wash across the header on every scroll (the
+ * owner, 2026-12-21: "it flickers a light transparent tint on the header"). Only the alpha moves now.
+ *
+ * A page that paints this band itself across the whole window (its bar sits in a narrower column:
+ * Settings, Discover, Channels) passes the bar `Color.Transparent` for both, so the band is painted
+ * ONCE: two translucent passes of one colour composite to 1-(1-f)^2, a band at double strength over
+ * the bar's own width with a seam down each side of the page column.
+ */
+internal fun barBand(rest: Color, scrolled: Color, f: Float): Color {
+    val from = if (rest.alpha == 0f) scrolled.copy(alpha = 0f) else rest
+    val to = if (scrolled.alpha == 0f) rest.copy(alpha = 0f) else scrolled
+    return lerp(from, to, f)
 }
 
 /**

@@ -1,0 +1,87 @@
+package com.fahadali.lumora.ui.m3e.settings
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import com.fahadali.lumora.ui.m3e.LumoraSchemes
+import com.fahadali.lumora.ui.m3e.components.barBand
+import com.materialkolor.hct.Hct
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/**
+ * The two rules light mode broke when it landed (2026-12-20, Josh's PR #36), each found on the
+ * owner's Fold the next day and fixed on 2026-12-21.
+ *
+ * Both were invisible in dark mode, which is why neither showed before: M3's DARK scheme happens to
+ * make the wrong answer look right, and the light one does not.
+ */
+class LightModeLookTest {
+
+    private fun tone(c: Color) = Hct.fromInt(c.copy(alpha = 1f).toArgb()).tone
+
+    /** Light and dark Lumora schemes, with a title colour and without. */
+    private fun schemes(): List<Pair<String, androidx.compose.material3.ColorScheme>> = buildList {
+        for (dark in listOf(true, false)) {
+            add("lumora light seed, dark=$dark" to LumoraSchemes.scheme(LumoraSchemes.lightKey(dark)))
+            add("graphite, dark=$dark" to LumoraSchemes.scheme(LumoraSchemes.neutralKey(dark)))
+            for (hue in 0 until 360 step 60) {
+                add("hue $hue, dark=$dark" to LumoraSchemes.scheme(Color(Hct.from(hue.toDouble(), 40.0, 60.0).toInt()), dark))
+            }
+        }
+    }
+
+    /**
+     * A settings card reads as a card. M3's LIGHT scheme puts surfaceBright at the SAME tone as
+     * surface (98), so the old `cs.surfaceBright` card was the page's own colour there: the rows,
+     * the switches and the profile tile all vanished into one flat white sheet.
+     */
+    @Test fun aCardIsAStepOffThePageInBothThemes() {
+        for ((what, cs) in schemes()) {
+            val gap = abs(tone(settingsCardOf(cs)) - tone(cs.surface))
+            assertTrue(
+                "$what: card ${tone(settingsCardOf(cs))} vs page ${tone(cs.surface)} (gap $gap)",
+                gap >= 1.5,
+            )
+        }
+    }
+
+    /** Whatever the theme, the card still carries the page's ink at reading contrast. */
+    @Test fun inkReadsOnTheCard() {
+        for ((what, cs) in schemes()) {
+            val ratio = com.fahadali.lumora.ui.m3e.wcagContrast(
+                cs.onSurface.copy(alpha = 1f).toArgb(),
+                settingsCardOf(cs).copy(alpha = 1f).toArgb(),
+            )
+            assertTrue("$what: onSurface on the card is %.2f:1".format(ratio), ratio >= 4.5)
+        }
+    }
+
+    /**
+     * A clear band fades its OWN colour in. Compose's Color.Transparent is transparent BLACK, so
+     * lerping from it carried the header's band through a dark mix on its way in: invisible on the
+     * near-black page, a grey wash flashing across the header in light mode.
+     */
+    @Test fun aClearBandFadesOnlyItsAlpha() {
+        val band = Color(0xFFF2EEEB)
+        for (f in listOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
+            val c = barBand(Color.Transparent, band, f)
+            assertEquals("alpha at $f", f, c.alpha, 0.004f)
+            assertEquals("red at $f", band.red, c.red, 0.004f)
+            assertEquals("green at $f", band.green, c.green, 0.004f)
+            assertEquals("blue at $f", band.blue, c.blue, 0.004f)
+        }
+    }
+
+    /** Two opaque ends still cross-fade as they always did: the ends are the ends, the middle between them. */
+    @Test fun twoOpaqueEndsStillLerp() {
+        val a = Color(0xFF101010)
+        val b = Color(0xFFF0F0F0)
+        assertEquals("start", a.red, barBand(a, b, 0f).red, 0.004f)
+        assertEquals("end", b.red, barBand(a, b, 1f).red, 0.004f)
+        val mid = barBand(a, b, 0.5f)
+        assertTrue("middle ${mid.red} between ${a.red} and ${b.red}", mid.red > a.red && mid.red < b.red)
+        assertEquals("opaque throughout", 1f, mid.alpha, 0.004f)
+    }
+}
