@@ -840,8 +840,8 @@ class StremioClient(private val http: OkHttpClient, private val cache: Cache? = 
                 videos = videos,
                 trailer = trailers.firstOrNull(),
                 imdbId = (m.str("imdb_id") ?: m.str("imdbId") ?: preview.id).takeIf { it.startsWith("tt") },
-                tmdbId = (m.str("moviedb_id") ?: m.str("tmdb_id") ?: preview.id.removePrefix("tmdb:").takeIf { preview.id.startsWith("tmdb:") })
-                    ?.trim()?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) },
+                // What the addon says, as it says it: a tmdb:-keyed id is read by the plugins themselves.
+                tmdbId = (m.str("moviedb_id") ?: m.str("tmdb_id"))?.trim()?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) },
                 country = m.str("country") ?: m.arr("country").mapNotNull { it.str() }.joinToString(", ").ifEmpty { null },
                 released = m.str("released"),
                 status = m.str("status"),
@@ -898,6 +898,7 @@ class StremioClient(private val http: OkHttpClient, private val cache: Cache? = 
                 trailers.forEach { t -> a.add(JsonObject().apply { addProperty("ytId", t) }) }
             })
             addProperty("imdb_id", meta.imdbId)
+            addProperty("moviedb_id", meta.tmdbId)
             addProperty("country", meta.country)
             addProperty("released", meta.released)
             addProperty("status", meta.status)
