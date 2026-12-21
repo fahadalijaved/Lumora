@@ -114,4 +114,42 @@ class UpdatesTest {
         assertEquals(0, Updates.compare("0.1.1", "v0.1.1"))
         assertEquals(0, Updates.compare("0.1.1.62-debug", "0.1.1.62"))
     }
+
+    /** The nightly's notes: only what changed, as plain text, no channel boilerplate. */
+    @Test fun theDialogShowsWhatsNewAsPlainText() {
+        val md = """
+            Lumora debug 0.1.1.69, built from `79d59af` on main.
+
+            ## What's new
+
+            - Home's rows sit on the **breathing field** again
+            - The `nightly` channel
+              finds its updates
+
+            ---
+
+            This is the **debug channel**: these APKs are `com.fahadali.lumora.debug`, signed with
+            the shared debug key.
+        """.trimIndent()
+        assertEquals(
+            "• Home's rows sit on the breathing field again\n• The nightly channel finds its updates",
+            Updates.dialogNotes(md),
+        )
+    }
+
+    /** A release without a "What's new" heading is shown whole, its Markdown dropped and its lines joined. */
+    @Test fun aWholeReleaseReadsAsText() {
+        val md = """
+            Lumora can now update itself.
+
+            ## Fixed
+
+            - **A profile photo went in sideways.** It is applied *now*, see
+              [the notes](https://example.com).
+        """.trimIndent()
+        assertEquals(
+            "Lumora can now update itself.\n\nFixed\n• A profile photo went in sideways. It is applied now, see the notes.",
+            Updates.dialogNotes(md),
+        )
+    }
 }

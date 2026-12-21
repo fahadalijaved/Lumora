@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -119,9 +120,10 @@ internal fun UpdatePrompt(
 
                     else -> Unit
                 }
-                if (release.notes.isNotBlank() && state !is UpdateUi.Downloading) {
+                val notes = remember(release.notes) { Updates.dialogNotes(release.notes) }
+                if (notes.isNotBlank() && state !is UpdateUi.Downloading) {
                     Text(
-                        release.notes,
+                        notes,
                         Modifier
                             .padding(top = if (state is UpdateUi.Found) 0.dp else 16.dp)
                             .heightIn(max = 320.dp)
@@ -173,6 +175,10 @@ internal fun jobState(info: androidx.work.WorkInfo?): UpdateUi? {
     val said = if (work.progress.keyValueMap.isNotEmpty()) work.progress else work.outputData
     val release = UpdateDownloadWork.releaseOf(said) ?: return null
     val asset = UpdateDownloadWork.assetOf(said) ?: return null
+    // A job for a version this install already has (or is past) is history, not an offer: after
+    // updating to 0.1.1.69 the finished 0.1.1.69 job is still in WorkManager, and it must not say
+    // "ready to install" about the version that is running.
+    if (!Updates.isNewer(release.version)) return null
     return when (work.state) {
         androidx.work.WorkInfo.State.ENQUEUED, androidx.work.WorkInfo.State.RUNNING -> UpdateUi.Downloading(
             release,

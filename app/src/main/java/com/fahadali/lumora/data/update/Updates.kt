@@ -155,6 +155,69 @@ object Updates {
     /** A dotted version in an asset's name: the first `-1.2.3` of `Lumora-debug-1.2.3-arm64-v8a.apk`. */
     private val VERSION_IN_NAME = Regex("-(\\d+(?:\\.\\d+)+)")
 
+    /**
+     * A release's notes the way the update prompt shows them: plain readable text, not Markdown
+     * source (the owner, 2026-12-21: the dialog showed "## What's new", "**debug channel**" and
+     * backticks as typed, and the channel's boilerplate took most of it).
+     *
+     * - A release with a "What's new" section shows that section alone (the nightly's: the commits
+     *   since the last one, without the paragraphs about what the debug channel is).
+     * - Headings become plain lines, "- " / "* " bullets become "•", `**`, `__`, backticks and link
+     *   syntax are dropped (the link's text is kept), "---" rules go.
+     * - Lines wrapped by hand inside a paragraph or a bullet are joined back up, so the dialog wraps
+     *   them to its own width instead of breaking mid-sentence.
+     */
+    fun dialogNotes(markdown: String): String {
+        val lines = markdown.replace("\r\n", "\n").lines()
+        val start = lines.indexOfFirst { HEADING.matchEntire(it.trim())?.groupValues?.get(1)?.trim()?.equals("What's new", ignoreCase = true) == true }
+        val body = if (start < 0) lines else lines.drop(start + 1).takeWhile { line ->
+            val t = line.trim()
+            t != "---" && !t.startsWith("## ")
+        }
+        val out = StringBuilder()
+        var open = false // a paragraph or bullet is being continued
+        for (raw in body) {
+            val t = raw.trim()
+            when {
+                t.isEmpty() || t == "---" || t == "***" -> {
+                    if (open) out.append('\n')
+                    open = false
+                }
+                HEADING.matches(t) -> {
+                    if (out.isNotEmpty() && !out.endsWith("\n\n")) out.append(if (out.endsWith('\n')) "\n" else "\n\n")
+                    out.append(inline(HEADING.matchEntire(t)!!.groupValues[1])).append('\n')
+                    open = false
+                }
+                BULLET.matches(t) -> {
+                    if (open) out.append('\n')
+                    out.append("• ").append(inline(BULLET.matchEntire(t)!!.groupValues[1]))
+                    open = true
+                }
+                else -> {
+                    if (open) out.append(' ') else if (out.isNotEmpty() && !out.endsWith("\n\n")) out.append(if (out.endsWith('\n')) "\n" else "\n\n")
+                    out.append(inline(t))
+                    open = true
+                }
+            }
+        }
+        return out.toString().replace(Regex("\n{3,}"), "\n\n").trim()
+    }
+
+    private val HEADING = Regex("#{1,6}\\s+(.*)")
+    private val BULLET = Regex("[-*+]\\s+(.*)")
+    private val LINK = Regex("\\[([^\\]]+)]\\([^)]*\\)")
+
+    /** One line's inline Markdown dropped: links keep their text, emphasis and code marks go. */
+    private fun inline(text: String): String =
+        LINK.replace(text) { it.groupValues[1] }
+            .replace("**", "").replace("__", "")
+            .let { t -> ITALIC.replace(t) { it.groupValues[1] } }
+            .replace("`", "")
+            .trim()
+
+    /** `*word*` emphasis (bold's `**` is gone by then); a lone `*` in text is left alone. */
+    private val ITALIC = Regex("(?<![\\w*])\\*([^*\\s][^*]*?)\\*(?![\\w*])")
+
     // ── Which file, and is it newer ──────────────────────────────────────────────────────────────
 
     /**
