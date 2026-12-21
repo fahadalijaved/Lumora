@@ -325,7 +325,10 @@ private fun SearchPage(ui: SearchUi, host: SearchHost) {
     val profiles = remember(activity) {
         (activity as? com.fahadali.lumora.ui.main.MainActivity)?.let { a -> runCatching { a.activePlaylist }.getOrNull() }
     }
-    val profileName = profiles?.collectAsStateWithLifecycle()?.value?.name?.takeIf { it.isNotBlank() }
+    // Only once there are several to tell apart, as Library.
+    val several = remember(activity) { activity?.let { (it.applicationContext as com.fahadali.lumora.LumoraApp).repository.observePlaylists() } }
+        ?.collectAsStateWithLifecycle(initialValue = emptyList())?.value.orEmpty().size > 1
+    val profileName = profiles?.collectAsStateWithLifecycle()?.value?.name?.takeIf { it.isNotBlank() && several }
     // The shell's top protection (MainActivity.onOwnTitle, as Live TV): its resting fade ends above
     // "Find something." (round 3 critics: the fade ran over the heading, each glyph going from
     // #9b8e82 at its top to #d9cdc4 at its foot, a muddy gradient beside Discover's flat title).

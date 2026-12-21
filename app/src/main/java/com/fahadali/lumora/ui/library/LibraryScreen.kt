@@ -151,10 +151,11 @@ import kotlin.math.roundToInt
  * screen is 384dp). The same rules the View page had (LibraryRules on CineSizes): a centred
  * column from 600dp, tiles sized from it so a row always shows part of the next tile.
  */
-internal class LibraryMetrics(val widthDp: Int) {
+internal class LibraryMetrics(val widthDp: Int, paneDp: Int = widthDp) {
     // The whole width with the page inset, as Home's: unfolded, switching tabs the title and the rows
     // stay where they were (a centred 840dp column moved them sideways). Lists and cards cap at [card]'s width.
-    val columnDp: Int = widthDp.coerceAtLeast(0)
+    // [paneDp]: half of it, for the two sections that share a line on the open Fold ([SideBySide]).
+    val columnDp: Int = paneDp.coerceAtLeast(0)
     val side: Dp = 0.dp
     val insetDp: Int = CineSizes.insetDp(widthDp)
     val inset: Dp = insetDp.dp
@@ -249,13 +250,20 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
                             contentPadding = PaddingValues(start = m.side, end = m.side, bottom = bottom + 12.dp),
                         ) {
                             item(key = "title", contentType = "title") { TitleBlock(ui.subtitle, m, top) }
-                            itemsIndexed(v.sections, key = { _, s -> s.key }, contentType = { _, s -> s::class.simpleName }) { i, s ->
+                            // The open Fold: Downloads and the Continue card share a line (each is
+                            // capped at the card's width: alone, a quarter of the page stood empty
+                            // beside them, and Continue began below the fold).
+                            val pair = if (m.widthDp >= SIDE_BY_SIDE_FROM_DP && v.sections.getOrNull(0) is LibrarySection.Downloads) {
+                                v.sections.getOrNull(1) as? LibrarySection.ContinueCard
+                            } else null
+                            val shown = if (pair == null) v.sections else v.sections.filterNot { it === pair }
+                            itemsIndexed(shown, key = { _, s -> s.key }, contentType = { _, s -> s::class.simpleName }) { i, s ->
                                 Box(
                                     Modifier
                                         .padding(top = if (i == 0) FIRST_GAP else SECTION_GAP)
                                         .riseIn(ui.entrance, i),
                                 ) {
-                                    Section(s, ui, host, m)
+                                    if (i == 0 && pair != null) SideBySide(s, pair, ui, host, m) else Section(s, ui, host, m)
                                 }
                             }
                         }
@@ -397,6 +405,22 @@ private fun MessagePage(v: LibraryView.Message, ui: LibraryUi, host: LibraryHost
         }
     }
 }
+
+/** Two sections on one line, each laid out as if half the page were all of it. */
+@Composable
+private fun SideBySide(start: LibrarySection, end: LibrarySection, ui: LibraryUi, host: LibraryHost, m: LibraryMetrics) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val half = (maxWidth.value / 2f).toInt()
+        val pane = remember(m, half) { LibraryMetrics(m.widthDp, half) }
+        Row(Modifier.fillMaxWidth()) {
+            Box(Modifier.weight(1f)) { Section(start, ui, host, pane) }
+            Box(Modifier.weight(1f)) { Section(end, ui, host, pane) }
+        }
+    }
+}
+
+/** From this window width Downloads and Continue share a line (the Fold's inner screen: 802dp). */
+private const val SIDE_BY_SIDE_FROM_DP = 720
 
 @Composable
 private fun Section(s: LibrarySection, ui: LibraryUi, host: LibraryHost, m: LibraryMetrics) {

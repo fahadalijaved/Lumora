@@ -281,8 +281,13 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // The title's line: whose library this is.
-                launch { shell.activePlaylist.collect { p -> ui.subtitle = p?.name } }
+                // The title's line: whose library it is, once there is more than one to tell apart ("Me" under every title
+                // of the only profile said nothing).
+                launch {
+                    combine(shell.activePlaylist, requireContext().app.repository.observePlaylists()) { p, all -> p?.name?.takeIf { all.size > 1 } }
+                        .distinctUntilChanged()
+                        .collect { ui.subtitle = it }
+                }
                 launch {
                     // R1-10 (B13): a refresh's Library pull may have taken titles out of My List
                     // (removed on another device): said once, when the refresh is through.
