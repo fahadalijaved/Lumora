@@ -53,6 +53,9 @@ internal class SearchUi(
     /** The floating tab bar's hide-on-scroll (the lists tuck it away); null: no bar. */
     var barHider: FloatingBarHider? = null
 
+    /** A finger moves the page: whoever was typing is reading now (the keyboard goes). */
+    var onDrag: (() -> Unit)? = null
+
     // ── Where the field is: the page is laid out under it ──
 
     /** The field's top in its usual place, and its bottom edge there (px, in the window). */

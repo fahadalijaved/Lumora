@@ -561,6 +561,7 @@ class SearchFragment : Fragment(), MainActivity.Section, SearchHost, SearchColla
             if (pid >= 0 && q != null && k != null) PersonFilterKey(pid, q, k) else null
         } ?: restoredFilter
         ui.barHider = FloatingBarHider.of(shell.floatingBar)
+        ui.onDrag = { pill?.rest() }
         view.viewTreeObserver.addOnGlobalLayoutListener(barPadListener)
         FloatingBarHider.of(shell.floatingBar).addSettledListener(barSettledListener)
         ui.moods.inset = CineSizes.insetDp(DeskMetrics.widthDp(requireContext())).dp
@@ -2715,6 +2716,7 @@ class SearchFragment : Fragment(), MainActivity.Section, SearchHost, SearchColla
         ui.menu = null
         ui.backup = null
         ui.barHider = null
+        ui.onDrag = null
         browse = null
         shownRecents = null
         query = null

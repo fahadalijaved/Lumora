@@ -1094,9 +1094,10 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         profilePicker.restoreState(saved)
         if (saved.getBoolean(STATE_SEARCH)) {
             val q = saved.getString(STATE_QUERY).orEmpty()
+            val typing = saved.getBoolean(STATE_TYPING)
             // After the first layout: the pill grows to the content's width.
             binding.root.post {
-                startSearch()
+                startSearch(typing)
                 if (q.isNotEmpty()) searchPill.setQuery(q)
             }
         }
@@ -1131,6 +1132,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         if (::searchPill.isInitialized && searchPill.isOpen) {
             outState.putBoolean(STATE_SEARCH, true)
             outState.putString(STATE_QUERY, searchPill.query)
+            outState.putBoolean(STATE_TYPING, searchPill.isTyping)
         }
         com.fahadali.lumora.ui.lumen.LumenHost.of(this).save(outState)
     }
@@ -1144,6 +1146,13 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             relockAsked = false
             relock()
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A title opened from the results (or the app left): back here, the keyboard is not thrown up
+        // again. A fold keeps what was being typed (onSaveInstanceState runs after this).
+        if (::searchPill.isInitialized && !isChangingConfigurations) searchPill.rest()
     }
 
     // ── Navigation ──────────────────────────────────────────────────────────────
@@ -1164,8 +1173,8 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             ),
         )
         tabBar.onSelect = { select(it) }
-        // Search tapped again: back to typing (select opens or focuses the field); the others scroll up.
-        tabBar.onReselect = { if (it == R.id.nav_search) select(R.id.nav_search) else reselected() }
+        // Search tapped again: to typing (the first tap only shows the page); the others scroll up.
+        tabBar.onReselect = { if (it == R.id.nav_search) startSearch(typing = true) else reselected() }
         // Seated on the bottom edge: the bar grows by the gesture bar (the activity's insets, handed
         // to the bar's Compose state: no insets listener on its ComposeView).
         edge.onBottomInset { inset -> tabBar.setBottomInset(inset) }
@@ -1265,7 +1274,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
 
     fun select(id: Int, fromUser: Boolean = true) {
         if (id == R.id.nav_search) {
-            startSearch()
+            startSearch(typing = false)
             return
         }
         // Fragment transactions can't be committed once the state is saved (the app is going away).
@@ -1497,7 +1506,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             R.id.action_categories -> openCategories()
             R.id.action_edit_rows -> (supportFragmentManager.findFragmentByTag("section_$current") as? com.fahadali.lumora.ui.home.HomeFragment)?.editRows()
             R.id.action_add -> dialogs.showAddChooser()
-            R.id.action_search -> startSearch()
+            R.id.action_search -> startSearch(typing = true)
             R.id.action_settings -> select(R.id.nav_settings)
             R.id.action_downloads -> startActivity(com.fahadali.lumora.ui.downloads.DownloadsActivity.intent(this))
             R.id.action_switch_source -> useSource(stremio = activePlaylist.value?.isStremio != true)
@@ -1718,9 +1727,13 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         if (::searchPill.isInitialized) searchPill.setQuery(query)
     }
 
-    private fun startSearch() {
-        // Already open: back to typing (the field and keyboard), not nothing.
-        if (searchPill.isOpen) { searchPill.focus(); return }
+    /** The Search page with its field; [typing]: with the keyboard up (never for the tab's first tap). */
+    private fun startSearch(typing: Boolean) {
+        // Already open: back to typing (the field and keyboard) when that was asked for.
+        if (searchPill.isOpen) {
+            if (typing) searchPill.focus()
+            return
+        }
         if (current != R.id.nav_search_results) sectionBeforeSearch = current
         val from = strip.endWidth()
         select(R.id.nav_search_results, fromUser = false)
@@ -1729,7 +1742,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         if (!supportFragmentManager.isStateSaved) supportFragmentManager.executePendingTransactions()
         strip.setSuppressed(true)
         searchPill.setHint(getString(if (activePlaylist.value?.isStremio == true) R.string.search_hint_titles else R.string.search_hint_short))
-        searchPill.open(from)
+        searchPill.open(from, typing)
     }
 
     /**
@@ -1840,6 +1853,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         private const val STATE_PICKER_FROM = "picker_from"
         private const val STATE_SEARCH = "search_open"
         private const val STATE_QUERY = "search_query"
+        private const val STATE_TYPING = "search_typing"
         private const val STATE_BEFORE_SEARCH = "section_before_search"
         /** The desk's stage fragment's tag (W2-SHELL drops one restored from an older version). */
         private const val OLD_STAGE_TAG = "stage"

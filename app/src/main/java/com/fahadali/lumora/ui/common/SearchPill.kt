@@ -24,6 +24,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,8 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ComposeView
@@ -242,10 +245,24 @@ class SearchPill(
         hint = text.toString()
     }
 
-    /** Grow out of a chip [startWidth] px wide (anchored at the end) into the full-width field. */
-    fun open(startWidth: Int) {
+    /**
+     * The field has the cursor (and so the keyboard). The Search TAB opens the page without it: the
+     * page has its own things to tap (moods, recent searches), and a keyboard thrown over half of
+     * them on every visit read as a glitch (the owner, 2026-12-21).
+     */
+    var isTyping = false
+        private set
+
+    /** Clears the field's focus at once (kept from the composition: an effect waits for a frame). */
+    private var focusOwner: FocusManager? = null
+
+    /**
+     * Grow out of a chip [startWidth] px wide (anchored at the end) into the full-width field.
+     * [typing]: with the cursor in it and the keyboard up (the user asked to type), else only shown.
+     */
+    fun open(startWidth: Int, typing: Boolean) {
         if (isOpen) {
-            focus()
+            if (typing) focus()
             return
         }
         fitPane()
@@ -259,12 +276,19 @@ class SearchPill(
         liftTarget = lift
         phase = State.OPENING
         phaseVersion++
-        focus()
+        if (typing) focus()
     }
 
     /** The field, focused, with the keyboard (search tapped again while it's open). */
     fun focus() {
         focusTick++
+    }
+
+    /** Done typing, the field stays (a finger on the results, a title opened over the page). */
+    fun rest() {
+        if (!isTyping) return
+        hideKeyboard()
+        focusOwner?.clearFocus(force = true)
     }
 
     fun close(notify: Boolean = true) {
@@ -307,6 +331,10 @@ class SearchPill(
             val focus = remember { FocusRequester() }
             val keyboard = LocalSoftwareKeyboardController.current
             val focusManager = LocalFocusManager.current
+            DisposableEffect(focusManager) {
+                focusOwner = focusManager
+                onDispose { if (focusOwner === focusManager) focusOwner = null }
+            }
             /** 0: the chip's width; 1: the whole width. */
             val grow = remember { Animatable(0f) }
             /** The field's contents (in once it has grown). */
@@ -389,6 +417,7 @@ class SearchPill(
                     onExpandedChange = {},
                     modifier = Modifier
                         .fillMaxSize()
+                        .onFocusChanged { isTyping = it.hasFocus }
                         .focusRequester(focus)
                         .graphicsLayer { alpha = inner.value },
                     placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },

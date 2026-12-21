@@ -306,6 +306,11 @@ internal fun rememberBarHider(ui: SearchUi, atTop: () -> Boolean): NestedScrollC
         object : NestedScrollConnection {
             private var travelled = 0f
 
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) ui.onDrag?.invoke()
+                return Offset.Zero
+            }
+
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 val hider = ui.barHider ?: return Offset.Zero
                 val dy = -consumed.y
