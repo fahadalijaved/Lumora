@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.BuildConfig
 import com.fahadali.lumora.R
@@ -346,14 +345,10 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
         .collectAsStateWithLifecycle(initialValue = null)
     val update = jobState(job) ?: asked
     var autoUpdate by remember { mutableStateOf(Updates.autoCheck(context)) }
-    // The job finished while the page was away: hand the file to the system's install dialog the
-    // moment About is looked at again, once per file. The user asked for this when they tapped
-    // Download and install; nothing is installed without the system asking them.
-    val ready = (update as? UpdateUi.Ready)?.file
-    LaunchedEffect(ready) {
-        val file = ready ?: return@LaunchedEffect
-        UpdateInstaller.start(context, file, (update as UpdateUi.Ready).release.version)
-    }
+    // The installer is NEVER opened by the page itself, only by the Install button. A finished
+    // download stays in WorkManager, so an effect that installed whenever the page saw "ready"
+    // threw Android's install dialog up on every visit and again each time the user backed out of
+    // it: it could not be dismissed (the owner, 2026-12-21). Ready shows the prompt's Install.
 
     fun check() {
         if (update is UpdateUi.Checking || update is UpdateUi.Downloading) return
