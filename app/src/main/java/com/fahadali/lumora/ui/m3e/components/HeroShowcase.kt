@@ -83,6 +83,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -911,7 +912,7 @@ private fun CarouselItemScope.HeroCard(
     }
     val radius = with(density) { HeroCardRadius.toPx() }
     val currentMask = remember(info, radius) { HeroMaskShapes(info, radius) }
-    LumoraTheme(dark = true) {
+    HeroCardTheme(item) {
         val scheme = MaterialTheme.colorScheme
         Box(
             Modifier
@@ -1289,10 +1290,46 @@ private fun HeroOverlay(state: HeroShowcaseState, items: List<HeroItem>, moving:
         // picture. In a light scheme the scrim went pale and took all of them with it. The same
         // door the player uses over video - LumoraTheme(dark = true) - keeps the scrim, the text
         // and the buttons agreeing with each other; the page around the hero stays light.
-        LumoraTheme(dark = true) {
+        HeroCardTheme(live) {
             HeroCardContent(live, state, cardW, active = !moving, actions = actions, fade = fade)
         }
     }
+}
+
+/**
+ * A hero card's theme: DARK whatever the app's theme (white logos and white text over artwork need
+ * a dark ground), and seeded from the card's OWN title, never the page's.
+ *
+ * Plain `LumoraTheme(dark = true)` followed the activity's palette, which is the title in the
+ * middle: every card, the peeks and the one sliding in included, wore the CURRENT title's dark
+ * ground, so a card arrived in the last title's colour and snapped to its own once the page caught
+ * up (X-Men's lower half Tulsa King's brown for two frames, then teal; the peeks as brown slabs;
+ * the owner, 2026-12-21: "the side hero card glitches a bit"). Each card now takes its own palette
+ * from PaletteStore (cache only, never a fetch), so it arrives already right.
+ *
+ * A title's scheme is built OFF the main thread the first time (a few ms of HCT work, which on a
+ * swipe would be a dropped frame): until it is ready the card keeps the page's dark scheme, then
+ * cross-fades into its own on the theme's spring. A title with no palette yet (never shown, Living
+ * art off) simply keeps the page's, as before.
+ */
+@Composable
+private fun HeroCardTheme(item: HeroItem, content: @Composable () -> Unit) {
+    val ctx = LocalContext.current
+    val living = remember(ctx) { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(ctx) }
+    val seed = item.paletteKey
+        ?.takeIf { living }
+        ?.let { com.fahadali.lumora.ui.lumen.PaletteStore.cached(it) }
+        ?.takeIf { it.source != com.fahadali.lumora.ui.lumen.ArtPalette.Source.SYSTEM }
+        ?.let { Color(it.art.accent) }
+    val key = remember(seed) { seed?.let { com.fahadali.lumora.ui.m3e.LumoraSchemes.keyFor(it, dark = true) } }
+    val ready by produceState(key != null && com.fahadali.lumora.ui.m3e.LumoraSchemes.peek(key) != null, key) {
+        if (key == null || value) return@produceState
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.fahadali.lumora.ui.m3e.LumoraSchemes.scheme(key)
+        }
+        value = true
+    }
+    LumoraTheme(seed = if (ready) seed else null, dark = true, content = content)
 }
 
 /** A new title's fade starts once every title on its way out is under this (a fade-through). */
