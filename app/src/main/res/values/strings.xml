@@ -588,6 +588,11 @@
     <string name="update_dialog_title">Lumora %1$s</string>
     <string name="update_download_and_install">Download and install</string>
     <string name="update_install">Install</string>
+    <string name="update_installing_permission">Your phone needs to allow Lumora to install apps. Switch it on in the screen that opens, then come back: the install carries on by itself.</string>
+    <string name="update_installing_preparing">Getting the update ready\u2026</string>
+    <string name="update_installing_confirm">Installing. Your phone is asking you to confirm the update.</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_show_again">Show it again</string>
     <string name="update_try_again">Try again</string>
     <string name="update_later">Later</string>
     <string name="update_hide">Hide</string>

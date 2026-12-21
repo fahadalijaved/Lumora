@@ -13,6 +13,9 @@ import com.fahadali.lumora.ui.common.Hud
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
 /**
@@ -37,6 +40,51 @@ object UpdateInstaller {
     private const val TAG = "Lumora"
     internal const val EXTRA_VERSION = "com.fahadali.lumora.update.VERSION"
 
+    /**
+     * Where an install the user started stands, for About's dialog: once Install is tapped the
+     * dialog never goes back to showing Install while something is under way (the owner,
+     * 2026-12-21: "it keeps showing buttons... it should show progress").
+     */
+    sealed interface Phase {
+        data object Idle : Phase
+
+        /** "Install unknown apps" is being asked for; the install carries on when it's allowed. */
+        data class NeedsPermission(val apk: File, val version: String) : Phase
+
+        /** The APK is being handed to the system (a few seconds for ~60 MB). */
+        data class Preparing(val version: String) : Phase
+
+        /** The system's own "Update this app?" is up; [confirm] opens it again if it was left. */
+        data class Confirming(val version: String, val confirm: Intent?) : Phase
+    }
+
+    private val phase = MutableStateFlow<Phase>(Phase.Idle)
+    val state: StateFlow<Phase> = phase.asStateFlow()
+
+    internal fun confirming(version: String, confirm: Intent?) {
+        phase.value = Phase.Confirming(version, confirm)
+    }
+
+    internal fun finished() {
+        phase.value = Phase.Idle
+    }
+
+    /**
+     * The page is in front again. Back from "Install unknown apps" with it allowed, the install
+     * the user asked for carries on by itself: tapping Install a second time was the bug.
+     */
+    suspend fun resumed(context: Context) {
+        val now = phase.value
+        if (now is Phase.NeedsPermission && canInstall(context)) start(context, now.apk, now.version)
+    }
+
+    /** Opens the system's confirmation again (it was dismissed by leaving, not refused). */
+    fun confirmAgain(context: Context) {
+        val confirm = (phase.value as? Phase.Confirming)?.confirm ?: return
+        runCatching { context.startActivity(Intent(confirm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { Log.w(TAG, "update: couldn't open the install dialog again", it) }
+    }
+
     /** "Install unknown apps" is allowed for Lumora. */
     fun canInstall(context: Context): Boolean =
         runCatching { context.packageManager.canRequestPackageInstalls() }.getOrDefault(false)
@@ -58,9 +106,11 @@ object UpdateInstaller {
     suspend fun start(context: Context, apk: File, version: String): Boolean = withContext(Dispatchers.IO) {
         if (!apk.isFile || apk.length() <= 0) return@withContext false
         if (!canInstall(context)) {
+            phase.value = Phase.NeedsPermission(apk, version)
             askForPermission(context)
             return@withContext false
         }
+        phase.value = Phase.Preparing(version)
         val app = context.applicationContext
         val installer = app.packageManager.packageInstaller
         abandonOld(installer)
@@ -95,13 +145,18 @@ object UpdateInstaller {
             session.commit(pending.intentSender)
             session.close()
             Log.i(TAG, "update: install session $id committed for $version")
+            // The receiver fills the confirmation in when the system hands it over.
+            if (phase.value is Phase.Preparing) phase.value = Phase.Confirming(version, null)
             true
         } catch (e: CancellationException) {
             runCatching { session?.abandon() }
+            phase.value = Phase.Idle
             throw e
         } catch (e: Throwable) {
             Log.w(TAG, "update: install session failed", e)
             runCatching { session?.abandon() }
+            phase.value = Phase.Idle
+            Hud.later(context.applicationContext, R.string.update_install_failed)
             false
         }
     }
