@@ -7,10 +7,18 @@
 
 package com.fahadali.lumora.ui.stremio
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -89,7 +97,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
@@ -184,6 +191,9 @@ object SourcesSheet {
     /** Pinned addons (their sources come first); shared with the Addons page. */
     const val KEY_FAV_ADDONS = "fav_source_addons"
     internal const val KEY_FAV_HINT_SEEN = "fav_source_hint_seen"
+    /** How many sheets showed the pin tip: after [FAV_HINT_TIMES] it has been read, pinned or not. */
+    internal const val KEY_FAV_HINT_TIMES = "fav_source_hint_times"
+    internal const val FAV_HINT_TIMES = 3
     /** Typing pauses this long before the list is filtered again. */
     internal const val SEARCH_DEBOUNCE_MS = 150L
     /** A pick that opens nothing over the page: the sheet closes after this anyway. */
@@ -431,6 +441,9 @@ private class SourcesSession(
     var query = ""
         private set
     val prefs: SharedPreferences = activity.app.settings.prefs
+    /** The pin tip was read: something was pinned once, or it has stood on enough sheets. */
+    private val hintRead = prefs.getBoolean(SourcesSheet.KEY_FAV_HINT_SEEN, false) ||
+        prefs.getInt(SourcesSheet.KEY_FAV_HINT_TIMES, 0) >= SourcesSheet.FAV_HINT_TIMES
     /** This profile's pins (each profile has its own): their links always come first. */
     val favorites = SourcePrefs.pins(prefs, repo.profileId).toMutableSet()
     /** Mobile data now: the torrent rules and "smaller files first" follow it. */
@@ -591,7 +604,7 @@ private class SourcesSession(
             waiting.forEach { chips += SChip.State(it, failed = false) }
             failing.forEach { chips += SChip.State(it, failed = true) }
         }
-        val hint = visible.size > 1 && favorites.isEmpty() && !prefs.getBoolean(SourcesSheet.KEY_FAV_HINT_SEEN, false)
+        val hint = visible.size > 1 && favorites.isEmpty() && !hintRead
 
         // One list, best first across every addon (the addon is named on each row); a chip narrows it.
         val everything = visible.filterKeys { filter == null || it == filter }.values.flatten()
@@ -694,6 +707,14 @@ private class SourcesSession(
     private fun keyOf(s: StreamItem): String =
         "s:${s.addonName}|${s.url ?: (s.infoHash + ":" + s.fileIdx)}|${s.externalUrl.orEmpty()}|${s.name.orEmpty()}|${s.title.orEmpty()}"
 
+    private var hintCounted = false
+
+    fun hintShown() {
+        if (hintCounted) return
+        hintCounted = true
+        prefs.edit().putInt(SourcesSheet.KEY_FAV_HINT_TIMES, prefs.getInt(SourcesSheet.KEY_FAV_HINT_TIMES, 0) + 1).apply()
+    }
+
     /** A row tapped: play it, open it outside (a web link), or say it can't be opened here. */
     fun tap(s: StreamItem, view: View) {
         when {
@@ -767,34 +788,7 @@ private fun SourcesContent(session: SourcesSession, title: String, state: SheetS
         }
     }
     Column(Modifier.fillMaxWidth().fillMaxHeight()) {
-        Text(
-            title,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
-            style = MaterialTheme.typography.headlineSmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            ui.status,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 2.dp, bottom = 12.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = cs.onSurfaceVariant,
-        )
-        // The field and, at its end, sort / filters (the chip row is crowded enough).
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SourcesSearchField(
-                session,
-                Modifier.weight(1f),
-                // Tapping into the search field: up to full height straight away, before the keyboard lands.
-                onFocus = { scope.launch { state.expand() } },
-            )
-            Spacer(Modifier.width(8.dp))
-            SortButton(session)
-            FilterButton(session)
-        }
+        SourcesHeader(session, title, ui.status, onFocus = { scope.launch { state.expand() } })
         AnimatedVisibility(
             ui.chipsShown,
             enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
@@ -802,6 +796,7 @@ private fun SourcesContent(session: SourcesSession, title: String, state: SheetS
         ) {
             ChipRow(session, ui.chips)
         }
+        LaunchedEffect(ui.hint) { if (ui.hint) session.hintShown() }
         AnimatedVisibility(ui.hint) {
             Text(
                 stringResource(R.string.sources_fav_hint),
@@ -810,6 +805,9 @@ private fun SourcesContent(session: SourcesSession, title: String, state: SheetS
                 color = cs.onSurfaceVariant,
             )
         }
+        // Rows slide under the header: a hairline says so (they were cut mid-letter by nothing).
+        val under by remember { derivedStateOf { list.canScrollBackward } }
+        HorizontalDivider(color = if (under) cs.outlineVariant else Color.Transparent)
         LazyColumn(
             state = list,
             modifier = Modifier
@@ -842,6 +840,40 @@ private fun SourcesContent(session: SourcesSession, title: String, state: SheetS
 }
 
 /**
+ * One line: the title over how the search is going, then search, sort and filters as buttons. The
+ * search field takes the title's place while it is open (tapped, or holding a query). It used to
+ * stand under the title all the time, with "Filters (0)" beside it: with the chips the header took
+ * over a third of the cover screen, for a field almost nobody types in (2026-12-21).
+ */
+@Composable
+private fun SourcesHeader(session: SourcesSession, title: String, status: String, onFocus: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    var searching by remember { mutableStateOf(session.query.isNotEmpty()) }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AnimatedContent(searching, Modifier.weight(1f), label = "sourcesHeader") { open ->
+            if (open) {
+                SourcesSearchField(session, Modifier.fillMaxWidth(), onFocus, onClose = { searching = false })
+            } else {
+                Column(Modifier.padding(start = 8.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(status, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        if (!searching) {
+            IconButton(onClick = { searching = true }) {
+                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.sources_search))
+            }
+        }
+        SortButton(session)
+        FilterButton(session)
+    }
+}
+
+/**
  * The first screenful rises in once (staggered), on the expressive spatial spring; a row composed
  * after that (scrolled to, a later answer) just appears.
  */
@@ -866,11 +898,14 @@ private fun Modifier.riseIn(key: String, index: Int, session: SourcesSession): M
 private const val RISE_STAGGER_MS = 35L
 
 @Composable
-private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFocus: () -> Unit) {
+private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFocus: () -> Unit, onClose: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     var text by remember { mutableStateOf(session.query) }
+    val field = remember { FocusRequester() }
+    // Opened by its button: ready to type.
+    LaunchedEffect(Unit) { if (text.isEmpty()) field.requestFocus() }
     // A short pause before re-filtering: typing "2160" used to rebuild the list four times.
     LaunchedEffect(text) {
         if (text == session.query) return@LaunchedEffect
@@ -886,6 +921,7 @@ private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFo
         },
         modifier = modifier
             .heightIn(min = 48.dp)
+            .focusRequester(field)
             .onFocusChanged { if (it.isFocused) onFocus() },
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
@@ -917,12 +953,19 @@ private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFo
                     }
                     inner()
                 }
-                if (text.isNotEmpty()) {
-                    IconButton(onClick = { text = ""; session.heldByUser = false }, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_source_search), tint = cs.onSurfaceVariant)
-                    }
-                } else {
-                    Spacer(Modifier.size(width = 10.dp, height = 40.dp))
+                // Clears and gives the title its place back.
+                IconButton(
+                    onClick = {
+                        text = ""
+                        session.heldByUser = false
+                        session.search("")
+                        keyboard?.hide()
+                        focus.clearFocus()
+                        onClose()
+                    },
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_source_search), tint = cs.onSurfaceVariant)
                 }
             }
         },
@@ -942,8 +985,14 @@ private fun FilterButton(session: SourcesSession) {
         session.prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { session.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    TextButton(onClick = { SettingsActivity.open(session.activity, SettingsActivity.Page.SOURCE_FILTERS) }) {
-        Text(stringResource(R.string.source_filter_count, count))
+    val label = stringResource(R.string.source_filter_count, count)
+    IconButton(onClick = { SettingsActivity.open(session.activity, SettingsActivity.Page.SOURCE_FILTERS) }) {
+        // How many are on, only when some are: "Filters (0)" was a sentence about nothing.
+        BadgedBox(badge = {
+            if (count > 0) Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Text(count.toString()) }
+        }) {
+            Icon(Icons.Rounded.Tune, contentDescription = label)
+        }
     }
 }
 
@@ -952,7 +1001,7 @@ private fun FilterButton(session: SourcesSession) {
 private fun SortButton(session: SourcesSession) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilledTonalIconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = { open = true }) {
             Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.sources_sort))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -1084,7 +1133,11 @@ private fun StateChip(name: String, failed: Boolean, onRetry: () -> Unit) {
     }
 }
 
-/** One source: its badges (they wrap), its name, its details; Download and Play at its end. */
+/**
+ * One source, in the order it is chosen by: how good and how big (with what sets it apart: plays at
+ * once, played last, can't be shown here), the release, then what it is made of and who has it.
+ * Every fact used to be a chip of the same weight, three lines of them on the cover screen.
+ */
 @Composable
 private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modifier) {
     val view = LocalView.current
@@ -1136,15 +1189,27 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
         },
     ) {
         Column {
-            SourceBadges(s, info, torrent, row.lastPlayed)
+            SourceBadges(info, torrent, row.lastPlayed)
             Text(
                 SourcesSheet.rowTitle(info.title),
                 modifier = Modifier.padding(top = 6.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                // The head says what it is, the tail who released it: the middle is what goes.
+                maxLines = 1,
+                overflow = TextOverflow.MiddleEllipsis,
             )
+            val facts = sourceFacts(s, info)
+            if (facts.isNotEmpty()) {
+                Text(
+                    facts,
+                    modifier = Modifier.padding(top = 2.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             // Seeders and origin with Material Symbols glyphs (a person, a gear) in the line's own
             // onSurfaceVariant ink, never emoji (the person drew as a blue one).
             val seeds = info.seeds
@@ -1178,7 +1243,7 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
                 }
                 Text(
                     meta,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 2.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
                     maxLines = 1,
@@ -1204,49 +1269,57 @@ private val MetaGlyphs: Map<String, InlineTextContent> = mapOf(
 )
 
 /** What kind of badge: its container and ink. */
-private enum class Badge { STRONG, QUALITY, NEUTRAL, LAST, INSTANT, GOOD, WARN }
+private enum class Mark { STRONG, QUALITY, LAST, INSTANT, WARN }
 
 @Composable
-private fun SourceBadges(s: StreamItem, info: StreamInfo, torrent: Boolean, lastPlayed: Boolean) {
-    val badges = ArrayList<Pair<String, Badge>>(10)
-    val torrentWord = stringResource(R.string.sources_badge_torrent)
-    (info.quality ?: if (torrent) torrentWord else null)?.let { badges += it to if (info.resolution >= 4) Badge.STRONG else Badge.QUALITY }
-    // How big, beside the quality.
-    info.size?.let { badges += it to Badge.NEUTRAL }
-    if (lastPlayed) badges += stringResource(R.string.sources_last_played) to Badge.LAST
-    // Already in the debrid cache: plays at once.
-    if (info.cached == true) badges += stringResource(R.string.sources_instant) to Badge.INSTANT
-    info.codec?.let { badges += it to Badge.NEUTRAL }
-    listOfNotNull(info.audio, info.channels).joinToString(" ").ifEmpty { null }?.let { badges += it to Badge.NEUTRAL }
-    info.languages.take(3).takeIf { it.isNotEmpty() }?.let { l -> badges += l.joinToString(" ") { it.uppercase() } to Badge.NEUTRAL }
-    val dvWarning = stringResource(R.string.dv_unsupported)
-    (if (s.torrent) info.tags + "P2P" else info.tags).forEach { t ->
-        val warn = t == "DV" && info.dvUnsupported
-        badges += (if (warn) dvWarning else t) to if (warn) Badge.WARN else Badge.NEUTRAL
+private fun SourceBadges(info: StreamInfo, torrent: Boolean, lastPlayed: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val quality = info.quality ?: if (torrent) stringResource(R.string.sources_badge_torrent) else null
+    val marks = buildList {
+        if (lastPlayed) add(stringResource(R.string.sources_last_played) to Mark.LAST)
+        // Already in the debrid cache: plays at once.
+        if (info.cached == true) add(stringResource(R.string.sources_instant) to Mark.INSTANT)
+        if ("DV" in info.tags && info.dvUnsupported) add(stringResource(R.string.dv_unsupported) to Mark.WARN)
     }
+    if (quality == null && info.size == null && marks.isEmpty()) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        quality?.let { SourceBadge(it, if (info.resolution >= 4) Mark.STRONG else Mark.QUALITY) }
+        info.size?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = cs.onSurface, maxLines = 1) }
+        marks.forEach { (text, kind) -> SourceBadge(text, kind) }
+    }
+}
+
+/** "HEVC · DD 5.1 · HDR10 · BluRay · DE HI": what it is made of, in one quiet line. */
+@Composable
+private fun sourceFacts(s: StreamItem, info: StreamInfo): String {
     // Audio a TV can play: safe to cast to Chromecast / Google TV.
     val audioSafe = remember(s) { com.fahadali.lumora.player.cast.Casting.audioSafe(listOfNotNull(s.name, s.title, s.filename).joinToString(" ")) }
-    if (audioSafe) badges += stringResource(R.string.sources_badge_tv) to Badge.GOOD
-    if (badges.isEmpty()) return
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        badges.forEach { (text, kind) -> SourceBadge(text, kind) }
+    val castable = stringResource(R.string.sources_fact_castable)
+    return remember(s, info, audioSafe, castable) {
+        buildList {
+            addAll(info.tags.filterNot { it == "DV" && info.dvUnsupported })
+            info.codec?.let(::add)
+            listOfNotNull(info.audio, info.channels).joinToString(" ").ifEmpty { null }?.let(::add)
+            info.languages.take(4).takeIf { it.isNotEmpty() }?.let { l -> add(l.joinToString(" ") { it.uppercase() }) }
+            if (s.torrent) add("P2P")
+            if (audioSafe) add(castable)
+        }.joinToString(" · ")
     }
 }
 
 @Composable
-private fun SourceBadge(text: String, kind: Badge) {
+private fun SourceBadge(text: String, kind: Mark) {
     val cs = MaterialTheme.colorScheme
     val (bg, fg) = when (kind) {
-        Badge.STRONG -> cs.primary to cs.onPrimary
-        Badge.QUALITY -> cs.inverseSurface to cs.inverseOnSurface
-        Badge.NEUTRAL -> cs.surfaceContainerHighest to cs.onSurfaceVariant
-        Badge.LAST -> cs.tertiaryContainer to cs.onTertiaryContainer
-        Badge.INSTANT -> cs.primaryContainer to cs.onPrimaryContainer
-        Badge.GOOD -> cs.secondaryContainer to cs.onSecondaryContainer
-        Badge.WARN -> cs.errorContainer to cs.onErrorContainer
+        Mark.STRONG -> cs.primary to cs.onPrimary
+        Mark.QUALITY -> cs.inverseSurface to cs.inverseOnSurface
+        Mark.LAST -> cs.tertiaryContainer to cs.onTertiaryContainer
+        Mark.INSTANT -> cs.primaryContainer to cs.onPrimaryContainer
+        Mark.WARN -> cs.errorContainer to cs.onErrorContainer
     }
     Surface(shape = RoundedCornerShape(6.dp), color = bg, contentColor = fg) {
         Text(

@@ -477,6 +477,7 @@
     <string name="download_eta_m">%1$d min left</string>
     <string name="download_eta_s">Less than a minute left</string>
     <string name="download_eta_unknown">Estimating time left…</string>
+    <string name="sources_search">Search sources</string>
     <string name="sources_search_hint">Search sources (BluRay, 2160p, HDR…)</string>
     <string name="sources_fav_hint">Tip: long-press an addon to pin it. Its links come first every time.</string>
     <string name="sources_fav_on">%1$s pinned: its links come first</string>
@@ -629,7 +630,7 @@
     <string name="update_later">Later</string>
     <string name="update_hide">Hide</string>
     <string name="update_auto">Check automatically</string>
-    <string name="update_auto_summary">Once a day on Wi\u2011Fi. Nothing is downloaded or installed without you.</string>
+    <string name="update_auto_summary">Once a day on Wi-Fi. Nothing is downloaded or installed without you.</string>
     <string name="update_channel">Updates</string>
     <string name="update_channel_desc">A quiet notice when a new version of Lumora is out</string>
     <string name="update_notif_title">Lumora %1$s is out</string>
@@ -654,7 +655,8 @@
 
     <!-- A source's badges in the sources list: a torrent with no quality in its name, and audio a TV can play (safe to cast). -->
     <string name="sources_badge_torrent">Torrent</string>
-    <string name="sources_badge_tv">TV</string>
+    <!-- In a source's line of facts: its sound plays on a Chromecast / Google TV. -->
+    <string name="sources_fact_castable">Casts well</string>
 
     <!-- A download that has no link at all (after download_failed). -->
     <string name="download_err_no_link">No link to download</string>
