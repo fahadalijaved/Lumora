@@ -5,8 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The seated bottom bar's footprint (docs/DESIGN_ONE_SYSTEM.md 4, [NavMetrics]): its height over
- * the gesture bar and its tabs' widths on the cover screen and unfolded; plus the shell's top band
+ * The floating bottom bar's footprint ([NavMetrics]): its room over the gesture bar, the hero card's
+ * corners and margins, its tabs' widths; where a glide settles ([GlideRules]); plus the shell's top band
  * past the hero (P77, [HeroBand]). Worked in dp.
  */
 class TabPillTest {
@@ -14,34 +14,77 @@ class TabPillTest {
 
     // ── The bar ──
 
-    @Test fun theBarIs56dpAboveTheGestureBar() {
-        assertEquals(64f, NavMetrics.BAR_DP, eps)
-        assertEquals(64f, NavMetrics.heightDp(0f), eps)
-        assertEquals(64f + 24f, NavMetrics.heightDp(24f), eps)
-        assertEquals("a negative inset is none", 64f, NavMetrics.heightDp(-3f), eps)
+    @Test fun itFloatsALittleAboveTheGestureBar() {
+        assertEquals("over a gesture bar: 8dp of air", 24f + 8f, NavMetrics.gapDp(24f), eps)
+        assertEquals("no gesture bar: never on the edge", 16f, NavMetrics.gapDp(0f), eps)
+        assertEquals("a negative inset is none", 16f, NavMetrics.gapDp(-3f), eps)
+        assertEquals("the room it takes", 64f + 32f, NavMetrics.heightDp(24f), eps)
     }
 
-    @Test fun iconsAndLabelsAreTheSpecsSizes() {
-        assertEquals(24f, NavMetrics.ICON_DP, eps)
-        assertEquals(11f, NavMetrics.LABEL_SP, eps)
+    @Test fun itHasTheHeroCardsCornersAndMargins() {
+        assertEquals(com.fahadali.lumora.ui.m3e.components.HeroCardRadius.value, NavMetrics.RADIUS_DP, eps)
+        assertEquals("cover screen: 16dp each side", 384f - 32f, NavMetrics.barWidthDp(384f, 5), eps)
+        assertEquals("a very narrow phone gives the tabs the room", 320f - 16f, NavMetrics.barWidthDp(320f, 6), eps)
     }
 
-    @Test fun theTabsShareTheWholeWidth() {
+    @Test fun theTabsShareItEqually() {
         // Cover screen (384dp): Stremio's five tabs, IPTV's six.
-        assertEquals(76.8f, NavMetrics.tabWidthDp(384f, 5), eps)
-        assertEquals(64f, NavMetrics.tabWidthDp(384f, 6), eps)
-        // A desk's left pane is the cover screen's width too; a full unfolded window, 802dp.
-        assertEquals(160.4f, NavMetrics.tabWidthDp(802f, 5), eps)
+        assertEquals((384f - 32f - 12f) / 5f, NavMetrics.tabWidthDp(384f, 5), eps)
+        assertEquals((384f - 32f - 12f) / 6f, NavMetrics.tabWidthDp(384f, 6), eps)
+        // A wide window: the bar stays a group in the middle.
+        assertEquals(NavMetrics.TAB_MAX_DP, NavMetrics.tabWidthDp(720f, 5), eps)
+        assertEquals(5 * NavMetrics.TAB_MAX_DP + 12f, NavMetrics.barWidthDp(720f, 5), eps)
     }
 
     @Test fun everyTabKeepsATouchTargetOnTheNarrowestPhones() {
-        assertTrue(NavMetrics.tabWidthDp(320f, 6) >= 48f)
-        assertTrue(NavMetrics.tabWidthDp(360f, 6) >= 48f)
+        for (w in listOf(320f, 339f, 340f, 360f, 384f)) for (n in 3..6) {
+            assertTrue("$n tabs on ${w}dp: ${NavMetrics.tabWidthDp(w, n)}", NavMetrics.tabWidthDp(w, n) >= 48f)
+        }
     }
 
     @Test fun noTabsOrNoRoomIsNoWidth() {
         assertEquals(0f, NavMetrics.tabWidthDp(384f, 0), eps)
+        assertEquals(0f, NavMetrics.barWidthDp(384f, 0), eps)
         assertEquals(0f, NavMetrics.tabWidthDp(-10f, 5), eps)
+    }
+
+    // ── Glide ──
+
+    @Test fun letGoItSettlesOnTheNearestTab() {
+        assertEquals(1, GlideRules.target(1.4f, 0f, 5))
+        assertEquals(2, GlideRules.target(1.6f, 0f, 5))
+        assertEquals("slow enough: still the nearest", 1, GlideRules.target(1.4f, 1.9f, 5))
+    }
+
+    @Test fun thrownItGoesOnToTheNextTab() {
+        assertEquals(2, GlideRules.target(1.1f, 3f, 5))
+        assertEquals(1, GlideRules.target(1.9f, -3f, 5))
+        assertEquals("right on a tab: that one, not the next", 2, GlideRules.target(2.01f, 3f, 5))
+    }
+
+    @Test fun itNeverLeavesTheBar() {
+        assertEquals(0, GlideRules.target(-0.8f, -9f, 5))
+        assertEquals(4, GlideRules.target(4.9f, 9f, 5))
+        assertEquals("no tabs", 0, GlideRules.target(3f, 0f, 0))
+        assertEquals(0f, GlideRules.clamp(-2f, 5), eps)
+        assertEquals(4f, GlideRules.clamp(7f, 5), eps)
+    }
+
+    @Test fun pastAnEndItGivesWayLessAndLess() {
+        assertEquals(0f, GlideRules.give(0f), eps)
+        val a = GlideRules.give(0.5f)
+        val b = GlideRules.give(1f)
+        assertTrue("$a then $b", a > 0f && b > a && b - a < a)
+        assertTrue("never more than its most", GlideRules.give(50f) <= GlideRules.PULL)
+        assertEquals("the same the other way", -b, GlideRules.give(-1f), eps)
+    }
+
+    @Test fun thePagesStandSideBySide() {
+        assertEquals("half way: the one left is half out", -500f, GlideRules.pageOffset(1.5f, 1, 1000, rtl = false), eps)
+        assertEquals("and the next half in", 500f, GlideRules.pageOffset(1.5f, 2, 1000, rtl = false), eps)
+        assertEquals("right to left: mirrored", 500f, GlideRules.pageOffset(1.5f, 1, 1000, rtl = true), eps)
+        assertEquals(0.5f, GlideRules.nearness(1.5f, 1), eps)
+        assertEquals(0f, GlideRules.nearness(3f, 1), eps)
     }
 
     // ── The top band past the hero (P77, docs 4.11): the shell's other piece of arithmetic ──

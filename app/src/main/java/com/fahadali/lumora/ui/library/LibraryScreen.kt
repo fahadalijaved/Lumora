@@ -197,11 +197,13 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
     // steps aside, it says the same right here (W6-DLVISIBLE; at rest on the cover screen it sat on
     // the Continue card's Play). It comes back once the section scrolls away.
     val onScreenPx = with(density) { DOWNLOADS_ON_SCREEN.roundToPx() }
-    val downloadsOnScreen by remember(list, onScreenPx) {
+    val downloadsOnScreen by remember(list, onScreenPx, m) {
         derivedStateOf {
             val v = ui.view as? LibraryView.Sections ?: return@derivedStateOf false
             if (v.sections.none { it is LibrarySection.Downloads }) return@derivedStateOf false
-            val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == LibrarySection.Downloads.key } ?: return@derivedStateOf false
+            // On the open Fold it shares the Continue card's line: that line is where it is.
+            val line = if (sharedLine(v.sections, m) != null) v.sections[0].key else LibrarySection.Downloads.key
+            val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == line } ?: return@derivedStateOf false
             item.offset + item.size > ui.topInsetPx + onScreenPx
         }
     }
@@ -253,9 +255,7 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
                             // The open Fold: the Continue card and Downloads share a line (each is
                             // capped at the card's width: alone, a quarter of the page stood empty
                             // beside them, one under the other).
-                            val pair = if (m.widthDp >= SIDE_BY_SIDE_FROM_DP && v.sections.getOrNull(0) is LibrarySection.ContinueCard) {
-                                v.sections.getOrNull(1) as? LibrarySection.Downloads
-                            } else null
+                            val pair = sharedLine(v.sections, m)
                             val shown = if (pair == null) v.sections else v.sections.filterNot { it === pair }
                             itemsIndexed(shown, key = { _, s -> s.key }, contentType = { _, s -> s::class.simpleName }) { i, s ->
                                 Box(
@@ -292,6 +292,12 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
         }
     }
 }
+
+/** The Downloads section, when it stands beside the Continue card on the first line (a wide page). */
+private fun sharedLine(sections: List<LibrarySection>, m: LibraryMetrics): LibrarySection.Downloads? =
+    if (m.widthDp >= SIDE_BY_SIDE_FROM_DP && sections.getOrNull(0) is LibrarySection.ContinueCard) {
+        sections.getOrNull(1) as? LibrarySection.Downloads
+    } else null
 
 /** "Library" in the display type, on the page inset under the status bar (level with the avatar chip), and whose it is. */
 @Composable

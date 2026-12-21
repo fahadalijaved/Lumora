@@ -301,7 +301,7 @@ class FloatingBarHider private constructor(private val bar: View) {
             return
         }
         val lp = bar.layoutParams as? android.view.ViewGroup.MarginLayoutParams
-        val distance = bar.height + (lp?.bottomMargin ?: 0) + 8 * bar.resources.displayMetrics.density
+        val distance = bar.height + (lp?.bottomMargin ?: 0) + HIDE_PAST_DP * bar.resources.displayMetrics.density
         bar.animate().translationY(distance).setDuration(240)
             .setInterpolator(com.fahadali.lumora.ui.common.Motion.ACCELERATE).start()
     }
@@ -343,6 +343,9 @@ class FloatingBarHider private constructor(private val bar: View) {
         private const val SHOW_DELAY_MS = 300L
 
         /** The slide back up (docs/DESIGN_CINEMATIC.md 15.H: away in 240ms, back in 280ms). */
+        /** Hidden: this far past the screen's edge (dp), so none of its shadow is left on it. */
+        const val HIDE_PAST_DP = 16
+
         const val SHOW_MS = 280L
         const val KEY_SCROLL_MODE = "tab_bar_scroll"
         const val MODE_HIDE = "hide"

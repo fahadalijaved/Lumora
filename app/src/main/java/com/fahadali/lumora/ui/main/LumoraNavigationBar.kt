@@ -12,19 +12,28 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -32,9 +41,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.util.lerp
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,11 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationItemIconPosition
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarArrangement
-import androidx.compose.material3.ShortNavigationBarItem
-import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailDefaults
@@ -66,9 +68,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Outline
@@ -97,7 +97,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.common.FloatingBarHider
+import com.fahadali.lumora.ui.common.GlideRules
 import com.fahadali.lumora.ui.common.Motion
+import com.fahadali.lumora.ui.common.NavMetrics
 import com.fahadali.lumora.ui.common.PageColor
 import com.fahadali.lumora.ui.common.ShellPalette
 import com.fahadali.lumora.ui.lumen.Lumen
@@ -105,66 +107,53 @@ import com.fahadali.lumora.ui.lumen.LumenHost
 import com.fahadali.lumora.ui.lumen.LumoraPrefs
 import com.fahadali.lumora.ui.m3e.LumoraTheme
 import com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow
+import com.fahadali.lumora.ui.m3e.components.drawLumoraHalo
 import kotlinx.coroutines.launch
 
 /**
- * The main screen's bottom bar (W2-SHELL, docs/M3E_MIGRATION.md "Shell"): an M3E
- * [ShortNavigationBar] in [LumoraTheme], hosted in the shell's View [host] (activity_main's
- * `floating_tab_bar`: Hud finds it by id and sits above it, [FloatingBarHider] slides it by its
- * View translation, no relayout).
+ * The main screen's navigation: a floating bar at the bottom, or the rail down the start edge on an
+ * expanded screen. Hosted in the shell's View [host] (activity_main's `floating_tab_bar`: Hud finds
+ * it by id and sits above it, [FloatingBarHider] slides it by its View translation, no relayout).
  *
- * - Full width, seated on the bottom edge: the page's deep colour (the activity's LumenHost frame
- *   while Living art is on, else the plain page) at 94% ([ShellPalette.barFill]), no hairline
- *   on top (round 3), padded by the gesture bar's inset ([setBottomInset]: handed over by the
- *   activity's insets listener; no insets listener on the ComposeView).
- * - The selected tab: white icon (its filled twin) and label over the soft Lumora glow oval in the
- *   page's glow colour (M3E_MIGRATION "Lumora light"), inside the M3E tonal indicator pill (the
- *   theme's primary, i.e. the page accent, at [INDICATOR_ALPHA] over the fill: round 3, the glow
- *   alone was too faint a cue; round 4, the same accent pill on every page). The
- *   others at 60% ink.
- *   A tap bounces the icon on the motion scheme's fast spatial spring.
- * - Medium width (600dp to 839dp): [ShortNavigationBarArrangement.Centered] with the icon before
- *   the label, the group in the middle (r4: five labels spread over 1900 px).
- * - Rail width (800dp and wider: the Fold's open inner screen, 802dp upright): M3E's adaptive pattern,
- *   the collapsed [WideNavigationRail] down the start edge instead of a bar (round 3 critics: a
- *   phone bar stretched onto a tablet). It is its own ComposeView in the shell's root, right under
- *   the bar's host; the host stays at the bottom holding only the gesture bar's room (so every
- *   page's bottom padding, Hud and [FloatingBarHider] keep working unchanged), the page container
- *   gets the rail's width as its start margin (EdgeToEdge owns its padding) and the top strip as its
- *   start padding. The rail follows the host's visibility and alpha (settings pages hide it) and
- *   never slides away on scroll. Same items, colours, glow and bounce as the bar.
- * - More than five tabs (IPTV's six): M3 bars hold 3 to 5 destinations, so the first two and the
- *   last two stay and a More destination in the middle holds the rest (IPTV: Home, Live TV, More
- *   [Movies, Series], Library, Search), every label at the normal size (round 2 critics: six
- *   labelSmall tabs were cramped). More opens an M3 menu at its slot (the bar is held still while
- *   it is open); while one of its tabs is the page, the slot shows that tab, lit. The rail keeps
- *   every tab (rails take up to seven).
- * - "Shrink to icons" ([setCompact]): the labels fade and the bar sinks into a 44dp icons-only
- *   strip by a layer translation (its layout height stays: no relayout per frame). Shrunk, the bar
- *   is ONE fill (the deep colour at 94% with a white-8% hairline) from the strip's top to the
- *   screen's edge: no band or fade above it (W4-NAVBAR), content runs to its top. Lists keep the
- *   full bar's room (the bar grows back on every scroll stop; a list at its end would not follow).
- * - "Collapse to one" (W4-NAVBAR): the full-width container morphs into a single pill at the start
- *   edge (width, height, corner on `motionScheme.defaultSpatialSpec`, the colour on the effects spec)
- *   holding the current tab's filled icon and its label, both white, on the full bar's selected
- *   tone (the page accent at [INDICATOR_ALPHA] over the bar's fill, no glow oval: the pill itself
- *   is the lit container, W5-NAVPILL), so collapsing reads as the lit tab growing into the pill.
- *   The lit icon is the element that persists (M3E container transform; round 1 critics, 2026-11-07:
- *   mid-spring the container was an empty slab): the pill's icon is on at full strength from the
- *   first frame, travelling from the exact spot the bar's lit icon sat (measured at rest), and the
- *   bar's own lit glyph steps aside while the bar is folded at all; only the labels hand over (the
- *   bar's are gone by [TAB_FADE_RATE], the pill's comes in from [PILL_IN_FROM]: never two at once);
- *   the page's melt over the bar follows the shrinking container and is gone early in the fold
- *   ([COLLAPSE_MELT_BY]; round 1 critics: no hard line across the content at the old bar's top);
- *   the other tabs fade and shrink away. Settled, the tabs stay composed (an expand rebuilds
- *   nothing) but hidden: layer alpha 0, an empty clip outline (no touch reaches them: content beside
- *   the pill takes its touches) and no semantics (TalkBack reads only the pill); a tap on the pill
- *   only expands. Unfolded (Centered) too; on the rail neither mode does anything.
+ * The bar (2026-12-21, the owner: "rounded floating bottombar", "matching our hero cards shape"; the
+ * M3E ShortNavigationBar seated on the screen's edge read as an old design):
+ * - M3E's floating toolbar: a 64dp container with the hero card's own corners and side margins
+ *   ([NavMetrics]), a little above the gesture bar. The page runs on around and under it, and a touch
+ *   beside it is the page's.
+ * - Its surface is the page's deep colour (the activity's LumenHost frame while Living art is on)
+ *   raised a step ([ShellPalette.floatFill], opaque: no glass), with a 1dp outline and a soft shadow.
+ * - Every tab the same width, its name under its icon, up to IPTV's six (no More menu any more). The
+ *   selection is ONE shape in the page's accent, concentric with the bar, that moves between the
+ *   tabs: the icon it reaches fills in, grows a little and rises, and its name turns bold.
+ * - Glide (XGram's): a finger along the bar carries the selection with it, one to one, and the pages
+ *   too ([pager]), across as many tabs as it goes; let go, it settles on the nearest one, or the next
+ *   one when thrown ([GlideRules]). Pulled past an end the selection gives way and springs back. A
+ *   tap slides to the page from its side (MainActivity).
+ * - Long names (another language, a large font) get smaller together, down to [NAME_MIN], before the
+ *   longest is cut.
+ * - "Shrink to icons" ([setCompact]): the names fade and the bar's top sinks to a 48dp strip, its
+ *   foot where it was. Draw only (no relayout). Lists keep the full bar's room (the bar grows back on
+ *   every scroll stop; a list at its end would not follow).
+ * - "Collapse to one" (W4-NAVBAR): the container morphs into a single pill at the start edge (width,
+ *   height on `motionScheme.defaultSpatialSpec`, the colour on the effects spec) holding the current
+ *   tab's filled icon and its name on the selection's own tone (W5-NAVPILL). The lit icon persists
+ *   through it (M3E container transform): the pill's icon is on at full strength from the first
+ *   frame, travelling from the exact spot the bar's sat; only the names hand over (the bar's are gone
+ *   by [TAB_FADE_RATE], the pill's comes in from [PILL_IN_FROM]: never two at once). Settled, the
+ *   tabs stay composed (an expand rebuilds nothing) but hidden: layer alpha 0, an empty clip outline
+ *   (no touch reaches them) and no semantics (TalkBack reads only the pill); a tap only expands.
  *
- * Perf (W5-NAVPILL): the page deep ([deep], written per LumenHost frame) is read only in draw
- * (a palette fade redraws the bar, never recomposes it); the selected indicator is the theme's
- * primary at [INDICATOR_ALPHA], see-through over that fill; the collapse clips with a layer outline
- * (no path per frame); power saver comes from its broadcast, not a binder call per scroll.
+ * The rail (800dp and wider: the Fold's open inner screen, 802dp upright): M3E's collapsed
+ * [WideNavigationRail], its own ComposeView in the shell's root right under the bar's host; the host
+ * stays at the bottom holding only the gesture bar's room (so every page's bottom padding, Hud and
+ * [FloatingBarHider] keep working unchanged), the page container gets the rail's width as its start
+ * margin (EdgeToEdge owns its padding) and the top strip as its start padding. It follows the host's
+ * visibility and alpha and never slides away, shrinks or glides.
+ *
+ * Perf: the page deep ([deep], written per LumenHost frame) and the selection's place are read only
+ * in draw and in layers (a palette fade or a glide redraws, never recomposes); the shadow is one
+ * cached nine-slice mask; the collapse clips with a layer outline (no path per frame); power saver
+ * comes from its broadcast, not a binder call per scroll.
  */
 class LumoraNavigationBar(
     private val host: FrameLayout,
@@ -179,6 +168,20 @@ class LumoraNavigationBar(
     var onSelect: ((Int) -> Unit)? = null
     var onReselect: ((Int) -> Unit)? = null
 
+    /** The pages a glide carries (MainActivity). None: the bar only takes taps. */
+    interface Pager {
+        /** A finger starts along the bar over [ids] (its tabs, in order) from the tab [at]: false, not now. */
+        fun begin(ids: List<Int>, at: Int): Boolean
+
+        /** The selection is at [place] (in tabs, from the first): the two pages around it follow. Per frame. */
+        fun moveTo(place: Float)
+
+        /** It settled on the tab [id] (perhaps the one it started from): that is the page now. */
+        fun land(id: Int)
+    }
+
+    var pager: Pager? = null
+
     // ── Compose state (written from the View side, read by the bar) ──
 
     private var selectedId by mutableIntStateOf(-1)
@@ -191,9 +194,109 @@ class LumoraNavigationBar(
     /** The next fold / unfold snaps (animations off, power saver): read when it starts, not per frame. */
     private var snapNext = false
 
-    /** The full bar's measured height (px), and the collapsed pill's width (px): draw-phase reads. */
-    private var barPx by mutableIntStateOf(0)
+    /** The collapsed pill's width (px): draw-phase reads. */
     private var pillWidthPx by mutableIntStateOf(0)
+
+    // ── The selection and the glide ──
+
+    /** Where the selection is, in tabs from the first. Read in draw and layers only. */
+    private val place = Animatable(0f)
+
+    /** How far the selection gives way past an end (in tabs, [GlideRules.give]). */
+    private val pull = Animatable(0f)
+
+    /** A finger carries the selection, or it is still settling after one. */
+    private var gliding = false
+    private var glideTabs: List<Int> = emptyList()
+
+    /** Where the finger has brought it (past the ends too), and the tab it is settling on. */
+    private var glideRaw = 0f
+    private var glideTo = 0
+    private var glideNear = 0
+
+    /** A glide ended: the selection goes to the lit tab, whatever became of the page. */
+    private var landings by mutableIntStateOf(0)
+
+    /** Under a finger, or settling after one (screen tests). */
+    val isGliding: Boolean get() = gliding
+
+    /** Where the selection is now, in tabs (screen tests). */
+    val glidePlace: Float get() = place.value
+
+    private fun animates(): Boolean = android.animation.ValueAnimator.areAnimatorsEnabled() && !powerSave
+
+    private suspend fun beginGlide(tabs: List<Int>) {
+        // Caught while it was still settling: that settle ends here, unlanded.
+        place.stop()
+        pull.stop()
+        if (!gliding) {
+            val at = tabs.indexOf(selectedId)
+            if (at < 0 || pager?.begin(tabs, at) != true) return
+            gliding = true
+            glideTabs = tabs
+            // The bar stays while a finger is on it.
+            FloatingBarHider.of(host).hold()
+        }
+        // From where the selection is now, not from the tab it was going to.
+        glideRaw = place.value
+        glideNear = Math.round(glideRaw)
+    }
+
+    /** The finger moved [tabs] of a tab's width along the bar. */
+    private fun glideBy(tabs: Float, scope: kotlinx.coroutines.CoroutineScope) {
+        if (!gliding) return
+        glideRaw += tabs
+        val at = GlideRules.clamp(glideRaw, glideTabs.size)
+        val give = GlideRules.give(glideRaw - at)
+        scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { place.snapTo(at) }
+        if (give != 0f || pull.value != 0f) {
+            scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { pull.snapTo(give) }
+        }
+        pager?.moveTo(at)
+        // One tick as it comes over each tab.
+        val near = Math.round(at)
+        if (near != glideNear) {
+            glideNear = near
+            Motion.tick(compose)
+        }
+    }
+
+    /** Let go, moving at [velocity] tabs per second: it settles on a tab, and that page is the page. */
+    private suspend fun endGlide(velocity: Float, scope: kotlinx.coroutines.CoroutineScope) {
+        if (!gliding) return
+        val from = GlideRules.clamp(glideRaw, glideTabs.size)
+        val to = GlideRules.target(from, velocity, glideTabs.size)
+        glideTo = to
+        val moves = animates()
+        if (pull.value != 0f) scope.launch { if (moves) pull.animateTo(0f, PULL_BACK) else pull.snapTo(0f) }
+        if (moves && from != to.toFloat()) {
+            val lo = minOf(from, to.toFloat())
+            val hi = maxOf(from, to.toFloat())
+            // No bounce: the pages move by the same value, and one that overshot would show the
+            // window's edge behind it.
+            place.animateTo(to.toFloat(), SETTLE, initialVelocity = velocity) {
+                if (gliding) pager?.moveTo(value.coerceIn(lo, hi))
+            }
+        } else {
+            place.snapTo(to.toFloat())
+        }
+        landGlide()
+    }
+
+    private fun landGlide() {
+        if (!gliding) return
+        gliding = false
+        FloatingBarHider.of(host).release()
+        glideTabs.getOrNull(glideTo)?.let { pager?.land(it) }
+        landings++
+    }
+
+    /** Ends a glide at once, on the tab it is nearest to (a tap, the screen going away, a tab gone). */
+    fun finishGlide() {
+        if (!gliding) return
+        glideTo = GlideRules.target(place.value, 0f, glideTabs.size)
+        landGlide()
+    }
 
     /**
      * The page's deep colour (opaque), written on every LumenHost frame of a palette fade. Read ONLY
@@ -286,9 +389,15 @@ class LumoraNavigationBar(
             return ((PILL_START + if (pillWidthPx > 0) pillWidthPx / d else PILL_MIN_W.toFloat()) * d).toInt()
         }
 
+    /** The collapsed pill's middle above the gesture bar (px): what rides on its line centres on it. */
+    fun pillLinePx(insetPx: Int): Int {
+        val d = ctx.resources.displayMetrics.density
+        return ((NavMetrics.gapDp(insetPx / d) + NavMetrics.PILL_DP / 2f) * d).toInt() - insetPx
+    }
+
     private val compose = ComposeView(ctx).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        // The bar's fade and the compact band draw past its top (no clip, no extra layer).
+        // The bar's shadow draws past its top (no clip, no extra layer).
         clipChildren = false
         clipToPadding = false
         // Lumora light where no title colour is on show (as Home's empty states, Discover and the list
@@ -307,29 +416,29 @@ class LumoraNavigationBar(
             return
         }
         val motion = MaterialTheme.motionScheme
-        // The bar's fill (the page deep, see barFillOf) is NOT read here: it changes on every
-        // LumenHost frame of a palette fade, and only the draw below reads it (W5-NAVPILL).
-        val rest = Color(ShellPalette.tabRest(com.fahadali.lumora.ui.m3e.isNight()))
-        val ink = Color(ShellPalette.tabSelected(com.fahadali.lumora.ui.m3e.isNight()))
-        val glowColor = if (com.fahadali.lumora.ui.lumen.LumoraPrefs.glow(androidx.compose.ui.platform.LocalContext.current))
-            LocalLumoraGlow.current.takeIf { it.isSpecified } ?: MaterialTheme.colorScheme.primary else Color.Unspecified
-        // The M3E active indicator: a tonal pill in the page's accent (the theme's primary, seeded
-        // from the title palette, the neutral seed's warm tone without one) over the bar's own fill
-        // (round 3 critics: the faint glow alone was the only cue; round 4: the glow fell back to a
-        // grey-mauve pill on pages with a system palette, so the selected tab changed look per page).
-        // See-through: the container is transparent and the fill is painted right under the items,
-        // so primary at INDICATOR_ALPHA lands exactly where "primary over the fill" did, without
-        // the fill in composition. The collapsed pill wears the same tone, made opaque in draw.
-        val indicator = MaterialTheme.colorScheme.primary.copy(alpha = INDICATOR_ALPHA)
+        val night = com.fahadali.lumora.ui.m3e.isNight()
+        // The bar's surface (the page deep, ShellPalette.floatFill) is NOT read here: it changes on
+        // every LumenHost frame of a palette fade, and only the draw below reads it (W5-NAVPILL).
+        val ink = Color(ShellPalette.tabSelected(night))
+        // The page's accent (the theme's primary, seeded from the title), see-through over the bar's
+        // surface; the collapsed pill wears the same tone, made opaque in draw.
+        val accent = MaterialTheme.colorScheme.primary
+        val indicator = accent.copy(alpha = INDICATOR_ALPHA)
         val density = LocalDensity.current
-        val inset = with(density) { insetPx.toDp() }
+        val gap = NavMetrics.gapDp(with(density) { insetPx.toDp().value }).dp
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val navLabel = stringResource(R.string.shell_nav_label)
         val collapse = collapseStyle
         val folded = labelsFolded
+        val scope = rememberCoroutineScope()
         BoxWithConstraints(Modifier.fillMaxWidth().semantics { contentDescription = navLabel }) {
-            val wide = maxWidth >= EXPANDED_DP.dp
-            // The bar's width (px): the pill's estimate of a slot's middle before it is measured.
-            val barW = constraints.maxWidth.toFloat()
+            val hostPx = constraints.maxWidth.toFloat()
+            val tabs = visibleIds
+            val count = tabs.size
+            val lit = tabs.indexOf(selectedId)
+            val barDp = NavMetrics.barWidthDp(maxWidth.value, count).dp
+            val tabDp = NavMetrics.tabWidthDp(maxWidth.value, count).dp
+            val tabPx = with(density) { tabDp.toPx() }
             // 0 = the full bar, 1 = shrunk to icons / collapsed to one pill. Shrink: the fast effects
             // spec (a fade and a sink). Collapse: the expressive default spatial spring, overshoot and
             // all (it runs a little past 1 and settles back). Animations off / power saver: a snap.
@@ -342,12 +451,11 @@ class LumoraNavigationBar(
             )
             // The fold state the bar has actually reached (null while it is on its way). Set by the
             // effect below once snapTo / animateTo returns: `!progress.isRunning` alone was true in the
-            // first composition after setCompact(true), before animateTo had started, so "Collapse to
-            // one" swapped the tabs for the empty Spacer for one frame and then brought them back to
-            // fade out (an empty-bar blink at the start of every collapse, review fix).
+            // first composition after setCompact(true), before animateTo had started (an empty-bar
+            // blink at the start of every collapse, review fix).
             var settledFold by remember { mutableStateOf<Boolean?>(folded) }
             val shrinkDropPx = with(density) { COMPACT_DROP.dp.roundToPx() }
-            LaunchedEffect(folded, collapse, wide) {
+            LaunchedEffect(folded, collapse) {
                 val target = if (folded) 1f else 0f
                 settledFold = null
                 // What rides on the bar leaves its line as soon as it grows back (W6-DLVISIBLE).
@@ -358,152 +466,92 @@ class LumoraNavigationBar(
                     progress.animateTo(target, if (collapse) motion.defaultSpatialSpec() else motion.fastEffectsSpec())
                 }
                 settledFold = folded
-                settled = if (!folded) Settled.FULL else Settled(if (collapse || wide) 0 else shrinkDropPx, collapse)
+                settled = if (!folded) Settled.FULL else Settled(if (collapse) 0 else shrinkDropPx, collapse)
                 // Settled (never per frame). The lists keep the FULL bar's room in every mode (drop 0):
-                // the hider brings the labelled bar back 300 ms after every scroll stop, and a list
-                // parked at its end does not scroll to follow a growing bottom padding, so a room that
-                // shrank with the strip left the last row ~20dp under the labelled bar (review fix).
+                // the hider brings the full bar back 300 ms after every scroll stop, and a list parked
+                // at its end does not scroll to follow a growing bottom padding (review fix).
                 FloatingBarHider.of(host).settle(folded, 0)
             }
-            // M3 bars hold 3 to 5 destinations (round 2 critics: IPTV's six on the 384dp cover screen
-            // were cramped, labels touching, the pill narrower than on the five-tab bar). With more,
-            // the first and last [KEEP_EDGE] tabs stay (IPTV: Home, Live TV, Library, Search) and a
-            // More destination in the middle holds the rest (Movies, Series): the bar's tabs
-            // ([barIds]) are never more than five, all at the normal label size.
-            val shown = visibleIds
-            val overflow = overflowOf(shown)
-            val barIds = barIdsOf(shown)
-            val labelStyle = MaterialTheme.typography.labelMedium
-            var moreOpen by remember { mutableStateOf(false) }
-            // The menu never outlives the bar's own state change (a fold, the rail, its tabs gone).
-            LaunchedEffect(folded, collapse, overflow.isEmpty()) { moreOpen = false }
-            // While the menu is open the bar stays put (a menu never rides a moving view).
-            DisposableEffect(moreOpen) {
-                val hider = FloatingBarHider.of(host)
-                if (moreOpen) hider.hold()
-                onDispose { if (moreOpen) hider.release() }
+            // The selection goes to the lit tab: a tap, Back, the app's own switch. Never under a
+            // finger (a glide moves it itself), and at once the first time or when the tabs change.
+            val seenTabs = remember { intArrayOf(-1) }
+            LaunchedEffect(lit, count, landings) {
+                val known = seenTabs[0] == count
+                seenTabs[0] = count
+                if (gliding || lit < 0 || place.value == lit.toFloat()) return@LaunchedEffect
+                if (known && animates()) place.animateTo(lit.toFloat(), motion.defaultSpatialSpec()) else place.snapTo(lit.toFloat())
+            }
+            // One size for every name: the longest one fits its tab, down to NAME_MIN.
+            val names = tabs.map { id -> stringResource(items.first { it.id == id }.label) }
+            val nameDensity = Density(density.density, density.fontScale.coerceAtMost(NAME_FONT_SCALE))
+            val measurer = rememberTextMeasurer()
+            val baseStyle = MaterialTheme.typography.labelMedium
+            val nameStyle = remember(names, baseStyle, tabDp, nameDensity) {
+                val room = with(nameDensity) { (tabDp - (2 * NAME_SIDE).dp).toPx() }
+                val bold = baseStyle.copy(fontWeight = FontWeight.Bold)
+                val widest = names.maxOfOrNull {
+                    measurer.measure(it, bold, softWrap = false, maxLines = 1, density = nameDensity).size.width
+                } ?: 0
+                if (widest <= room || room <= 0f) baseStyle
+                else baseStyle.copy(fontSize = baseStyle.fontSize * (room / widest).coerceAtLeast(NAME_MIN))
             }
             // Collapsed and settled: only the pill shows and takes touches. The tabs stay composed
             // (an expand rebuilds nothing in one frame) but hidden: layer alpha 0, an empty clip
             // outline (no touch reaches them, so content beside the pill takes its touches) and no
-            // semantics (TalkBack reads only the pill). Never a Spacer swap: that blinked an empty
-            // bar at the start of every collapse (review fix).
+            // semantics (TalkBack reads only the pill).
             val collapsedNow = collapse && folded && settledFold == true && !progress.isRunning
             val pillShown = collapse && (folded || progress.isRunning)
-            // The morph's box, one for the draw and one for the clip layer (no array per frame).
+            // The bar's box, one for the draw and one for the clip layer (no array per frame).
             val drawBox = remember { FloatArray(MORPH_FIELDS) }
             val layerBox = remember { FloatArray(MORPH_FIELDS) }
-            // "Collapse to one" keeps the lit tab's icon on screen through the whole morph (round 1
-            // critics: mid-spring the container was an empty slab, the tabs gone by k = 0.3 and the
-            // pill's content in only from 0.35): the pill's icon IS that icon, travelling from where
-            // it sat in the full bar. So that it starts exactly there, each slot's icon centre is
-            // measured (x, y px in the bar's box below, slot i at [2i, 2i + 1]; NaN: not yet), only at
-            // rest (k = 0: no layer moves or scales the tabs then), and forgotten when the slots or the
-            // arrangement change. No boxing, nothing per frame at rest.
-            val slotIcons = remember(barIds, wide) { FloatArray(2 * barIds.size) { Float.NaN } }
-            val boxCoords = remember { arrayOfNulls<LayoutCoordinates>(1) }
-            fun iconAt(slot: Int): Modifier = Modifier.onGloballyPositioned { c ->
-                if (slot < 0 || 2 * slot + 1 >= slotIcons.size) return@onGloballyPositioned
-                if (progress.value != 0f || progress.isRunning) return@onGloballyPositioned
-                val box = boxCoords[0]?.takeIf { it.isAttached } ?: return@onGloballyPositioned
-                if (!c.isAttached) return@onGloballyPositioned
-                val at = box.localPositionOf(c, Offset(c.size.width / 2f, c.size.height / 2f))
-                slotIcons[2 * slot] = at.x
-                slotIcons[2 * slot + 1] = at.y
-            }
-            // While the bar is folded at all (k > 0) the lit tab's own glyph steps aside for the
-            // pill's, which sits on the very same spot at k = 0: only the labels hand over
-            // (TAB_FADE_RATE / PILL_IN_FROM), so two "Home" labels still never show at once. Read in
-            // the icon's layer (draw phase), so the spring recomposes nothing.
-            val litGlyph: () -> Float = { if (progress.value > 0f) 0f else 1f }
-            Box(Modifier.fillMaxWidth().onPlaced { boxCoords[0] = it }) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            // Shrunk to icons (phone-wide only: unfolded the labels stay): the bar
-                            // sinks by COMPACT_DROP so it is a compact strip with its icons in the
-                            // middle. Draw-only (a layer translation, no relayout); the part that
-                            // sinks under the screen's edge is the label room and the gesture strip.
-                            translationY = if (collapse || wide) 0f else progress.value.coerceIn(0f, 1f) * COMPACT_DROP.dp.toPx()
-                        }
-                        .drawWithCache {
-                            // Built again only when the page deep (a state read here: a palette
-                            // fade redraws, never recomposes), the accent or the size changes.
-                            val fill = barFillOf(deep)
-                            // The collapsed pill: the full bar's selected tone, opaque (W5-NAVPILL).
-                            val pillTone = indicator.compositeOver(fill)
-                            val fadeH = BAR_FADE.dp.toPx()
-                            // The page melts into the full bar over BAR_FADE above it; its strength
-                            // (1 - the fold) goes on as the draw's alpha, so the brush is built once.
-                            val fade = Brush.verticalGradient(
-                                0f to fill.copy(alpha = 0f),
-                                0.35f to fill.copy(alpha = 0.18f),
-                                0.7f to fill.copy(alpha = 0.6f),
-                                1f to fill,
-                                startY = -fadeH,
-                                endY = 0f,
-                            )
-                            val hair = 1.dp.toPx()
-                            onDrawWithContent {
-                                val k = progress.value
-                                // Drawn by the bar itself, past its bounds (no extra layer). Shrunk or
-                                // collapsed it is gone: content runs right to the bar's top (W4-NAVBAR).
-                                val rest = (1f - k).coerceIn(0f, 1f)
-                                if (!collapse) {
-                                    // Shrink: the full-width fill runs under the whole fade, so it
-                                    // fades with the labels.
-                                    if (rest > 0f) drawRect(fade, Offset(0f, -fadeH), Size(size.width, fadeH), alpha = rest)
-                                    // ONE fill from the (compact) bar's top to the screen's bottom edge,
-                                    // seated by a white-8% hairline once shrunk.
-                                    drawRect(fill)
-                                    val line = (1f - rest)
-                                    if (line > 0f) drawRect(Color.White.copy(alpha = HAIRLINE_ALPHA * line), size = Size(size.width, hair))
-                                    drawContent()
-                                    return@onDrawWithContent
-                                }
-                                // Collapse: the full-width container morphs into the pill at the start
-                                // edge, its colour from the bar's fill to the lit tone.
-                                morphBox(size.width, size.height, k, drawBox)
-                                val left = drawBox[0]
-                                val top = drawBox[1]
-                                val w = drawBox[2] - left
-                                val h = drawBox[3] - top
-                                val r = drawBox[4]
-                                // The page's melt follows the container (round 1 critics: the full-width
-                                // fade outlived the full-width fill and ended in a hard line across the
-                                // posters at the old bar's top): only over the box's straight top edge,
-                                // at its top, and gone early in the fold (a floating pill has no melt);
-                                // back over the last part of an unfold, when the box is nearly full width.
-                                val melt = (1f - k / COLLAPSE_MELT_BY).coerceIn(0f, 1f)
-                                if (melt > 0f) {
-                                    val x0 = left + r
-                                    val x1 = left + w - r
-                                    if (x1 > x0) translate(x0, top) { drawRect(fade, Offset(0f, -fadeH), Size(x1 - x0, fadeH), alpha = melt) }
-                                }
-                                val c = androidx.compose.ui.graphics.lerp(fill, pillTone, tint.value.coerceIn(0f, 1f))
-                                drawRoundRect(c, Offset(left, top), Size(w, h), CornerRadius(r, r))
-                                val edge = k.coerceIn(0f, 1f)
-                                if (edge > 0f) {
-                                    drawRoundRect(
-                                        Color.White.copy(alpha = HAIRLINE_ALPHA * edge),
-                                        Offset(left, top),
-                                        Size(w, h),
-                                        CornerRadius(r, r),
-                                        style = Stroke(hair),
-                                    )
-                                }
-                                // The tabs: clipped by their own layer's outline (below).
-                                drawContent()
+            val shadowPaint = remember { android.graphics.Paint() }
+            val shadowRect = remember { android.graphics.RectF() }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(NavMetrics.BAR_DP.dp + gap)
+                    .drawWithCache {
+                        // Built again only when the page deep (a state read here: a palette fade
+                        // redraws, never recomposes), the accent or the size changes.
+                        val fill = Color(ShellPalette.floatFill(deep, night))
+                        val pillTone = indicator.compositeOver(fill)
+                        val outline = Color(ShellPalette.floatOutline(night))
+                        val hair = 1.dp.toPx()
+                        val line = Stroke(hair)
+                        val barW = barDp.toPx()
+                        val reach = SHADOW_REACH.dp.toPx()
+                        // One mask through the whole shrink (the corners differ by about a dp).
+                        val shadowR = (if (collapse) NavMetrics.RADIUS_DP else NavMetrics.COMPACT_DP / 2f).dp.toPx()
+                        val shadow = if (night) SHADOW else SHADOW_LIGHT
+                        onDrawBehind {
+                            morphBox(size.width, barW, progress.value, collapse, rtl, drawBox)
+                            val left = drawBox[0]
+                            val top = drawBox[1]
+                            val w = drawBox[2] - left
+                            val h = drawBox[3] - top
+                            val r = drawBox[4]
+                            drawIntoCanvas { c ->
+                                val canvas = c.nativeCanvas
+                                val save = canvas.save()
+                                canvas.translate(left, top)
+                                drawLumoraHalo(canvas, w, h, shadowR, reach, OPAQUE, shadow, shadowPaint, shadowRect)
+                                canvas.restoreToCount(save)
                             }
+                            val c = androidx.compose.ui.graphics.lerp(fill, pillTone, tint.value.coerceIn(0f, 1f))
+                            drawRoundRect(c, Offset(left, top), Size(w, h), CornerRadius(r, r))
+                            val half = hair / 2f
+                            drawRoundRect(outline, Offset(left + half, top + half), Size(w - hair, h - hair), CornerRadius(r - half, r - half), style = line)
                         }
+                    },
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
                         .graphicsLayer {
                             // The tabs live INSIDE the morphing container (round 2 critics: mid-collapse
-                            // the labels ran past its shrinking end, "Search" cut to "rch", one clock
-                            // for the shape and another for its content): this layer clips them to the
-                            // same rounded rect every frame of the spring (an outline: no path per
-                            // frame), and touches outside it miss them. Settled full (k = 0): no clip.
-                            // Settled collapsed: invisible, and an empty outline, so nothing hits them.
+                            // the labels ran past its shrinking end): this layer clips them to the same
+                            // rounded rect every frame of the spring (an outline: no path per frame), and
+                            // touches outside it miss them. Not collapsing: no clip.
                             val k = progress.value
                             if (!collapse || k <= 0f) {
                                 clip = false
@@ -514,164 +562,223 @@ class LumoraNavigationBar(
                                 shape = MorphShape.NONE
                                 alpha = 0f
                             } else {
-                                morphBox(size.width, size.height, k, layerBox)
+                                morphBox(size.width, barDp.toPx(), k, true, rtl, layerBox)
                                 clip = true
                                 // A new value per frame: the layer only rebuilds its outline when the
                                 // shape changes (one small object per frame, only while it morphs).
                                 shape = MorphShape(layerBox[0], layerBox[1], layerBox[2], layerBox[3], layerBox[4])
                                 alpha = 1f
                             }
+                        }
+                        .drawBehind {
+                            // The selection, wherever the finger or the spring has it.
+                            if (lit < 0) return@drawBehind
+                            val k = progress.value
+                            val seen = if (collapse) (1f - k * TAB_FADE_RATE).coerceIn(0f, 1f) else 1f
+                            if (seen <= 0f) return@drawBehind
+                            val pad = NavMetrics.PAD_DP.dp.toPx()
+                            val barW = barDp.toPx()
+                            val first = (size.width - barW) / 2f + pad
+                            val last = first + barW - 2f * pad
+                            val at = place.value + pull.value
+                            val x = first + (if (rtl) count - 1 - at else at) * tabPx
+                            // Pulled past an end (or a spring past the last tab): it is squeezed there.
+                            val l = x.coerceAtLeast(first)
+                            val e = (x + tabPx).coerceAtMost(last)
+                            if (e <= l) return@drawBehind
+                            val sunk = if (collapse) 0f else k.coerceIn(0f, 1f)
+                            val t = sunk * COMPACT_DROP.dp.toPx() + pad
+                            val h = NavMetrics.BAR_DP.dp.toPx() - pad - t
+                            // Concentric with the bar's own corners.
+                            val r = (lerp(NavMetrics.RADIUS_DP, NavMetrics.COMPACT_DP / 2f, sunk).dp.toPx() - pad).coerceAtMost(minOf(e - l, h) / 2f)
+                            drawRoundRect(indicator, Offset(l, t), Size(e - l, h), CornerRadius(r, r), alpha = seen)
+                            val hair = 1.dp.toPx()
+                            drawRoundRect(
+                                accent, Offset(l + hair / 2f, t + hair / 2f), Size(e - l - hair, h - hair),
+                                CornerRadius(r - hair / 2f, r - hair / 2f), style = Stroke(hair), alpha = SELECTION_LINE * seen,
+                            )
                         },
                 ) {
-                    ShortNavigationBar(
-                        // Unfolded: the tabs grouped in the middle (r4: labels spread over 1900 px).
-                        // Phone-wide: in from the screen's sides, so the end tabs' pills never sit on
-                        // the edge (round 4: six equal slots put Home's pill ~4dp from it).
-                        modifier = (if (wide) Modifier.align(Alignment.CenterHorizontally).widthIn(max = (WIDE_TAB_DP * barIds.size).dp) else Modifier.padding(horizontal = SIDE_PAD.dp))
-                            .onSizeChanged { if (it.height > 0 && it.height != barPx) barPx = it.height }
+                    Row(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .width(barDp)
+                            .height(NavMetrics.BAR_DP.dp)
+                            // The whole bar takes the finger, also between its tabs.
+                            .draggable(
+                                rememberDraggableState { dx -> if (tabPx > 0f) glideBy((if (rtl) -dx else dx) / tabPx, scope) },
+                                Orientation.Horizontal,
+                                enabled = !folded && count > 1,
+                                onDragStarted = { beginGlide(tabs) },
+                                onDragStopped = { v -> endGlide(if (tabPx > 0f) (if (rtl) -v else v) / tabPx else 0f, scope) },
+                            )
                             // Collapsed and settled: the hidden tabs are out of TalkBack (the pill speaks).
-                            .then(if (collapsedNow) Modifier.clearAndSetSemantics { } else Modifier),
-                        containerColor = Color.Transparent,
-                        contentColor = ink,
-                        windowInsets = WindowInsets(0, 0, 0, 0),
-                        arrangement = if (wide) ShortNavigationBarArrangement.Centered else ShortNavigationBarArrangement.EqualWeight,
+                            .then(if (collapsedNow) Modifier.clearAndSetSemantics { } else Modifier.selectableGroup())
+                            .padding(horizontal = NavMetrics.PAD_DP.dp),
                     ) {
-                        for (id in barIds) {
-                            // Collapsing: every tab fades and shrinks away (the current one
-                            // reappears in the pill).
-                            val fadeAway = if (!collapse) Modifier else Modifier.graphicsLayer {
-                                val k = progress.value
-                                alpha = (1f - k * TAB_FADE_RATE).coerceIn(0f, 1f)
-                                val s = 1f - TAB_SCALE_BY * k.coerceIn(0f, 1f)
-                                scaleX = s
-                                scaleY = s
-                            }
-                            val labelAlpha = Modifier.graphicsLayer {
-                                alpha = if (wide || collapse) 1f else (1f - progress.value).coerceIn(0f, 1f)
-                            }
-                            val itemColors = ShortNavigationBarItemDefaults.colors(
-                                selectedIconColor = ink,
-                                selectedTextColorTopIconPosition = ink,
-                                selectedTextColorStartIconPosition = ink,
-                                selectedIndicatorColor = indicator,
-                                unselectedIconColor = rest,
-                                unselectedTextColor = rest,
-                            )
-                            if (id == MORE_ID) {
-                                MoreItem(
-                                    overflow, moreOpen, { moreOpen = it }, glowColor, ink, labelStyle,
-                                    labelAlpha, fadeAway, wide, itemColors,
-                                    iconAt = iconAt(barIds.indexOf(MORE_ID)),
-                                    litGlyph = if (collapse) litGlyph else null,
+                        tabs.forEachIndexed { i, id ->
+                            key(id) {
+                                Tab(
+                                    items.first { it.id == id }, i, names[i], nameStyle, nameDensity, ink,
+                                    any = lit >= 0, collapse = collapse, tabPx = if (rtl) -tabPx else tabPx,
+                                    fold = { progress.value },
                                 )
-                                continue
                             }
-                            val item = items.first { it.id == id }
-                            val on = item.id == selectedId
-                            val bounce = remember(item.id) { Animatable(1f) }
-                            val scope = rememberCoroutineScope()
-                            val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-                            ShortNavigationBarItem(
-                                selected = on,
-                                onClick = {
-                                    scope.launch {
-                                        bounce.snapTo(BOUNCE_FROM)
-                                        bounce.animateTo(1f, spring)
-                                    }
-                                    tap(item)
-                                },
-                                icon = {
-                                    TabIcon(
-                                        item, on, { bounce.value }, glowColor,
-                                        modifier = iconAt(barIds.indexOf(item.id)),
-                                        // Collapsing: the pill carries this glyph on (litGlyph).
-                                        glyphAlpha = if (collapse && on) litGlyph else null,
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        stringResource(item.label),
-                                        style = labelStyle,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis,
-                                        // Folded to icons the label is gone visually; TalkBack still reads it.
-                                        modifier = labelAlpha,
-                                    )
-                                },
-                                modifier = fadeAway,
-                                iconPosition = if (wide) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top,
-                                colors = itemColors,
-                            )
                         }
                     }
-                    // The gesture bar's strip, in the bar's colour.
-                    Spacer(Modifier.fillMaxWidth().height(inset))
                 }
-                if (pillShown) {
-                    val current = items.firstOrNull { it.id == selectedId && it.id !in hidden }
-                    if (current != null) {
-                        // Its slot in the bar: a tab under More travels from the More slot.
-                        val index = barIds.indexOf(if (current.id in overflow) MORE_ID else current.id).coerceAtLeast(0)
-                        Pill(
-                            current, ink, inset, interactive = folded,
-                            progress = { progress.value },
-                            // Where the lit tab's icon sat in the full bar (its centre, px in the bar's
-                            // box): the pill's icon travels from exactly there to the start edge.
-                            // Measured at rest (slotIcons); until then the slot's middle on the icon's line.
-                            iconFrom = {
-                                val known = 2 * index + 1 < slotIcons.size
-                                val mx = if (known) slotIcons[2 * index] else Float.NaN
-                                val my = if (known) slotIcons[2 * index + 1] else Float.NaN
-                                if (!mx.isNaN() && !my.isNaN()) {
-                                    Offset(mx, my)
-                                } else {
-                                    val n = barIds.size.coerceAtLeast(1)
-                                    val x = if (wide) {
-                                        val group = minOf(barW, WIDE_TAB_DP.dp.toPx() * n)
-                                        (barW - group) / 2f + group / n * (index + 0.5f)
-                                    } else {
-                                        val side = SIDE_PAD.dp.toPx()
-                                        side + (barW - 2f * side) / n * (index + 0.5f)
-                                    }
-                                    val barH = barPx.toFloat().takeIf { it > 0f } ?: BAR_MIN_H.dp.toPx()
-                                    Offset(x, if (wide) barH / 2f else TOP_ICON_Y.dp.toPx())
-                                }
-                            },
-                            modifier = Modifier.align(Alignment.BottomStart),
-                        )
-                    }
+                if (pillShown && lit >= 0) {
+                    Pill(
+                        items.first { it.id == selectedId }, ink, gap, interactive = folded,
+                        progress = { progress.value },
+                        // From the pill's icon at rest to where the bar's lit icon sits.
+                        iconFrom = {
+                            val barX = (hostPx - barDp.toPx()) / 2f + NavMetrics.PAD_DP.dp.toPx() + tabPx * ((if (rtl) count - 1 - lit else lit) + 0.5f)
+                            val restX = (PILL_START + PILL_PAD_START + ICON_DP / 2f).dp.toPx()
+                            Offset(
+                                barX - (if (rtl) hostPx - restX else restX),
+                                ((NavMetrics.PILL_DP - NavMetrics.BAR_DP) / 2f - ICON_UP - RISE).dp.toPx(),
+                            )
+                        },
+                        modifier = Modifier.align(Alignment.BottomStart),
+                    )
                 }
             }
         }
     }
 
     /**
-     * The bar's fill from the page deep [deepArgb]: the deep at 94% over black (opaque, so nothing of
-     * the page ghosts behind the labels), lifted by a white veil ([BAR_LIFT_INK]: on a page whose
-     * field IS the deep colour, Library or a plain page, the bar still reads as its own container).
-     * Draw-time only (the deep changes per LumenHost frame).
+     * One tab: its icon over its name. How near the selection is ([place]) is read in layers only, so
+     * a glide redraws and never recomposes; the name's weight alone changes with a composition, once,
+     * as the selection passes half way.
      */
-    private fun barFillOf(deepArgb: Int): Color =
-        Color(BAR_LIFT_INK).compositeOver(Color(com.fahadali.lumora.ui.common.ShellInk.over(ShellPalette.barFill(deepArgb), OPAQUE)))
+    @Composable
+    private fun RowScope.Tab(
+        item: Item,
+        index: Int,
+        name: String,
+        nameStyle: androidx.compose.ui.text.TextStyle,
+        nameDensity: Density,
+        ink: Color,
+        /** A tab of the bar is lit at all. */
+        any: Boolean,
+        collapse: Boolean,
+        /** A tab's width (px), negative right-to-left: the way the selection moves. */
+        tabPx: Float,
+        fold: () -> Float,
+    ) {
+        val near: () -> Float = { if (any) GlideRules.nearness(place.value, index) else 0f }
+        val under by remember(index, any) { derivedStateOf { any && GlideRules.nearness(place.value, index) > 0.5f } }
+        val bounce = remember { Animatable(1f) }
+        val scope = rememberCoroutineScope()
+        val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+        val selected = item.id == selectedId
+        // Search has no filled twin: the one icon goes to full strength.
+        val twin = item.filledIcon != item.icon
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                // Collapsing: every tab fades and shrinks away (the current one reappears in the pill).
+                .then(
+                    if (!collapse) Modifier else Modifier.graphicsLayer {
+                        val k = fold()
+                        alpha = (1f - k * TAB_FADE_RATE).coerceIn(0f, 1f)
+                        val s = 1f - TAB_SCALE_BY * k.coerceIn(0f, 1f)
+                        scaleX = s
+                        scaleY = s
+                    },
+                )
+                .padding(vertical = NavMetrics.PAD_DP.dp)
+                .clip(TAB_SHAPE)
+                .selectable(selected = selected, role = Role.Tab) {
+                    scope.launch {
+                        bounce.snapTo(BOUNCE_FROM)
+                        bounce.animateTo(1f, spring)
+                    }
+                    tap(item)
+                },
+        ) {
+            Box(
+                Modifier
+                    .align(Alignment.Center)
+                    .graphicsLayer {
+                        val t = near()
+                        val sunk = if (collapse) 0f else fold().coerceIn(0f, 1f)
+                        val s = (1f + GROW * t) * bounce.value
+                        scaleX = s
+                        scaleY = s
+                        // Squeezed into the bar's end with its selection: it stays in the middle of it.
+                        translationX = t * pull.value * tabPx / 2f
+                        translationY = lerp(-(ICON_UP + RISE * t), COMPACT_DROP / 2f, sunk).dp.toPx()
+                        // While the bar is folded at all the pill carries the lit icon on.
+                        alpha = if (collapse && selected && fold() > 0f) 0f else 1f
+                    },
+            ) {
+                Icon(
+                    painterResource(item.icon), contentDescription = null, tint = ink,
+                    modifier = Modifier.graphicsLayer {
+                        val t = near()
+                        alpha = if (twin && t >= 1f) 0f else lerp(ShellPalette.TAB_REST, 1f, t)
+                    },
+                )
+                if (twin) Icon(
+                    painterResource(item.filledIcon), contentDescription = null, tint = ink,
+                    modifier = Modifier.graphicsLayer { alpha = near() },
+                )
+            }
+            CompositionLocalProvider(LocalDensity provides nameDensity) {
+                Text(
+                    name,
+                    style = nameStyle,
+                    fontWeight = if (under) FontWeight.Bold else FontWeight.Medium,
+                    color = ink,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    // Shrunk to icons the name is gone visually; TalkBack still reads it.
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .offset(y = NAME_DOWN.dp)
+                        .padding(horizontal = NAME_SIDE.dp)
+                        .graphicsLayer {
+                            val shown = if (collapse) 1f else (1f - fold()).coerceIn(0f, 1f)
+                            alpha = lerp(ShellPalette.TAB_REST, 1f, near()) * shown
+                        },
+                )
+            }
+        }
+    }
 
     /**
-     * "Collapse to one": the morphing container at fold [k] in a [w] x [h] bar (px), into [out]:
-     * left, top, right, bottom, corner radius. Full width at k = 0, the pill at the start edge
-     * (above the gesture bar) at k = 1. Read by the draw (the container) and the tabs' clip layer.
+     * The bar's box at fold [k] in a host [w] wide with a [barW] bar (px), into [out]: left, top,
+     * right, bottom, corner radius. Shrunk to icons its top sinks and its foot stays; "Collapse to
+     * one" takes it to the pill at the start edge. Read by the draw and the tabs' clip layer.
      */
-    private fun Density.morphBox(w: Float, h: Float, k: Float, out: FloatArray) {
-        val pillH = PILL_H.dp.toPx()
+    private fun Density.morphBox(w: Float, barW: Float, k: Float, collapse: Boolean, rtl: Boolean, out: FloatArray) {
+        val barH = NavMetrics.BAR_DP.dp.toPx()
+        val from = (w - barW) / 2f
+        val radius = NavMetrics.RADIUS_DP.dp.toPx()
+        if (!collapse) {
+            val sunk = k.coerceIn(0f, 1f)
+            out[0] = from
+            out[1] = sunk * COMPACT_DROP.dp.toPx()
+            out[2] = from + barW
+            out[3] = barH
+            out[4] = lerp(radius, NavMetrics.COMPACT_DP.dp.toPx() / 2f, sunk)
+            return
+        }
+        val pillH = NavMetrics.PILL_DP.dp.toPx()
         val pillW = if (pillWidthPx > 0) pillWidthPx.toFloat() else PILL_MIN_W.dp.toPx()
-        val bw = lerp(w, pillW, k).coerceAtLeast(pillH * 0.5f)
-        val bh = lerp(h, pillH, k).coerceAtLeast(1f)
-        val left = lerp(0f, PILL_START.dp.toPx(), k)
-        val bottom = lerp(h, h - insetPx - PILL_BOTTOM.dp.toPx(), k)
+        val bw = lerp(barW, pillW, k).coerceAtLeast(pillH * 0.5f)
+        val bh = lerp(barH, pillH, k).coerceAtLeast(1f)
+        val start = PILL_START.dp.toPx()
+        val left = if (rtl) lerp(from + barW, w - start, k) - bw else lerp(from, start, k)
         out[0] = left
-        out[1] = bottom - bh
+        out[1] = barH - bh
         out[2] = left + bw
-        out[3] = bottom
-        out[4] = lerp(0f, pillH / 2f, k).coerceIn(0f, minOf(bw, bh) / 2f)
+        out[3] = barH
+        out[4] = lerp(radius, pillH / 2f, k).coerceIn(0f, minOf(bw, bh) / 2f)
     }
 
     /**
@@ -686,115 +793,6 @@ class LumoraNavigationBar(
         companion object {
             val NONE = MorphShape(0f, 0f, 0f, 0f, 0f)
         }
-    }
-
-    /** The tabs More holds now (empty: every visible tab fits the bar). */
-    private fun overflowOf(shown: List<Int>): List<Int> =
-        if (shown.size <= MAX_LABELLED) emptyList() else shown.subList(KEEP_EDGE, shown.size - KEEP_EDGE)
-
-    /** The bar's own slots in order: [MORE_ID] stands in the middle for [overflowOf]'s tabs. */
-    private fun barIdsOf(shown: List<Int>): List<Int> =
-        if (shown.size <= MAX_LABELLED) shown else shown.take(KEEP_EDGE) + MORE_ID + shown.takeLast(KEEP_EDGE)
-
-    /** The bar's slots now (MORE_ID = -1 for More): screen tests. Never more than five. */
-    val barIds: List<Int> get() = barIdsOf(visibleIds)
-
-    /** The tabs under More now (empty: none): screen tests. */
-    val moreIds: List<Int> get() = overflowOf(visibleIds)
-
-    /**
-     * More (M3: a bar holds 3 to 5 destinations): Material's "more" glyph and label, or, while the
-     * page shown is one of its tabs, that tab's filled icon over its glow and its label, lit like any
-     * selected tab. A tap opens an M3 menu of its tabs (the current one ticked) at the slot, which
-     * stays still while it is open (the bar is held); a pick is the tab's own tap.
-     */
-    @Composable
-    private fun MoreItem(
-        overflow: List<Int>,
-        open: Boolean,
-        setOpen: (Boolean) -> Unit,
-        glowColor: Color,
-        ink: Color,
-        labelStyle: androidx.compose.ui.text.TextStyle,
-        labelAlpha: Modifier,
-        fadeAway: Modifier,
-        wide: Boolean,
-        colors: androidx.compose.material3.NavigationItemColors,
-        /** Measures the slot's icon (the collapse's pill starts from it). */
-        iconAt: Modifier,
-        /** "Collapse to one": the lit glyph's alpha while the pill carries it on (null: always shown). */
-        litGlyph: (() -> Float)?,
-    ) {
-        val current = items.firstOrNull { it.id == selectedId && it.id in overflow }
-        val bounce = remember { Animatable(1f) }
-        val scope = rememberCoroutineScope()
-        val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-        val moreLabel = stringResource(R.string.nav_more)
-        val label = current?.let { stringResource(it.label) } ?: moreLabel
-        val desc = current?.let { stringResource(R.string.nav_more_current, label) } ?: moreLabel
-        ShortNavigationBarItem(
-            selected = current != null,
-            onClick = {
-                scope.launch {
-                    bounce.snapTo(BOUNCE_FROM)
-                    bounce.animateTo(1f, spring)
-                }
-                setOpen(!open)
-            },
-            icon = {
-                Box(iconAt) {
-                    if (current != null) {
-                        TabIcon(current, true, { bounce.value }, glowColor, glyphAlpha = litGlyph)
-                    } else {
-                        Icon(
-                            Icons.Rounded.MoreHoriz,
-                            contentDescription = null,
-                            modifier = Modifier.graphicsLayer {
-                                val k = bounce.value
-                                scaleX = k
-                                scaleY = k
-                            },
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = open,
-                        onDismissRequest = { setOpen(false) },
-                        shape = MaterialTheme.shapes.large,
-                    ) {
-                        for (id in overflow) {
-                            val item = items.firstOrNull { it.id == id } ?: continue
-                            val on = id == selectedId
-                            DropdownMenuItem(
-                                text = { Text(stringResource(item.label)) },
-                                onClick = {
-                                    setOpen(false)
-                                    tap(item)
-                                },
-                                leadingIcon = {
-                                    Icon(painterResource(if (on) item.filledIcon else item.icon), contentDescription = null)
-                                },
-                                trailingIcon = if (on) {
-                                    { Icon(com.fahadali.lumora.ui.m3e.components.LumoraIcons.check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
-                                } else null,
-                            )
-                        }
-                    }
-                }
-            },
-            label = {
-                Text(
-                    label,
-                    style = labelStyle,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = labelAlpha,
-                )
-            },
-            modifier = fadeAway.semantics { contentDescription = desc },
-            iconPosition = if (wide) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top,
-            colors = colors,
-        )
     }
 
     /**
@@ -812,9 +810,11 @@ class LumoraNavigationBar(
     private fun Pill(
         item: Item,
         ink: Color,
-        inset: androidx.compose.ui.unit.Dp,
+        /** From the bar's foot (and this pill's) to the screen's edge. */
+        gap: androidx.compose.ui.unit.Dp,
         interactive: Boolean,
         progress: () -> Float,
+        /** How far the bar's lit icon sits from this pill's own, at rest (px). */
         iconFrom: androidx.compose.ui.unit.Density.() -> Offset,
         modifier: Modifier,
     ) {
@@ -834,23 +834,18 @@ class LumoraNavigationBar(
         Box(modifier.fillMaxWidth()) {
             Row(
                 Modifier
-                    .padding(start = PILL_START.dp, bottom = inset + PILL_BOTTOM.dp)
-                    .height(PILL_H.dp)
+                    .padding(start = PILL_START.dp, bottom = gap)
+                    .height(NavMetrics.PILL_DP.dp)
                     .widthIn(min = PILL_MIN_W.dp)
                     .onSizeChanged { if (it.width != pillWidthPx) pillWidthPx = it.width }
                     .graphicsLayer {
                         // No alpha here: the icon is on from the first frame (the label has its own).
                         val k = progress()
                         val back = (1f - k).coerceIn(0f, 1f)
-                        // The pill's icon at rest (its centre, in the bar's box): the Row's start
-                        // room, its start padding, half the icon; vertically the pill's middle.
-                        val restX = (PILL_START + PILL_PAD_START + ICON_DP / 2f).dp.toPx()
-                        val barH = barPx.toFloat().takeIf { it > 0f } ?: BAR_MIN_H.dp.toPx()
-                        val restY = barH - PILL_BOTTOM.dp.toPx() - size.height / 2f
                         // From the bar's lit icon, exactly (k = 0), to the pill's start (k = 1).
                         val from = iconFrom()
-                        translationX = (from.x - restX) * back
-                        translationY = (from.y - restY) * back
+                        translationX = from.x * back
+                        translationY = from.y * back
                     }
                     .clip(CircleShape)
                     .then(
@@ -1026,6 +1021,7 @@ class LumoraNavigationBar(
     }
 
     private fun tap(item: Item) {
+        finishGlide()
         if (item.id == selectedId) {
             // No tick on a reselect.
             onReselect?.invoke(item.id)
@@ -1218,7 +1214,7 @@ class LumoraNavigationBar(
         }
     }
 
-    /** The gesture bar's height: the bar grows by it, in its own colour. */
+    /** The gesture bar's height: the bar floats a little above it ([NavMetrics.gapDp]). */
     fun setBottomInset(px: Int) {
         val v = px.coerceAtLeast(0)
         if (v != insetPx) insetPx = v
@@ -1228,10 +1224,13 @@ class LumoraNavigationBar(
     fun setTabVisible(id: Int, visible: Boolean) {
         if (items.none { it.id == id }) return
         val now = if (visible) hidden - id else hidden + id
-        if (now != hidden) hidden = now
+        if (now == hidden) return
+        // Its tabs are about to change under a finger: what it reached is the page.
+        finishGlide()
+        hidden = now
     }
 
-    /** Lights [id]; ids not in the bar (settings pages) light nothing. M3E animates the change. */
+    /** Lights [id]; ids not in the bar (settings pages) light nothing. The selection moves there. */
     @Suppress("UNUSED_PARAMETER")
     fun setSelected(id: Int, animate: Boolean = true) {
         if (id != selectedId) selectedId = id
@@ -1257,51 +1256,52 @@ class LumoraNavigationBar(
     }
 
     private companion object {
-        /** From this width (dp) the items group in the middle, icon before label. */
-        const val EXPANDED_DP = 600
-
         /** From this width (dp) the shell has the rail instead of the bottom bar ([DeskMetrics.RAIL_DP]). */
         const val RAIL_DP = com.fahadali.lumora.ui.lumen.DeskMetrics.RAIL_DP
 
-        /** The most destinations a bar holds (M3: 3 to 5); with more, the middle ones go under More. */
-        const val MAX_LABELLED = 5
+        /** A tab: its icon's centre above the tab's and its name's under it (dp), as in XGram's bar. */
+        const val ICON_UP = 9
+        const val NAME_DOWN = 13
 
-        /** With More: how many tabs stay at each end of the bar (IPTV: Home, Live TV ... Library, Search). */
-        const val KEEP_EDGE = 2
+        /** The icon the selection is on: this much larger, and higher (dp). */
+        const val GROW = 0.08f
+        const val RISE = 1.5f
 
-        /** The More slot's id among the bar's slots (no real tab id is negative). */
-        const val MORE_ID = -1
+        /** Names get smaller, to this much, before the longest is cut; the room (dp) at its sides. */
+        const val NAME_MIN = 0.8f
+        const val NAME_SIDE = 2
 
-        /** Unfolded: each tab's share of the grouped bar (dp). */
-        const val WIDE_TAB_DP = 120
+        /** A name never grows past this font scale (the bar's height is fixed; TalkBack reads it whole). */
+        const val NAME_FONT_SCALE = 1.3f
+
+        /** The selection's outline, in the accent. */
+        const val SELECTION_LINE = 0.5f
+
+        /** The bar's shadow: its reach (dp) and strength, dark and light. */
+        const val SHADOW_REACH = 14
+        const val SHADOW = 0.9f
+        const val SHADOW_LIGHT = 0.32f
+
+        /** How far the bar's top sinks when shrunk to icons (dp). */
+        const val COMPACT_DROP = NavMetrics.BAR_DP - NavMetrics.COMPACT_DP
+
+        /** A tab's touch and ripple: the selection's own shape. */
+        val TAB_SHAPE = RoundedCornerShape((NavMetrics.RADIUS_DP - NavMetrics.PAD_DP).dp)
+
+        /** A glide's settle (the pages move by it: critically damped), and the pull's spring back. */
+        val SETTLE = androidx.compose.animation.core.spring<Float>(dampingRatio = 1f, stiffness = 520f, visibilityThreshold = 0.001f)
+        val PULL_BACK = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.6f, stiffness = 500f, visibilityThreshold = 0.001f)
 
         /** The glow oval under the selected icon (dp) and its strength at the middle. */
         const val GLOW_W = 56
         const val GLOW_H = 36
         const val GLOW_ALPHA = 0.10f
 
-        /** The soft fade from the bar's fill up into the page (dp), drawn by the bar's own draw. */
-        const val BAR_FADE = 24
-
-        /** The white veil over the page deep that makes the bar's container (white 5%). */
-        const val BAR_LIFT_INK = 0x0DFFFFFF
-
         /** The selected tab's tonal pill: the page's glow at this strength over the bar's fill. */
         const val INDICATOR_ALPHA = 0.30f
 
-        /**
-         * How far the bar sinks when shrunk to icons (dp): the M3E short bar is 64dp with its icon
-         * centred 22dp from the top, so 20dp leaves a 44dp strip with the icon in its middle.
-         */
-        const val COMPACT_DROP = 20
-
-        /** Shrunk to icons / the collapsed pill: the white hairline on its top edge (white 8%). */
-        const val HAIRLINE_ALPHA = 0.08f
-
-        /** The collapsed pill (dp): height, room to the start edge and above the gesture bar, padding. */
-        const val PILL_H = 56
+        /** The collapsed pill (dp): room to the start edge, its least width, padding ([NavMetrics.PILL_DP] tall). */
         const val PILL_START = 16
-        const val PILL_BOTTOM = 8
         const val PILL_MIN_W = 112
         const val PILL_PAD_START = 16
         const val PILL_PAD_END = 20
@@ -1323,21 +1323,8 @@ class LumoraNavigationBar(
         /** The pill's LABEL shows from this point of the spring on (its icon is on throughout). */
         const val PILL_IN_FROM = 0.35f
 
-        /** A tab's icon (dp, M3's 24dp), and its centre's line in the phone-wide short bar before it is measured. */
+        /** A tab's icon (dp, M3's 24dp). */
         const val ICON_DP = 24
-        const val TOP_ICON_Y = 22
-
-        /**
-         * "Collapse to one": the page's melt over the morphing container is gone by this much of the
-         * fold (with the other tabs, TAB_FADE_RATE), and back over the last of an unfold.
-         */
-        const val COLLAPSE_MELT_BY = 0.3f
-
-        /** The short bar's height before it has been measured (dp). */
-        const val BAR_MIN_H = 64
-
-        /** The phone-wide bar's room at the screen's sides (dp). */
-        const val SIDE_PAD = 8
 
         /**
          * The rail's width (dp). M3E's collapsed [WideNavigationRail] measures itself at 96dp, which

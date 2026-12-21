@@ -654,9 +654,6 @@ private val PillMax = 360.dp
  */
 private val FailedMax = 560.dp
 
-/** The collapsed nav pill's line: its middle above the gesture bar (LumoraNavigationBar: 8dp under a 56dp pill). */
-private val NavPillLineMid = 8.dp + 28.dp
-
 /** The profile FAB's room at the end: its face, its download ring's room past it, and its 16dp edge. */
 private val FabRoom = ProfileFabReach + 16.dp
 
@@ -697,7 +694,7 @@ private fun PillHost(
     // Beside the FAB: on its line (the FAB's own bar room, barPx, and its middle over it).
     val bottom = DownloadPillRules.bottomPx(
         place, rail, barPx, settled.dropPx, ui.inset,
-        gapPx, with(density) { RailGap.roundToPx() }, with(density) { NavPillLineMid.roundToPx() }, pillPx,
+        gapPx, with(density) { RailGap.roundToPx() }, nav.pillLinePx(ui.inset), pillPx,
         fabLinePx = with(density) { ProfileFabLineMid.roundToPx() },
     )
     val snap = ui.snap

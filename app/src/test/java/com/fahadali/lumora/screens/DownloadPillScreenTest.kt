@@ -331,8 +331,12 @@ class DownloadPillScreenTest {
      */
     private fun library(a: MainActivity, size: String) {
         val pill = a.downloadPill
-        scrollPage(a, px(a, 700).toFloat())
-        frames(a, 900)
+        // Continue watching comes first: how far down Downloads is depends on the width.
+        var down = 0
+        do {
+            scrollPage(a, px(a, 350).toFloat())
+            frames(a, 900)
+        } while (!pill.isShown && ++down < 5)
         assertTrue("Library scrolled past its Downloads section: the pill is back", pill.isShown)
         checkClear(a, "library_scrolled_$size")
         Screens.captureNow(a, "dlpill_library_scrolled_${size}_dark")
@@ -418,7 +422,7 @@ class DownloadPillScreenTest {
         val bar = a.floatingBar
         val loc = IntArray(2)
         bar.getLocationInWindow(loc)
-        val drop = if (a.navigationBar.compact && !a.navigationBar.collapsed && a.resources.configuration.screenWidthDp < 600) px(a, 20) else 0
+        val drop = if (a.navigationBar.compact && !a.navigationBar.collapsed) px(a, 16) else 0
         val barTop = loc[1] + drop
         val rail = a.resources.configuration.screenWidthDp >= com.fahadali.lumora.ui.lumen.DeskMetrics.RAIL_DP
         System.err.println("DownloadPillScreenTest: $what pill $pill bar top $barTop rail $rail fab ${a.profileFab.profileBounds()}")

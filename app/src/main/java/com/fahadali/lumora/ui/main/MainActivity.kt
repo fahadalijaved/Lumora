@@ -543,6 +543,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
                 // The FAB drops with the bar only when the bar slides away ("Hide"); it stays above
                 // a bar that shrinks or collapses.
                 fab.setBarHidden(it && !h.shrinkMode)
+                if (::edge.isInitialized) edge.setBarAway(it && !h.shrinkMode)
             }
             h.compact = { on -> if (::tabBar.isInitialized) tabBar.setCompact(on) }
         }
@@ -1097,7 +1098,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             val typing = saved.getBoolean(STATE_TYPING)
             // After the first layout: the pill grows to the content's width.
             binding.root.post {
-                startSearch(typing)
+                startSearch(typing, fromUser = false)
                 if (q.isNotEmpty()) searchPill.setQuery(q)
             }
         }
@@ -1148,6 +1149,13 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         }
     }
 
+    override fun onPause() {
+        // A glide or a slide still settling ends in its place, while a page can still be switched to.
+        if (::tabBar.isInitialized) tabBar.finishGlide()
+        pages.stop()
+        super.onPause()
+    }
+
     override fun onStop() {
         super.onStop()
         // A title opened from the results (or the app left): back here, the keyboard is not thrown up
@@ -1173,6 +1181,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             ),
         )
         tabBar.onSelect = { select(it) }
+        tabBar.pager = barPages
         // Search tapped again: to typing (the first tap only shows the page); the others scroll up.
         tabBar.onReselect = { if (it == R.id.nav_search) startSearch(typing = true) else reselected() }
         // Seated on the bottom edge: the bar grows by the gesture bar (the activity's insets, handed
@@ -1274,7 +1283,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
 
     fun select(id: Int, fromUser: Boolean = true) {
         if (id == R.id.nav_search) {
-            startSearch(typing = false)
+            startSearch(typing = false, fromUser = fromUser)
             return
         }
         // Fragment transactions can't be committed once the state is saved (the app is going away).
@@ -1288,13 +1297,30 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             return
         }
         val previous = current
+        // Glide: a finger has already brought this page here (barPages.land): nothing left to move.
+        val glided = landing
+        // Anything else that changes the page ends a glide without its landing: the page on screen
+        // is back in its place first (selecting it again must not leave it hidden).
+        if (!glided) pages.restOn(previous)
+        // Where the page being left stands, if it was itself still sliding in.
+        val leaving = supportFragmentManager.findFragmentByTag("section_$previous")?.view
+        val leavingX = if (pages.isSliding) leaving?.translationX ?: 0f else 0f
+        pages.stop()
         // A page change never leaves the FAB menu open over the next page.
         if (::fab.isInitialized) fab.close()
-        // Leaving search any other way than its back arrow (e.g. a tab tap): fold the pill away.
+        // From one tab to another with the bar at the bottom (Glide): the two pages slide side by side.
+        // Along the rail, and into a tab's own sub page, the page settles in as before.
+        val slides = previous != id && fromUser && !glided && ::tabBar.isInitialized && !tabBar.isRail && tabFor(id) != tabFor(previous)
+        // Leaving search any other way than its back arrow (e.g. a tab tap): the pill slides out on its
+        // page (what was typed goes once it is out of sight), or folds away where nothing slides.
         if (id != R.id.nav_search_results && ::searchPill.isInitialized && searchPill.isOpen) {
-            searchPill.close(notify = false)
+            if (slides) {
+                searchPill.leave()
+            } else {
+                searchPill.close(notify = false, instant = glided)
+                searchQuery.value = ""
+            }
             strip.setSuppressed(false)
-            searchQuery.value = ""
         }
         if (previous != id && id == R.id.nav_guide) openedFrom[id] = previous
         current = id
@@ -1372,9 +1398,16 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         // from the side its tab lies on (W4-MOTION), translation only (W5-MOTION). Every other switch
         // keeps the quick rise. Both start on the page's first drawn frame, and only if it is still the
         // page on screen then.
-        if (rise && existing != null && moving != null) {
+        val forward = orderOf(id) > orderOf(previous)
+        val entering = page.view
+        if (glided) {
+            // It is there.
+        } else if (slides && leaving != null && entering != null) {
+            pages.slide(PageGlide.Page(leaving, riderOf(previous)), PageGlide.Page(entering, riderOf(id)), leavingX, forward) {
+                thisSwitch == switchCount && page.isAdded && !page.isHidden && page.view === entering
+            }
+        } else if (rise && existing != null && moving != null) {
             val settle = fromUser
-            val forward = orderOf(id) > orderOf(previous)
             pendingMotion = SectionMotion.whenDrawn(
                 moving,
                 still = { thisSwitch == switchCount && existing.isAdded && !existing.isHidden && existing.view === moving },
@@ -1388,6 +1421,87 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
                 } else {
                     riseIn(v)
                 }
+            }
+        }
+        // Nothing slid after all: what rode on the page left goes with it.
+        if (!pages.isSliding) pagesAtRest()
+    }
+
+    // ── Glide: the pages under a finger on the bar, and a tap's slide (PageGlide) ──
+
+    /** Search's field floats over its page in a layer of its own: it moves with the page. */
+    private fun riderOf(id: Int): View? =
+        if (id == R.id.nav_search_results && ::searchPill.isInitialized) searchPill.view else null
+
+    /** No page moves: a field that only rode on Search's page is out of sight with it. */
+    private fun pagesAtRest() {
+        if (::searchPill.isInitialized) searchPill.gone()
+    }
+
+    /** [barPages] is landing a glide: [select] switches without moving anything. */
+    private var landing = false
+
+    private val pages = PageGlide(object : PageGlide.Host {
+        override fun pageOf(id: Int): View? {
+            val tag = "section_$id"
+            supportFragmentManager.findFragmentByTag(tag)?.view?.let { return it }
+            if (supportFragmentManager.isStateSaved || supportFragmentManager.findFragmentByTag(tag) != null) return null
+            // Not made yet (Search, or a glide before the tabs were preloaded): made as they are.
+            val f = createSection(id)
+            supportFragmentManager.commitNow {
+                setReorderingAllowed(true)
+                setCustomAnimations(R.animator.page_none, R.animator.page_none, R.animator.page_none, R.animator.page_none)
+                add(R.id.fragment_container, f, tag)
+                hide(f)
+            }
+            return f.view
+        }
+
+        override fun riderOf(id: Int): View? = this@MainActivity.riderOf(id)
+
+        override fun onPeek(id: Int) {
+            (supportFragmentManager.findFragmentByTag("section_$id") as? Section)?.onPeek()
+            if (id == R.id.nav_search_results && ::searchPill.isInitialized) {
+                hintSearch()
+                searchPill.peek()
+            }
+        }
+
+        override fun onRest() = pagesAtRest()
+    })
+
+    private val barPages = object : LumoraNavigationBar.Pager {
+        private var tabs: List<Int> = emptyList()
+
+        override fun begin(ids: List<Int>, at: Int): Boolean {
+            if (supportFragmentManager.isStateSaved || isFinishing) return false
+            // Whatever was still moving is in its place first.
+            dropPendingMotion()
+            pages.stop()
+            supportFragmentManager.executePendingTransactions()
+            supportFragmentManager.findFragmentByTag("section_$current")?.view?.let {
+                it.animate().cancel()
+                SectionMotion.cancel(it)
+            }
+            if (::fab.isInitialized) fab.close()
+            if (::searchPill.isInitialized) searchPill.rest()
+            tabs = ids
+            // The tab it starts from is the page on screen: a sub page (the guide) stands for its tab.
+            return pages.begin(ids.mapIndexed { i, id -> if (i == at) current else if (id == R.id.nav_search) R.id.nav_search_results else id }, at)
+        }
+
+        override fun moveTo(place: Float) = pages.moveTo(place)
+
+        override fun land(id: Int) {
+            // The page was changed under the finger (a profile opened, the app went away): that stands.
+            if (!pages.isActive) return
+            pages.rest(tabs.indexOf(id))
+            if (tabFor(current) == id) return
+            landing = true
+            try {
+                select(id)
+            } finally {
+                landing = false
             }
         }
     }
@@ -1728,7 +1842,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
     }
 
     /** The Search page with its field; [typing]: with the keyboard up (never for the tab's first tap). */
-    private fun startSearch(typing: Boolean) {
+    private fun startSearch(typing: Boolean, fromUser: Boolean = true) {
         // Already open: back to typing (the field and keyboard) when that was asked for.
         if (searchPill.isOpen) {
             if (typing) searchPill.focus()
@@ -1736,14 +1850,20 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         }
         if (current != R.id.nav_search_results) sectionBeforeSearch = current
         val from = strip.endWidth()
-        select(R.id.nav_search_results, fromUser = false)
+        select(R.id.nav_search_results, fromUser)
         // The Search page exists (and has told the field how far to lower) before the field opens,
         // so the very first open grows and lowers in one move (D-09: it lowered a frame or two late).
         if (!supportFragmentManager.isStateSaved) supportFragmentManager.executePendingTransactions()
-        strip.setSuppressed(true)
-        searchPill.setHint(getString(if (activePlaylist.value?.isStremio == true) R.string.search_hint_titles else R.string.search_hint_short))
-        searchPill.open(from, typing)
+        // Its page brings the field along (a slide, a glide); with no motion of its own, it grows out
+        // of the strip's buttons.
+        val carried = landing || pages.isSliding
+        strip.setSuppressed(true, instant = carried)
+        hintSearch()
+        searchPill.open(from, typing, instant = carried)
     }
+
+    private fun hintSearch() =
+        searchPill.setHint(getString(if (activePlaylist.value?.isStremio == true) R.string.search_hint_titles else R.string.search_hint_short))
 
     /**
      * This profile's downloads changed (sampled, W6-DLVISIBLE): the pill; the strip's Downloads
@@ -1821,6 +1941,9 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
     /** Implemented by sections that support "tap the tab again to scroll up". */
     interface Section {
         fun scrollToTop()
+
+        /** Glide: the page, still hidden, is about to be seen beside the one on screen. */
+        fun onPeek() {}
     }
 
     companion object {

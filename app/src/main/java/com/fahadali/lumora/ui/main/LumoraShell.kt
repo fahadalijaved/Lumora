@@ -319,9 +319,10 @@ class ShellTopStrip(
     /**
      * Hidden while search's field owns the top, all but the profile avatar while Search's idle page
      * has lowered the field ([setSearchAvatar]): the avatar stays on the strip's line like on every
-     * other tab (round 3 critics: the profile control vanished on Search).
+     * other tab (round 3 critics: the profile control vanished on Search). [instant]: the field came
+     * in with its page, so the avatar never leaves its spot.
      */
-    fun setSuppressed(value: Boolean) {
+    fun setSuppressed(value: Boolean, instant: Boolean = false) {
         if (suppressed == value) return
         suppressed = value
         // Over search the model has no avatar: the last one stands in (Search's lowered page).
@@ -341,7 +342,7 @@ class ShellTopStrip(
             end.visibility = View.INVISIBLE
             // The field grows out of the avatar's spot and lowers first; then the avatar comes back.
             if (searchAvatar) {
-                if (searchAvatarInstant) applySearchAvatar(animate = false)
+                if (instant || searchAvatarInstant) applySearchAvatar(animate = false)
                 else host.postDelayed(showSearchAvatar, SEARCH_AVATAR_DELAY_MS)
             }
         } else {

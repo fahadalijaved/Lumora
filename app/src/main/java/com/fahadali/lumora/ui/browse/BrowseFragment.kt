@@ -470,6 +470,9 @@ class BrowseFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
         }
     )
 
+    /** Glide: seen beside another page, with its own colour behind it (it is only given once shown). */
+    override fun onPeek() = showField(animate = false)
+
     private fun setOnScreen(on: Boolean) {
         ui.shown = on
         onScreen.value = on

@@ -96,6 +96,13 @@ class EdgeToEdge private constructor(
             if (::bottom.isInitialized) applyBottom()
         }
 
+    /** The bottom bar slid away ([away]): only the gesture bar is left to cover, so its cover sinks to it. */
+    fun setBarAway(away: Boolean) {
+        if (!::bottom.isInitialized) return
+        val to = if (away) NavMetrics.GAP_DP * bottom.resources.displayMetrics.density else 0f
+        bottom.animate().translationY(to).setDuration(FloatingBarHider.SHOW_MS).start()
+    }
+
     private fun applyBottom() {
         // No gesture bar (or the keyboard up): nothing at the bottom. With a 0 inset it was only
         // its 28dp tail over the last row, which read as an opaque nav bar (round 4).
@@ -125,6 +132,7 @@ class EdgeToEdge private constructor(
         val edgeVisibility = if (frostedEdges) View.VISIBLE else View.GONE
         val density = activity.resources.displayMetrics.density
         val fade = (FADE_DP * density).toInt()
+        val foot = (NavMetrics.GAP_DP * density).toInt()
         val reach = (TopScrim.MAX_EXTENT_DP * density).toInt()
         // Right above the page host: under the shell's strip and bar (added after it in the layout).
         val at = shellRoot.indexOfChild(pageHost).let { if (it < 0) shellRoot.childCount else it + 1 }
@@ -147,8 +155,9 @@ class EdgeToEdge private constructor(
             pageHost.updatePadding(left = bars.left * side, top = 0, right = bars.right * side, bottom = ime)
             top.statusPx = bars.top
             if (top.layoutParams.height != bars.top + reach) top.updateLayoutParams { height = bars.top + reach }
-            bottom.updateLayoutParams { height = bars.bottom + fade }
-            bottom.solidPx = bars.bottom
+            // Solid to the floating bar's foot, clear again behind the bar: nothing peeks out under it.
+            bottom.updateLayoutParams { height = bars.bottom + foot + fade }
+            bottom.solidPx = bars.bottom + foot
             navPx = bars.bottom
             imePx = ime
             applyBottom()

@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
@@ -166,6 +167,12 @@ class SearchPill(
      */
     val isOpen get() = state == State.OPENING || state == State.OPEN
 
+    /**
+     * On screen with its page but not open: the page is seen beside another one (Glide: [peek]), or is
+     * sliding away with the field on it ([leave]). [gone] ends it.
+     */
+    private var riding = false
+
     /** Height of the field + its gap below the status bar, for pages laid out underneath it. */
     val bottomEdge get() = topMargin + (HEIGHT_DP * d).toInt()
 
@@ -225,8 +232,9 @@ class SearchPill(
      */
     fun setLift(px: Int, animate: Boolean) {
         lift = px.coerceAtLeast(0)
-        if (!isOpen) return
-        liftAnimate = animate
+        if (!isOpen && !riding) return
+        // Beside another page it stands where its page has it: nothing to lower.
+        liftAnimate = animate && !riding
         liftTarget = lift
         liftVersion++
     }
@@ -259,13 +267,21 @@ class SearchPill(
     /**
      * Grow out of a chip [startWidth] px wide (anchored at the end) into the full-width field.
      * [typing]: with the cursor in it and the keyboard up (the user asked to type), else only shown.
+     * [instant]: full width at once (its page brings it in: a tab's slide, a glide).
      */
-    fun open(startWidth: Int, typing: Boolean) {
+    fun open(startWidth: Int, typing: Boolean, instant: Boolean = false) {
         if (isOpen) {
             if (typing) focus()
             return
         }
         fitPane()
+        riding = false
+        if (instant) {
+            state = State.OPEN
+            stand()
+            if (typing) focus()
+            return
+        }
         fromClosed = state == State.CLOSED
         // Still shrinking away: it grows back from where it is (it ignored the tap before).
         if (fromClosed) chipWidth = startWidth.coerceAtLeast((MIN_DP * d).toInt())
@@ -277,6 +293,51 @@ class SearchPill(
         phase = State.OPENING
         phaseVersion++
         if (typing) focus()
+    }
+
+    /** The field in its place on the page, whole, with nothing left to animate. */
+    private fun stand() {
+        view.animate().cancel()
+        view.isVisible = true
+        view.alpha = 1f
+        liftTarget = lift
+        view.translationY = lift.toFloat()
+        phase = State.OPEN
+        phaseVersion++
+    }
+
+    /** Its page is about to be seen beside another one: the field stands on it, without being open. */
+    fun peek() {
+        if (isOpen || riding) return
+        fitPane()
+        state = State.CLOSED
+        riding = true
+        stand()
+    }
+
+    /** Its page is sliding away with the field on it: closed for everyone who asks, drawn until [gone]. */
+    fun leave() {
+        if (!isOpen) return
+        hideKeyboard()
+        focusOwner?.clearFocus(force = true)
+        state = State.CLOSED
+        riding = true
+    }
+
+    /** The page the field rode on ([peek], [leave]) is out of sight: the field with it. */
+    fun gone() {
+        if (!riding) return
+        riding = false
+        // A tap on it while it slid away.
+        rest()
+        phase = State.CLOSED
+        phaseVersion++
+        view.isVisible = false
+        view.translationX = 0f
+        if (text.text.isNotEmpty()) {
+            text.clearText()
+            pass("")
+        }
     }
 
     /** The field, focused, with the keyboard (search tapped again while it's open). */
@@ -291,8 +352,15 @@ class SearchPill(
         focusOwner?.clearFocus(force = true)
     }
 
-    fun close(notify: Boolean = true) {
+    /** [instant]: gone at once (its page has already slid out from under it). */
+    fun close(notify: Boolean = true, instant: Boolean = false) {
         if (!isOpen) return
+        if (instant) {
+            leave()
+            gone()
+            if (notify) onClose()
+            return
+        }
         state = State.CLOSING
         hideKeyboard()
         blurTick++
@@ -371,7 +439,13 @@ class SearchPill(
                             whole.snapTo(1f)
                         }
                     }
-                    else -> Unit
+                    State.OPEN -> {
+                        whole.snapTo(1f)
+                        grow.snapTo(1f)
+                        inner.snapTo(1f)
+                        y.snapTo(liftTarget.toFloat())
+                    }
+                    State.CLOSED -> Unit
                 }
             }
             LaunchedEffect(liftVersion) {
@@ -386,6 +460,10 @@ class SearchPill(
             }
             LaunchedEffect(focusTick) {
                 if (focusTick == 0) return@LaunchedEffect
+                // The first time it opens it has no size yet in this frame (it was GONE), and Android
+                // gives no focus to a view without one: the cursor waits for its first layout.
+                var waited = 0
+                while (view.width == 0 && waited++ < FOCUS_WAIT_FRAMES) withFrameNanos { }
                 runCatching { focus.requestFocus() }
                 keyboard?.show()
             }
@@ -478,6 +556,9 @@ class SearchPill(
     }
 
     companion object {
+        /** How many frames the cursor waits for the field's first layout, at most. */
+        private const val FOCUS_WAIT_FRAMES = 30
+
         /** The M3 search bar's input height (SearchBarDefaults.InputFieldHeight). */
         private const val HEIGHT_DP = 56
         /** The narrowest the field grows out of, and what it shrinks back toward. */

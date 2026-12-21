@@ -121,7 +121,7 @@ class NavBarModesScreenTest {
                 val h = FloatingBarHider.of(a.floatingBar)
                 assertTrue("compact", a.navigationBar.compact)
                 val wide = a.resources.configuration.screenWidthDp >= 600
-                val drop = if (wide) 0 else (20 * a.resources.displayMetrics.density).toInt()
+                val drop = (16 * a.resources.displayMetrics.density).toInt()
                 // The room stays the full bar's: it grows back on every scroll stop, and a list
                 // parked at its end would not follow a room that grew back (review fix).
                 assertEquals("settled shrunk: still the full bar's room", h.fullHeight, h.settledHeight)
@@ -266,8 +266,8 @@ class NavBarModesScreenTest {
         a.floatingBar.getLocationInWindow(loc)
         val top = loc[1] + a.floatingBar.translationY.toInt() + drop
         val d = a.resources.displayMetrics.density
-        // The bar's own fill, inside it at its start edge (no icon there).
-        val fill = bmp.getPixel(2, (top + 6 * d).toInt().coerceAtMost(bmp.height - 1))
+        // The bar's own fill: just inside its top edge, in the middle of it (above the icons).
+        val fill = bmp.getPixel(bmp.width / 2, (top + 3 * d).toInt().coerceAtMost(bmp.height - 1))
         for (above in listOf(3, 8, 16)) {
             val y = (top - above * d).toInt()
             var same = 0

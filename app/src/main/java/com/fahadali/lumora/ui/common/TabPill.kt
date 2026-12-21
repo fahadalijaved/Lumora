@@ -26,10 +26,14 @@ internal object ShellPalette {
     /** Hairlines (the avatar's ring, the band's line). */
     const val HAIRLINE = 0.10f
 
-    /** The bottom bar: unselected tabs' ink, the bar's fill over the page, its top hairline. */
+    /** The bottom bar: unselected tabs' ink. */
     const val TAB_REST = 0.60f
-    const val BAR_FILL = 0.94f
-    const val BAR_HAIRLINE = 0.08f
+
+    /** The floating bar's lift over the page's deep colour, and its outline: dark, light. */
+    const val FLOAT_LIFT = 0.09f
+    const val FLOAT_LIFT_LIGHT = 0.72f
+    const val FLOAT_OUTLINE = 0.16f
+    const val FLOAT_OUTLINE_LIGHT = 0.10f
 
     fun ink(night: Boolean): Int = if (night) INK_DARK else INK_LIGHT
 
@@ -50,37 +54,112 @@ internal object ShellPalette {
     /** An unselected tab's icon and label. */
     fun tabRest(night: Boolean): Int = ShellInk.withAlpha(ink(night), TAB_REST)
 
-    /** The selected tab's icon and label: the full ink (the glow oval under it is the page's light). */
+    /** The selected tab's icon and label: the full ink (the selection under them is the page's accent). */
     fun tabSelected(night: Boolean): Int = ink(night)
 
-    /** The bar's fill: the page's deep colour ([pageDeep], the field's in Living art) at 94%. */
-    fun barFill(pageDeep: Int): Int = ShellInk.withAlpha(pageDeep, BAR_FILL)
+    /**
+     * The floating bar's own surface over the page's deep colour (opaque: nothing of the page ghosts
+     * behind the names): a step lighter than the page in both themes, as a container raised off it.
+     */
+    fun floatFill(pageDeep: Int, night: Boolean): Int =
+        ShellInk.over(ShellInk.withAlpha(INK_DARK, if (night) FLOAT_LIFT else FLOAT_LIFT_LIGHT), pageDeep or BLACK)
 
-    /** The bar's top hairline. */
-    fun barHairline(night: Boolean): Int = ShellInk.withAlpha(ink(night), BAR_HAIRLINE)
+    /** Its 1dp outline: what keeps its shape over a dark picture as over the plain page. */
+    fun floatOutline(night: Boolean): Int = ShellInk.withAlpha(ink(night), if (night) FLOAT_OUTLINE else FLOAT_OUTLINE_LIGHT)
 
     private const val BLACK = -0x1000000 // 0xFF000000
 }
 
 /**
- * The bottom bar's footprint (docs/DESIGN_ONE_SYSTEM.md 4), pure so its numbers are tested
- * (TabPillTest): a full-width bar seated on the screen's bottom edge, [BAR_DP] tall above the
- * gesture bar (padded by its inset), its tabs sharing the page's width equally.
- * Cover screen, 384dp: five tabs of 76.8dp (IPTV's six: 64dp). Unfolded the tabs group in the
- * middle (ShortNavigationBarArrangement.Centered), so [tabWidthDp] is the cover screen's rule.
+ * The floating bottom bar's footprint (2026-12-21, the owner: "rounded floating bottombar", "matching
+ * our hero cards shape"), pure so its numbers are tested (TabPillTest): M3E's floating toolbar, 64dp
+ * tall, in from the page's sides by the hero card's own margin and with the hero card's corners, a
+ * little above the gesture bar. Its tabs share its width equally, name under icon.
  */
 internal object NavMetrics {
-    /** The bar's own height, above the nav-bar inset (M3E ShortNavigationBar: 64dp). */
+    /** The bar's own height, and once shrunk to its icons (its foot stays where it was). */
     const val BAR_DP = 64f
+    const val COMPACT_DP = 48f
 
-    const val ICON_DP = 24f
-    const val LABEL_SP = 11f
+    /** Its corners: the hero card's (HeroCardRadius). */
+    const val RADIUS_DP = 28f
 
-    /** The bar's height with the gesture bar's [insetDp] under it. */
-    fun heightDp(insetDp: Float): Float = BAR_DP + insetDp.coerceAtLeast(0f)
+    /** From the bar's outline to the selection inside it (whose corners are concentric with it). */
+    const val PAD_DP = 6f
+
+    /** In from the page's sides (the hero card's margin); a very narrow phone gives the tabs the room. */
+    const val SIDE_DP = 16f
+    const val SIDE_NARROW_DP = 8f
+    const val NARROW_DP = 340f
+
+    /** The air under it: over the gesture bar, and at least this much over the screen's edge. */
+    const val GAP_DP = 8f
+    const val GAP_MIN_DP = 16f
+
+    /** The widest a tab gets (a wide window: the bar stays a group in the middle). */
+    const val TAB_MAX_DP = 104f
+
+    /** "Collapse to one": the pill's height. */
+    const val PILL_DP = 56f
+
+    /** From the bar's foot to the screen's bottom edge. */
+    fun gapDp(insetDp: Float): Float = maxOf(insetDp.coerceAtLeast(0f) + GAP_DP, GAP_MIN_DP)
+
+    /** The room the bar takes at the bottom of the screen, gesture bar included. */
+    fun heightDp(insetDp: Float): Float = BAR_DP + gapDp(insetDp)
+
+    fun sideDp(widthDp: Float): Float = if (widthDp < NARROW_DP) SIDE_NARROW_DP else SIDE_DP
+
+    /** The bar's width on a page [widthDp] wide. */
+    fun barWidthDp(widthDp: Float, tabs: Int): Float =
+        if (tabs <= 0) 0f else minOf(widthDp - 2f * sideDp(widthDp), tabs * TAB_MAX_DP + 2f * PAD_DP).coerceAtLeast(0f)
 
     /** One tab's width on a page [widthDp] wide. */
-    fun tabWidthDp(widthDp: Float, tabs: Int): Float = if (tabs <= 0) 0f else widthDp.coerceAtLeast(0f) / tabs
+    fun tabWidthDp(widthDp: Float, tabs: Int): Float =
+        if (tabs <= 0) 0f else (barWidthDp(widthDp, tabs) - 2f * PAD_DP).coerceAtLeast(0f) / tabs
+}
+
+/**
+ * Glide (XGram's, 2026-12-21): a finger along the bar carries the selection, one to one, and the
+ * pages with it. A "place" is where the selection is, in tabs from the first (1.5: half way between
+ * the second and the third). Pure, so its rules are tested (TabPillTest).
+ */
+internal object GlideRules {
+    /** Thrown this fast along the bar (tabs per second), it goes on to the next tab. */
+    const val FLING = 2f
+
+    /** This close to a tab it is ON it: a throw from there doesn't count the tab as passed. */
+    const val ON_TAB = 0.02f
+
+    /** Pulled past the first or the last tab: how far the selection gives way at most (of a tab). */
+    const val PULL = 0.35f
+    const val PULL_EASE = 1.3f
+
+    fun clamp(place: Float, tabs: Int): Float = place.coerceIn(0f, (tabs - 1).coerceAtLeast(0).toFloat())
+
+    /** The tab a glide let go at [place], moving at [velocity] tabs per second, settles on. */
+    fun target(place: Float, velocity: Float, tabs: Int): Int {
+        val at = clamp(place, tabs)
+        val near = Math.round(at)
+        val on = kotlin.math.abs(at - near) <= ON_TAB
+        return when {
+            on -> near
+            velocity >= FLING -> kotlin.math.ceil(at).toInt()
+            velocity <= -FLING -> kotlin.math.floor(at).toInt()
+            else -> near
+        }
+    }
+
+    /** How far the selection gives way (in tabs) when pulled [past] an end (in tabs, signed). */
+    fun give(past: Float): Float =
+        if (past == 0f) 0f else kotlin.math.sign(past) * (1f - kotlin.math.exp(-kotlin.math.abs(past) * PULL_EASE)) * PULL
+
+    /** How much the selection is on [tab] (1: right on it, 0: a tab or more away). */
+    fun nearness(place: Float, tab: Int): Float = (1f - kotlin.math.abs(place - tab)).coerceIn(0f, 1f)
+
+    /** Where [tab]'s page lies (px from its place) on a page [width] px wide. */
+    fun pageOffset(place: Float, tab: Int, width: Int, rtl: Boolean): Float =
+        (tab - place) * width * (if (rtl) -1f else 1f)
 }
 
 /**

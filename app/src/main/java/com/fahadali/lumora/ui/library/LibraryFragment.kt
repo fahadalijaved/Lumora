@@ -467,6 +467,13 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
         feedAsked = false
     }
 
+    /** Glide: seen beside another page. Its entrance would play a second time on landing. */
+    override fun onPeek() {
+        entranceOnShow = false
+        view?.let { v -> ViewCompat.getRootWindowInsets(v)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top }
+            ?.takeIf { it > 0 }?.let { ui.topInsetPx = it }
+    }
+
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         shownNow.value = !hidden && view != null
