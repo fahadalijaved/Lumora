@@ -1,0 +1,103 @@
+name: Screens
+
+# Pictures of every page, on the cover screen and unfolded, drawn by the real activities
+# (Robolectric + Roborazzi, src/test/.../screens). Run by hand: it takes a while and it is for
+# looking at, not a gate. The pictures are the run's artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: "Only these classes, space separated (e.g. HomeScreenTest DetailsScreenTest). Empty: all"
+        required: false
+        default: ""
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: home
+            tests: HomeScreenTest TabsScreenTest ShellScreenTest NavBarModesScreenTest StartScreenTest ProfileFabScreenTest
+          - name: titles
+            tests: DetailsScreenTest DiscoverScreenTest TilesScreenTest TileLaunchScreenTest MenusScreenTest ExploreAddonsScreenTest
+          - name: live
+            tests: LiveScreenTest ChannelsScreenTest GuideScreenTest CastMultiViewScreenTest ListPagesScreenTest OnNowWidgetThemeScreenTest
+          - name: settings
+            tests: SettingsScreenTest ShellDialogsScreenTest DownloadsScreenTest LibraryDownloadsScreenTest DownloadFacesScreenTest DownloadPillScreenTest PlaylistWarningScreenTest BedtimeScreenTest
+          - name: player
+            tests: PlayerControlsScreenTest PlayerCardsScreenTest KitScreenTest FontsScreenTest AvatarColourScreenTest TokensScreenTest MotionScreenTest
+    steps:
+      - name: Pick this group's classes
+        id: pick
+        env:
+          ASKED: ${{ inputs.tests }}
+          MINE: ${{ matrix.tests }}
+        run: |
+          args=""
+          for t in $MINE; do
+            if [ -z "$ASKED" ] || [[ " $ASKED " == *" $t "* ]]; then args="$args --tests *$t"; fi
+          done
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.pick.outputs.args != ''
+
+      - uses: actions/setup-java@v6
+        if: steps.pick.outputs.args != ''
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.pick.outputs.args != ''
+
+      - name: Week number
+        if: steps.pick.outputs.args != ''
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        if: steps.pick.outputs.args != ''
+        with:
+          path: ~/lumora-design-refs/fixtures
+          key: screens-fixtures-${{ steps.week.outputs.week }}-${{ hashFiles('tools/screens/fetch_fixtures.py') }}
+
+      - name: Lists and art the pages are drawn with
+        if: steps.pick.outputs.args != ''
+        run: python3 tools/screens/fetch_fixtures.py
+
+      - name: Android SDK platform 37.1
+        if: steps.pick.outputs.args != ''
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Render
+        if: steps.pick.outputs.args != ''
+        env:
+          ARGS: ${{ steps.pick.outputs.args }}
+        run: |
+          set -f
+          ./gradlew :app:testPhoneDebugUnitTest -Pscreens $ARGS
+
+      - name: Pictures
+        if: always() && steps.pick.outputs.args != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: screens-${{ matrix.name }}-${{ github.run_number }}
+          path: |
+            app/build/screens/**
+            app/build/test-results/testPhoneDebugUnitTest/**
+          if-no-files-found: ignore
+          retention-days: 5
