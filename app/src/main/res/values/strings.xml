@@ -552,6 +552,7 @@
     <string name="update_available">Lumora %1$s is available</string>
     <string name="update_downloading">Downloading\u2026</string>
     <string name="update_downloading_of">Downloading %1$s of %2$s</string>
+    <string name="update_downloading_notif">Downloading Lumora %1$s</string>
     <string name="update_ready">Downloaded and checked. Your phone will ask you to install it.</string>
     <string name="update_ready_short">Lumora %1$s is ready to install</string>
     <string name="update_download_failed">The download didn\'t finish, or the file didn\'t match what the release says it should be. Nothing was installed.</string>
