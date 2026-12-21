@@ -177,7 +177,7 @@ class StremioTest {
                 // No title of its own, a special, nothing but an overview.
                 Video("tt0903747:0:1", "", 0, 1, null, null, "A special."),
             ),
-            trailer = "HhesaQXLuRY", imdbId = "tt0903747",
+            trailer = "HhesaQXLuRY", imdbId = "tt0903747", tmdbId = "1396",
             country = "United States", released = "2008-01-20T00:00:00.000Z", status = "Ended",
             writers = writers, awards = "Won 16 Primetime Emmys", certification = "TV-MA",
             castMembers = listOf(CastMember("Bryan Cranston", "Walter White", "https://img.example/c.jpg"), CastMember("Aaron Paul", null, null)),
@@ -185,7 +185,7 @@ class StremioTest {
         )
         assertEquals(meta, StremioClient.parseMeta(StremioClient.metaJson(meta), "series"))
         // A TMDB-keyed one with no IMDb id and no trailer.
-        val tmdb = meta.copy(preview = meta.preview.copy(id = "tmdb:1396", imdbId = null), trailer = null, imdbId = null, trailers = emptyList())
+        val tmdb = meta.copy(preview = meta.preview.copy(id = "tmdb:1396", imdbId = null), trailer = null, imdbId = null, tmdbId = null, trailers = emptyList())
         assertEquals(tmdb, StremioClient.parseMeta(StremioClient.metaJson(tmdb), "series"))
         // ...and through text, as it is stored.
         val text = StremioClient.metaJson(meta).toString()
