@@ -176,7 +176,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
             frame.postDelayed({ onClick() }, 160)
         }
         if (onLong != null) frame.setOnLongClickListener { onLong(); true }
-        return LinearLayout(act).apply {
+        return TvHaloRow(act).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             clipChildren = false

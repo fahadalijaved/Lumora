@@ -91,6 +91,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         outlineProvider = ViewOutlineProvider.BACKGROUND
         clipToOutline = true
         foreground = rim
+        // The card's outline is the only edge: a button's glow isn't cut at the words' own box.
+        clipChildren = false
+        clipToPadding = false
     }
     private val peeks = List(2) {
         ImageView(act).apply {
@@ -104,7 +107,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     }
 
     private val eyebrow = act.tvText(13f, TvColors.ACCENT).apply { typeface = TV_TITLE; letterSpacing = 0.06f }
-    private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START; adjustViewBounds = true }
+    private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START }
     private val title = act.tvText(36f, lines = 2).apply { typeface = TV_TITLE }
     private val meta = act.tvText(16f, TvColors.TEXT)
     private val about = act.tvText(15f, TvColors.TEXT2, lines = 2).apply { setLineSpacing(0f, 1.16f) }
@@ -202,6 +205,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         return when {
             a == back && play.isFocused -> turn(-1)
             a == on && details.isFocused -> turn(1)
+            // Between the buttons here, never by the focus finder: the rows lie under the hero as it counts them.
+            a == back -> (if (details.isFocused) list else play).requestFocus()
+            a == on -> (if (play.isFocused) list else details).requestFocus()
             else -> false
         }
     }

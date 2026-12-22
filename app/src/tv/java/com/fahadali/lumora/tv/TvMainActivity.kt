@@ -403,7 +403,9 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         val shown = lightShown
         TvLight.set(shown)
         TvFocus.relight()
-        field.show(shown ?: TvLight.resting, backdrop.takeIf { shown != null }, poster.takeIf { shown != null })
+        // A page in the accent's colour takes no picture: its other colours are what the accent was chosen over.
+        val own = shown != null && shown === p
+        field.show(shown ?: TvLight.resting, backdrop.takeIf { own }, poster.takeIf { own })
     }
 
     /** The page should take focus as soon as it can (it had nothing focusable when shown). */

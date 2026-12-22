@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -93,6 +94,9 @@ class TvHomePage(
     private val emptyHint = act.tvText(17f, TvColors.TEXT2, lines = 3).apply { gravity = Gravity.CENTER }
 
     private val hasHero get() = !library && !hero.isEmpty
+
+    /** Whose hero titles are in ([PlaylistEntity.id]), also when there are none: until then focus waits, never on a row. */
+    private var heroFor = 0L
     private var hasRows = false
     private var down = false
     private var lightJob: Job? = null
@@ -129,11 +133,12 @@ class TvHomePage(
         }
         if (!library) act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id }.flatMapLatest { p -> heroOf(p) }.collect { items ->
-                    val had = hasHero
+                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id }.flatMapLatest { p -> heroOf(p).map { p.id to it } }.collect { (id, items) ->
+                    val first = heroFor != id
                     hero.submit(items)
+                    heroFor = id
                     place(animate = false)
-                    if (hasHero != had) takeFocusIfWanted()
+                    if (first) takeFocusIfWanted()
                 }
             }
         }
@@ -252,17 +257,31 @@ class TvHomePage(
     override fun focusDefault(): Boolean = when {
         down -> rows.focusFirst()
         hasHero && hero.focusPlay() -> true
+        !library && heroFor != act.active.value?.id -> false
         else -> hasRows && rows.focusFirst()
     }
 
     override fun onArrow(arrow: TvShellKeys.Arrow): Boolean {
         val f = root.findFocus() ?: return false
         return when {
-            isIn(f, hero) -> hero.arrow(arrow) || (arrow == TvShellKeys.Arrow.DOWN && (focusChips() || rows.focusFirst()))
-            isIn(f, chipsScroll) -> when (arrow) {
-                TvShellKeys.Arrow.UP -> hasHero && hero.focusPlay()
-                TvShellKeys.Arrow.DOWN -> { rows.focusFirst(); true }
-                else -> false
+            isIn(f, hero) -> {
+                if (!hero.arrow(arrow)) when (arrow) {
+                    TvShellKeys.Arrow.UP -> act.openRail()
+                    TvShellKeys.Arrow.DOWN -> if (!focusChips()) rows.focusFirst()
+                    else -> Unit
+                }
+                true
+            }
+            isIn(f, chipsScroll) -> {
+                val i = chips.indexOfChild(f)
+                val step = if (chips.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
+                when (arrow) {
+                    TvShellKeys.Arrow.UP -> if (!(hasHero && hero.focusPlay())) act.openRail()
+                    TvShellKeys.Arrow.DOWN -> rows.focusFirst()
+                    TvShellKeys.Arrow.LEFT -> chips.getChildAt(i - step)?.requestFocus()
+                    TvShellKeys.Arrow.RIGHT -> chips.getChildAt(i + step)?.requestFocus()
+                }
+                true
             }
             arrow == TvShellKeys.Arrow.UP && !library && onTopRow(f) -> focusChips() || (hasHero && hero.focusPlay())
             else -> false
