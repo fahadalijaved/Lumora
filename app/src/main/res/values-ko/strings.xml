@@ -790,6 +790,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">리빙 아트</string>
+    <string name="app_colour">앱 색상</string>
+    <string name="app_colour_watching">보고 있는 작품</string>
+    <string name="app_colour_neutral">무채색</string>
+    <string name="app_colour_amber">호박색</string>
+    <string name="app_colour_red">빨간색</string>
+    <string name="app_colour_pink">분홍색</string>
+    <string name="app_colour_purple">보라색</string>
+    <string name="app_colour_blue">파란색</string>
+    <string name="app_colour_teal">청록색</string>
+    <string name="app_colour_green">초록색</string>
     <string name="lumora_pref_living_art_summary">보고 있는 작품의 색으로 화면을 물들여요</string>
     <string name="lumora_pref_breathing">자동 움직임</string>
     <string name="lumora_pref_trailers">예고편 자동 재생</string>

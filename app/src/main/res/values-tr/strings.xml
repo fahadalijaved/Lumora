@@ -806,6 +806,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Yaşayan renkler</string>
+    <string name="app_colour">Uygulama rengi</string>
+    <string name="app_colour_watching">İzlediğiniz içerik</string>
+    <string name="app_colour_neutral">Nötr</string>
+    <string name="app_colour_amber">Kehribar</string>
+    <string name="app_colour_red">Kırmızı</string>
+    <string name="app_colour_pink">Pembe</string>
+    <string name="app_colour_purple">Mor</string>
+    <string name="app_colour_blue">Mavi</string>
+    <string name="app_colour_teal">Turkuaz</string>
+    <string name="app_colour_green">Yeşil</string>
     <string name="lumora_pref_living_art_summary">Renkler izlediğiniz içerikten gelir</string>
     <string name="lumora_pref_breathing">Otomatik hareket</string>
     <string name="lumora_pref_trailers">Fragmanlar kendiliğinden oynasın</string>

@@ -806,6 +806,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Levende kleuren</string>
+    <string name="app_colour">App-kleur</string>
+    <string name="app_colour_watching">Wat je kijkt</string>
+    <string name="app_colour_neutral">Neutraal</string>
+    <string name="app_colour_amber">Amber</string>
+    <string name="app_colour_red">Rood</string>
+    <string name="app_colour_pink">Roze</string>
+    <string name="app_colour_purple">Paars</string>
+    <string name="app_colour_blue">Blauw</string>
+    <string name="app_colour_teal">Turquoise</string>
+    <string name="app_colour_green">Groen</string>
     <string name="lumora_pref_living_art_summary">De kleuren komen van wat je kijkt</string>
     <string name="lumora_pref_breathing">Automatische beweging</string>
     <string name="lumora_pref_trailers">Trailers automatisch afspelen</string>

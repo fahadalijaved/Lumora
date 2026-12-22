@@ -432,6 +432,7 @@ class HeroShowcaseHost(
                 ?: listOfNotNull(TitleArt.logo(ch.url, extra?.logo), TitleArt.logo(ch.url)).distinct(),
             paletteKey = PaletteStore.keyFor(ch.url),
             print = prints[ch.url]?.let { HeroPrint(it.label, it.cam) },
+            service = com.fahadali.lumora.data.stremio.StreamingServices.codeOf(ch.groupTitle),
             playLabel = a.label,
         ).withActs(ch, a)
     }

@@ -63,6 +63,8 @@ object LumoraSchemes {
         val style: PaletteStyle,
         val dark: Boolean,
         val pure: Boolean = dark && com.fahadali.lumora.data.ThemePrefs.pureBlack,
+        /** The colour is on the controls only: the pages and cards are the no-art look's (App colour with Living art off). */
+        val plain: Boolean = false,
     )
 
     private val cache = object : LinkedHashMap<Key, ColorScheme>(CAPACITY, 0.75f, true) {
@@ -78,7 +80,12 @@ object LumoraSchemes {
     fun neutralKey(dark: Boolean = true): Key = Key(ArtPalette.NEUTRAL_SEED, PaletteStyle.Neutral, dark)
 
     /** A fixed seed's key (a title's own page, Lumora light, the brand's amber): out of the baseline / error bands. */
-    fun keyFor(seed: Color, dark: Boolean = true): Key = Key(lumoraSeed(seed).toArgb(), PaletteStyle.Content, dark)
+    fun keyFor(seed: Color, dark: Boolean = true): Key {
+        // The hero card and a title's page are seeded with their title's accent, which is the App colour's when one is picked.
+        val fixed = com.fahadali.lumora.ui.lumen.AppColour.choice
+        if (fixed == com.fahadali.lumora.ui.lumen.AppColour.Choice.RED && seed.toArgb() == fixed.palette?.art?.accent) return fixedKey(fixed, dark, plain = false)
+        return Key(lumoraSeed(seed).toArgb(), PaletteStyle.Content, dark)
+    }
 
     /**
      * Lumora light's key ([LUMORA_LIGHT_SEED]): the list pages and dialogs with no title colour, and
@@ -91,9 +98,19 @@ object LumoraSchemes {
      * art on and a title palette, else the graphite ([neutralKey]).
      */
     fun keyFor(palette: ArtPalette?, livingArt: Boolean, dark: Boolean = true): Key {
+        val fixed = com.fahadali.lumora.ui.lumen.AppColour.choice
+        if (fixed.seed != 0) return fixedKey(fixed, dark, plain = !livingArt)
         val art = palette?.takeIf { livingArt && it.source != ArtPalette.Source.SYSTEM } ?: return neutralKey(dark)
         return keyFor(Color(art.art.accent), dark)
     }
+
+    /**
+     * A picked App colour's key. Red stays red: a title's red is steered to orange so that it doesn't pass for the error
+     * colour ([keyFor]), but red picked by hand is meant (its Play button came out orange, 2026-12-22).
+     */
+    internal fun fixedKey(c: com.fahadali.lumora.ui.lumen.AppColour.Choice, dark: Boolean, plain: Boolean): Key =
+        if (c == com.fahadali.lumora.ui.lumen.AppColour.Choice.RED) Key(c.seed, PaletteStyle.Content, dark, plain = plain)
+        else keyFor(Color(c.seed), dark).copy(plain = plain)
 
     /** [key]'s finished scheme: the cached one, else built now (on the calling thread) and kept. */
     fun scheme(key: Key): ColorScheme {
@@ -152,8 +169,22 @@ object LumoraSchemes {
             primaryContainer = priC.inGraphite(),
             onPrimaryContainer = legibleOnContainer(priC, cs.onPrimaryContainer).inGraphite(),
         )
-        return if (key.pure && key.dark) finished.pureBlack() else finished
+        val placed = if (key.plain) finished.onPagesOf(scheme(if (key.dark) neutralKey() else lightKey(dark = false))) else finished
+        return if (key.pure && key.dark) placed.pureBlack() else placed
     }
+
+    /** This scheme's colours on [page]'s surfaces and ink. */
+    private fun ColorScheme.onPagesOf(page: ColorScheme): ColorScheme = copy(
+        background = page.background, onBackground = page.onBackground,
+        surface = page.surface, onSurface = page.onSurface,
+        surfaceVariant = page.surfaceVariant, onSurfaceVariant = page.onSurfaceVariant,
+        surfaceBright = page.surfaceBright, surfaceDim = page.surfaceDim,
+        surfaceContainer = page.surfaceContainer, surfaceContainerHigh = page.surfaceContainerHigh,
+        surfaceContainerHighest = page.surfaceContainerHighest, surfaceContainerLow = page.surfaceContainerLow,
+        surfaceContainerLowest = page.surfaceContainerLowest,
+        inverseSurface = page.inverseSurface, inverseOnSurface = page.inverseOnSurface,
+        outline = page.outline, outlineVariant = page.outlineVariant,
+    )
 
     /**
      * Pure black: the page itself (background, surface and the lowest steps) is #000; every

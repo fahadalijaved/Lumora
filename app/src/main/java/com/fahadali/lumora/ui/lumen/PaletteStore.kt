@@ -88,6 +88,8 @@ object PaletteStore {
 
     /** The palette this session uses for [key], or yesterday's from disk once [preload] has read it; null: not known. */
     fun cached(key: String): ArtPalette? {
+        // A fixed App colour stands in for every title's own.
+        AppColour.palette?.let { return it }
         synchronized(lock) {
             memory[key]?.let { return it }
             if (loaded?.isCompleted != true) return null
@@ -134,6 +136,7 @@ object PaletteStore {
      * memory|disk|decode" to Lumora-Perf, or "none (...)" when it found nothing to read.
      */
     suspend fun of(context: Context, key: String, backdrop: String?, poster: String?): ArtPalette? {
+        AppColour.palette?.let { return it }
         val t0 = PerfLog.now()
         val app = context.applicationContext
         val bd = backdrop?.trim()?.takeIf { it.isNotEmpty() }

@@ -110,6 +110,7 @@ import com.fahadali.lumora.data.stremio.StreamingServices
 import com.fahadali.lumora.ui.cine.CineSizes
 import com.fahadali.lumora.ui.common.ItemActions
 import com.fahadali.lumora.ui.lumen.moments.Moments
+import com.fahadali.lumora.ui.m3e.components.ServiceMark
 import com.fahadali.lumora.ui.m3e.rowHeader
 import com.fahadali.lumora.ui.m3e.wordmark
 import com.fahadali.lumora.ui.m3e.components.HeroShowcase
@@ -921,13 +922,14 @@ private fun ServicesCard(host: HomeHost, modifier: Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for (s in StreamingServices.ALL.take(SERVICES_NAMED)) {
-                    Text(
-                        s.name,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = cs.onSecondaryContainer,
-                        maxLines = 1,
-                        modifier = Modifier.background(cs.secondaryContainer, androidx.compose.foundation.shape.CircleShape).padding(horizontal = 14.dp, vertical = 7.dp),
-                    )
+                    Row(
+                        Modifier.background(cs.secondaryContainer, androidx.compose.foundation.shape.CircleShape).padding(start = 7.dp, top = 6.dp, end = 14.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ServiceMark(s.code, 22.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.name, style = MaterialTheme.typography.labelLarge, color = cs.onSecondaryContainer, maxLines = 1)
+                    }
                 }
             }
             Text(
@@ -1052,6 +1054,7 @@ private fun RowHeader(row: HomeRow, heading: RowTitles.Heading, loading: Boolean
         seeAllLabel = stringResource(R.string.cine_see_all_of, heading.title.ifBlank { row.title }),
         onLongClick = { host.rowMenu(row, bounds.bounds()) },
         titleModifier = Modifier.tileBounds(bounds),
+        lead = remember(row.title) { StreamingServices.codeOf(row.title) }?.let { code -> { ServiceMark(code, 26.dp) } },
         // For you: the dice picks one of these for you.
         trailing = if (row.key == HomeRowsModel.ROW_FOR_YOU) ({
             com.fahadali.lumora.ui.m3e.components.LumoraRowHeaderAction(

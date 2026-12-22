@@ -806,6 +806,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">लिविंग आर्ट</string>
+    <string name="app_colour">ऐप का रंग</string>
+    <string name="app_colour_watching">आप जो देख रहे हैं</string>
+    <string name="app_colour_neutral">न्यूट्रल</string>
+    <string name="app_colour_amber">एंबर</string>
+    <string name="app_colour_red">लाल</string>
+    <string name="app_colour_pink">गुलाबी</string>
+    <string name="app_colour_purple">बैंगनी</string>
+    <string name="app_colour_blue">नीला</string>
+    <string name="app_colour_teal">टील</string>
+    <string name="app_colour_green">हरा</string>
     <string name="lumora_pref_living_art_summary">आप जो देख रहे हैं, रंग उसी से आते हैं</string>
     <string name="lumora_pref_breathing">अपने-आप हलचल</string>
     <string name="lumora_pref_trailers">ट्रेलर अपने-आप चलें</string>

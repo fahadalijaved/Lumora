@@ -806,6 +806,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Levande färger</string>
+    <string name="app_colour">Appens färg</string>
+    <string name="app_colour_watching">Det du tittar på</string>
+    <string name="app_colour_neutral">Neutral</string>
+    <string name="app_colour_amber">Bärnsten</string>
+    <string name="app_colour_red">Röd</string>
+    <string name="app_colour_pink">Rosa</string>
+    <string name="app_colour_purple">Lila</string>
+    <string name="app_colour_blue">Blå</string>
+    <string name="app_colour_teal">Turkos</string>
+    <string name="app_colour_green">Grön</string>
     <string name="lumora_pref_living_art_summary">Färgerna kommer från det du tittar på</string>
     <string name="lumora_pref_breathing">Automatisk rörelse</string>
     <string name="lumora_pref_trailers">Spela trailrar automatiskt</string>

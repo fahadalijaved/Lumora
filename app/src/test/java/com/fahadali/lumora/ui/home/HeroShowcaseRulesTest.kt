@@ -17,6 +17,7 @@ import com.fahadali.lumora.ui.m3e.components.HeroMaskShape
 import com.fahadali.lumora.ui.m3e.components.HeroMotionRules
 import com.fahadali.lumora.ui.m3e.components.HeroShowcaseSizes
 import com.fahadali.lumora.ui.m3e.components.heroBloomFraction
+import com.fahadali.lumora.ui.m3e.components.heroRestingWidth
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -51,6 +52,16 @@ class HeroShowcaseRulesTest {
     @Test fun aCardThatLeftHandsOverToTheNextOfTheOldOrder() {
         assertEquals("c", HeroShowcaseRules.anchor(listOf("a", "b", "c"), listOf("a", "c", "d"), "b"))
         assertEquals("d", HeroShowcaseRules.anchor(listOf("a", "b"), listOf("d"), "b"))
+    }
+
+    // ── the middle card's width ──
+
+    @Test fun aHalfSwipedCardsWidthIsNeverTakenForTheRestingOne() {
+        assertTrue("as laid out", heroRestingWidth(900, 900))
+        assertTrue("the keylines' share off", heroRestingWidth(855, 900))
+        assertFalse("half way", heroRestingWidth(450, 900))
+        assertFalse("a peek", heroRestingWidth(261, 900))
+        assertFalse("not drawn yet", heroRestingWidth(0, 900))
     }
 
     // ── keepShown ──

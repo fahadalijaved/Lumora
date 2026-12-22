@@ -39,6 +39,8 @@ class SettingsKeysTest {
         "lumora_theme_mode" to Old.Str("DARK"),
         // New 2026-12-21 (Pure black, asked for on X): off, so nobody's app changes on update.
         "lumora_pure_black" to Old.Bool(false),
+        // New 2026-12-22 (App colour, asked for on X): the titles' own, so nobody's app changes on update.
+        "lumora_app_colour" to Old.Str("watching"),
         "lumora_font" to Old.Str("lumora"),
         "lumora_trailers" to Old.Str("wifi"),
         "lumora_cover_home" to Old.Str("classic"),

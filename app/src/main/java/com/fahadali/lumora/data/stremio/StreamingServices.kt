@@ -50,9 +50,17 @@ object StreamingServices {
 
     /** A catalog's name when it is one of the services' ("Prime  Video" as the addon spells it), else null. */
     fun serviceOf(catalogName: String): String? {
-        val name = catalogName.trim().replace(Regex("\\s+"), " ")
+        val name = catalogName.trim().replace(SPACES, " ")
         if (name.startsWith("Netflix Top 10", ignoreCase = true)) return "Netflix Top 10"
         // "Shahid VIP" is the addon's name for Shahid.
         return ALL.firstOrNull { it.name.equals(name.removeSuffix(" VIP"), ignoreCase = true) }?.name
     }
+
+    /** The service a catalog is (its [Service.code]), from its name or a row's title ("Netflix \u00b7 Movies"); null: none of them. */
+    fun codeOf(catalogName: String): String? {
+        val name = serviceOf(catalogName.substringBefore('\u00b7')) ?: return null
+        return ALL.firstOrNull { name.startsWith(it.name) }?.code
+    }
+
+    private val SPACES = Regex("\\s+")
 }

@@ -838,6 +838,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Живое оформление</string>
+    <string name="app_colour">Цвет приложения</string>
+    <string name="app_colour_watching">То, что вы смотрите</string>
+    <string name="app_colour_neutral">Нейтральный</string>
+    <string name="app_colour_amber">Янтарный</string>
+    <string name="app_colour_red">Красный</string>
+    <string name="app_colour_pink">Розовый</string>
+    <string name="app_colour_purple">Фиолетовый</string>
+    <string name="app_colour_blue">Синий</string>
+    <string name="app_colour_teal">Бирюзовый</string>
+    <string name="app_colour_green">Зелёный</string>
     <string name="lumora_pref_living_art_summary">Цвета берутся из того, что вы смотрите</string>
     <string name="lumora_pref_breathing">Автоматическое движение</string>
     <string name="lumora_pref_trailers">Трейлеры включаются сами</string>

@@ -36,7 +36,7 @@ jobs:
       matrix:
         include:
           - name: home
-            tests: HomeScreenTest TabsScreenTest ShellScreenTest NavBarModesScreenTest GlideScreenTest FrostScreenTest PickScreenTest StartScreenTest ProfileFabScreenTest
+            tests: HomeScreenTest AppColourScreenTest TabsScreenTest ShellScreenTest NavBarModesScreenTest GlideScreenTest FrostScreenTest PickScreenTest StartScreenTest ProfileFabScreenTest
           - name: titles
             tests: DetailsScreenTest DiscoverScreenTest TilesScreenTest TileLaunchScreenTest MenusScreenTest ExploreAddonsScreenTest SourcesScreenTest
           - name: live

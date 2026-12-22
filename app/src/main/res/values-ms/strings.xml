@@ -790,6 +790,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Warna hidup</string>
+    <string name="app_colour">Warna aplikasi</string>
+    <string name="app_colour_watching">Yang anda tonton</string>
+    <string name="app_colour_neutral">Neutral</string>
+    <string name="app_colour_amber">Ambar</string>
+    <string name="app_colour_red">Merah</string>
+    <string name="app_colour_pink">Merah jambu</string>
+    <string name="app_colour_purple">Ungu</string>
+    <string name="app_colour_blue">Biru</string>
+    <string name="app_colour_teal">Firus</string>
+    <string name="app_colour_green">Hijau</string>
     <string name="lumora_pref_living_art_summary">Warna diambil daripada apa yang anda tonton</string>
     <string name="lumora_pref_breathing">Gerakan automatik</string>
     <string name="lumora_pref_trailers">Treler dimainkan sendiri</string>

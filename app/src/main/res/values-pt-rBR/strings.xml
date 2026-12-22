@@ -822,6 +822,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Arte viva</string>
+    <string name="app_colour">Cor do app</string>
+    <string name="app_colour_watching">O que você está assistindo</string>
+    <string name="app_colour_neutral">Neutro</string>
+    <string name="app_colour_amber">Âmbar</string>
+    <string name="app_colour_red">Vermelho</string>
+    <string name="app_colour_pink">Rosa</string>
+    <string name="app_colour_purple">Roxo</string>
+    <string name="app_colour_blue">Azul</string>
+    <string name="app_colour_teal">Turquesa</string>
+    <string name="app_colour_green">Verde</string>
     <string name="lumora_pref_living_art_summary">As cores vêm do que você está assistindo</string>
     <string name="lumora_pref_breathing">Movimento automático</string>
     <string name="lumora_pref_trailers">Trailers começam sozinhos</string>

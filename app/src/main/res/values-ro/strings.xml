@@ -822,6 +822,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Decor viu</string>
+    <string name="app_colour">Culoarea aplicației</string>
+    <string name="app_colour_watching">Ce urmărești</string>
+    <string name="app_colour_neutral">Neutru</string>
+    <string name="app_colour_amber">Chihlimbar</string>
+    <string name="app_colour_red">Roșu</string>
+    <string name="app_colour_pink">Roz</string>
+    <string name="app_colour_purple">Violet</string>
+    <string name="app_colour_blue">Albastru</string>
+    <string name="app_colour_teal">Turcoaz</string>
+    <string name="app_colour_green">Verde</string>
     <string name="lumora_pref_living_art_summary">Culorile vin din ce urmărești</string>
     <string name="lumora_pref_breathing">Mișcare automată</string>
     <string name="lumora_pref_trailers">Trailerele pornesc singure</string>

@@ -790,6 +790,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">灵动配色</string>
+    <string name="app_colour">应用颜色</string>
+    <string name="app_colour_watching">跟随正在看的内容</string>
+    <string name="app_colour_neutral">中性</string>
+    <string name="app_colour_amber">琥珀色</string>
+    <string name="app_colour_red">红色</string>
+    <string name="app_colour_pink">粉色</string>
+    <string name="app_colour_purple">紫色</string>
+    <string name="app_colour_blue">蓝色</string>
+    <string name="app_colour_teal">青色</string>
+    <string name="app_colour_green">绿色</string>
     <string name="lumora_pref_living_art_summary">界面颜色取自你正在看的内容</string>
     <string name="lumora_pref_breathing">自动动效</string>
     <string name="lumora_pref_trailers">自动播放预告片</string>

@@ -870,6 +870,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">الألوان الحيّة</string>
+    <string name="app_colour">لون التطبيق</string>
+    <string name="app_colour_watching">ما تشاهده</string>
+    <string name="app_colour_neutral">محايد</string>
+    <string name="app_colour_amber">كهرماني</string>
+    <string name="app_colour_red">أحمر</string>
+    <string name="app_colour_pink">وردي</string>
+    <string name="app_colour_purple">بنفسجي</string>
+    <string name="app_colour_blue">أزرق</string>
+    <string name="app_colour_teal">أزرق مخضر</string>
+    <string name="app_colour_green">أخضر</string>
     <string name="lumora_pref_living_art_summary">ألوان مستوحاة مما تشاهده</string>
     <string name="lumora_pref_breathing">الحركة التلقائية</string>
     <string name="lumora_pref_trailers">تشغيل المقاطع الدعائية تلقائيًا</string>

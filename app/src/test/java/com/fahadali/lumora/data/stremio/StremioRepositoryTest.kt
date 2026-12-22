@@ -1051,6 +1051,70 @@ class StremioRepositoryTest {
         assertEquals(2, kid.addons.value.size)
     }
 
+    private val cinemetaUrl = "https://v3-cinemeta.strem.io/manifest.json"
+    private val subtitlesUrl = "https://opensubtitles-v3.strem.io/manifest.json"
+    private val catalogManifest = """{"id":"cinemeta","name":"Cinemeta","version":"1.0.0","types":["movie"],"resources":["catalog","meta"],"catalogs":[{"type":"movie","id":"top","name":"Popular"}]}"""
+    private val subtitlesManifest = """{"id":"subs","name":"Subtitles","version":"1.0.0","types":["movie"],"resources":["subtitles"],"catalogs":[]}"""
+
+    /** Both default addons; Cinemeta fails its first [failures] requests. */
+    private fun defaults(failures: Int, asked: AtomicInteger = AtomicInteger()) = client(mapOf(
+        "v3-cinemeta.strem.io/manifest.json" to { req: okhttp3.Request ->
+            if (asked.incrementAndGet() <= failures) throw java.io.IOException("lost") else json(catalogManifest)(req)
+        },
+        "opensubtitles-v3.strem.io/manifest.json" to json(subtitlesManifest),
+    ))
+
+    private fun StremioRepository.urls() = addons.value.map { it.manifestUrl }.toSet()
+
+    @Test fun aLostRequestOnTheFirstRunIsAskedAgain() = runBlocking {
+        val r = repo(defaults(failures = 1))
+        assertTrue(r.ensureDefaults())
+        assertEquals(setOf(cinemetaUrl, subtitlesUrl), r.urls())
+        assertEquals(1, r.browsableCatalogsWithDefaults().size)
+    }
+
+    @Test fun withoutCinemetaTheFirstRunIsNotDoneAndTheNextRefreshBringsIt() = runBlocking {
+        val prefs = FakePrefs()
+        val down = repo(defaults(failures = Int.MAX_VALUE), prefs)
+        assertFalse("says so", down.ensureDefaults())
+        assertEquals("the one that answered is kept", setOf(subtitlesUrl), down.urls())
+
+        val up = repo(defaults(failures = 0), prefs)
+        assertTrue(up.ensureDefaults())
+        assertEquals(setOf(cinemetaUrl, subtitlesUrl), up.urls())
+    }
+
+    @Test fun aProfileLeftWithNothingToBrowseIsPutRight() = runBlocking {
+        // What 0.1.2 left behind: "done", with the subtitles alone.
+        val prefs = FakePrefs()
+        val old = repo(defaults(failures = Int.MAX_VALUE), prefs)
+        old.install(subtitlesUrl)
+        prefs.edit().putBoolean("stremio_defaults_done_1", true).apply()
+
+        val r = repo(defaults(failures = 0), prefs)
+        assertTrue(r.ensureDefaults())
+        assertEquals(setOf(cinemetaUrl, subtitlesUrl), r.urls())
+    }
+
+    @Test fun anAddonTakenOutByHandStaysOut() = runBlocking {
+        val asked = AtomicInteger()
+        val prefs = FakePrefs()
+        val r = repo(defaults(failures = 0, asked), prefs)
+        r.ensureDefaults()
+        r.remove(r.addons.value.first { it.manifestUrl == cinemetaUrl })
+        assertTrue(r.ensureDefaults())
+        assertEquals(setOf(subtitlesUrl), r.urls())
+
+        // An app from before, whose owner took the subtitles out and still has Cinemeta: left alone.
+        val before = FakePrefs()
+        val b = repo(defaults(failures = 0), before)
+        b.install(cinemetaUrl)
+        before.edit().putBoolean("stremio_defaults_done_1", true).apply()
+        assertTrue(b.ensureDefaults())
+        assertEquals(setOf(cinemetaUrl), b.urls())
+        assertEquals("asked for once, on the first run", 1, asked.get())
+    }
+
     @Test fun copyAddonsFromRefusesASignedInProfile() = runBlocking {
         val prefs = FakePrefs()
         val http = client(mapOf("good.example/manifest.json" to json(manifest.format("good", "Good"))))
