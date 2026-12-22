@@ -1488,6 +1488,12 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         val actions = buildList<Pair<String, () -> Unit>> {
             if (urls.any { !watched.isWatched(it) }) add(getString(R.string.r1_details_mark_season_watched) to { markAll(urls, true) })
             if (urls.any { watched.isWatched(it) }) add(getString(R.string.r1_details_mark_season_unwatched) to { markAll(urls, false) })
+            if (EpisodeRows.season(urls, episodeDownloads).missing.isNotEmpty()) {
+                add((if (season == 0) getString(R.string.r2d_download_specials) else getString(R.string.r2d_download_season, season)) to {
+                    if (index != selectedSeason) pickSeason(index, user = true)
+                    onSeasonDownloadTapped()
+                })
+            }
         }
         ui.showMenu("$MENU_SEASON$index", actions)
     }

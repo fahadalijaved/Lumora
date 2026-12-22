@@ -216,6 +216,8 @@ internal sealed interface PageRow {
     data object Tabs : PageRow { override val key = "tabs" }
     data object Find : PageRow { override val key = "find" }
     data object NoMatch : PageRow { override val key = "nomatch" }
+    /** "Download season 2", over its episodes. */
+    data object SeasonDownload : PageRow { override val key = "seasondl" }
     /**
      * One row of episode cards. Keyed by the chunk's first episode (season, number, id), unique per
      * chunk ([episodeRows] makes a repeat unique): a ~200-episode season no longer joins every
@@ -339,7 +341,7 @@ fun DetailsScreen(ui: DetailsUi, host: DetailsHost) {
             derivedStateOf(structuralEqualityPolicy()) { pageRows(ui, m, labels) }
         }
         val tabsIndex = remember(rows) { rows.indexOf(PageRow.Tabs) }
-        val firstEpisodeIndex = remember(rows) { rows.indexOfFirst { it is PageRow.Episodes || it is PageRow.Find } }
+        val firstEpisodeIndex = remember(rows) { rows.indexOfFirst { it is PageRow.Episodes || it is PageRow.Find || it is PageRow.SeasonDownload } }
 
         // How far the hero has gone under the bar (0: all there, 1: gone): the bar's fill and title.
         // Read from the hero's laid-out foot (not the scroll offset against an assumed height), and
@@ -668,6 +670,7 @@ internal fun pageRows(ui: DetailsUi, m: PageMetrics, labels: RowLabels): List<Pa
     when (section) {
         DetailsSection.EPISODES -> {
             if (ui.findShown) rows += PageRow.Find
+            if (ui.showDownload && ui.query.isEmpty() && ui.episodes.size > 1) rows += PageRow.SeasonDownload
             if (ui.noMatch) rows += PageRow.NoMatch
             if (error != null && error.episodesOnly) rows += PageRow.Error(error)
             rows += episodeRows(ui.episodes, m.episodeColumns)
@@ -738,6 +741,7 @@ private fun LazyListScope.pageItems(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = m.inset, vertical = 24.dp),
             )
+            PageRow.SeasonDownload -> SeasonDownloadButton(ui, host, m)
             is PageRow.Episodes -> EpisodeRow(row.eps, ui, host, m)
             is PageRow.Header -> SectionTitle(row.title, m)
             is PageRow.Posters -> PosterGridRow(row.tiles, ui, host, m)
@@ -2237,6 +2241,45 @@ private fun SeasonChips(ui: DetailsUi, m: PageMetrics, onSeason: (Int) -> Unit, 
                 if (menus) AnchorMenu(ui, "${DetailsActivity.MENU_SEASON}$i")
             }
         }
+    }
+}
+
+/**
+ * The whole season's Download, right over its episodes (2026-12-22, the owner: "an option to download full seasons too,
+ * not just episodes": it was there, as "Download S1" up beside Share, and nobody scrolling the episodes saw it). The same
+ * action and the same words as that one; while it runs, its percentage; once all is here, it opens Downloads.
+ */
+@Composable
+private fun SeasonDownloadButton(ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
+    val cs = MaterialTheme.colorScheme
+    val d = ui.download
+    val onItsWay = d.state == DownloadFaceRules.ON_ITS_WAY
+    androidx.compose.material3.Button(
+        onClick = host::onDownload,
+        shapes = androidx.compose.material3.ButtonDefaults.shapes(),
+        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(),
+        modifier = Modifier
+            .padding(horizontal = m.inset, vertical = 4.dp)
+            .then(if (m.wide) Modifier else Modifier.fillMaxWidth())
+            .heightIn(min = 48.dp),
+    ) {
+        if (onItsWay) {
+            androidx.compose.material3.CircularProgressIndicator(
+                progress = { d.progress.coerceIn(0f, 1f) },
+                modifier = Modifier.size(20.dp),
+                color = cs.primary,
+                trackColor = cs.onSecondaryContainer.copy(alpha = 0.2f),
+                strokeWidth = 2.5.dp,
+            )
+        } else {
+            Icon(
+                if (d.state == DownloadFaceRules.DONE) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(d.description.ifEmpty { stringResource(R.string.download) }, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
