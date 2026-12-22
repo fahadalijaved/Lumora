@@ -391,9 +391,16 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         page.view.post { if (!page.focusDefault()) wantsPageFocus = true }
     }
 
+    private var lightOf: com.fahadali.lumora.ui.lumen.ArtPalette? = null
+    private var lightShown: com.fahadali.lumora.ui.lumen.ArtPalette? = null
+
     /** The page wears [p]'s light: its field behind everything, and what lights up on it. Null: Lumora's own. */
     fun light(p: com.fahadali.lumora.ui.lumen.ArtPalette?, backdrop: String?, poster: String?) {
-        val shown = p?.takeIf { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this) }
+        if (p !== lightOf || p == null) {
+            lightOf = p
+            lightShown = p?.takeIf { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this) }?.let(TvLight::field)
+        }
+        val shown = lightShown
         TvLight.set(shown)
         TvFocus.relight()
         field.show(shown ?: TvLight.resting, backdrop.takeIf { shown != null }, poster.takeIf { shown != null })

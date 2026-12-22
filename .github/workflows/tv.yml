@@ -48,6 +48,13 @@ jobs:
           ./gradlew :app:assembleTvDebug --stacktrace \
             -PversionCode=${{ github.run_number }} -PversionName=0.1.2.${{ github.run_number }}
 
+      # On its own too: the one that is looked at on a computer, without fetching the other three.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tv-x86_64-${{ github.run_number }}
+          path: app/build/outputs/apk/tv/debug/*x86_64*.apk
+          retention-days: 3
+
       - uses: actions/upload-artifact@v7
         with:
           name: lumora-tv-debug-${{ github.run_number }}

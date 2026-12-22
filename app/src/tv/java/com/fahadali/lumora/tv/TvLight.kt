@@ -11,6 +11,7 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.lumen.AppColour
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.lumen.LumoraPrefs
+import com.fahadali.lumora.ui.lumen.Oklch
 import com.fahadali.lumora.ui.lumen.Roles
 import com.fahadali.lumora.ui.m3e.components.LUMORA_LIGHT_SEED
 import com.fahadali.lumora.ui.m3e.components.drawLumoraHalo
@@ -29,6 +30,20 @@ object TvLight {
     private val followers = CopyOnWriteArraySet<() -> Unit>()
 
     private val roles: Roles get() = (AppColour.palette ?: palette ?: amber).page(true)
+
+    /**
+     * [p] for the page behind: when a title's vivid colour and its picture's main one are far apart (a red accent over a
+     * teal still), the page takes the accent's too, so the card, its buttons and the page are one colour. The phone's
+     * rule (HomeFragment.fieldPalette).
+     */
+    fun field(p: ArtPalette): ArtPalette {
+        if (p.neutral) return p
+        val accent = Oklch.toLab(p.art.accent)
+        val mid = Oklch.toLab(p.page(true).mid)
+        val d = kotlin.math.abs(Oklch.hue(accent) - Oklch.hue(mid)) % 360f
+        val gap = if (d > 180f) 360f - d else d
+        return if (Oklch.chroma(accent) < 0.04f || gap < 45f) p else ArtPalette.fromSeed(p.key, p.art.accent, p.source)
+    }
 
     val accent: Int get() = roles.accent
     val onAccent: Int get() = roles.onAccent

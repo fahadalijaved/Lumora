@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
  */
 internal class TvProfiles(private val act: TvMainActivity) {
     val view = FrameLayout(act).apply {
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xFF1A1A1C.toInt(), TvColors.BG, TvColors.BG))
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, TvLight.resting.page(true).let { intArrayOf(it.mid, it.deep, it.deep) })
         isClickable = true
         isVisible = false
     }
@@ -47,7 +47,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
             clipToPadding = false
         }
         col.addView(ImageView(act).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(act.dp(64), act.dp(64)))
-        col.addView(act.tvText(40f, bold = true).apply { text = act.getString(R.string.tv_whos_watching); typeface = TV_HEAVY },
+        col.addView(act.tvText(40f, bold = true).apply { text = act.getString(R.string.tv_whos_watching); typeface = TV_TITLE },
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(22) })
         val scroller = HorizontalScrollView(act).apply {
             isHorizontalScrollBarEnabled = false

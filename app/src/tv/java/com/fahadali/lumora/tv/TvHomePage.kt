@@ -416,7 +416,7 @@ class TvHomePage(
     private fun rest(v: TextView) {
         if (v.isFocused) return
         val m = v.tag as? Mood ?: return
-        v.compoundDrawableTintList = ColorStateList.valueOf(m.palette().art.accent)
+        v.compoundDrawableTintList = ColorStateList.valueOf(m.palette().page(true).accent)
     }
 
     /** The mood picked shows it: its own colour in its pill. */
@@ -426,7 +426,7 @@ class TvHomePage(
             v.isSelected = v.tag != null && v.tag == mood.value
             v.foreground = if (!v.isSelected) null else android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = act.dp(19).toFloat()
-                setStroke(act.dp(2), (v.tag as Mood).palette().art.accent)
+                setStroke(act.dp(2), (v.tag as Mood).palette().page(true).accent)
             }
         }
     }

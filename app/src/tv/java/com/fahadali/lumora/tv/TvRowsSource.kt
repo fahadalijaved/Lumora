@@ -62,6 +62,7 @@ class TvRowsSource(private val context: Context) {
     private val repo = app.repository
     private val settings = app.settings
 
+    private val names = TvRowTitles(context)
     private fun s(id: Int) = context.getString(id)
     private fun titles(list: List<ChannelEntity>) = list.map { TvCard.Title(it) }
 
@@ -330,8 +331,7 @@ class TvRowsSource(private val context: Context) {
             chart?.let { (kk, g) -> rows += stremioTop10(p, kk, g, home) }
             if (home && pop != null) rows += popularRow(p, pop)
             gs.filter { it !== chart }.mapTo(rows) { (kk, g) ->
-                val label = s(if (kk == Kind.SERIES) R.string.tv_series else R.string.tv_movies)
-                val title = if (home) "${g.name}  ·  $label" else g.name
+                val title = names.catalog(g.name, if (home) kk == Kind.SERIES else null)
                 TvRow(
                     key = "cat:$kk:${g.name}", title = title, style = TvStyle.POSTER,
                     cards = emptyList(),

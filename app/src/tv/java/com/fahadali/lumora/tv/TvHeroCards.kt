@@ -345,10 +345,20 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             if (logo.tag != item.key) return@loadLogo
             logo.isVisible = ok
             title.isVisible = !ok
+            if (ok) trim(item)
         }
         // (loadLogo wants its view shown while it waits.)
         logo.isVisible = logo.drawable != null
         title.isVisible = logo.drawable == null
+    }
+
+    /** The logo from its ink: many files carry a wide transparent margin, and sat far in from the words under them. */
+    private fun trim(item: Item) {
+        val b = (logo.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return
+        act.lifecycleScope.launch {
+            val cut = withContext(Dispatchers.Default) { TvArt.ink(b) } ?: return@launch
+            if (logo.tag == item.key && logo.isVisible) logo.setImageBitmap(cut)
+        }
     }
 
     private fun setListed(on: Boolean) {
@@ -386,7 +396,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             val key = PaletteStore.keyFor(item.ch.url)
             // Its picture is in Coil's cache now: that is where the palette is read from.
             val palette = if (LumoraPrefs.livingArt(act)) PaletteStore.cached(key) ?: PaletteStore.of(act, key, url.takeIf { src.width >= src.height }, item.ch.logo) else null
-            val baked = withContext(Dispatchers.Default) { bake(src, palette?.page(true)?.deep ?: TvColors.BG) }
+            val baked = withContext(Dispatchers.Default) { bake(src, palette?.let(TvLight::field)?.page(true)?.deep ?: TvColors.BG) }
             return Art(baked, palette, url).also { arts.put(item.key, it) }
         }
         return null

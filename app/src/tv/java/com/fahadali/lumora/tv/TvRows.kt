@@ -1437,6 +1437,8 @@ class TvRowsView(
         }
 
         override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+            // Past the anchor it is gone: the glow's room at the row's start never shows a sliver of the card before.
+            if (child.right <= paddingLeft && layoutDirection != LAYOUT_DIRECTION_RTL) return false
             TvHalo.draw(canvas, child)
             return super.drawChild(canvas, child, drawingTime)
         }

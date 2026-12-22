@@ -74,6 +74,26 @@ object TvArt {
         }
     }
 
+    /** [src] cut to what can be seen of it; null: nothing to cut (or nothing there). */
+    fun ink(src: android.graphics.Bitmap): android.graphics.Bitmap? {
+        val b = if (src.config == android.graphics.Bitmap.Config.HARDWARE) src.copy(android.graphics.Bitmap.Config.ARGB_8888, false) ?: return null else src
+        val row = IntArray(b.width)
+        var left = b.width; var right = -1; var top = -1; var bottom = -1
+        for (y in 0 until b.height) {
+            b.getPixels(row, 0, b.width, 0, y, b.width, 1)
+            val first = row.indexOfFirst { it ushr 24 > INK_ALPHA }
+            if (first < 0) continue
+            if (top < 0) top = y
+            bottom = y
+            left = minOf(left, first)
+            right = maxOf(right, row.indexOfLast { it ushr 24 > INK_ALPHA })
+        }
+        if (top < 0 || (left == 0 && top == 0 && right == b.width - 1 && bottom == b.height - 1)) return null
+        return android.graphics.Bitmap.createBitmap(b, left, top, right - left + 1, bottom - top + 1)
+    }
+
+    private const val INK_ALPHA = 16
+
     /**
      * Behind a poster fitted whole on a wide card: the poster's own colours as a soft, darkened wash
      * (decoded [WASH_W] x [WASH_H] and stretched with filtering), so the card is never a blank tile
