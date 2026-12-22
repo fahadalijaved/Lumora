@@ -201,6 +201,8 @@ private fun EpisodeCard(ep: Episode, ui: DetailsUi, host: DetailsHost, m: PageMe
                         color = cs.onSurface.copy(alpha = if (upcoming) 0.6f else 1f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        // The whole column: measured by its words, "٦. Death" came out too narrow and broke after its number.
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     if (meta.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {

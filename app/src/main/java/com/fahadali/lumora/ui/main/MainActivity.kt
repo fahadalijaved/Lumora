@@ -720,6 +720,15 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             }
         })
 
+        // Lumora closed during "Setting up…" opened on a nearly empty Home until somebody pulled it down:
+        // a source that never finished its first load, and didn't fail either, gets it again.
+        if (savedInstanceState == null) lifecycleScope.launch {
+            val open = settings.activePlaylistId.takeIf { it > 0 }?.let { app.database.playlists().get(it) } ?: return@launch
+            if (FirstLoad.cutShort(open)) com.fahadali.lumora.work.RefreshScheduler.refreshNow(
+                this@MainActivity, open.id, requiresNetwork = !com.fahadali.lumora.work.RefreshScheduler.isLocal(open.source),
+            )
+        }
+
         // First import of a playlist: a calm "Setting up…" screen instead of an empty Home, then the
         // finished pages zoom in (same entrance as a profile switch).
         var importing = false

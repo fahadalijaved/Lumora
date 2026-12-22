@@ -336,7 +336,10 @@ private fun ControlsLayer(state: PlayerControlsState, listener: PlayerControlsLi
                 androidx.compose.runtime.LaunchedEffect(Unit) { state.measured(bottom = 0) }
             } else {
                 // Hidden behind the error card (it takes the centre).
-                if (state.error == null) Centre(state, listener, focus, Modifier.align(Alignment.Center))
+                if (state.error == null) {
+                    val middle = Modifier.align(Alignment.Center)
+                    com.fahadali.lumora.ui.m3e.components.FilmDirection { Centre(state, listener, focus, middle) }
+                }
                 BottomArea(
                     state, listener, focus, inset, entrance,
                     Modifier
@@ -475,7 +478,7 @@ private fun TopBar(state: PlayerControlsState, listener: PlayerControlsListener,
                 TrailLine(
                     lead = words.orEmpty(),
                     trail = ends,
-                    style = MaterialTheme.typography.labelLarge,
+                    base = MaterialTheme.typography.labelLarge,
                     modifier = Modifier
                         .padding(start = 4.dp)
                         .then(if (said != null) Modifier.semantics { contentDescription = if (ends == null) said else "$said, $ends" } else Modifier),
@@ -535,7 +538,9 @@ private fun SubtitleLine(subtitle: String, lines: Int = 1) {
  * still too wide is the only thing ever ellipsized.
  */
 @Composable
-private fun TrailLine(lead: String, trail: String?, style: TextStyle, modifier: Modifier = Modifier) {
+private fun TrailLine(lead: String, trail: String?, base: TextStyle, modifier: Modifier = Modifier) {
+    // One line in two texts: both read the page's way, or the " · " between them lands at the line's far end.
+    val style = if (LocalLayoutDirection.current == LayoutDirection.Rtl) base.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl) else base
     val measurer = rememberTextMeasurer()
     val parts = remember(lead) { lead.split(BADGE_SEPARATOR).map { it.trim() }.filter { it.isNotEmpty() } }
     val trailStyle = style.merge(Tabular)
@@ -806,7 +811,7 @@ private fun BottomArea(
         // The card's own choices (Retry / Choose source, Other sources / Next channel / Other
         // episodes) and the top bar's Back are the way on; the row comes back with the card gone.
         if (state.error == null) {
-            SeekRow(state, listener, inset)
+            com.fahadali.lumora.ui.m3e.components.FilmDirection { SeekRow(state, listener, inset) }
             ActionRow(state, listener, focus, inset, scope)
         }
     }

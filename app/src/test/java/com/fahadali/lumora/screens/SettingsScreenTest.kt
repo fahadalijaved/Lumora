@@ -53,6 +53,31 @@ class SettingsScreenTest {
             scenario.onActivity { Screens.capture(it, "settings_two_pane_unfolded_dark") }
         }
     }
+    /**
+     * Settings > Appearance > App language: the page is made in the picked language, and says which. (AppCompat makes the
+     * open page again on a pick; Robolectric can't follow that by itself, so here the pick comes first.)
+     */
+    @Test @Config(sdk = [32]) fun aPickedLanguageIsThePages() {
+        val turkish = com.fahadali.lumora.data.AppLanguage.ALL.first { it.tag == "tr" }
+        Screens.watchdog("language", 300)
+        val intent = Intent(ApplicationProvider.getApplicationContext(), SettingsActivity::class.java).putExtra("page", SettingsActivity.Page.APPEARANCE.name)
+        com.fahadali.lumora.data.AppLanguage.set(turkish)
+        try {
+            ActivityScenario.launch<SettingsActivity>(intent).use { scenario ->
+                Screens.settle(2500)
+                scenario.onActivity { a ->
+                    org.junit.Assert.assertEquals("tr", a.resources.configuration.locales[0].language)
+                    org.junit.Assert.assertEquals("Uygulama dili", a.getString(com.fahadali.lumora.R.string.app_language))
+                    org.junit.Assert.assertEquals(turkish, com.fahadali.lumora.data.AppLanguage.current())
+                    Screens.capture(a, "settings_language_turkish_cover_dark")
+                }
+            }
+        } finally {
+            // The scenario is closed: nothing is left to be made again.
+            com.fahadali.lumora.data.AppLanguage.set(null)
+        }
+    }
+
     @Test fun sources() = render(SettingsActivity.Page.SOURCES)
     @Test fun appearance() = render(SettingsActivity.Page.APPEARANCE)
 

@@ -7,7 +7,7 @@
         <item>@string/aspect_16_9</item>
         <item>@string/aspect_4_3</item>
     </string-array>
-    <string-array name="aspect_values">
+    <string-array name="aspect_values" translatable="false">
         <item>0</item>
         <item>1</item>
         <item>2</item>
@@ -20,7 +20,7 @@
         <item>MPEG-TS (.ts)</item>
         <item>HLS (.m3u8)</item>
     </string-array>
-    <string-array name="live_format_values">
+    <string-array name="live_format_values" translatable="false">
         <item>auto</item>
         <item>ts</item>
         <item>m3u8</item>
@@ -31,7 +31,7 @@
         <item>@string/buffer_normal</item>
         <item>@string/buffer_high</item>
     </string-array>
-    <string-array name="buffer_values">
+    <string-array name="buffer_values" translatable="false">
         <item>15</item>
         <item>30</item>
         <item>60</item>
@@ -43,7 +43,7 @@
         <item>@string/every_day</item>
         <item>@string/every_week</item>
     </string-array>
-    <string-array name="refresh_values">
+    <string-array name="refresh_values" translatable="false">
         <item>0</item>
         <item>12</item>
         <item>24</item>

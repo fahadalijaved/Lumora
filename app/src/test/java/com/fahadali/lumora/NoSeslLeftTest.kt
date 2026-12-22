@@ -19,6 +19,8 @@ class NoSeslLeftTest {
     private fun texts(): Sequence<File> = roots.asSequence()
         .flatMap { it.walkTopDown() }
         .filter { it.isFile && it.extension in setOf("kt", "java", "xml", "txt", "json", "pro") }
+        // A translation is words, not code: Turkish for "by voice" is "sesle".
+        .filterNot { it.name == "strings.xml" && it.parentFile.name.startsWith("values-") }
 
     @Test fun noGateTokenInTheApp() {
         val hits = texts().flatMap { f ->

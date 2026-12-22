@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>IPTV and Stremio for Android phones and Folds.</b><br>
-  Material 3 Expressive, always dark, and every title paints the app in its own colours.<br>
+  Material 3 Expressive, made for the Fold too, in 20 languages.<br>
   Lumora ships with <b>no content</b>: you bring your own playlists and addons.
 </p>
 
@@ -33,6 +33,12 @@
 - Every title's artwork sets the colours of the page, the buttons and a slowly breathing backdrop
 - Trailers play right inside a card or a window grown out of the poster (Wi-Fi only, never in power saver)
 - Moods (Tense, Cosy, Mind-bending...), Top 10 rows, "Pick up where you left off" with the time it ends
+- Dark, Light or Pure black (true black for OLED screens)
+
+**What to watch**
+- **For you**: a row picked from what you watch, worked out on your phone and never sent anywhere
+- **Pick for me**: one title and a Play button, for the nights you can't decide
+- Rows with what's popular on Netflix, Prime Video, Apple TV+, Disney+ and others, played from your own sources
 
 **IPTV**
 - M3U / M3U8 playlists (URL or file, gzip, headers, DRM) and Xtream Codes logins: live, movies and series
@@ -42,6 +48,7 @@
 **Stremio**
 - Sign in with Stremio to bring your addons, or install any addon by link
 - Torrents play right away; debrid services in your addons make them start faster
+- Plugins: scraper repositories in Nuvio's format, each run in a sandbox that never sees your accounts or files
 
 **Watching**
 - Media3 player: HLS, DASH, MPEG-TS, Widevine / ClearKey, FFmpeg audio decoding
@@ -50,6 +57,8 @@
 - Gestures: brightness, volume, seek, change channel; downloads for offline viewing
 
 **Yours**
+- 20 languages: English, العربية, বাংলা, Deutsch, Español, Français, हिन्दी, Bahasa Indonesia, Italiano, 한국어,
+  Bahasa Melayu, Nederlands, Polski, Português (Brasil), Română, Русский, Svenska, Türkçe, اردو, 简体中文
 - Profiles with a PIN lock and parental controls
 - Trakt and Simkl sync for watch history
 
@@ -111,8 +120,12 @@ app/src/test*         unit and screenshot tests (Robolectric)
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep the app dark and Material 3 Expressive, and add a test for
-what you fix.
+Issues and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) has the short version of how things
+are done here. Look at a change in dark first, then in light, and add a test for what you fix.
+
+**Your language reads wrong, or is missing?** Each one is a single file,
+`app/src/main/res/values-<language>/strings.xml`. Fix the line and send it, or see
+[tools/i18n/strings.py](tools/i18n/strings.py) to add a new language.
 
 ## Disclaimer
 

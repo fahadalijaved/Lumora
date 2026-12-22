@@ -6,11 +6,14 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import com.fahadali.lumora.R
+import com.fahadali.lumora.data.AppLanguage
 import com.fahadali.lumora.ui.m3e.settings.ChoiceSheet
+import com.fahadali.lumora.ui.m3e.components.ChoiceItem
 import com.fahadali.lumora.ui.m3e.components.LumoraIcons
 import com.fahadali.lumora.ui.m3e.settings.GroupScope
 import com.fahadali.lumora.ui.m3e.settings.IconStyle
@@ -107,6 +110,29 @@ fun GroupScope.listPref(
     }
     dialog(dialogKey) {
         ChoiceSheet(env.s(title), entries, at) { choose(values[it]) }
+    }
+}
+
+/** App language ([AppLanguage]): the phone's, or one Lumora speaks, each by its own name. Android keeps the choice. */
+fun GroupScope.languagePref(env: SettingsEnv, host: SettingsHost) {
+    val picked = AppLanguage.current()
+    val dialogKey = "list:app_language"
+    choice("app_language", env.s(R.string.app_language), picked?.name ?: env.s(R.string.app_language_phone)) { host.open(dialogKey) }
+    dialog(dialogKey) {
+        val items = remember {
+            listOf(ChoiceItem(env.s(R.string.app_language_phone))) +
+                AppLanguage.ALL.map { l -> ChoiceItem(l.name, AppLanguage.translated(l).takeIf { !it.equals(l.name, ignoreCase = true) }) }
+        }
+        val at = AppLanguage.ALL.indexOf(picked) + 1
+        // The kit's own sheet: a language has a second line, its name in the app's language.
+        com.fahadali.lumora.ui.m3e.components.ChoiceSheet(
+            title = env.s(R.string.app_language),
+            items = items,
+            checked = at,
+            info = env.s(R.string.app_language_info),
+            onPick = { if (it != at) AppLanguage.set(AppLanguage.ALL.getOrNull(it - 1)) },
+            onDismiss = { host.dismiss() },
+        )
     }
 }
 

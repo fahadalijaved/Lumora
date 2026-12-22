@@ -64,6 +64,37 @@ class GlideScreenTest {
         }
     }
 
+    /** Between two pages that have both been open, as it mostly is: their art is on them. */
+    @Test fun betweenTwoSeenPages() {
+        Screens.watchdog("glide_seen", 400)
+        Screens.seedStremioProfile()
+        org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            Screens.settle(6000)
+            for (page in listOf(R.id.nav_series, R.id.nav_movies)) {
+                scenario.onActivity { it.select(page, fromUser = false) }
+                Screens.settle(7000)
+            }
+            var bar = Finger(0f, 0f, 0f)
+            var movies = 0
+            scenario.onActivity { a ->
+                fakeBars(a)
+                val tabs = a.navigationBar.visibleIds
+                movies = tabs.indexOf(R.id.nav_movies)
+                bar = fingerOn(a, tabs.size)
+                bar.down(a, movies.toFloat())
+            }
+            for (i in 1..12) scenario.onActivity { a -> bar.move(a, movies + 0.6f * i / 12f) }
+            scenario.onActivity { a ->
+                assertTrue(a.navigationBar.isGliding)
+                Screens.captureNow(a, "glide_seen_cover_dark")
+                bar.up(a, movies + 0.6f)
+            }
+            Screens.settle(1500)
+            scenario.onActivity { atRest(it) }
+        }
+    }
+
     private fun glide(name: String, iptv: Boolean) {
         Screens.watchdog("glide_$name", 400)
         if (iptv) Screens.seedIptvPlaylist() else Screens.seedStremioProfile()

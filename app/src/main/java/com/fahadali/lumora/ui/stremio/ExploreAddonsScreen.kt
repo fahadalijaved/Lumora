@@ -726,7 +726,7 @@ private fun kindsLine(e: ExploreAddon): String {
         ExploreAddon.KIND_SUBTITLES to stringResource(R.string.res_subtitles),
         ExploreAddon.KIND_METADATA to stringResource(R.string.res_meta),
     )
-    return e.kinds.mapNotNull { names[it] }.joinToString(", ").replaceFirstChar { it.uppercase() }
+    return e.kinds.mapNotNull { names[it] }.joinToString(", ").replaceFirstChar { it.uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]) }
 }
 
 /** "Films, series" (under "For", the types this app shows), or null. */
@@ -740,7 +740,7 @@ private fun typesLine(e: ExploreAddon): String? {
     )
     val shown = e.addon.manifest.types.mapNotNull { names[it] }.distinct()
     if (shown.isEmpty()) return null
-    return shown.joinToString(", ").replaceFirstChar { it.uppercase() }
+    return shown.joinToString(", ").replaceFirstChar { it.uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]) }
 }
 
 /**

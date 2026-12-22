@@ -45,6 +45,9 @@ object Screens {
     /** Every page in light mode (-Pscreens.light): the pictures keep their names, "_dark" included. */
     val light: Boolean get() = System.getProperty("screens.light") == "true"
 
+    /** Every page in another language (-Pscreens.lang=ar), "" for English. Tests that look for English words fail there. */
+    val lang: String get() = System.getProperty("screens.lang").orEmpty()
+
     /** The Fold unfolded, landscape, dark, at the phone's density. */
     const val UNFOLDED = "w802dp-h890dp-land-night-450dpi"
 

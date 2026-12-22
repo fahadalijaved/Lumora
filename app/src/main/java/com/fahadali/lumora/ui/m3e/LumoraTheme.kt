@@ -30,6 +30,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -88,6 +92,8 @@ fun LumoraTheme(
     SideEffect { applied.look = look }
     // The scheme on screen: the look's, or on its way there (a cross-fade from the last one shown).
     val blend = rememberThemeBlend(look.scheme, seed, activity)
+    val type = LumoraTypography
+    val fromTheRight = LocalLayoutDirection.current == LayoutDirection.Rtl
     CompositionLocalProvider(
         LocalLumoraGlow provides look.glow,
         LocalLumoraPaletteGlow provides look.paletteGlow,
@@ -98,7 +104,7 @@ fun LumoraTheme(
         MaterialExpressiveTheme(
             colorScheme = blend.shown,
             motionScheme = LumoraMotion,
-            typography = LumoraTypography,
+            typography = if (fromTheRight) remember(type) { type.fromTheRight() } else type,
             content = content,
         )
     }
@@ -844,8 +850,17 @@ val Typography.wordmark: TextStyle
         )
     }
 
-private fun Typography.withFamily(f: FontFamily): Typography {
-    fun TextStyle.on() = copy(fontFamily = f)
+private fun Typography.withFamily(f: FontFamily): Typography = each { copy(fontFamily = f) }
+
+/**
+ * The scale for a page read from the right (Arabic, Urdu). Titles and synopses mostly stay English there, and an
+ * English line laid out right to left loses its order at the ends (".Say my name"): each paragraph now takes its
+ * direction from its own first letter, and still stands at the page's side.
+ */
+private fun Typography.fromTheRight(): Typography =
+    each { copy(textDirection = TextDirection.ContentOrRtl, textAlign = TextAlign.Right) }
+
+private fun Typography.each(on: TextStyle.() -> TextStyle): Typography {
     return Typography(
         displayLarge = displayLarge.on(),
         displayMedium = displayMedium.on(),

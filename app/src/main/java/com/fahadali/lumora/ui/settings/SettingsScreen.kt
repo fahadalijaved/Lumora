@@ -221,7 +221,7 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
                 env.s(if (stremio) R.string.settings_sources_summary_stremio else R.string.settings_sources_summary),
                 Icons.Rounded.SwapHoriz, Tone.PRIMARY,
             )
-            row("page_appearance", SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, env.s(R.string.settings_appearance_summary), Icons.Rounded.Palette, Tone.PRIMARY)
+            row("page_appearance", SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, env.s(R.string.settings_look_summary), Icons.Rounded.Palette, Tone.PRIMARY)
             row("page_playback", SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Icons.Rounded.PlayCircle, Tone.PRIMARY)
             row("page_subtitles", SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Icons.Rounded.ClosedCaption, Tone.PRIMARY)
             row("page_downloads", SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.s(R.string.settings_downloads_summary), Icons.Rounded.Download, Tone.PRIMARY)
@@ -434,12 +434,9 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
     host.version
     SettingsPage(title = stringResource(R.string.pref_cat_appearance)) {
         group("display") {
-            // Light mode is UNFINISHED and stays out of releases until it is fixed (2026-12-21):
-            // a title's logo is white artwork and disappears on a light hero, the top strip's band
-            // no longer matches the page so it flickers in as you scroll, and the surfaces are flat
-            // white with no container ladder to separate rows from the page. The choice is here in
-            // debug builds so the work can carry on; drop this guard when those three are done.
-            if (BuildConfig.DEBUG) listPref(env, host, SettingsKeys.THEME, R.string.appearance_theme) { value ->
+            languagePref(env, host)
+            // In releases since 0.1.2: the owner signed light mode off on his Fold (2026-12-22). Dark is the default.
+            listPref(env, host, SettingsKeys.THEME, R.string.appearance_theme) { value ->
                 com.fahadali.lumora.data.ThemePrefs.set(env.activity, com.fahadali.lumora.data.ThemePrefs.Mode.valueOf(value))
                 host.changed()
             }

@@ -52,7 +52,7 @@
     <string name="r2e_new_empty">You\'re all caught up</string>
     <string name="r2e_new_empty_hint">New episodes of the shows you follow show up here.</string>
     <string name="r2e_unavailable">Episode dates need Cinemeta</string>
-    <string name="r2e_unavailable_hint">Add Cinemeta to this profile in Settings › Addons, then come back.</string>
+    <string name="r2e_unavailable_hint">Add Cinemeta to this profile in Settings › Stremio addons, then come back.</string>
 
     <!-- Notifications -->
     <string name="r2e_channel_new">New episodes</string>

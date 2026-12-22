@@ -1387,7 +1387,7 @@ private fun HeroCardContent(item: HeroItem, state: HeroShowcaseState, cardW: Dp,
         ) {
             if (!s.compact) item.eyebrow?.let { eyebrow ->
                 Text(
-                    eyebrow.uppercase(),
+                    eyebrow.uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
                     style = type.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.12.em,

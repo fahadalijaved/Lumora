@@ -14,9 +14,13 @@ on:
         description: "Draw every page in light mode"
         type: boolean
         default: false
+      lang:
+        description: "Draw every page in this language (e.g. ar, tr, pt-BR). Empty: English"
+        required: false
+        default: ""
 
 concurrency:
-  group: screens-${{ github.ref }}-${{ inputs.light }}
+  group: screens-${{ github.ref }}-${{ inputs.light }}-${{ inputs.lang }}
   cancel-in-progress: true
 
 permissions:
@@ -87,20 +91,43 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
+      # The tests' own Android (150 MB from Maven Central), kept between runs: fetched by the tests themselves,
+      # one refused download failed a whole run (five times on 2026-12-22).
+      - name: The tests' Android, from the last run
+        if: steps.pick.outputs.args != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-16-13921718-i7
+
+      - name: The tests' Android, if it isn't here yet
+        if: steps.pick.outputs.args != ''
+        run: |
+          V=16-robolectric-13921718-i7
+          D="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$V"
+          F="android-all-instrumented-$V.jar"
+          if [ ! -f "$D/$F" ]; then
+            mkdir -p "$D"
+            curl -fsSL --retry 10 --retry-all-errors --retry-delay 15 -o "$RUNNER_TEMP/$F" \
+              "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/$F"
+            mv "$RUNNER_TEMP/$F" "$D/$F"
+          fi
+
       - name: Render
         if: steps.pick.outputs.args != ''
         env:
           ARGS: ${{ steps.pick.outputs.args }}
           LIGHT: ${{ inputs.light }}
+          LANG_TAG: ${{ inputs.lang }}
         run: |
           set -f
-          ./gradlew :app:testPhoneDebugUnitTest -Pscreens -Pscreens.light="$LIGHT" $ARGS
+          ./gradlew :app:testPhoneDebugUnitTest -Pscreens -Pscreens.light="$LIGHT" -Pscreens.lang="$LANG_TAG" $ARGS
 
       - name: Pictures
         if: always() && steps.pick.outputs.args != ''
         uses: actions/upload-artifact@v7
         with:
-          name: screens-${{ matrix.name }}${{ inputs.light && '-light' || '' }}-${{ github.run_number }}
+          name: screens-${{ matrix.name }}${{ inputs.light && '-light' || '' }}${{ inputs.lang && format('-{0}', inputs.lang) || '' }}-${{ github.run_number }}
           path: |
             app/build/screens/**
             app/build/test-results/testPhoneDebugUnitTest/**

@@ -22,7 +22,9 @@ MOVIE_GENRES = ["Adventure", "Sci-Fi", "Thriller"]
 SERIES_GENRES = ["Action", "Animation", "Comedy", "Crime", "Drama"]
 # The titles the renders open by id.
 METAS = ["movie/tt0133093", "movie/tt1375666", "series/tt0121955", "series/tt1839578"]
-ALWAYS = ["tt0133093", "tt1375666", "tt0121955", "tt1839578", "tt0903747", "tt0096697"]
+ALWAYS = ["tt0133093", "tt1375666", "tt0121955", "tt1839578", "tt0903747", "tt0096697",
+          # What the test profile's For you and Pick for me come to.
+          "tt1877832", "tt6723592", "tt0371746", "tt0107290", "tt0111161", "tt0110912", "tt0816692", "tt0482571"]
 # A render shows the head of each list: the rest would only be downloaded.
 PER_LIST = 24
 

@@ -592,18 +592,20 @@ private fun Controls(ui: CastRemoteUi, now: CastNow, actions: CastRemoteActions,
         // The player's own LIVE mark (its seek row's), centred where the bar would be.
         Box(Modifier.fillMaxWidth().height(SEEK_ROW_H), contentAlignment = Alignment.Center) { LiveBadge() }
     } else {
-        SeekBlock(ui, now, actions)
+        com.fahadali.lumora.ui.m3e.components.FilmDirection { SeekBlock(ui, now, actions) }
     }
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SkipButton(now, actions, forward = false)
-        Spacer(Modifier.width(TRANSPORT_GAP))
-        PlayPause(ui, now, actions, play)
-        Spacer(Modifier.width(TRANSPORT_GAP))
-        SkipButton(now, actions, forward = true)
+    com.fahadali.lumora.ui.m3e.components.FilmDirection {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SkipButton(now, actions, forward = false)
+            Spacer(Modifier.width(TRANSPORT_GAP))
+            PlayPause(ui, now, actions, play)
+            Spacer(Modifier.width(TRANSPORT_GAP))
+            SkipButton(now, actions, forward = true)
+        }
     }
     BottomRow(now, actions)
     Spacer(Modifier.height(16.dp))

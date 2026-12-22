@@ -46,6 +46,11 @@ class ScreensApp : LumoraApp() {
         // memory hit) and its disk cache in the last test's folder. Each test gets its own (this
         // app is its factory): cold caches in this test's cacheDir, the same as a first launch.
         coil3.SingletonImageLoader.reset()
+        if (Screens.lang.isNotEmpty()) {
+            // Before any screen is made; the direction comes with it (Arabic and Urdu read from the right).
+            val rtl = android.text.TextUtils.getLayoutDirectionFromLocale(java.util.Locale.forLanguageTag(Screens.lang)) == android.view.View.LAYOUT_DIRECTION_RTL
+            org.robolectric.RuntimeEnvironment.setQualifiers("+b+" + Screens.lang.replace("-", "+") + if (rtl) "-ldrtl" else "-ldltr")
+        }
         if (Screens.light) {
             // Before LumoraApp reads it. The app's own resources too, as Android 12+ gives them to it.
             androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()

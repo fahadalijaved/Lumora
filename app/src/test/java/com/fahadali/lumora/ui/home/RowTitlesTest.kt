@@ -322,4 +322,11 @@ class RowTitlesTest {
         assertEquals(com.fahadali.lumora.ui.cine.CineCopy.parts(111 * 60_000L), TimeLeft.split(111))
         assertEquals(com.fahadali.lumora.ui.cine.CineCopy.parts(23 * 60_000L), TimeLeft.split(23))
     }
+
+    @Test fun aKindInsideALineKeepsItsCapitalInGermanOnly() {
+        assertEquals("movies", RowTitles.midLine("Movies", java.util.Locale.ENGLISH))
+        assertEquals("Filme", RowTitles.midLine("Filme", java.util.Locale.GERMAN))
+        // Turkish has two i's: the language decides, not English.
+        assertEquals("ilk", RowTitles.midLine("İlk", java.util.Locale.forLanguageTag("tr")))
+    }
 }

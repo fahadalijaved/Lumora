@@ -168,52 +168,54 @@ private fun Transport(s: DeckState) {
     // Off and dimmed until the length is known, as the controls' side buttons (sidesEnabled) and
     // the scrubber beside them: an inert bar next to live skips showed two states at once.
     val timeline = s.seek.hasTimeline
-    Row(
-        Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (seeks) SkipButton(forward = false, step = step, enabled = timeline) { s.onSeekSide(false) }
-        Spacer(Modifier.width(28.dp))
-        val playing = s.playing
-        val description = stringResource(if (playing) R.string.m3p_pause else R.string.m3p_play)
-        val press = remember { MutableInteractionSource() }
-        // The same play / pause as the controls (the filled primary at full weight in every scheme,
-        // the toggle's morph), with Lumora's main-action halo at rest in the title's glow. The halo
-        // wears the button's own shape as it morphs ([PlayMorph]): a fixed rounded square round the
-        // circle left a dark notched ring between the disc and its light.
-        val morph = rememberPlayMorph(playing, press, DECK_PLAY)
-        FilledIconToggleButton(
-            checked = playing,
-            onCheckedChange = { s.onPlayPause() },
-            shapes = morph.shapes,
-            interactionSource = press,
-            colors = IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = cs.primary,
-                contentColor = cs.onPrimary,
-                checkedContainerColor = cs.primary,
-                checkedContentColor = cs.onPrimary,
-            ),
-            modifier = Modifier
-                .lumoraGlow(morph.glow, press, rest = LumoraGlowDefaults.ACTION_REST, halo = LumoraGlowDefaults.HaloAction, rim = false)
-                .size(DECK_PLAY)
-                .clearAndSetSemantics {
-                    contentDescription = description
-                    role = Role.Button
-                    onClick { s.onPlayPause(); true }
-                },
+    com.fahadali.lumora.ui.m3e.components.FilmDirection {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            AnimatedContent(
-                targetState = playing,
-                transitionSpec = {
-                    (scaleIn(motion.fastSpatialSpec(), initialScale = 0.6f) + fadeIn(motion.fastEffectsSpec())) togetherWith
-                        (scaleOut(motion.fastSpatialSpec(), targetScale = 0.6f) + fadeOut(motion.fastEffectsSpec()))
-                },
-                label = "deckPlay",
-            ) { p -> Icon(if (p) LumoraIcons.pause else LumoraIcons.play, contentDescription = null, modifier = Modifier.size(36.dp)) }
+            if (seeks) SkipButton(forward = false, step = step, enabled = timeline) { s.onSeekSide(false) }
+            Spacer(Modifier.width(28.dp))
+            val playing = s.playing
+            val description = stringResource(if (playing) R.string.m3p_pause else R.string.m3p_play)
+            val press = remember { MutableInteractionSource() }
+            // The same play / pause as the controls (the filled primary at full weight in every scheme,
+            // the toggle's morph), with Lumora's main-action halo at rest in the title's glow. The halo
+            // wears the button's own shape as it morphs ([PlayMorph]): a fixed rounded square round the
+            // circle left a dark notched ring between the disc and its light.
+            val morph = rememberPlayMorph(playing, press, DECK_PLAY)
+            FilledIconToggleButton(
+                checked = playing,
+                onCheckedChange = { s.onPlayPause() },
+                shapes = morph.shapes,
+                interactionSource = press,
+                colors = IconButtonDefaults.filledIconToggleButtonColors(
+                    containerColor = cs.primary,
+                    contentColor = cs.onPrimary,
+                    checkedContainerColor = cs.primary,
+                    checkedContentColor = cs.onPrimary,
+                ),
+                modifier = Modifier
+                    .lumoraGlow(morph.glow, press, rest = LumoraGlowDefaults.ACTION_REST, halo = LumoraGlowDefaults.HaloAction, rim = false)
+                    .size(DECK_PLAY)
+                    .clearAndSetSemantics {
+                        contentDescription = description
+                        role = Role.Button
+                        onClick { s.onPlayPause(); true }
+                    },
+            ) {
+                AnimatedContent(
+                    targetState = playing,
+                    transitionSpec = {
+                        (scaleIn(motion.fastSpatialSpec(), initialScale = 0.6f) + fadeIn(motion.fastEffectsSpec())) togetherWith
+                            (scaleOut(motion.fastSpatialSpec(), targetScale = 0.6f) + fadeOut(motion.fastEffectsSpec()))
+                    },
+                    label = "deckPlay",
+                ) { p -> Icon(if (p) LumoraIcons.pause else LumoraIcons.play, contentDescription = null, modifier = Modifier.size(36.dp)) }
+            }
+            Spacer(Modifier.width(28.dp))
+            if (seeks) SkipButton(forward = true, step = step, enabled = timeline) { s.onSeekSide(true) }
         }
-        Spacer(Modifier.width(28.dp))
-        if (seeks) SkipButton(forward = true, step = step, enabled = timeline) { s.onSeekSide(true) }
     }
 }
 
@@ -260,7 +262,7 @@ private const val DECK_WASH = 0.22f
  * in the page's full ink, as the controls' seek row and the Cast remote show them (one seek row).
  */
 @Composable
-private fun Scrubber(s: DeckState) {
+private fun Scrubber(s: DeckState) = com.fahadali.lumora.ui.m3e.components.FilmDirection {
     val cs = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.labelLarge.merge(DeckTabular)
     val measurer = rememberTextMeasurer()

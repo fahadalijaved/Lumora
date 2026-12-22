@@ -27,3 +27,4 @@ release-builds/
 /docs/*.md
 /posters.txt
 /app/samtv.zip
+__pycache__/

@@ -183,7 +183,7 @@
     <string name="subs_error">Subtitles: %1$s</string>
     <string name="subs_none">No subtitles found for this title</string>
     <string name="subs_searching">Searching subtitles…</string>
-    <string name="opensubtitles_need_key">Add your free OpenSubtitles API key in Settings › Subtitles to search subtitles online (create one at opensubtitles.com › API consumers).</string>
+    <string name="opensubtitles_need_key">Add your free OpenSubtitles API key in Settings › Subtitles and audio to search subtitles online (create one at opensubtitles.com › API consumers).</string>
     <string name="opensubtitles">OpenSubtitles</string>
     <string name="addon_missing_streams">No stream addons installed</string>
     <string name="addon_find_streams">You can browse titles. Explore addons that provide streams to start watching.</string>
@@ -540,7 +540,12 @@
     <string name="settings_sources">Sources and accounts</string>
     <string name="settings_sources_summary_stremio">Stremio, addons, progress sync</string>
     <string name="settings_sources_summary">IPTV playlists, Stremio, updates</string>
-    <string name="settings_appearance_summary">Living art, trailers, navigation bar</string>
+    <string name="settings_look_summary">Language, theme, living art, trailers</string>
+    <string name="app_language">App language</string>
+    <!-- The first choice: Lumora follows the language the phone is set to. -->
+    <string name="app_language_phone">Same as the phone</string>
+    <!-- Above the list of languages. -->
+    <string name="app_language_info">These translations are new. If something reads wrong, tell us on GitHub.</string>
     <string name="settings_playback_summary">Resume, autoplay, video size</string>
     <string name="settings_subtitles">Subtitles and audio</string>
     <string name="settings_subtitles_summary">Subtitles, preferred language</string>
@@ -563,7 +568,7 @@
     <string name="back_10">Back 10 seconds</string>
     <string name="stop_casting">Stop casting</string>
     <string name="cast_stopped">Stopped casting: playing on this phone</string>
-    <string name="cast_audio_warning">This version has %1$s audio, which TVs often play without sound. If it\'s silent, pick a source marked TV (AAC audio).</string>
+    <string name="cast_audio_warning">This version has %1$s audio, which TVs often play without sound. If it\'s silent, pick a source marked “Casts well” (AAC audio).</string>
     <string name="cast_tv">TV</string>
     <string name="cast_send_this">Play this on the TV</string>
     <string name="cast_open_remote">Open remote</string>
@@ -675,7 +680,7 @@
     <string name="update_channel_desc">A quiet notice when a new version of Lumora is out</string>
     <string name="update_notif_title">Lumora %1$s is out</string>
     <string name="update_notif_title_nightly">Lumora debug %1$s is ready</string>
-    <string name="update_notif_text">Open Settings \u203a About to see what\'s new and install it.</string>
+    <string name="update_notif_text">Open Settings \u203a About Lumora to see what\'s new and install it.</string>
     <string name="update_install_not_allowed">Lumora needs permission to install apps. Allow it in the phone\'s settings and try again.</string>
     <string name="update_install_failed">The update couldn\'t be installed.</string>
     <string name="update_install_signature">This build can\'t be updated to a release build: they are signed with different keys. Install the release APK yourself once, and updates will work from then on.</string>

@@ -138,8 +138,19 @@ android {
      * To refresh the baseline after fixing a batch: delete the file and run `:app:lintPhoneDebug`
      * once (it writes a new one), then commit it. Never add to it to silence a problem you added.
      */
+    // Every res/values-<language> is offered in Android 13's own per-app language setting.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     lint {
         baseline = file("lint-baseline.xml")
+        // A new text shows in English until somebody translates it (tools/i18n/strings.py missing <language>):
+        // a pull request that adds one shouldn't need twenty languages. TranslationsTest checks what is there.
+        disable += "MissingTranslation"
+        // "Director" / "Directors": a label whose plural never shows its number, in English neither.
+        // TranslationsTest holds every plural that does show it.
+        disable += "ImpliedQuantity"
         abortOnError = true
         warningsAsErrors = false
         checkDependencies = false
@@ -201,6 +212,8 @@ tasks.withType<Test>().configureEach {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         // Every page in light mode: -Pscreens.light=true (screens.yml's "light").
         systemProperty("screens.light", (project.findProperty("screens.light") ?: "false").toString())
+        // Every page in another language: -Pscreens.lang=ar (screens.yml's "lang").
+        systemProperty("screens.lang", (project.findProperty("screens.lang") ?: "").toString())
         systemProperty("screens.out", "${layout.buildDirectory.get().asFile}/screens")
         systemProperty("screens.fixtures", System.getProperty("user.home") + "/lumora-design-refs/fixtures")
     } else {

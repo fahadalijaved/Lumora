@@ -333,6 +333,6 @@ private fun PickCard(
 private fun reasonLine(r: Reason?, playlist: Boolean): String = when (r) {
     is Reason.Seed -> stringResource(R.string.r1_home_because, r.name)
     is Reason.Person -> stringResource(R.string.pick_why_person, r.name)
-    is Reason.Genre -> if (playlist) stringResource(R.string.pick_why_shelf, r.genre) else stringResource(R.string.pick_why_genre, r.genre.lowercase())
+    is Reason.Genre -> if (playlist) stringResource(R.string.pick_why_shelf, r.genre) else stringResource(R.string.pick_why_genre, com.fahadali.lumora.ui.home.RowTitles.midLine(r.genre, androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
     null -> stringResource(R.string.pick_why_popular)
 }

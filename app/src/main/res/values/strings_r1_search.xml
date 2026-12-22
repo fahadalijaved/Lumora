@@ -20,5 +20,5 @@
         <item quantity="other">%d addons didn\'t answer</item>
     </plurals>
     <!-- No installed addon has a search catalog: only titles already on the phone are found. -->
-    <string name="search_no_search_addons">None of your addons can search. Add one (Cinemeta can) in Settings › Sources.</string>
+    <string name="search_no_search_addons">None of your addons can search. Add one (Cinemeta can) in Settings › Stremio addons.</string>
 </resources>

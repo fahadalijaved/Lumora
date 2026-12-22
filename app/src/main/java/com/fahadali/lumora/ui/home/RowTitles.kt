@@ -33,6 +33,10 @@ import java.util.Locale
  */
 internal object RowTitles {
 
+    /** [word] as it stands inside a line: "Popular movies". Not in German, whose nouns keep their capital ("Beliebte Filme"). */
+    fun midLine(word: String, locale: java.util.Locale): String =
+        if (locale.language == "de") word else word.lowercase(locale)
+
     /** What a row header shows: [title] (never empty unless the raw name was) and [subtitle] (null: none). */
     data class Heading(val title: String, val subtitle: String?)
 

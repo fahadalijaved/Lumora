@@ -47,12 +47,13 @@ artifact. It does not fail the build yet.
 
 ## The design, in four lines
 
-Lumora is **Material 3 Expressive in Compose**, always dark, and its colours come from the artwork
+Lumora is **Material 3 Expressive in Compose**, dark by default, and its colours come from the artwork
 you are looking at — "the title is the theme". Some consequences worth knowing before you write UI:
 
 - **Use the kit** in `ui/m3e/components` (`LumoraTopAppBar`, `LumoraTiles`, `LumoraChoice`,
   `LumoraIcons`, and the rest). A missing piece is added to the kit, not copied into a page.
-- **No Samsung One UI anything**, no iOS-style glass, no light mode.
+- **No Samsung One UI anything**, no iOS-style glass.
+- **Dark, light and Pure black all have to work.** Look at dark first: it is what the design is tuned for.
 - **Colours come from roles**, never from a raw artwork colour: `art`, `page(dark)`, `onAccent`.
   Every role is contrast-checked before it reaches the screen.
 - **A title always opens its own full page.** Side-by-side is for a page's own two halves

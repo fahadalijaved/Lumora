@@ -271,14 +271,14 @@ internal class HomeRowsModel(
             pair = { a, b -> s(R.string.cine_home_sub_pair, a, b) },
             editorial = ::editorialName,
             service = { name, kind ->
-                kind?.let { s(R.string.row_service_kind, name, it.lowercase(context.resources.configuration.locales[0])) } ?: name
+                kind?.let { s(R.string.row_service_kind, name, RowTitles.midLine(it, context.resources.configuration.locales[0])) } ?: name
             },
         )
     }
 
     /** "Popular movies": the kind joins the name in lower case, the app language's own (row_* strings). */
     private fun editorialName(which: RowTitles.Editorial, kind: String?): String {
-        val lower = kind?.lowercase(context.resources.configuration.locales[0])
+        val lower = kind?.let { RowTitles.midLine(it, context.resources.configuration.locales[0]) }
         return when (which) {
             RowTitles.Editorial.POPULAR -> lower?.let { s(R.string.row_popular_kind, it) } ?: s(R.string.row_popular)
             RowTitles.Editorial.TOP_RATED -> lower?.let { s(R.string.row_top_rated_kind, it) } ?: s(R.string.home_top_rated)
