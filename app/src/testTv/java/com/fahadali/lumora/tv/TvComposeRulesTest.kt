@@ -396,7 +396,7 @@ class TvComposeRulesTest {
         assertTrue("flagged in $key:\n${hit.joinToString("\n")}", hit.isEmpty())
     }
 
-    private val page = "tv/TvHeroPage.kt"
+    private val page = "tv/TvHomePage.kt"
 
     @Test fun everyBannedPatternIsFlagged() {
         assertFlags("androidx.tv", page, "import androidx.tv.material3.Surface")
@@ -565,7 +565,7 @@ class TvComposeRulesTest {
         assertTrue(scan("tv/TvNav.kt", toast).all(::allowed))
         assertTrue(scan("tv/TvSettingsPage.kt", toast).all(::allowed))
         // `*` stays in one name: TvPage*.kt is TvPage.kt / TvPages.kt, not the page files W1-SPLIT
-        // made (TvHeroPage.kt, TvLivePage.kt, TvSearchPage.kt have no toast: a new one fails).
+        // made (TvHomePage.kt, TvLivePage.kt, TvSearchPage.kt have no toast: a new one fails).
         assertTrue("TvPage*.kt covers TvPages.kt", scan("tv/TvPages.kt", toast).all(::allowed))
         assertTrue("TvPage*.kt covers TvPage.kt", scan("tv/TvPage.kt", toast).all(::allowed))
         assertTrue("a page without a toast today stays clean", scan("tv/TvLivePage.kt", toast).none(::allowed))

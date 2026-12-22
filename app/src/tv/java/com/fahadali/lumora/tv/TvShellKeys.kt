@@ -20,7 +20,7 @@ import android.view.KeyEvent
  * The bar's own keys (Down back into the page: [barDownSearches]) and Back are the shell's,
  * whichever kind the page is.
  */
-internal object TvShellKeys {
+object TvShellKeys {
     enum class Arrow { LEFT, UP, DOWN, RIGHT }
 
     /** What the shell does with an arrow pressed while focus is inside the current page. */
