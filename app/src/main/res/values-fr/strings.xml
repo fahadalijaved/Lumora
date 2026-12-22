@@ -125,6 +125,7 @@
     <string name="services">Services de streaming</string>
     <string name="services_summary">Ce qui passe sur Netflix, Prime Video, Apple TV+ et d\'autres, sur l\'accueil</string>
     <string name="services_intro">Choisissez les services que vous aimez : ce qui y est populaire devient une rangée sur l\'accueil. La lecture passe par vos propres sources, comme pour tout le reste.</string>
+    <string name="services_choose">Choisir les services</string>
     <string name="services_saved">C\'est enregistré. L\'accueil charge les nouvelles rangées.</string>
     <string name="services_removed">Services de streaming retirés de l\'accueil</string>
     <string name="services_about">Les listes viennent de Streaming Catalogs, un addon communautaire de rleroi, avec des données de JustWatch. Son serveur compte ses visiteurs : il voit donc votre adresse IP et les services choisis, jamais ce que vous regardez. Vous pouvez aussi le supprimer dans Addons Stremio.</string>

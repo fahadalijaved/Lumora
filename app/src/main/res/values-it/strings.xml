@@ -125,6 +125,7 @@
     <string name="services">Servizi di streaming</string>
     <string name="services_summary">Cosa c\'è su Netflix, Prime Video, Apple TV+ e altri, nella Home</string>
     <string name="services_intro">Scegli i servizi che ti piacciono: i titoli più popolari di ciascuno diventano una riga nella Home. Si riproducono dalle tue fonti, come tutto il resto.</string>
+    <string name="services_choose">Scegli i servizi</string>
     <string name="services_saved">Salvato. La Home sta caricando le nuove righe.</string>
     <string name="services_removed">Servizi di streaming rimossi dalla Home</string>
     <string name="services_about">Gli elenchi arrivano da Streaming Catalogs, un addon della community creato da rleroi, con dati di JustWatch. Il suo server conta le visite, quindi vede il tuo indirizzo IP e i servizi che scegli, mai quello che guardi. Puoi anche rimuoverlo in Addon Stremio.</string>

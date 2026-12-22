@@ -121,6 +121,7 @@
     <string name="services">스트리밍 서비스</string>
     <string name="services_summary">Netflix, Prime Video, Apple TV+ 등의 인기작을 홈에서 볼 수 있어요</string>
     <string name="services_intro">좋아하는 서비스를 선택하면 서비스별 인기작이 홈에 섹션으로 표시돼요. 재생은 다른 작품과 마찬가지로 내 소스에서 해요.</string>
+    <string name="services_choose">서비스 선택</string>
     <string name="services_saved">저장했어요. 홈에서 새 콘텐츠를 불러오고 있어요.</string>
     <string name="services_removed">홈에서 스트리밍 서비스를 삭제했어요</string>
     <string name="services_about">목록은 rleroi가 만든 커뮤니티 애드온 Streaming Catalogs에서 가져오며, 데이터는 JustWatch에서 제공해요. 서버가 방문자 수를 집계하므로 IP 주소와 선택한 서비스는 알 수 있지만, 무엇을 시청하는지는 알 수 없어요. Stremio 애드온에서 삭제할 수도 있어요.</string>

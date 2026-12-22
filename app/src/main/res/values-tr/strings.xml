@@ -123,6 +123,7 @@
     <string name="services">Yayın platformları</string>
     <string name="services_summary">Netflix, Prime Video, Apple TV+ ve diğerlerinde neler olduğu ana sayfada</string>
     <string name="services_intro">Sevdiğiniz platformları seçin, her birinde popüler olanlar ana sayfada bir satır olsun. Diğer her şey gibi bunlar da kendi kaynaklarınızdan oynatılır.</string>
+    <string name="services_choose">Platform seç</string>
     <string name="services_saved">Kaydedildi. Yeni satırlar ana sayfaya yükleniyor.</string>
     <string name="services_removed">Yayın platformları ana sayfadan kaldırıldı</string>
     <string name="services_about">Listeler, rleroi\'nin geliştirdiği Streaming Catalogs adlı topluluk eklentisinden gelir; veriler JustWatch\'a aittir. Eklentinin sunucusu ziyaretçilerini saydığı için IP adresinizi ve seçtiğiniz platformları görür, ne izlediğinizi asla görmez. Dilerseniz Stremio eklentileri bölümünden de kaldırabilirsiniz.</string>

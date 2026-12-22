@@ -123,6 +123,7 @@
     <string name="services">স্ট্রিমিং পরিষেবা</string>
     <string name="services_summary">Netflix, Prime Video, Apple TV+ ও অন্যান্য পরিষেবায় কী চলছে, সরাসরি হোমে</string>
     <string name="services_intro">আপনার পছন্দের পরিষেবাগুলো বেছে নিন। প্রতিটিতে যা জনপ্রিয়, তা হোমে একটি সারি হয়ে দেখা যাবে। বাকি সবকিছুর মতো এগুলোও আপনার নিজের সোর্স থেকেই চলে।</string>
+    <string name="services_choose">পরিষেবা বেছে নিন</string>
     <string name="services_saved">সেভ হয়েছে। হোমে নতুন সারিগুলো লোড হচ্ছে।</string>
     <string name="services_removed">হোম থেকে স্ট্রিমিং পরিষেবা সরানো হয়েছে</string>
     <string name="services_about">তালিকাগুলো আসে Streaming Catalogs থেকে। এটি rleroi-এর তৈরি একটি কমিউনিটি অ্যাড-অন, যার ডেটা আসে JustWatch থেকে। এর সার্ভার ভিজিটর গোনে, তাই আপনার IP ঠিকানা আর বেছে নেওয়া পরিষেবাগুলো দেখতে পায়, কিন্তু আপনি কী দেখেন তা কখনোই নয়। Stremio অ্যাড-অন থেকেও এটি সরাতে পারবেন।</string>

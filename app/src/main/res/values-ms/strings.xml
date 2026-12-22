@@ -121,6 +121,7 @@
     <string name="services">Perkhidmatan penstriman</string>
     <string name="services_summary">Apa yang ada di Netflix, Prime Video, Apple TV+ dan lain-lain, pada halaman Utama</string>
     <string name="services_intro">Pilih perkhidmatan yang anda suka, dan apa yang popular di situ akan menjadi baris pada halaman Utama. Semuanya dimainkan daripada sumber anda sendiri, seperti yang lain.</string>
+    <string name="services_choose">Pilih perkhidmatan</string>
     <string name="services_saved">Disimpan. Halaman Utama sedang memuatkan baris baharu.</string>
     <string name="services_removed">Perkhidmatan penstriman dialih keluar daripada halaman Utama</string>
     <string name="services_about">Senarai ini datang daripada Streaming Catalogs, addon komuniti oleh rleroi, dengan data daripada JustWatch. Pelayannya mengira pelawat, jadi ia nampak alamat IP anda dan perkhidmatan yang anda pilih, tetapi tidak sekali-kali apa yang anda tonton. Anda juga boleh mengalih keluarnya dalam Addon Stremio.</string>

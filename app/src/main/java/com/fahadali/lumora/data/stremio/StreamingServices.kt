@@ -38,6 +38,16 @@ object StreamingServices {
     fun picked(addons: List<Addon>): Set<String> =
         addons.firstOrNull { it.manifest.id == ADDON_ID }?.manifest?.catalogs?.map { it.id }?.filter { id -> ALL.any { it.code == id } }?.toSet().orEmpty()
 
+    /**
+     * Home says that these rows exist (2026-12-22, the owner: "I didnt see shit named netflix, prime etc": the switches
+     * sit two pages down in Settings, off, and nothing pointed there): on a profile whose addons are known, with no
+     * service picked and the card not closed. Nothing is asked of the addon's server for it.
+     */
+    fun invites(addons: List<Addon>, closed: Boolean): Boolean = addons.isNotEmpty() && !closed && picked(addons).isEmpty()
+
+    /** The card was closed on this profile. */
+    fun closedKey(profileId: Long) = "services_card_closed_$profileId"
+
     /** A catalog's name when it is one of the services' ("Prime  Video" as the addon spells it), else null. */
     fun serviceOf(catalogName: String): String? {
         val name = catalogName.trim().replace(Regex("\\s+"), " ")

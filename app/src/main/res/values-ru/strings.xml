@@ -127,6 +127,7 @@
     <string name="services">Стриминговые сервисы</string>
     <string name="services_summary">Что идёт на Netflix, Prime Video, Apple TV+ и других сервисах — на главной</string>
     <string name="services_intro">Выберите любимые сервисы, и популярное на каждом из них появится отдельным рядом на главной. Всё воспроизводится из ваших источников, как и остальное.</string>
+    <string name="services_choose">Выбрать сервисы</string>
     <string name="services_saved">Сохранено. Главная загружает новые ряды.</string>
     <string name="services_removed">Стриминговые сервисы убраны с главной</string>
     <string name="services_about">Списки берутся из Streaming Catalogs, аддона сообщества от rleroi, по данным JustWatch. Его сервер считает посетителей, поэтому видит ваш IP-адрес и выбранные сервисы, но никогда не видит, что вы смотрите. Его можно удалить и в разделе «Аддоны Stremio».</string>

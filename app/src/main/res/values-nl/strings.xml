@@ -123,6 +123,7 @@
     <string name="services">Streamingdiensten</string>
     <string name="services_summary">Wat er op Netflix, Prime Video, Apple TV+ en andere te zien is, op Home</string>
     <string name="services_intro">Kies de diensten die je leuk vindt. Wat daar populair is, wordt een rij op Home. Alles speelt af via je eigen bronnen, net als de rest.</string>
+    <string name="services_choose">Diensten kiezen</string>
     <string name="services_saved">Opgeslagen. Home laadt de nieuwe rijen.</string>
     <string name="services_removed">Streamingdiensten van Home gehaald</string>
     <string name="services_about">De lijsten komen van Streaming Catalogs, een community-add-on van rleroi, met gegevens van JustWatch. De server telt zijn bezoekers en ziet dus je IP-adres en de diensten die je kiest, maar nooit wat je kijkt. Je kunt hem ook verwijderen bij Stremio-add-ons.</string>

@@ -123,6 +123,7 @@
     <string name="services">Streamingtjänster</string>
     <string name="services_summary">Vad som finns på Netflix, Prime Video, Apple TV+ och andra, på Hem</string>
     <string name="services_intro">Välj tjänsterna du gillar, så blir det som är populärt på var och en en rad på Hem. Allt spelas upp från dina egna källor, precis som resten.</string>
+    <string name="services_choose">Välj tjänster</string>
     <string name="services_saved">Sparat. Hem laddar de nya raderna.</string>
     <string name="services_removed">Streamingtjänster borttagna från Hem</string>
     <string name="services_about">Listorna kommer från Streaming Catalogs, ett community-tillägg av rleroi, med data från JustWatch. Servern räknar sina besökare och ser därför din IP-adress och vilka tjänster du väljer, men aldrig vad du tittar på. Du kan också ta bort det under Stremio-tillägg.</string>

@@ -121,6 +121,7 @@
     <string name="services">流媒体服务</string>
     <string name="services_summary">在首页查看 Netflix、Prime Video、Apple TV+ 等平台的热门内容</string>
     <string name="services_intro">选择你喜欢的平台，各平台的热门内容会在首页各成一行。和其他内容一样，都通过你自己的片源播放。</string>
+    <string name="services_choose">选择服务</string>
     <string name="services_saved">已保存，首页正在加载新内容。</string>
     <string name="services_removed">已从首页移除流媒体服务</string>
     <string name="services_about">这些榜单来自 rleroi 制作的社区插件 Streaming Catalogs，数据由 JustWatch 提供。它的服务器会统计访问者，因此能看到你的 IP 地址和所选平台，但不会知道你看了什么。你也可以在“Stremio 插件”中将其移除。</string>

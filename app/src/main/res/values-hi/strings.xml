@@ -123,6 +123,7 @@
     <string name="services">स्ट्रीमिंग सेवाएं</string>
     <string name="services_summary">Netflix, Prime Video, Apple TV+ और दूसरी सेवाओं पर क्या चल रहा है, सीधे होम पर</string>
     <string name="services_intro">अपनी पसंद की सेवाएं चुनें। हर सेवा पर जो लोकप्रिय है, वह होम पर एक पंक्ति में दिखेगा। बाकी सब की तरह, ये भी आपके अपने सोर्स से चलते हैं।</string>
+    <string name="services_choose">सेवाएं चुनें</string>
     <string name="services_saved">सेव हो गया। होम पर नई पंक्तियां लोड हो रही हैं।</string>
     <string name="services_removed">स्ट्रीमिंग सेवाएं होम से हटा दी गईं</string>
     <string name="services_about">ये लिस्ट Streaming Catalogs से आती हैं। यह rleroi का बनाया कम्यूनिटी ऐड-ऑन है और इसका डेटा JustWatch से आता है। इसका सर्वर अपने विज़िटर गिनता है, इसलिए उसे आपका IP पता और आपकी चुनी हुई सेवाएं दिखती हैं, लेकिन यह कभी नहीं कि आप क्या देखते हैं। आप इसे Stremio ऐड-ऑन में जाकर भी हटा सकते हैं।</string>

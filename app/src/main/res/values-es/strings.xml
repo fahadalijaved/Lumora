@@ -125,6 +125,7 @@
     <string name="services">Servicios de streaming</string>
     <string name="services_summary">Lo que hay en Netflix, Prime Video, Apple TV+ y otros, en Inicio</string>
     <string name="services_intro">Elige los servicios que te gustan y lo más popular de cada uno será una fila en Inicio. Se reproducen desde tus propias fuentes, como todo lo demás.</string>
+    <string name="services_choose">Elegir servicios</string>
     <string name="services_saved">Guardado. Inicio está cargando las filas nuevas.</string>
     <string name="services_removed">Se quitaron los servicios de streaming de Inicio</string>
     <string name="services_about">Las listas vienen de Streaming Catalogs, un addon de la comunidad creado por rleroi, con datos de JustWatch. Su servidor cuenta las visitas, así que ve tu dirección IP y los servicios que eliges, nunca lo que ves. También puedes quitarlo en Addons de Stremio.</string>

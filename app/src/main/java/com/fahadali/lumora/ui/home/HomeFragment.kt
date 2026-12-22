@@ -31,6 +31,7 @@ import com.fahadali.lumora.data.db.WatchProgressEntity
 import com.fahadali.lumora.data.moods.Mood
 import com.fahadali.lumora.data.moods.MoodOfTheMoment
 import com.fahadali.lumora.data.moods.TonightPlanner
+import com.fahadali.lumora.data.stremio.StreamingServices
 import com.fahadali.lumora.data.stremio.Stremio
 import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.ui.browse.DiscoverActivity
@@ -64,6 +65,7 @@ import com.fahadali.lumora.ui.m3e.components.HeroItem
 import com.fahadali.lumora.ui.m3e.components.LumoraIcons
 import com.fahadali.lumora.ui.main.MainActivity
 import com.fahadali.lumora.ui.moods.BedtimeDialog
+import com.fahadali.lumora.ui.settings.SettingsActivity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -225,6 +227,9 @@ class HomeFragment : Fragment(), MainActivity.Section {
         }
     }
 
+    /** Profiles whose "Streaming services" card was closed just now (the prefs remember it). */
+    private val servicesClosed = kotlinx.coroutines.flow.MutableStateFlow<Set<Long>>(emptySet())
+
     /** The field holds still when the page is hidden, covered or not started. */
     private fun fieldStill(): Boolean =
         isHidden || covered || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
@@ -332,6 +337,19 @@ class HomeFragment : Fragment(), MainActivity.Section {
                         updateGuide(p)
                         if (p == null && kind == null && none) shell.markReady()
                     }
+                }
+                if (kind == null) launch {
+                    // "Streaming services" on Home, until one is picked or it is closed.
+                    val stremioApp = requireContext().app
+                    shell.activePlaylist.map { p -> p?.takeIf { it.isStremio }?.id }.distinctUntilChanged()
+                        .flatMapLatest { id ->
+                            if (id == null) flowOf(false)
+                            else combine(stremioApp.stremioFor(id).addons, servicesClosed) { addons, now ->
+                                StreamingServices.invites(addons, closed = id in now || settings.prefs.getBoolean(StreamingServices.closedKey(id), false))
+                            }
+                        }
+                        .distinctUntilChanged()
+                        .collect { u.services = it }
                 }
                 launch {
                     // The day's picks (P5): they follow the adult filter and the database itself.
@@ -2311,6 +2329,17 @@ class HomeFragment : Fragment(), MainActivity.Section {
             compose?.let { Motion.tick(it) }
             ExpiryNotice.dismiss(settings.prefs, p)
             updateNotice(p)
+        }
+
+        override fun servicesOpen() {
+            activity?.let { SettingsActivity.open(it, SettingsActivity.Page.SERVICES) }
+        }
+
+        override fun servicesClose() {
+            val id = shell.activePlaylist.value?.id ?: return
+            compose?.let { Motion.tick(it) }
+            settings.prefs.edit().putBoolean(StreamingServices.closedKey(id), true).apply()
+            servicesClosed.value += id
         }
 
         override fun emptyAction() {
