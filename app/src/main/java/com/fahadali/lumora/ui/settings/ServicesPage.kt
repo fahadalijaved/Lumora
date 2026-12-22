@@ -3,11 +3,13 @@ package com.fahadali.lumora.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.LumoraApp
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.stremio.StreamingServices
 import com.fahadali.lumora.ui.common.Hud
+import com.fahadali.lumora.ui.m3e.components.ServiceMark
 import com.fahadali.lumora.ui.m3e.settings.SettingsHost
 import com.fahadali.lumora.ui.m3e.settings.SettingsPage
 import com.fahadali.lumora.ui.stremio.AddonsFragment
@@ -44,7 +46,7 @@ internal fun ServicesPage(env: SettingsEnv, host: SettingsHost) {
         description(env.s(R.string.services_about), "about")
         group("services") {
             for (s in StreamingServices.ALL) {
-                switch(key = "service:${s.code}", title = s.name, checked = s.code in on, enabled = profileId != null) { want ->
+                switch(key = "service:${s.code}", title = s.name, checked = s.code in on, enabled = profileId != null, leading = { ServiceMark(s.code, 32.dp) }) { want ->
                     // A parental PIN is asked where addons are installed; this page only says so.
                     if (profileId != null && !AddonsFragment.pinRefuses(env.activity)) {
                         ServicesSaver.set(env.app, profileId, if (want) on + s.code else on - s.code)

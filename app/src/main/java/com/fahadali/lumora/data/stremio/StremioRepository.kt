@@ -71,6 +71,8 @@ class StremioRepository(
     // Per-profile keys. The first profile adopts what was saved before profiles existed.
     private val KEY_ADDONS = "stremio_addons_$profileId"
     private val KEY_DEFAULTS_DONE = "stremio_defaults_done_$profileId"
+    /** Every default addon really got in (or the list is the user's own by now): nothing is added by itself any more. */
+    private val KEY_DEFAULTS_WHOLE = "stremio_defaults_whole_$profileId"
     private val KEY_MEMORY = "stremio_stream_memory_$profileId"
     private val KEY_AUTH = "stremio_auth_key_$profileId"
     /** Account entries we can't use ourselves but must push back untouched (Local Files). */
@@ -182,15 +184,47 @@ class StremioRepository(
         save(remote, push = false)
     }
 
-    /** First run of Stremio mode: the official metadata + subtitles addons. Best effort, offline-safe. */
-    suspend fun ensureDefaults() {
+    /**
+     * First run of Stremio mode: the official metadata + subtitles addons. Best effort, offline-safe: one that didn't
+     * answer is asked again on the next refresh. "Done" used to be written as soon as ONE was in, so a single lost
+     * request to Cinemeta left a new profile with subtitles and nothing to browse, for good (2026-12-22). A profile
+     * that was left like that is put right once; an addon taken out by hand never comes back by itself ([remove]).
+     *
+     * Returns false when one of them couldn't be reached.
+     */
+    suspend fun ensureDefaults(): Boolean {
         if (keys.getString(KEY_AUTH, null) != null) {
             pullFromAccount()
-            return
+            return true
         }
-        if (prefs.getBoolean(KEY_DEFAULTS_DONE, false)) return
-        Stremio.DEFAULT_ADDONS.forEach { runCatching { install(it) } }
-        if (_addons.value.isNotEmpty()) prefs.edit { putBoolean(KEY_DEFAULTS_DONE, true) }
+        if (prefs.getBoolean(KEY_DEFAULTS_WHOLE, false)) return true
+        val untouched = prefs.getBoolean(KEY_DEFAULTS_DONE, false) && browsableCatalogsWithDefaults().isNotEmpty()
+        val whole = untouched || Stremio.DEFAULT_ADDONS.map { url ->
+            _addons.value.any { it.manifestUrl == url } || installPatiently(url)
+        }.all { it }
+        if (whole) defaultsSettled()
+        return whole
+    }
+
+    /** [install], asked up to [DEFAULT_TRIES] times: a first run has nothing else to show. */
+    private suspend fun installPatiently(url: String): Boolean {
+        repeat(DEFAULT_TRIES) { n ->
+            if (n > 0) kotlinx.coroutines.delay(DEFAULT_RETRY_MS * n)
+            try {
+                install(url)
+                return true
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Asked again, now or on the next refresh.
+            }
+        }
+        return false
+    }
+
+    private fun defaultsSettled() = prefs.edit {
+        putBoolean(KEY_DEFAULTS_DONE, true)
+        putBoolean(KEY_DEFAULTS_WHOLE, true)
     }
 
     /** Installs (or updates) the addon at [input]; returns it. Throws with a readable message on failure. */
@@ -212,6 +246,7 @@ class StremioRepository(
      */
     fun remove(addon: Addon): Boolean {
         if (addon.isProtected) return false
+        if (addon.manifestUrl in Stremio.DEFAULT_ADDONS) defaultsSettled()
         save(_addons.value.filterNot { it.manifestUrl == addon.manifestUrl })
         return true
     }
@@ -282,7 +317,7 @@ class StremioRepository(
         val local = _addons.value.filter { l -> remote.none { it.manifestUrl == l.manifestUrl || it.manifest.id == l.manifest.id } }
         // First sign-in: addons added here before signing in go up to the account as well.
         save(remote + local, push = local.isNotEmpty())
-        prefs.edit { putBoolean(KEY_DEFAULTS_DONE, true) }
+        defaultsSettled()
         return remote.size
     }
 
@@ -304,7 +339,7 @@ class StremioRepository(
         val list = other.addons.value.toList()
         if (list.isEmpty()) return 0
         save(list, push = false)
-        prefs.edit { putBoolean(KEY_DEFAULTS_DONE, true) }
+        defaultsSettled()
         SourcePrefs.setPins(prefs, profileId, SourcePrefs.pins(other.prefs, other.profileId))
         return list.size
     }
@@ -1481,6 +1516,9 @@ class StremioRepository(
     companion object {
         private const val LEGACY_MIGRATED = "stremio_profiles_migrated"
         private const val STREAM_TIMEOUT_MS = 20_000L
+        /** The default addons on a first run: how often each is asked, and the wait before asking again (longer each time). */
+        private const val DEFAULT_TRIES = 3
+        private const val DEFAULT_RETRY_MS = 600L
         private const val STREAM_RETRY_DELAY_MS = 2_500L
         /** How long [autoPick] keeps collecting after the first playable answer. */
         private const val PICK_GRACE_MS = 2_500L

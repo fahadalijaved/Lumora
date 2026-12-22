@@ -22,6 +22,18 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Living art</string>
+    <!-- Settings > Appearance: the colour the app wears. The first choice: each title brings its own. -->
+    <string name="app_colour">App colour</string>
+    <string name="app_colour_watching">What you\'re watching</string>
+    <!-- The first choice while Living art is off: grey, no colour. -->
+    <string name="app_colour_neutral">Neutral</string>
+    <string name="app_colour_amber">Amber</string>
+    <string name="app_colour_red">Red</string>
+    <string name="app_colour_pink">Pink</string>
+    <string name="app_colour_purple">Purple</string>
+    <string name="app_colour_blue">Blue</string>
+    <string name="app_colour_teal">Teal</string>
+    <string name="app_colour_green">Green</string>
     <string name="lumora_pref_living_art_summary">Colours come from what you\'re watching</string>
     <string name="lumora_pref_breathing">Automatic motion</string>
     <string name="lumora_pref_trailers">Trailers play by themselves</string>

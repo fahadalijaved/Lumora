@@ -125,6 +125,7 @@
     <string name="services">Servizi di streaming</string>
     <string name="services_summary">Cosa c\'è su Netflix, Prime Video, Apple TV+ e altri, nella Home</string>
     <string name="services_intro">Scegli i servizi che ti piacciono: i titoli più popolari di ciascuno diventano una riga nella Home. Si riproducono dalle tue fonti, come tutto il resto.</string>
+    <string name="services_choose">Scegli i servizi</string>
     <string name="services_saved">Salvato. La Home sta caricando le nuove righe.</string>
     <string name="services_removed">Servizi di streaming rimossi dalla Home</string>
     <string name="services_about">Gli elenchi arrivano da Streaming Catalogs, un addon della community creato da rleroi, con dati di JustWatch. Il suo server conta le visite, quindi vede il tuo indirizzo IP e i servizi che scegli, mai quello che guardi. Puoi anche rimuoverlo in Addon Stremio.</string>
@@ -821,6 +822,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Arte viva</string>
+    <string name="app_colour">Colore dell\'app</string>
+    <string name="app_colour_watching">Quello che guardi</string>
+    <string name="app_colour_neutral">Neutro</string>
+    <string name="app_colour_amber">Ambra</string>
+    <string name="app_colour_red">Rosso</string>
+    <string name="app_colour_pink">Rosa</string>
+    <string name="app_colour_purple">Viola</string>
+    <string name="app_colour_blue">Blu</string>
+    <string name="app_colour_teal">Ottanio</string>
+    <string name="app_colour_green">Verde</string>
     <string name="lumora_pref_living_art_summary">I colori vengono da ciò che guardi</string>
     <string name="lumora_pref_breathing">Movimento automatico</string>
     <string name="lumora_pref_trailers">I trailer partono da soli</string>

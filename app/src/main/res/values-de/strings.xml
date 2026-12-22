@@ -123,6 +123,7 @@
     <string name="services">Streamingdienste</string>
     <string name="services_summary">Was auf Netflix, Prime Video, Apple TV+ und anderen läuft, auf der Startseite</string>
     <string name="services_intro">Wähle die Dienste, die du magst: Was dort beliebt ist, wird zu einer Reihe auf der Startseite. Abgespielt wird wie immer aus deinen eigenen Quellen.</string>
+    <string name="services_choose">Dienste auswählen</string>
     <string name="services_saved">Gespeichert. Die neuen Reihen werden geladen.</string>
     <string name="services_removed">Streamingdienste von der Startseite entfernt</string>
     <string name="services_about">Die Listen kommen von Streaming Catalogs, einem Community-Add-on von rleroi, mit Daten von JustWatch. Der Server zählt seine Besucher und sieht deshalb deine IP-Adresse und die Dienste, die du auswählst, aber nie, was du schaust. Du kannst es auch unter „Stremio-Add-ons“ entfernen.</string>
@@ -805,6 +806,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Lebendige Farben</string>
+    <string name="app_colour">App-Farbe</string>
+    <string name="app_colour_watching">Was du gerade schaust</string>
+    <string name="app_colour_neutral">Neutral</string>
+    <string name="app_colour_amber">Bernstein</string>
+    <string name="app_colour_red">Rot</string>
+    <string name="app_colour_pink">Rosa</string>
+    <string name="app_colour_purple">Lila</string>
+    <string name="app_colour_blue">Blau</string>
+    <string name="app_colour_teal">Türkis</string>
+    <string name="app_colour_green">Grün</string>
     <string name="lumora_pref_living_art_summary">Die Farben kommen von dem, was du schaust</string>
     <string name="lumora_pref_breathing">Automatische Bewegung</string>
     <string name="lumora_pref_trailers">Trailer automatisch abspielen</string>

@@ -108,6 +108,7 @@
     <string name="services">Streaming services</string>
     <string name="services_summary">What\'s on Netflix, Prime Video, Apple TV+ and others, on Home</string>
     <string name="services_intro">Pick the services you like, and what\'s popular on each becomes a row on Home. They play from your own sources, like everything else.</string>
+    <string name="services_choose">Choose services</string>
     <string name="services_saved">Saved. Home is loading the new rows.</string>
     <string name="services_removed">Streaming services removed from Home</string>
     <string name="services_about">The lists come from Streaming Catalogs, a community addon by rleroi, with data from JustWatch. Its server counts its visitors, so it sees your IP address and the services you pick, never what you watch. You can also remove it in Stremio addons.</string>

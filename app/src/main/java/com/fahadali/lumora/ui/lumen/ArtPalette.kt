@@ -133,8 +133,14 @@ class ArtPalette(
          * UI's accent (the wallpaper colour), which painted art-less pages (Search) Samsung blue next
          * to the art-coloured ones (docs/DESIGN_ONE_SYSTEM.md 0: no One UI blue on the main screens).
          */
-        @Suppress("UNUSED_PARAMETER")
         fun system(context: Context): ArtPalette {
+            // A fixed App colour is what a page wears with no title on it, too.
+            val fixed = AppColour.choice
+            return (if (LumoraPrefs.livingArt(context)) fixed.palette else fixed.plain) ?: neutral()
+        }
+
+        /** The warm graphite itself, whatever the settings say. */
+        internal fun neutral(): ArtPalette {
             val seed = NEUTRAL_SEED
             synchronized(systemCache) {
                 systemCache[seed]?.let { return it }

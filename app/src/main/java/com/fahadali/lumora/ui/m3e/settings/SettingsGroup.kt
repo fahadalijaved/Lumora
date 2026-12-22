@@ -83,9 +83,11 @@ class GroupScope internal constructor(private val page: PageScope) {
         icon: ImageVector? = null,
         checked: Boolean,
         enabled: Boolean = true,
+        /** A mark of its own in the icon's place. */
+        leading: (@Composable () -> Unit)? = null,
         onChange: (Boolean) -> Unit,
     ) = add(key, PageBlock.TYPE_SWITCH) { shapes ->
-        SwitchRow(title, subtitle, icon, checked, enabled, shapes, onChange)
+        SwitchRow(title, subtitle, icon, checked, enabled, shapes, onChange, leading)
     }
 
     /** The prominent "Use ..." card of Android 16: primaryContainer when on (Liquid glass's main switch). */
@@ -246,7 +248,7 @@ private fun rowLeading(icon: ImageVector?, style: IconStyle, tone: Tone, tint: C
 @Composable
 private fun SwitchRow(
     title: String, subtitle: String?, icon: ImageVector?, checked: Boolean, enabled: Boolean,
-    shapes: ListItemShapes, onChange: (Boolean) -> Unit,
+    shapes: ListItemShapes, onChange: (Boolean) -> Unit, leading: (@Composable () -> Unit)? = null,
 ) {
     val host = LocalSettingsHost.current
     SegmentedListItem(
@@ -260,7 +262,7 @@ private fun SwitchRow(
             toggleableState = ToggleableState(checked)
         },
         enabled = enabled,
-        leadingContent = rowLeading(icon, IconStyle.PLAIN, Tone.PRIMARY),
+        leadingContent = leading ?: rowLeading(icon, IconStyle.PLAIN, Tone.PRIMARY),
         trailingContent = { SettingsSwitch(checked, enabled) },
         supportingContent = subtitle?.let { { Text(it) } },
         colors = settingsRowColors(),

@@ -123,6 +123,7 @@
     <string name="services">Streamingdiensten</string>
     <string name="services_summary">Wat er op Netflix, Prime Video, Apple TV+ en andere te zien is, op Home</string>
     <string name="services_intro">Kies de diensten die je leuk vindt. Wat daar populair is, wordt een rij op Home. Alles speelt af via je eigen bronnen, net als de rest.</string>
+    <string name="services_choose">Diensten kiezen</string>
     <string name="services_saved">Opgeslagen. Home laadt de nieuwe rijen.</string>
     <string name="services_removed">Streamingdiensten van Home gehaald</string>
     <string name="services_about">De lijsten komen van Streaming Catalogs, een community-add-on van rleroi, met gegevens van JustWatch. De server telt zijn bezoekers en ziet dus je IP-adres en de diensten die je kiest, maar nooit wat je kijkt. Je kunt hem ook verwijderen bij Stremio-add-ons.</string>
@@ -805,6 +806,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Levende kleuren</string>
+    <string name="app_colour">App-kleur</string>
+    <string name="app_colour_watching">Wat je kijkt</string>
+    <string name="app_colour_neutral">Neutraal</string>
+    <string name="app_colour_amber">Amber</string>
+    <string name="app_colour_red">Rood</string>
+    <string name="app_colour_pink">Roze</string>
+    <string name="app_colour_purple">Paars</string>
+    <string name="app_colour_blue">Blauw</string>
+    <string name="app_colour_teal">Turquoise</string>
+    <string name="app_colour_green">Groen</string>
     <string name="lumora_pref_living_art_summary">De kleuren komen van wat je kijkt</string>
     <string name="lumora_pref_breathing">Automatische beweging</string>
     <string name="lumora_pref_trailers">Trailers automatisch afspelen</string>

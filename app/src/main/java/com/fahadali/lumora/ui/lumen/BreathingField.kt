@@ -111,9 +111,12 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
      * false: no cross-fade (the first frame, a restore).
      */
     fun show(p: ArtPalette?, backdrop: String?, poster: String?, animate: Boolean = true) {
-        val req = Request(p, backdrop?.takeIf { it.isNotBlank() }, poster?.takeIf { it.isNotBlank() })
+        // A fixed App colour: its own light, never a picture's.
+        val fixed = AppColour.palette
+        val req = if (fixed != null) Request(fixed, null, null)
+        else Request(p, backdrop?.takeIf { it.isNotBlank() }, poster?.takeIf { it.isNotBlank() })
         val last = request
-        if (last != null && last.palette === p && last.backdrop == req.backdrop && last.poster == req.poster && layers.isNotEmpty()) return
+        if (last != null && last.palette === req.palette && last.backdrop == req.backdrop && last.poster == req.poster && layers.isNotEmpty()) return
         request = req
         startBuild(req, animate)
     }

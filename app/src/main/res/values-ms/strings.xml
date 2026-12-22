@@ -121,6 +121,7 @@
     <string name="services">Perkhidmatan penstriman</string>
     <string name="services_summary">Apa yang ada di Netflix, Prime Video, Apple TV+ dan lain-lain, pada halaman Utama</string>
     <string name="services_intro">Pilih perkhidmatan yang anda suka, dan apa yang popular di situ akan menjadi baris pada halaman Utama. Semuanya dimainkan daripada sumber anda sendiri, seperti yang lain.</string>
+    <string name="services_choose">Pilih perkhidmatan</string>
     <string name="services_saved">Disimpan. Halaman Utama sedang memuatkan baris baharu.</string>
     <string name="services_removed">Perkhidmatan penstriman dialih keluar daripada halaman Utama</string>
     <string name="services_about">Senarai ini datang daripada Streaming Catalogs, addon komuniti oleh rleroi, dengan data daripada JustWatch. Pelayannya mengira pelawat, jadi ia nampak alamat IP anda dan perkhidmatan yang anda pilih, tetapi tidak sekali-kali apa yang anda tonton. Anda juga boleh mengalih keluarnya dalam Addon Stremio.</string>
@@ -789,6 +790,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Warna hidup</string>
+    <string name="app_colour">Warna aplikasi</string>
+    <string name="app_colour_watching">Yang anda tonton</string>
+    <string name="app_colour_neutral">Neutral</string>
+    <string name="app_colour_amber">Ambar</string>
+    <string name="app_colour_red">Merah</string>
+    <string name="app_colour_pink">Merah jambu</string>
+    <string name="app_colour_purple">Ungu</string>
+    <string name="app_colour_blue">Biru</string>
+    <string name="app_colour_teal">Firus</string>
+    <string name="app_colour_green">Hijau</string>
     <string name="lumora_pref_living_art_summary">Warna diambil daripada apa yang anda tonton</string>
     <string name="lumora_pref_breathing">Gerakan automatik</string>
     <string name="lumora_pref_trailers">Treler dimainkan sendiri</string>

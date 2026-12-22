@@ -25,6 +25,18 @@ class StreamingServicesTest {
         assertEquals(emptySet<String>(), StreamingServices.picked(emptyList()))
     }
 
+    @Test fun homeInvitesUntilOneIsPickedOrTheCardIsClosed() {
+        fun addon(id: String, vararg catalogs: String) = Addon(
+            "https://x/manifest.json",
+            Manifest(id, id, "1", null, null, emptyList(), null, catalogs.map { CatalogDef("movie", it, it, emptyList(), emptyList()) }, emptyList(), false),
+        )
+        val plain = listOf(addon("com.linvo.cinemeta", "top"))
+        org.junit.Assert.assertTrue(StreamingServices.invites(plain, closed = false))
+        assertFalse("closed", StreamingServices.invites(plain, closed = true))
+        assertFalse("picked", StreamingServices.invites(plain + addon(StreamingServices.ADDON_ID, "nfx"), closed = false))
+        assertFalse("the addons aren't known yet: it never flashes by", StreamingServices.invites(emptyList(), closed = false))
+    }
+
     @Test fun aServicesRowIsKnownByItsName() {
         assertEquals("Prime Video", StreamingServices.serviceOf("Prime  Video"))
         assertEquals("Netflix Top 10", StreamingServices.serviceOf("Netflix Top 10 Movies (Global)"))

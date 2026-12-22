@@ -6,6 +6,7 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -33,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.CardDefaults
@@ -103,9 +106,11 @@ import androidx.compose.ui.unit.sp
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.db.ChannelEntity
 import com.fahadali.lumora.data.db.WatchProgressEntity
+import com.fahadali.lumora.data.stremio.StreamingServices
 import com.fahadali.lumora.ui.cine.CineSizes
 import com.fahadali.lumora.ui.common.ItemActions
 import com.fahadali.lumora.ui.lumen.moments.Moments
+import com.fahadali.lumora.ui.m3e.components.ServiceMark
 import com.fahadali.lumora.ui.m3e.rowHeader
 import com.fahadali.lumora.ui.m3e.wordmark
 import com.fahadali.lumora.ui.m3e.components.HeroShowcase
@@ -206,6 +211,8 @@ internal class HomeUi(
     val mood = MoodChipsState()
     val tonight = TonightCardState()
     var notice by mutableStateOf<ExpiryUi?>(null)
+    /** "Streaming services" on Home until one is picked or the card is closed ([StreamingServices.invites]). */
+    var services by mutableStateOf(false)
     var empty by mutableStateOf<EmptyUi?>(null)
     /**
      * What the page says when its rows came in and every one of them turned out empty (catalogs that
@@ -333,6 +340,8 @@ internal interface HomeHost {
     fun pullArmed()
     fun noticeDetails()
     fun noticeDismiss()
+    fun servicesOpen()
+    fun servicesClose()
     fun emptyAction()
     fun pickMood(mood: com.fahadali.lumora.data.moods.Mood?)
     /** "Pick for me": one title, chosen for this profile (ui/pick). */
@@ -575,9 +584,19 @@ internal fun HomeScreen(ui: HomeUi, host: HomeHost, activity: Activity?) {
                         }
                     }
                     val rows = shownRows.value
-                    itemsIndexed(rows, key = { _, r -> r.stateKey }, contentType = { _, r -> r.style }) { i, row ->
+                    // The first row (Continue watching, mostly) stays right under the hero; the card comes after it.
+                    val lead = if (ui.services && ui.empty == null) rows.take(1) else rows
+                    itemsIndexed(lead, key = { _, r -> r.stateKey }, contentType = { _, r -> r.style }) { i, row ->
                         val first = i == 0 && ui.notice == null && !ui.strip && ui.heroShown
                         HomeRowItem(row, ui, host, longPress, Modifier.padding(top = if (first) FIRST_ROW_GAP else ROW_GAP).rise(row.stateKey, ui, list))
+                    }
+                    if (lead.size < rows.size) {
+                        item(key = KEY_SERVICES, contentType = KEY_SERVICES) {
+                            ServicesCard(host, Modifier.padding(start = inset, end = inset, top = ROW_GAP).rise(KEY_SERVICES, ui, list))
+                        }
+                        items(rows.drop(1), key = { it.stateKey }, contentType = { it.style }) { row ->
+                            HomeRowItem(row, ui, host, longPress, Modifier.padding(top = ROW_GAP).rise(row.stateKey, ui, list))
+                        }
                     }
                     // Every row came in empty and there is no hero: say why (never a blank page).
                     val fallback = ui.fallback
@@ -684,6 +703,7 @@ private const val KEY_HERO = "hero"
 private const val KEY_MOODS = "moods"
 private const val KEY_TONIGHT = "tonight"
 private const val KEY_NOTICE = "notice"
+private const val KEY_SERVICES = "services"
 private const val KEY_FALLBACK = "fallback"
 
 /** The fallback empty state's distance under the top. */
@@ -870,6 +890,65 @@ private fun ExpiryNoticeCard(n: ExpiryUi, inset: Dp, host: HomeHost) {
 }
 
 /**
+ * "Streaming services": what Netflix, Prime Video and the others have, as rows here. Their names are on it, so somebody
+ * looking for them finds it; a tap anywhere opens the page with the switches (which says whose lists they are).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ServicesCard(host: HomeHost, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        onClick = host::servicesOpen,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = cs.primary.copy(alpha = NOTICE_TINT).compositeOver(cs.surfaceContainerHigh), contentColor = cs.onSurface),
+    ) {
+        Column(Modifier.padding(start = 20.dp, top = 8.dp, end = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.services),
+                    style = MaterialTheme.typography.rowHeader,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = host::servicesClose, shapes = IconButtonDefaults.shapes()) {
+                    Icon(LumoraIcons.close, contentDescription = stringResource(R.string.r2h_expiry_dismiss), tint = cs.onSurfaceVariant)
+                }
+            }
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.padding(end = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (s in StreamingServices.ALL.take(SERVICES_NAMED)) {
+                    Row(
+                        Modifier.background(cs.secondaryContainer, androidx.compose.foundation.shape.CircleShape).padding(start = 7.dp, top = 6.dp, end = 14.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ServiceMark(s.code, 22.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.name, style = MaterialTheme.typography.labelLarge, color = cs.onSecondaryContainer, maxLines = 1)
+                    }
+                }
+            }
+            Text(
+                stringResource(R.string.services_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp, end = 12.dp),
+            )
+            Button(onClick = host::servicesOpen, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 12.dp)) {
+                Text(stringResource(R.string.services_choose), fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+/** How many of the services the card names. */
+private const val SERVICES_NAMED = 5
+
+/**
  * One row: its header (the title in titleLarge 20sp / 700 white, a subtitle only on rows that explain
  * themselves, the See all chevron in ink; a long-press is Hide row / Edit rows), then its tiles in a
  * LazyRow keyed by url, or placeholders at their size while a lazy row loads, or the mood row's
@@ -975,6 +1054,7 @@ private fun RowHeader(row: HomeRow, heading: RowTitles.Heading, loading: Boolean
         seeAllLabel = stringResource(R.string.cine_see_all_of, heading.title.ifBlank { row.title }),
         onLongClick = { host.rowMenu(row, bounds.bounds()) },
         titleModifier = Modifier.tileBounds(bounds),
+        lead = remember(row.title) { StreamingServices.codeOf(row.title) }?.let { code -> { ServiceMark(code, 26.dp) } },
         // For you: the dice picks one of these for you.
         trailing = if (row.key == HomeRowsModel.ROW_FOR_YOU) ({
             com.fahadali.lumora.ui.m3e.components.LumoraRowHeaderAction(

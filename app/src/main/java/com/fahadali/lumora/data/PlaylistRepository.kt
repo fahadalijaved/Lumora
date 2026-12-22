@@ -1582,8 +1582,10 @@ class PlaylistRepository(
      */
     private suspend fun refreshStremio(playlist: PlaylistEntity): Int = kotlinx.coroutines.coroutineScope {
         val stremio = stremioFor(playlist.id)
-        stremio.ensureDefaults()
+        val defaultsIn = stremio.ensureDefaults()
         val catalogs = stremio.browsableCatalogsWithDefaults()
+        // Cinemeta didn't answer: that is the network's fault, not the addon list's.
+        if (catalogs.isEmpty() && !defaultsIn) throw CatalogsFailedException(context.getString(com.fahadali.lumora.R.string.r1_data_catalogs_unreachable), emptyList())
         if (catalogs.isEmpty()) throw IOException(context.getString(com.fahadali.lumora.R.string.stremio_no_catalogs))
         // Same catalog name from two addons (e.g. "Popular"): say which is which, as Discover does.
         val pairs = catalogs.map { it.addon to it.catalog }

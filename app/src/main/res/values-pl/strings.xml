@@ -127,6 +127,7 @@
     <string name="services">Serwisy streamingowe</string>
     <string name="services_summary">Nowości i hity z Netflix, Prime Video, Apple TV+ i innych na stronie głównej</string>
     <string name="services_intro">Wybierz ulubione serwisy, a to, co jest w nich popularne, pojawi się jako rząd na stronie głównej. Tytuły odtwarzają się z twoich źródeł, tak jak wszystko inne.</string>
+    <string name="services_choose">Wybierz serwisy</string>
     <string name="services_saved">Zapisano. Strona główna wczytuje nowe rzędy.</string>
     <string name="services_removed">Serwisy streamingowe usunięte ze strony głównej</string>
     <string name="services_about">Listy pochodzą ze Streaming Catalogs, dodatku społeczności autorstwa rleroi, z danymi JustWatch. Jego serwer liczy odwiedzających, więc widzi twój adres IP i wybrane serwisy, ale nigdy to, co oglądasz. Możesz go też usunąć w sekcji Dodatki Stremio.</string>
@@ -837,6 +838,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Żywa oprawa</string>
+    <string name="app_colour">Kolor aplikacji</string>
+    <string name="app_colour_watching">To, co oglądasz</string>
+    <string name="app_colour_neutral">Neutralny</string>
+    <string name="app_colour_amber">Bursztynowy</string>
+    <string name="app_colour_red">Czerwony</string>
+    <string name="app_colour_pink">Różowy</string>
+    <string name="app_colour_purple">Fioletowy</string>
+    <string name="app_colour_blue">Niebieski</string>
+    <string name="app_colour_teal">Turkusowy</string>
+    <string name="app_colour_green">Zielony</string>
     <string name="lumora_pref_living_art_summary">Kolory pochodzą z tego, co oglądasz</string>
     <string name="lumora_pref_breathing">Automatyczny ruch</string>
     <string name="lumora_pref_trailers">Zwiastuny włączają się same</string>

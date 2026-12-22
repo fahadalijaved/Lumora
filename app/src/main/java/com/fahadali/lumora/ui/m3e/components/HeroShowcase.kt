@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredWidthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -216,6 +217,8 @@ data class HeroItem(
     val listed: Boolean? = false,
     val print: HeroPrint? = null,
     val progress: Float? = null,
+    /** The streaming service whose row it comes from ([ServiceMark]'s code); null: none. */
+    val service: String? = null,
 )
 
 /**
@@ -825,6 +828,9 @@ private fun Modifier.heroBloom(bloom: HeroBloom, peek: Dp, items: List<HeroItem>
     }
 }
 
+/** Whether [w] can be the middle card's width at rest: the keylines take a little off [full], a swipe takes much more. */
+internal fun heroRestingWidth(w: Int, full: Int): Boolean = w > 0 && w * 4 >= full * 3
+
 /** A peek is unlit. The two moving cards trade light as their visible widths change. */
 internal fun heroBloomFraction(width: Float, peek: Float, full: Float): Float =
     if (full <= peek) 0f else ((width - peek) / (full - peek)).coerceIn(0f, 1f)
@@ -932,7 +938,9 @@ private fun CarouselItemScope.HeroCard(
                     // Written only when it changes (at rest, never per frame of a swipe).
                     if (page == current && !moving) {
                         val w = mask.rect.width.coerceAtMost(size.width).roundToInt()
-                        if (w > 0 && state.cardWidthPx != w) state.cardWidthPx = w
+                        // Between the finger's lift and the settle the carousel says "at rest" for a moment, with the
+                        // card still half way: that width is nobody's (Play was laid out in it and crashed the app).
+                        if (heroRestingWidth(w, wPx) && state.cardWidthPx != w) state.cardWidthPx = w
                     }
                 }
                 // Lumora's glow, inward from the edge (the mask clips anything outside it).
@@ -1399,13 +1407,17 @@ private fun HeroCardContent(item: HeroItem, state: HeroShowcaseState, cardW: Dp,
             }
             HeroTitle(item, s, actions)
             val metaLine = heroMetaWithoutTitle(item.meta, item.title)
-            if (metaLine != null || item.print != null) {
+            if (metaLine != null || item.print != null || item.service != null) {
                 // The meta line and the print chip on one row: the chip never pushes the line out
                 // (the text gives way first, as it did when it stood alone).
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = if (s.compact) 6.dp else 10.dp),
                 ) {
+                    item.service?.let {
+                        ServiceMark(it, 20.dp)
+                        Spacer(Modifier.width(8.dp))
+                    }
                     if (metaLine != null) Text(
                         metaLine,
                         style = if (item.timeLine != null) type.titleSmall else type.bodyMedium,
@@ -1763,13 +1775,16 @@ private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: 
     ButtonGroup(
         overflowIndicator = { menu -> ButtonGroupDefaults.OverflowIndicator(menu) },
         modifier = Modifier
+            // Material's group throws when its fixed buttons alone don't fit ("Cannot coerce value to an empty range"):
+            // it is never measured narrower than they need, whatever the card is doing.
+            .requiredWidthIn(min = h * 2 + HeroButtonsGap * 3 + HeroPlayMinWidth)
             // A button, not a toolbar: the group never runs wider than HeroButtonsMaxWidth (the
             // unfolded screen's card stretched Play to ~400dp). The cap comes BEFORE fillMaxWidth:
             // after it, the fixed width fillMaxWidth sets wins and the cap did nothing.
             .widthIn(max = HeroButtonsMaxWidth)
             .fillMaxWidth()
             .padding(top = if (s.compact) 10.dp else 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(HeroButtonsGap),
     ) {
         customItem(
             buttonGroupContent = {
@@ -1834,6 +1849,11 @@ private fun HeroButtons(item: HeroItem, s: HeroSizes, active: Boolean, actions: 
         )
     }
 }
+
+private val HeroButtonsGap = 8.dp
+
+/** Play is never thinner than this. */
+private val HeroPlayMinWidth = 48.dp
 
 /** The hero's button group at most this wide (Play takes what the icons leave). */
 private val HeroButtonsMaxWidth = 360.dp

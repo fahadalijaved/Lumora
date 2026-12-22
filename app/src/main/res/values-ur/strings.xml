@@ -123,6 +123,7 @@
     <string name="services">اسٹریمنگ سروسز</string>
     <string name="services_summary">ہوم پر دیکھیں کہ Netflix، Prime Video، Apple TV+ اور دیگر پر کیا ہے</string>
     <string name="services_intro">اپنی پسند کی سروسز منتخب کریں، اور ہر ایک پر جو مقبول ہے وہ ہوم پر ایک قطار بن جائے گا۔ یہ باقی سب کی طرح آپ کے اپنے سورسز سے چلتے ہیں۔</string>
+    <string name="services_choose">سروسز منتخب کریں</string>
     <string name="services_saved">محفوظ ہو گیا۔ ہوم نئی قطاریں لوڈ کر رہا ہے۔</string>
     <string name="services_removed">اسٹریمنگ سروسز ہوم سے ہٹا دی گئیں</string>
     <string name="services_about">یہ فہرستیں rleroi کے کمیونٹی ایڈ آن Streaming Catalogs سے آتی ہیں، اور ڈیٹا JustWatch کا ہے۔ اس کا سرور اپنے وزیٹرز گنتا ہے، اس لیے وہ آپ کا IP پتہ اور آپ کی منتخب سروسز دیکھتا ہے، مگر یہ کبھی نہیں کہ آپ کیا دیکھتے ہیں۔ آپ اسے Stremio ایڈ آنز میں بھی ہٹا سکتے ہیں۔</string>
@@ -805,6 +806,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">زندہ رنگ</string>
+    <string name="app_colour">ایپ کا رنگ</string>
+    <string name="app_colour_watching">جو آپ دیکھ رہے ہیں</string>
+    <string name="app_colour_neutral">نیوٹرل</string>
+    <string name="app_colour_amber">عنبری</string>
+    <string name="app_colour_red">سرخ</string>
+    <string name="app_colour_pink">گلابی</string>
+    <string name="app_colour_purple">جامنی</string>
+    <string name="app_colour_blue">نیلا</string>
+    <string name="app_colour_teal">فیروزی</string>
+    <string name="app_colour_green">سبز</string>
     <string name="lumora_pref_living_art_summary">رنگ اسی سے آتے ہیں جو آپ دیکھ رہے ہیں</string>
     <string name="lumora_pref_breathing">خودکار حرکت</string>
     <string name="lumora_pref_trailers">ٹریلرز خود چلیں</string>

@@ -13,8 +13,8 @@ permissions:
 
 env:
   # Debug builds are versioned by run number so each is newer than the last: the nightly channel
-  # compares them. "0.1.1.1234" parses as 0 . 1 . 1 . 1234 in Updates.compare.
-  NIGHTLY_VERSION: 0.1.1.${{ github.run_number }}
+  # compares them. "0.1.2.1234" parses as 0 . 1 . 2 . 1234 in Updates.compare. The first three: the last release.
+  NIGHTLY_VERSION: 0.1.2.${{ github.run_number }}
 
 concurrency:
   group: build-${{ github.ref }}

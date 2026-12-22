@@ -3,8 +3,11 @@
 package com.fahadali.lumora.ui.m3e.components
 
 import android.os.Bundle
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +22,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -179,6 +183,8 @@ data class ChoiceItem(
     val supporting: String? = null,
     val icon: ImageVector? = null,
     val trailing: String? = null,
+    /** A colour to choose: a disc of it before the words. */
+    val colour: Color? = null,
 )
 
 /**
@@ -455,7 +461,9 @@ private fun ChoiceSheetRow(item: ChoiceItem, index: Int, count: Int, on: Boolean
         selected = on,
         gap = gap,
         onClick = onClick,
-        leading = item.icon?.let { icon ->
+        leading = item.colour?.let { c ->
+            @Composable { Box(Modifier.size(24.dp).background(c, CircleShape)) }
+        } ?: item.icon?.let { icon ->
             @Composable { if (icon == LumoraIcons.favouriteFilled) LumoraFavouriteMark() else Icon(icon, contentDescription = null) }
         },
         supporting = item.supporting,

@@ -88,6 +88,7 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
     private val createdAt = SystemClock.uptimeMillis()
     private var livingArt = LumoraPrefs.livingArt(activity)
     private val pureBlack = com.fahadali.lumora.data.ThemePrefs.pureBlack
+    private val appColour = AppColour.choice
     private var destroyed = false
 
     /** Until this uptime, changes snap (no animation). */
@@ -98,8 +99,8 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
             when (event) {
                 Lifecycle.Event.ON_START -> {
                     // Pure black changes every theme's surfaces, which are built once per screen:
-                    // a screen made before the switch moved is made again.
-                    if (pureBlack != com.fahadali.lumora.data.ThemePrefs.pureBlack) {
+                    // a screen made before the switch moved is made again. A new App colour too.
+                    if (pureBlack != com.fahadali.lumora.data.ThemePrefs.pureBlack || appColour != AppColour.choice) {
                         activity.recreate()
                         return@LifecycleEventObserver
                     }
@@ -177,7 +178,7 @@ class LumenHost private constructor(private val activity: FragmentActivity) {
     }
 
     private fun resolve(animate: Boolean) {
-        val target = if (!livingArt) system else winner()?.palette ?: system
+        val target = if (!livingArt) system else AppColour.palette ?: winner()?.palette ?: system
         if (target === state.value && animator == null && current.t >= 1f) return
         val same = target === state.value
         state.value = target

@@ -131,6 +131,7 @@
     <string name="services">خدمات البث</string>
     <string name="services_summary">جديد Netflix وPrime Video وApple TV+ وغيرها في الرئيسية</string>
     <string name="services_intro">اختر الخدمات التي تحبها، وسيظهر الرائج على كل منها في صف خاص بالرئيسية. ويُشغَّل من مصادرك أنت، مثل كل شيء آخر.</string>
+    <string name="services_choose">اختيار الخدمات</string>
     <string name="services_saved">تم الحفظ. الرئيسية تحمّل الصفوف الجديدة.</string>
     <string name="services_removed">أُزيلت خدمات البث من الرئيسية</string>
     <string name="services_about">تأتي القوائم من Streaming Catalogs، وهي إضافة مجتمعية من rleroi تعتمد على بيانات JustWatch. يحصي خادمها زوّاره، لذا يرى عنوان IP الخاص بك والخدمات التي تختارها، ولا يرى أبدًا ما تشاهده. يمكنك أيضًا إزالتها من إضافات Stremio.</string>
@@ -869,6 +870,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">الألوان الحيّة</string>
+    <string name="app_colour">لون التطبيق</string>
+    <string name="app_colour_watching">ما تشاهده</string>
+    <string name="app_colour_neutral">محايد</string>
+    <string name="app_colour_amber">كهرماني</string>
+    <string name="app_colour_red">أحمر</string>
+    <string name="app_colour_pink">وردي</string>
+    <string name="app_colour_purple">بنفسجي</string>
+    <string name="app_colour_blue">أزرق</string>
+    <string name="app_colour_teal">أزرق مخضر</string>
+    <string name="app_colour_green">أخضر</string>
     <string name="lumora_pref_living_art_summary">ألوان مستوحاة مما تشاهده</string>
     <string name="lumora_pref_breathing">الحركة التلقائية</string>
     <string name="lumora_pref_trailers">تشغيل المقاطع الدعائية تلقائيًا</string>

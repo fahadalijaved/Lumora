@@ -125,6 +125,7 @@
     <string name="services">Servicii de streaming</string>
     <string name="services_summary">Ce e pe Netflix, Prime Video, Apple TV+ și altele, pe pagina Acasă</string>
     <string name="services_intro">Alege serviciile care îți plac, iar ce e popular pe fiecare devine un rând pe pagina Acasă. Titlurile se redau din sursele tale, ca tot restul.</string>
+    <string name="services_choose">Alege serviciile</string>
     <string name="services_saved">Salvat. Pagina Acasă încarcă rândurile noi.</string>
     <string name="services_removed">Serviciile de streaming au fost eliminate de pe pagina Acasă</string>
     <string name="services_about">Listele vin de la Streaming Catalogs, un addon al comunității făcut de rleroi, cu date de la JustWatch. Serverul lui își numără vizitatorii, așa că îți vede adresa IP și serviciile alese, dar niciodată la ce te uiți. Îl poți elimina și din Addonuri Stremio.</string>
@@ -821,6 +822,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">Decor viu</string>
+    <string name="app_colour">Culoarea aplicației</string>
+    <string name="app_colour_watching">Ce urmărești</string>
+    <string name="app_colour_neutral">Neutru</string>
+    <string name="app_colour_amber">Chihlimbar</string>
+    <string name="app_colour_red">Roșu</string>
+    <string name="app_colour_pink">Roz</string>
+    <string name="app_colour_purple">Violet</string>
+    <string name="app_colour_blue">Albastru</string>
+    <string name="app_colour_teal">Turcoaz</string>
+    <string name="app_colour_green">Verde</string>
     <string name="lumora_pref_living_art_summary">Culorile vin din ce urmărești</string>
     <string name="lumora_pref_breathing">Mișcare automată</string>
     <string name="lumora_pref_trailers">Trailerele pornesc singure</string>

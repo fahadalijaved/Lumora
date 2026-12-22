@@ -56,6 +56,7 @@ object ThemePrefs {
      */
     fun apply(context: Context) {
         pureBlack = prefs(context).getBoolean(KEY_PURE_BLACK, false)
+        com.fahadali.lumora.ui.lumen.AppColour.apply(context)
         AppCompatDelegate.setDefaultNightMode(get(context).nightMode)
     }
 

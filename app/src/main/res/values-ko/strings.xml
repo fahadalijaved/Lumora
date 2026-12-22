@@ -121,6 +121,7 @@
     <string name="services">스트리밍 서비스</string>
     <string name="services_summary">Netflix, Prime Video, Apple TV+ 등의 인기작을 홈에서 볼 수 있어요</string>
     <string name="services_intro">좋아하는 서비스를 선택하면 서비스별 인기작이 홈에 섹션으로 표시돼요. 재생은 다른 작품과 마찬가지로 내 소스에서 해요.</string>
+    <string name="services_choose">서비스 선택</string>
     <string name="services_saved">저장했어요. 홈에서 새 콘텐츠를 불러오고 있어요.</string>
     <string name="services_removed">홈에서 스트리밍 서비스를 삭제했어요</string>
     <string name="services_about">목록은 rleroi가 만든 커뮤니티 애드온 Streaming Catalogs에서 가져오며, 데이터는 JustWatch에서 제공해요. 서버가 방문자 수를 집계하므로 IP 주소와 선택한 서비스는 알 수 있지만, 무엇을 시청하는지는 알 수 없어요. Stremio 애드온에서 삭제할 수도 있어요.</string>
@@ -789,6 +790,16 @@
     </string-array>
     <string name="lumora_pref_cat">Lumora</string>
     <string name="lumora_pref_living_art">리빙 아트</string>
+    <string name="app_colour">앱 색상</string>
+    <string name="app_colour_watching">보고 있는 작품</string>
+    <string name="app_colour_neutral">무채색</string>
+    <string name="app_colour_amber">호박색</string>
+    <string name="app_colour_red">빨간색</string>
+    <string name="app_colour_pink">분홍색</string>
+    <string name="app_colour_purple">보라색</string>
+    <string name="app_colour_blue">파란색</string>
+    <string name="app_colour_teal">청록색</string>
+    <string name="app_colour_green">초록색</string>
     <string name="lumora_pref_living_art_summary">보고 있는 작품의 색으로 화면을 물들여요</string>
     <string name="lumora_pref_breathing">자동 움직임</string>
     <string name="lumora_pref_trailers">예고편 자동 재생</string>

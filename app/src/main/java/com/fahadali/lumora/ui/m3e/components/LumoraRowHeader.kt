@@ -79,6 +79,8 @@ fun LumoraRowHeader(
     titleModifier: Modifier = Modifier,
     titleAutoSize: TextAutoSize? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
+    /** A small mark before the title (a streaming service's). */
+    lead: (@Composable () -> Unit)? = null,
 ) {
     // A chevron or an action at the end: its own 12dp of padding is pulled into the inset, so the
     // glyph (or a TextButton's label) ends where the tiles end.
@@ -107,6 +109,10 @@ fun LumoraRowHeader(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (lead != null && !loading) {
+            lead()
+            Spacer(Modifier.width(10.dp))
+        }
         Column(Modifier.weight(1f).then(titleModifier)) {
             if (loading) {
                 LumoraPlaceholder(Modifier.width(160.dp).height(18.dp), RoundedCornerShape(9.dp))

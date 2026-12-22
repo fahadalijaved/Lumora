@@ -287,6 +287,10 @@ class MotionScreenTest {
                 Screens.settle(500)
                 assertTrue("narrow card: ${state.sizes.cardWidthDp}", state.sizes.cardWidthDp <= 320f)
                 assertSame(small, state.art[url])
+                // A card caught half way through a swipe (0.1.2 crashed here: Play and its neighbours don't fit in it).
+                state.cardWidthPx = (93 * density).toInt()
+                Screens.settle(300)
+                sample("half_way")
                 width.value = 802.dp
                 clock.reset()
                 clock.to(128)

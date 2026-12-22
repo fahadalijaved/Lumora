@@ -1167,8 +1167,13 @@ internal fun placeholderCount(shape: LibraryRules.Shape, columnDp: Int): Int =
  * they open from instead of a flat neutral page.
  */
 internal object LibraryPalette {
+    /** With a fixed App colour, that; and a title's own from before it was fixed (or the other way round) is forgotten. */
+    var last: ArtPalette?
+        get() = com.fahadali.lumora.ui.lumen.AppColour.palette ?: shown?.takeIf { !it.key.startsWith("app:") }
+        set(value) { shown = value }
+
     @Volatile
-    var last: ArtPalette? = null
+    private var shown: ArtPalette? = null
 }
 
 /**
