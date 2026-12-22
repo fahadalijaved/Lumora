@@ -123,10 +123,14 @@ internal object NavMetrics {
     /** From the bar's outline to the selection inside it (a pill too, concentric with the bar). */
     const val PAD_DP = 6f
 
-    /** In from the page's sides (the hero card's margin); a very narrow phone gives the tabs the room. */
+    /** In from the page's sides while its tabs are at ease: the hero card's margin. */
     const val SIDE_DP = 16f
-    const val SIDE_NARROW_DP = 8f
-    const val NARROW_DP = 340f
+
+    /** The least it keeps beside it, once its tabs need the room: the same air as under it ([GAP_DP]). */
+    const val SIDE_MIN_DP = 8f
+
+    /** A tab with this much is at ease; with less the bar grows toward the screen's sides first. */
+    const val TAB_EASE_DP = 66f
 
     /** The air under it: over the gesture bar, and at least this much over the screen's edge. */
     const val GAP_DP = 8f
@@ -144,11 +148,18 @@ internal object NavMetrics {
     /** The room the bar takes at the bottom of the screen, gesture bar included. */
     fun heightDp(insetDp: Float): Float = BAR_DP + gapDp(insetDp)
 
-    fun sideDp(widthDp: Float): Float = if (widthDp < NARROW_DP) SIDE_NARROW_DP else SIDE_DP
-
-    /** The bar's width on a page [widthDp] wide. */
-    fun barWidthDp(widthDp: Float, tabs: Int): Float =
-        if (tabs <= 0) 0f else minOf(widthDp - 2f * sideDp(widthDp), tabs * TAB_MAX_DP + 2f * PAD_DP).coerceAtLeast(0f)
+    /**
+     * The bar's width on a page [widthDp] wide: [SIDE_DP] in from its sides, or further out when its
+     * [tabs] are cramped (IPTV's six on a phone, or a narrow phone; the owner, 2026-12-22: "too
+     * squeezed, why can't it expand to the sides if there is more stuff in the bar"), to
+     * [SIDE_MIN_DP]; never wider than its tabs can use.
+     */
+    fun barWidthDp(widthDp: Float, tabs: Int): Float {
+        if (tabs <= 0) return 0f
+        val ease = tabs * TAB_EASE_DP + 2f * PAD_DP
+        val room = maxOf(widthDp - 2f * SIDE_DP, minOf(ease, widthDp - 2f * SIDE_MIN_DP))
+        return minOf(room, tabs * TAB_MAX_DP + 2f * PAD_DP).coerceAtLeast(0f)
+    }
 
     /** One tab's width on a page [widthDp] wide. */
     fun tabWidthDp(widthDp: Float, tabs: Int): Float =

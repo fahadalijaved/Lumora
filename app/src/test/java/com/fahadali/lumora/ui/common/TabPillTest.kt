@@ -31,10 +31,20 @@ class TabPillTest {
     @Test fun theTabsShareItEqually() {
         // Cover screen (384dp): Stremio's five tabs, IPTV's six.
         assertEquals((384f - 32f - 12f) / 5f, NavMetrics.tabWidthDp(384f, 5), eps)
-        assertEquals((384f - 32f - 12f) / 6f, NavMetrics.tabWidthDp(384f, 6), eps)
+        assertEquals((384f - 16f - 12f) / 6f, NavMetrics.tabWidthDp(384f, 6), eps)
         // A wide window: the bar stays a group in the middle.
         assertEquals(NavMetrics.TAB_MAX_DP, NavMetrics.tabWidthDp(720f, 5), eps)
         assertEquals(5 * NavMetrics.TAB_MAX_DP + 12f, NavMetrics.barWidthDp(720f, 5), eps)
+    }
+
+    @Test fun itGrowsToTheSidesForMoreTabs() {
+        assertEquals("five are at ease: the hero card's margins", 384f - 32f, NavMetrics.barWidthDp(384f, 5), eps)
+        assertEquals("six take the room, as much air beside it as under it", 384f - 2 * NavMetrics.GAP_DP, NavMetrics.barWidthDp(384f, 6), eps)
+        for (w in 320..599) for (n in 1..6) {
+            val bar = NavMetrics.barWidthDp(w.toFloat(), n)
+            assertTrue("$n tabs on ${w}dp: never on the edge ($bar)", bar <= w - 2 * NavMetrics.SIDE_MIN_DP + eps)
+            if (n > 1) assertTrue("$n tabs on ${w}dp: more tabs never make it narrower", bar >= NavMetrics.barWidthDp(w.toFloat(), n - 1) - eps)
+        }
     }
 
     @Test fun everyTabKeepsATouchTargetOnTheNarrowestPhones() {
