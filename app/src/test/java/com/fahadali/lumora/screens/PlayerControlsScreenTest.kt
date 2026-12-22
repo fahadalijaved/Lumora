@@ -77,6 +77,9 @@ class PlayerControlsScreenTest {
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun vodUnfolded() = vod("unfolded")
 
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun vodSideways() = vod("sideways")
+
     private fun vod(size: String) {
         Screens.watchdog("player_controls_vod_$size", 300)
         val pid = Screens.seedStremioProfile()
@@ -142,6 +145,9 @@ class PlayerControlsScreenTest {
 
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun statesUnfolded() = states("unfolded", 802)
+
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun statesSideways() = states("sideways", 896)
 
     private fun states(size: String, widthDp: Int) {
         Screens.watchdog("player_controls_states_$size", 300)
@@ -210,11 +216,14 @@ class PlayerControlsScreenTest {
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun panelsUnfolded() = panels("unfolded")
 
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun panelsSideways() = panels("sideways")
+
     private fun panels(size: String) {
         Screens.watchdog("player_panels_$size", 300)
         withHost { activity ->
             val ui = PlayerControlsState()
-            vodState(ui, if (size == "cover") 384 else 802)
+            vodState(ui, when (size) { "cover" -> 384; "sideways" -> 896; else -> 802 })
             stage(activity, ui, Recorder())
             val root = activity.findViewById<ViewGroup>(android.R.id.content)
             val slot = FrameLayout(activity)
@@ -294,6 +303,9 @@ class PlayerControlsScreenTest {
 
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun overlaysUnfolded() = overlays("unfolded", 802)
+
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun overlaysSideways() = overlays("sideways", 896)
 
     /** Half-folded on a table: everything over the picture lives in its half (the root's padding). */
     @Test @Config(qualifiers = Screens.UNFOLDED)
@@ -479,6 +491,9 @@ class PlayerControlsScreenTest {
 
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun sleepPickerUnfolded() = sleepPicker("unfolded")
+
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun sleepPickerSideways() = sleepPicker("sideways")
 
     private fun sleepPicker(size: String) {
         Screens.watchdog("player_sleep_picker_$size", 300)

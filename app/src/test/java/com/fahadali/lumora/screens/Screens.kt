@@ -39,6 +39,12 @@ object Screens {
     /** The Fold's cover screen (and the desk's left pane), dark, at the phone's density. */
     const val COVER = "w384dp-h896dp-port-night-450dpi"
 
+    /** The cover screen held sideways: how the player is always seen there (it is landscape only). */
+    const val SIDEWAYS = "w896dp-h384dp-land-night-450dpi"
+
+    /** Every page in light mode (-Pscreens.light): the pictures keep their names, "_dark" included. */
+    val light: Boolean get() = System.getProperty("screens.light") == "true"
+
     /** The Fold unfolded, landscape, dark, at the phone's density. */
     const val UNFOLDED = "w802dp-h890dp-land-night-450dpi"
 

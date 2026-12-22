@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -135,7 +136,9 @@ fun LumoraStateBadge(
     poolReach: Float = LIGHT_POOL,
 ) {
     val cs = MaterialTheme.colorScheme
-    val light = cs.primary
+    // On a light page the primary is a dark colour: its "light" was a smudge. The container glows there.
+    val light = statePoolColor(cs)
+    val much = if (light == cs.primary) 1f else LIGHT_PAGE_POOL
     Box(
         modifier
             .size(size)
@@ -144,8 +147,8 @@ fun LumoraStateBadge(
                 val r = this.size.minDimension * poolReach
                 drawCircle(
                     Brush.radialGradient(
-                        0f to light.copy(alpha = 0.34f),
-                        0.45f to light.copy(alpha = 0.12f),
+                        0f to light.copy(alpha = 0.34f * much),
+                        0.45f to light.copy(alpha = 0.12f * much),
                         1f to Color.Transparent,
                         center = center,
                         radius = r,
@@ -159,6 +162,12 @@ fun LumoraStateBadge(
         Icon(icon, contentDescription = null, modifier = Modifier.size(size * 5 / 12), tint = cs.onPrimaryContainer)
     }
 }
+
+/** The colour of the light behind a state's mark: the scheme's accent, or on a light page its bright container. */
+internal fun statePoolColor(cs: androidx.compose.material3.ColorScheme): Color =
+    if (cs.surface.luminance() > 0.5f) cs.primaryContainer else cs.primary
+
+private const val LIGHT_PAGE_POOL = 2.6f
 
 /**
  * A state's way out, its main action ([LumoraEmptyState]'s, the player's error card's): an M3E

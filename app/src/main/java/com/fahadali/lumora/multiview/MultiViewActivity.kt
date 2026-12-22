@@ -298,7 +298,8 @@ class MultiViewActivity : AppCompatActivity() {
     private fun chrome(content: @androidx.compose.runtime.Composable () -> Unit) = ComposeView(this).apply {
         consumeWindowInsets = false
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
-        setContent { LumoraTheme { content() } }
+        // A tile is a picture: dark whatever the app's theme (the page and its bar follow the theme).
+        setContent { LumoraTheme(dark = true) { content() } }
     }
 
     /** A tap: this tile's sound; paused by another app taking the sound (or headphones out), it plays again. */

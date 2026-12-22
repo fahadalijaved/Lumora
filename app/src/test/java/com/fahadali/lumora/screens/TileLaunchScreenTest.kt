@@ -205,9 +205,10 @@ class TileLaunchScreenTest {
      * (no alpha layer), no scale; the page it left is at rest. The app's own switch keeps the quick
      * rise (a short fade, no translation), and a user's tap back to a page still rising is opaque at
      * once. Animations off (the renders' default, as a phone can set them): the page is simply there.
+     * Unfolded: the rail keeps this settle, the floating bar slides both pages (PageGlide, GlideScreenTest).
      */
     @Test
-    @Config(application = ScreensApp::class, qualifiers = Screens.COVER)
+    @Config(application = ScreensApp::class, qualifiers = Screens.UNFOLDED)
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun aTabSwitchSettlesFromThePagesFirstDrawnFrame() {
         Screens.watchdog("tile_launch_tab_switch", 300)

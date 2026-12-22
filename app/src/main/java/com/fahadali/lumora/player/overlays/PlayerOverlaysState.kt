@@ -70,6 +70,23 @@ class PlayerOverlaysState {
     /** The card's height changed: the notice and the cards around it move. */
     var onSaidMeasured: (() -> Unit)? = null
 
+    companion object {
+        /**
+         * The said card's width (dp) beside the centre row on a screen too short to hold it above the
+         * seek bar; 0: it goes there, in the middle, as everywhere else.
+         */
+        fun saidBesideDp(widthDp: Int, heightDp: Int): Int {
+            if (heightDp >= SHORT_DP) return 0
+            val room = (widthDp - CENTRE_ROW_DP) / 2 - 2 * 24
+            return if (room >= SAID_MIN_DP) room.coerceAtMost(SAID_BESIDE_MAX_DP) else 0
+        }
+
+        private const val SHORT_DP = 480
+        private const val CENTRE_ROW_DP = 304
+        private const val SAID_MIN_DP = 160
+        private const val SAID_BESIDE_MAX_DP = 280
+    }
+
     internal fun saidMeasured(h: Int) {
         if (h == saidHeightPx) return
         saidHeightPx = h

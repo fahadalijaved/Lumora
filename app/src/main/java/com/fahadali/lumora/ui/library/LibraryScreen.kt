@@ -65,6 +65,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.lumen.LumenHost
+import com.fahadali.lumora.ui.m3e.components.plateColors
 import com.fahadali.lumora.ui.m3e.components.LumoraChipDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraFilterChip
 import com.fahadali.lumora.ui.m3e.components.LumoraIcons
@@ -654,9 +655,10 @@ private fun LibraryChannelPlate(url: String?, name: String, size: DpSize) {
     val shown = logo
     val plateTarget = when (shown?.second) {
         null -> cs.secondaryContainer
-        LogoTone.Tone.LIGHT -> cs.surfaceContainerHighest
-        LogoTone.Tone.DARK -> cs.inverseSurface
-        LogoTone.Tone.MIXED -> cs.surfaceBright
+        // A light theme's plates are the other way round (plateColors).
+        LogoTone.Tone.LIGHT -> if (com.fahadali.lumora.ui.m3e.isNight()) cs.surfaceContainerHighest else plateColors(cs).dark
+        LogoTone.Tone.DARK -> if (com.fahadali.lumora.ui.m3e.isNight()) cs.inverseSurface else plateColors(cs).light
+        LogoTone.Tone.MIXED -> if (com.fahadali.lumora.ui.m3e.isNight()) cs.surfaceBright else plateColors(cs).tonal
     }
     // W5: the fades are read where they are drawn (the plate's colour in drawBehind, the alphas in
     // the layers); composition only hears whether the monogram is still needed, once per change.

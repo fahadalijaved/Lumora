@@ -93,7 +93,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @OptIn(UnstableApi::class)
-class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
+class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.lumora.ui.m3e.settings.OverVideo {
 
     private lateinit var binding: ActivityPlayerBinding
     private lateinit var player: ExoPlayer
@@ -2821,7 +2821,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener {
      * said over them when they're up: what the banner, the cards and the level pill keep clear of.
      */
     private fun bottomAreaHeight(): Int {
-        val said = overlays.saidHeightPx.takeIf { it > 0 && overlays.said.isNotEmpty() }
+        // Beside the centre row (held sideways) it is in nobody's way.
+        val beside = resources.configuration.let { PlayerOverlaysState.saidBesideDp(it.screenWidthDp, it.screenHeightDp) } > 0
+        val said = overlays.saidHeightPx.takeIf { it > 0 && !beside && overlays.said.isNotEmpty() }
             ?.let { it + (SAID_GAP_DP * resources.displayMetrics.density).toInt() } ?: 0
         return controlsUi.bottomAreaPx + said
     }

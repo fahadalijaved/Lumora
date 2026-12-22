@@ -4,6 +4,10 @@ package com.fahadali.lumora.ui.m3e.components
 
 import android.os.Bundle
 import android.text.format.DateFormat
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -94,7 +98,7 @@ fun LumoraTimePickerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 24.dp, vertical = 24.dp)
+            .padding(horizontal = 24.dp, vertical = if (isShort()) 8.dp else 24.dp)
             .widthIn(max = 560.dp),
     ) {
         // The kit's dim, as under every FormDialog (round 3 critics: on the theme's ~60% dim the
@@ -109,6 +113,12 @@ fun LumoraTimePickerDialog(
     }
 }
 
+/** A phone held sideways: M3's dial, a title over it and the buttons under it don't fit one above another. */
+@Composable
+private fun isShort(): Boolean = LocalConfiguration.current.screenHeightDp < SHORT_DP
+
+private const val SHORT_DP = 480
+
 @Composable
 private fun PickerFrame(
     state: TimePickerState,
@@ -120,6 +130,9 @@ private fun PickerFrame(
     neutralLabel: String?,
     onNeutral: (() -> Unit)?,
 ) {
+    // Short: the title moves down beside the buttons, and those never scroll away (held sideways,
+    // Save sat under the dialog's edge and a time couldn't be set at all, 2026-12-22).
+    val short = isShort()
     run {
         // The kit's dialog surface and shape (FormDialog's: surfaceContainerHigh, extraLarge), so
         // the picker reads as the same kit as Backup feed, Play a link or a PIN dialog (round 3
@@ -128,19 +141,21 @@ private fun PickerFrame(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 24.dp, bottom = 16.dp)) {
+            Column(Modifier.padding(top = if (short) 12.dp else 24.dp, bottom = if (short) 8.dp else 16.dp)) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 // The caller's title says what the time is for ("I go to bed at", "Pick a time"), in
                 // the kit's dialog / sheet title style (sheetTitle: headlineSmall on the header face,
                 // onSurface, a heading) with FormDialog's 16dp under it, never M3's small grey label.
-                LumoraSheetTitle(title, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp))
+                if (!short) LumoraSheetTitle(title, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp))
                 Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
                     if (mode == TimePickerDisplayMode.Picker) TimePicker(state = state, colors = lumoraTimePickerColors())
                     else TimeInput(state = state, colors = lumoraTimeInputColors())
                 }
+                }
                 // Toggle at the start (its glyph on the title's 24dp line), the buttons' text ending
                 // on the same 24dp line at the end.
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 8.dp),
+                    Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = if (short) 0.dp else 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -154,7 +169,14 @@ private fun PickerFrame(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Spacer(Modifier.weight(1f))
+                    if (short) {
+                        Text(
+                            title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() },
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
                     if (neutralLabel != null && onNeutral != null) {
                         TextButton(onClick = onNeutral) { Text(neutralLabel) }
                     }

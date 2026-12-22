@@ -214,7 +214,7 @@ class PlayerSheet(
     private var sheetFullPx = 0
     private var sheetCardPx = 0
     /** The live list's search field has a key's or the keyboard's focus (the keyboard goes on close). */
-    private var typing = false
+    private var typing by mutableStateOf(false)
 
     val isOpen: Boolean get() = shown.targetState
 
@@ -786,6 +786,17 @@ class PlayerSheet(
                 val live = (p.body as? LiveBody)?.live
                 if (live == null) {
                     LumoraSheetTitle(p.title.toString(), titleMod)
+                } else if (docked) {
+                    // Held sideways every line counts (one source and a sliver of the next fitted):
+                    // the search sits on the title's line, how the asking goes under the list.
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = PANEL_INSET, end = PANEL_INSET, top = 12.dp, bottom = 6.dp).heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LumoraSheetTitle(p.title.toString())
+                        Spacer(Modifier.width(16.dp))
+                        LiveSearch(live, Modifier.weight(1f))
+                    }
                 } else {
                     // A live list says how the asking goes at the title's end ("Asking addons… (3
                     // of 5)"), not on a line of its own: that line cost the sources a third of a
@@ -1204,34 +1215,15 @@ class PlayerSheet(
         // How the asking goes ("Asking addons… (3 of 5)") is at the title's end ([LiveStatus]).
         // The Sources sheet's order: the search field (sort / filters at its end), then the chips.
         AnimatedVisibility(
-            l.search || l.sort != null,
+            !docked && (l.search || l.sort != null),
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
             exit = fadeOut(),
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = PANEL_INSET, end = PANEL_INSET, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (l.search) {
-                    PanelSearchField(
-                        value = l.query,
-                        onValueChange = { l.query = it },
-                        placeholder = stringResource(R.string.w3pb_sources_search_hint),
-                        modifier = Modifier
-                            .weight(1f)
-                            .onFocusChanged { typing = it.isFocused },
-                    )
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-                l.sort?.let { menu ->
-                    Spacer(Modifier.width(8.dp))
-                    LiveSortButton(l, menu)
-                }
-            }
+            LiveSearch(l, Modifier.fillMaxWidth().padding(start = PANEL_INSET, end = PANEL_INSET, bottom = 8.dp))
         }
         AnimatedVisibility(
-            l.chips.isNotEmpty(),
+            // Sideways with the keyboard up, what is left goes to the results.
+            l.chips.isNotEmpty() && !(docked && typing),
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
             exit = fadeOut(),
         ) { LiveChips(l) }
@@ -1283,17 +1275,18 @@ class PlayerSheet(
                 }
             }
         }
-        if (actions.isNotEmpty()) {
+        if (!(docked && typing) && (actions.isNotEmpty() || (docked && l.status != null))) {
             // "3 more · Re-sort": an M3E tonal button of its own size (its shape squishes on press),
             // centred under the list. A TextButton in the palette's primary read as dim, disabled
             // text (round 3 critics).
             Row(
                 // Clear of the list's last row and its edge fade (at 4dp the pill read as sitting on
                 // the third source's stats, round 2 critics).
-                Modifier.fillMaxWidth().padding(start = PANEL_INSET, end = PANEL_INSET, top = 12.dp, bottom = 2.dp),
+                Modifier.fillMaxWidth().padding(start = PANEL_INSET, end = PANEL_INSET, top = if (docked) 4.dp else 12.dp, bottom = if (docked) 0.dp else 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (docked) Box(Modifier.weight(1f)) { LiveStatus(l, Modifier) }
                 actions.forEach { r ->
                     key(r.key) {
                         FilledTonalButton(
@@ -1312,6 +1305,29 @@ class PlayerSheet(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /** The search field, and the sort / filters button at its end. */
+    @Composable
+    private fun LiveSearch(l: Live, modifier: Modifier) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            if (l.search) {
+                PanelSearchField(
+                    value = l.query,
+                    onValueChange = { l.query = it },
+                    placeholder = stringResource(R.string.w3pb_sources_search_hint),
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { typing = it.isFocused },
+                )
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            l.sort?.let { menu ->
+                Spacer(Modifier.width(8.dp))
+                LiveSortButton(l, menu)
             }
         }
     }

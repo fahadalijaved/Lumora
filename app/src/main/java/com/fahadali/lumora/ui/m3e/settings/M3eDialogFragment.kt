@@ -40,7 +40,11 @@ import androidx.fragment.app.FragmentManager
 import com.fahadali.lumora.LumoraApp
 import com.fahadali.lumora.ui.m3e.LumoraLightTheme
 import com.fahadali.lumora.ui.m3e.LumoraTheme
+import com.fahadali.lumora.ui.m3e.isNight
 import com.fahadali.lumora.ui.m3e.components.LumoraDialogScrim
+
+/** An activity that is a picture first (the player): its dialogs stay dark in light mode, as its own controls do. */
+interface OverVideo
 
 /**
  * A Material 3 Expressive dialog that survives a fold, for screens that are still Views as much as
@@ -78,7 +82,10 @@ abstract class M3eDialogFragment : Fragment() {
             // title's scheme where the activity has one (a title page) and is Lumora's warm light
             // otherwise, the same rule as the pages, so a dialog always matches what is behind it.
             // (Qualified: inside apply, a bare Content() is the ComposeView's own and recurses.)
-            setContent { LumoraTheme { LumoraLightTheme { this@M3eDialogFragment.Content() } } }
+            // Over a video it is dark whatever the app's theme ([OverVideo]).
+            setContent {
+                LumoraTheme(dark = isNight() || requireActivity() is OverVideo) { LumoraLightTheme { this@M3eDialogFragment.Content() } }
+            }
         }
 
     /** Closes the dialog (also after the state was saved: the dialog is simply not made again). */

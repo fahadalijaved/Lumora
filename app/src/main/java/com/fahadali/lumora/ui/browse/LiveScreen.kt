@@ -622,9 +622,10 @@ private fun TitleBlock(title: String, subtitle: String?, topInset: Dp, sub: Bool
             style = MaterialTheme.typography.displaySmall,
             // SemiBold as Library and the guide: a page's name keeps one weight from tab to tab.
             fontWeight = FontWeight.SemiBold,
-            // White, the row headers' ink (DESIGN_ONE_SYSTEM 3; round 1 critics: the tinted
-            // onSurface title next to the pure white "Events now" read as a third ink on the page).
-            color = Color.White,
+            // The row headers' ink (DESIGN_ONE_SYSTEM 3; round 1 critics: a tinted title next to the
+            // pure white "Events now" read as a third ink): white, or on a light page the page's ink
+            // (2026-12-22: "Live TV" and "All categories" were white on cream).
+            color = if (com.fahadali.lumora.ui.m3e.isNight()) Color.White else cs.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() },

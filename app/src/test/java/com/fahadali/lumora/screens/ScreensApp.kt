@@ -46,6 +46,16 @@ class ScreensApp : LumoraApp() {
         // memory hit) and its disk cache in the last test's folder. Each test gets its own (this
         // app is its factory): cold caches in this test's cacheDir, the same as a first launch.
         coil3.SingletonImageLoader.reset()
+        if (Screens.light) {
+            // Before LumoraApp reads it. The app's own resources too, as Android 12+ gives them to it.
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putString(com.fahadali.lumora.data.ThemePrefs.KEY_MODE, com.fahadali.lumora.data.ThemePrefs.Mode.LIGHT.name).commit()
+            val day = android.content.res.Configuration(resources.configuration)
+            day.uiMode = (day.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                android.content.res.Configuration.UI_MODE_NIGHT_NO
+            @Suppress("DEPRECATION")
+            resources.updateConfiguration(day, resources.displayMetrics)
+        }
         super.onCreate()
     }
 

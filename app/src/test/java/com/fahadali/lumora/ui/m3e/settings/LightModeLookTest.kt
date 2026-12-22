@@ -109,4 +109,50 @@ class LightModeLookTest {
         assertEquals("on a light page: the ink", Color.Black, com.fahadali.lumora.ui.m3e.components.heroDashInk(silver, Color(0xFFF3E6DB), Color.Black))
         assertEquals("on a dark one: white", Color.White, com.fahadali.lumora.ui.m3e.components.heroDashInk(silver, Color(0xFF14100D), Color(0xFFE8E0D8)))
     }
+
+    /** A white logo sits on a dark plate and a dark one on a light plate, in both themes. */
+    @Test fun aChannelsLogoShowsOnItsPlate() {
+        for ((what, cs) in schemes()) {
+            val p = com.fahadali.lumora.ui.m3e.components.plateColors(cs)
+            assertTrue("$what: a light logo's plate is dark (${tone(p.dark)})", tone(p.dark) <= 35.0)
+            assertTrue("$what: a dark logo's plate is light (${tone(p.light)})", tone(p.light) >= 80.0)
+        }
+    }
+
+    /** What is left of a seek bar can be told from the page. */
+    @Test fun theRestOfTheSeekBarShows() {
+        for ((what, cs) in schemes()) {
+            val rest = com.fahadali.lumora.ui.m3e.components.seekRest(cs.surface, cs.onSurface)
+            fun over(c: Color) = androidx.compose.ui.graphics.lerp(cs.surface, c.copy(alpha = 1f), c.alpha)
+            val track = com.fahadali.lumora.ui.m3e.wcagContrast(over(rest.track).toArgb(), cs.surface.toArgb())
+            assertTrue("$what: the track is %.2f:1".format(track), track >= 1.4)
+            val buffered = com.fahadali.lumora.ui.m3e.wcagContrast(over(rest.buffered).toArgb(), over(rest.track).toArgb())
+            assertTrue("$what: buffered over it is %.2f:1".format(buffered), buffered >= 1.2)
+        }
+    }
+
+    /** A light page never wears the graphite: its grey buttons read as switched off on the warm page. */
+    @Test fun aLightPageIsNeverGraphite() {
+        for (key in listOf(LumoraSchemes.neutralKey(), LumoraSchemes.keyFor(Color(0xFFC9C6C4)))) {
+            val cs = LumoraSchemes.lightScheme(key)
+            assertTrue("a colour of its own", !LumoraSchemes.isNeutralAccent(cs.primary))
+            assertTrue("and light", tone(cs.surface) > 90.0)
+        }
+        val blue = LumoraSchemes.keyFor(Color(0xFF3F6FD8))
+        assertEquals("a title's own colour stays", LumoraSchemes.scheme(blue.copy(dark = false)).primary, LumoraSchemes.lightScheme(blue).primary)
+    }
+
+    /** A chip that isn't picked is still a chip, on a page in a title's colour too. */
+    @Test fun anUnpickedChipStandsOffThePage() {
+        val chips = com.fahadali.lumora.ui.m3e.components.LumoraChipDefaults
+        for ((what, cs) in schemes()) {
+            if (tone(cs.surface) < 50) continue
+            val fill = chips.restFill(cs)
+            for (hue in 0 until 360 step 45) {
+                val page = Color(Hct.from(hue.toDouble(), 14.0, 93.0).toInt())
+                val ratio = com.fahadali.lumora.ui.m3e.wcagContrast(androidx.compose.ui.graphics.lerp(page, fill.copy(alpha = 1f), fill.alpha).toArgb(), page.toArgb())
+                assertTrue("$what on hue $hue: %.2f:1".format(ratio), ratio >= 1.12)
+            }
+        }
+    }
 }

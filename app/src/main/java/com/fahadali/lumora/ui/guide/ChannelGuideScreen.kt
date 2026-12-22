@@ -682,9 +682,11 @@ private fun HeaderLogo(url: String?, name: String) {
     // On the title's light the dark plates are the field's tints, as the Back disc beside it (round 4
     // critics: a #4F4540 grey-brown circle over the maroon page); a dark logo keeps its light plate.
     val tints = LocalLumoraFieldTints.current
+    val night = com.fahadali.lumora.ui.m3e.isNight()
+    val plates = com.fahadali.lumora.ui.m3e.components.plateColors(cs)
     val plate = when (state?.second ?: com.fahadali.lumora.ui.common.LogoTone.cached(u)) {
-        com.fahadali.lumora.ui.common.LogoTone.Tone.LIGHT -> tints?.card ?: cs.surfaceContainerHigh
-        com.fahadali.lumora.ui.common.LogoTone.Tone.DARK -> cs.inverseSurface
+        com.fahadali.lumora.ui.common.LogoTone.Tone.LIGHT -> plates.dark.takeIf { !night } ?: tints?.card ?: plates.dark
+        com.fahadali.lumora.ui.common.LogoTone.Tone.DARK -> plates.light
         else -> androidx.compose.ui.graphics.lerp(tints?.action ?: cs.surfaceContainerHighest, cs.onSurfaceVariant, 0.14f)
     }
     Box(

@@ -74,7 +74,9 @@ class ShellTopStrip(
                 if (end) {
                     // An IPTV initial sits on the page's scheme, not the palette's indigo by id
                     // (ShellProfileTint). Read here, where the scheme is; only a change re-tints.
-                    val container = MaterialTheme.colorScheme.primaryContainer.toArgb()
+                    // Dark in both themes, as MainActivity.letterTint makes the initial's ink for it
+                    // (a light scheme's pale container under that pale ink was a blank avatar).
+                    val container = com.fahadali.lumora.ui.m3e.darkContainer(MaterialTheme.colorScheme.primaryContainer).toArgb()
                     SideEffect { setLetterContainer(container) }
                     TopBarEnd(bar, ::clicked, ::longClicked, ::placed)
                 } else TopBarStart(bar, ::clicked, ::placed)

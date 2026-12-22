@@ -78,6 +78,9 @@ class PlayerCardsScreenTest {
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun upNextUnfolded() = upNext("unfolded")
 
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun upNextSideways() = upNext("sideways")
+
     private fun upNext(size: String) {
         Screens.watchdog("player_cards_upnext_$size", 240)
         Screens.seedStremioProfile()
@@ -247,6 +250,9 @@ class PlayerCardsScreenTest {
 
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun drawerSearchUnfolded() = drawerSearch("unfolded")
+
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun drawerSearchSideways() = drawerSearch("sideways")
 
     private fun drawerSearch(size: String) {
         Screens.watchdog("player_cards_drawer_$size", 240)

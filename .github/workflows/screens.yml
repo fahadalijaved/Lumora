@@ -10,9 +10,13 @@ on:
         description: "Only these classes, space separated (e.g. HomeScreenTest DetailsScreenTest). Empty: all"
         required: false
         default: ""
+      light:
+        description: "Draw every page in light mode"
+        type: boolean
+        default: false
 
 concurrency:
-  group: screens-${{ github.ref }}
+  group: screens-${{ github.ref }}-${{ inputs.light }}
   cancel-in-progress: true
 
 permissions:
@@ -87,15 +91,16 @@ jobs:
         if: steps.pick.outputs.args != ''
         env:
           ARGS: ${{ steps.pick.outputs.args }}
+          LIGHT: ${{ inputs.light }}
         run: |
           set -f
-          ./gradlew :app:testPhoneDebugUnitTest -Pscreens $ARGS
+          ./gradlew :app:testPhoneDebugUnitTest -Pscreens -Pscreens.light="$LIGHT" $ARGS
 
       - name: Pictures
         if: always() && steps.pick.outputs.args != ''
         uses: actions/upload-artifact@v7
         with:
-          name: screens-${{ matrix.name }}-${{ github.run_number }}
+          name: screens-${{ matrix.name }}${{ inputs.light && '-light' || '' }}-${{ github.run_number }}
           path: |
             app/build/screens/**
             app/build/test-results/testPhoneDebugUnitTest/**

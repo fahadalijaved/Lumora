@@ -541,6 +541,7 @@ private fun CategoryRow(
     val tints = LocalLumoraFieldTints.current
     val lifted = reorder != null && itemKey != null && reorder.draggingKey == itemKey
     val liftShape = MaterialTheme.shapes.large
+    val night = com.fahadali.lumora.ui.m3e.isNight()
     val lift by animateDpAsState(if (lifted) LIFT_SHADOW else 0.dp, MaterialTheme.motionScheme.fastEffectsSpec(), label = "lift")
     val scale by animateFloatAsState(if (lifted) LIFT_SCALE else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "liftScale")
     val restColor = tints?.card ?: cs.surfaceContainerHigh
@@ -586,6 +587,11 @@ private fun CategoryRow(
             .padding(horizontal = PAGE_INSET)
             .graphicsLayer {
                 shadowElevation = lift.toPx()
+                if (!night) {
+                    // Black at full strength is a hard frame on a pale page.
+                    ambientShadowColor = Color.Black.copy(alpha = 0.3f)
+                    spotShadowColor = Color.Black.copy(alpha = 0.3f)
+                }
                 shape = liftShape
                 clip = false
                 scaleX = scale

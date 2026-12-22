@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.os.SystemClock
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -191,6 +192,15 @@ object LumoraTileDefaults {
     @Composable
     @ReadOnlyComposable
     fun stateColor(): Color = MaterialTheme.colorScheme.primary
+
+    /**
+     * [stateColor] as a line or a glyph ON a picture (a progress bar): pictures are dark at their
+     * foot in both themes, so a light scheme gives its dark twin's accent (a deep brown line on a
+     * dark still couldn't be seen, and the part not watched yet was the brighter one, 2026-12-22).
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun onArtColor(): Color = MaterialTheme.colorScheme.let { if (it.surface.luminance() > 0.5f) it.inversePrimary else it.primary }
 
     /** Ink on [stateColor]. */
     @Composable
@@ -859,7 +869,7 @@ private fun BoxScope.TileProgress(progress: Float, horizontal: Dp, vertical: Dp,
  * Continue card's wave and the cards' flat bar differed (round 1 critics).
  */
 @Composable
-private fun LumoraTileProgressBar(progress: Float, modifier: Modifier, color: Color = LumoraTileDefaults.stateColor()) {
+private fun LumoraTileProgressBar(progress: Float, modifier: Modifier, color: Color = LumoraTileDefaults.onArtColor()) {
     LinearWavyProgressIndicator(
         progress = { progress.coerceIn(0f, 1f) },
         modifier = modifier,
@@ -1538,7 +1548,7 @@ fun LumoraLogoPlate(
         if (u == null || logo == PlateLogo.Failed) return@LaunchedEffect
         logo = loadPlateLogo(ctx, u, wPx, hPx)
     }
-    val plates = MaterialTheme.colorScheme.let { PlateColors(it.surfaceContainerHigh, lerp(it.surfaceContainerHighest, it.onSurfaceVariant, 0.14f), it.inverseSurface) }
+    val plates = plateColors(MaterialTheme.colorScheme)
     val plateTarget = when {
         !toned -> MaterialTheme.colorScheme.surfaceContainerHigh
         else -> when (val l = logo) {
@@ -1635,7 +1645,17 @@ private sealed interface PlateLogo {
 }
 
 /** A logo plate's three tones from the theme: dark (a light logo), tonal (a mixed one), light (a dark one). */
-private class PlateColors(val dark: Color, val tonal: Color, val light: Color)
+internal class PlateColors(val dark: Color, val tonal: Color, val light: Color)
+
+/**
+ * The plates by the theme: a light scheme's containers are pale and its inverse surface dark, the
+ * other way round from a dark one's (a white logo sat on a cream plate in light mode, 2026-12-22).
+ */
+internal fun plateColors(cs: androidx.compose.material3.ColorScheme): PlateColors {
+    val tonal = lerp(cs.surfaceContainerHighest, cs.onSurfaceVariant, 0.14f)
+    return if (cs.surface.luminance() > 0.5f) PlateColors(cs.inverseSurface, tonal, cs.surfaceContainerLowest)
+    else PlateColors(cs.surfaceContainerHigh, tonal, cs.inverseSurface)
+}
 
 private fun plateColor(tone: LogoTone.Tone?, c: PlateColors): Color = when (tone) {
     LogoTone.Tone.LIGHT -> c.dark

@@ -199,6 +199,8 @@ tasks.withType<Test>().configureEach {
         forkEvery = 1
         systemProperty("roborazzi.test.record", "true")
         systemProperty("robolectric.graphicsMode", "NATIVE")
+        // Every page in light mode: -Pscreens.light=true (screens.yml's "light").
+        systemProperty("screens.light", (project.findProperty("screens.light") ?: "false").toString())
         systemProperty("screens.out", "${layout.buildDirectory.get().asFile}/screens")
         systemProperty("screens.fixtures", System.getProperty("user.home") + "/lumora-design-refs/fixtures")
     } else {

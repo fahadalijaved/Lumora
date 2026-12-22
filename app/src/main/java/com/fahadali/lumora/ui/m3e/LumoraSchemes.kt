@@ -103,6 +103,16 @@ object LumoraSchemes {
         synchronized(cache) { return cache.getOrPut(key) { built } }
     }
 
+    /**
+     * [key]'s light scheme. With no hue of its own (no art, a black-and-white title) it is Lumora's
+     * warm light, never the graphite: a light page is warm then (ArtPalette `warmed`), and the grey
+     * main buttons, cards and chips on it looked switched off (2026-12-22). Dark keeps its graphite.
+     */
+    fun lightScheme(key: Key): ColorScheme {
+        val own = scheme(key.copy(dark = false))
+        return if (isNeutralAccent(own.primary)) scheme(lightKey(dark = false)) else own
+    }
+
     /** A fixed seed's finished scheme ([keyFor]). */
     fun scheme(seed: Color, dark: Boolean = true): ColorScheme = scheme(keyFor(seed, dark))
 

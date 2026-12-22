@@ -964,6 +964,11 @@ private fun androidx.compose.foundation.layout.BoxScope.SaidLayer(o: PlayerOverl
     val motion = MaterialTheme.motionScheme
     val cs = MaterialTheme.colorScheme
     val density = LocalDensity.current
+    // Held sideways there is no room between the centre row and the seek bar: over them the card hid
+    // Play, and a tap replayed a line instead of resuming (2026-12-22). There it stands at the
+    // start, beside the row.
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    val beside = PlayerOverlaysState.saidBesideDp(config.screenWidthDp, config.screenHeightDp)
     val lines = o.said
     var last by remember { mutableStateOf(lines) }
     if (lines.isNotEmpty()) last = lines
@@ -972,7 +977,8 @@ private fun androidx.compose.foundation.layout.BoxScope.SaidLayer(o: PlayerOverl
         enter = fadeIn(motion.defaultEffectsSpec()),
         exit = fadeOut(motion.fastEffectsSpec()),
         modifier = Modifier
-            .align(Alignment.BottomCenter)
+            .align(if (beside > 0) Alignment.BottomStart else Alignment.BottomCenter)
+            .then(if (beside > 0) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Start)) else Modifier)
             .padding(start = 24.dp, end = 24.dp, bottom = with(density) { o.saidBottomPx.toDp() }),
     ) {
         DisposableEffect(Unit) { onDispose { o.saidMeasured(0) } }
@@ -991,7 +997,7 @@ private fun androidx.compose.foundation.layout.BoxScope.SaidLayer(o: PlayerOverl
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
-                        .widthIn(max = SAID_MAX_W)
+                        .widthIn(max = if (beside > 0) beside.dp else SAID_MAX_W)
                         .clickable { listener.onSaidLine(l) }
                         .padding(horizontal = 16.dp, vertical = 7.dp),
                 )

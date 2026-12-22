@@ -582,7 +582,9 @@ private fun TrailLine(lead: String, trail: String?, style: TextStyle, modifier: 
  */
 @Composable
 private fun Centre(state: PlayerControlsState, listener: PlayerControlsListener, focus: ControlsFocus, modifier: Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    // A finger on the seek bar: the row steps back, or its buttons sit behind the time bubble.
+    val there = animateFloatAsState(if (state.seek.scrubbing) 0f else 1f, MaterialTheme.motionScheme.fastEffectsSpec(), label = "centreScrub")
+    Row(modifier.graphicsLayer { alpha = there.value }, verticalAlignment = Alignment.CenterVertically) {
         if (state.sidesShown) SideButton(state, listener, forward = false)
         Spacer(Modifier.width(CENTRE_GAP))
         PlayPause(state, listener, focus)
@@ -1543,7 +1545,12 @@ private fun BoxScope.NoticeLayer(state: PlayerControlsState, notice: PlayerNotic
         lastText = text
         lastBusy = notice.busy
     }
-    val lift = animateFloatAsState(notice.liftPx, motion.defaultSpatialSpec(), label = "noticeLift")
+    // Held sideways, a notice lifted over the bars lands on Play: with the controls up it sits
+    // above the centre row instead (2026-12-22).
+    val screenH = LocalConfiguration.current.screenHeightDp.dp
+    val overCentre = state.shown && !state.tabletop && state.error == null && screenH < ERROR_COMPACT_H
+    val liftTo = if (overCentre) with(density) { (screenH / 2 + PLAY / 2 + 12.dp - NOTICE_MARGIN).toPx() } else notice.liftPx
+    val lift = animateFloatAsState(liftTo, motion.defaultSpatialSpec(), label = "noticeLift")
     val rise = with(density) { 16.dp.roundToPx() }
     val inset = pageInset()
     AnimatedVisibility(

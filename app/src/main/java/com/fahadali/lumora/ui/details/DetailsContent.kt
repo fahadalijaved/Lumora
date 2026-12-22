@@ -344,7 +344,7 @@ private fun Still(ep: Episode, m: PageMetrics, done: Boolean, upcoming: Boolean,
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 7.dp)
                     .height(4.dp),
-                color = cs.primary,
+                color = com.fahadali.lumora.ui.m3e.components.LumoraTileDefaults.onArtColor(),
                 trackColor = Color.White.copy(alpha = 0.32f),
                 strokeCap = StrokeCap.Round,
                 gapSize = 0.dp,

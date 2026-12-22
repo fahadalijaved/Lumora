@@ -1055,20 +1055,23 @@ private fun Hero(ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
             ui.entered = true
         }
     }
-    val fadeShare = if (dark) 0.22f else 0f
-    val fadeDp = if (dark) m.heroHeight * fadeShare else LIGHT_FADE_DP.dp
+    // Dark, its foot fades into the page. A light page can't take that fade (near-black ran into
+    // cream over a few dp and read as a fault, 2026-12-22): there the picture ends in rounded
+    // corners, dark to its edge, as Home's hero card stands on the page.
+    val fadeDp = m.heroHeight * 0.22f
+    val ground = remember(cs.primary) { androidx.compose.ui.graphics.lerp(Color(0xFF0B0B0C), cs.primary, 0.12f) }
     val list = ui.list
     Box(
         Modifier
             .fillMaxWidth()
             .height(m.heroHeight)
-            .clipToBounds(),
+            .then(if (dark) Modifier.clipToBounds() else Modifier.clip(RoundedCornerShape(bottomStart = LIGHT_CORNER, bottomEnd = LIGHT_CORNER)).background(ground)),
     ) {
         // The art, fading at its foot into what is under the page (the field, or the surface).
         // W5: the foot's fade goes through a layer bounded to the fade band (the parallax moves the
         // picture under it every scroll frame); above the band the art draws as it is.
         Box(
-            Modifier
+            if (!dark) Modifier.fillMaxSize() else Modifier
                 .fillMaxSize()
                 .drawWithCache {
                     val fadePx = fadeDp.toPx().coerceIn(0f, size.height)
@@ -1203,7 +1206,7 @@ private fun Hero(ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
                 )
             }
         }
-        // The pad under the title block (light: above the fade, which is LIGHT_FADE_DP there).
+        // The pad under the title block (light: clear of the picture's round corners).
         val footPad = heroFootPad(dark)
         TitleBlock(
             ui, m,
@@ -1304,8 +1307,8 @@ private fun visibleBounds(src: android.graphics.Bitmap): android.graphics.Rect? 
 
 private const val LOGO_ALPHA_MIN = 16
 
-/** The hero's title block's pad under its foot (light: above the hero's fade into the page). */
-private fun heroFootPad(dark: Boolean): Dp = if (dark) 8.dp else (LIGHT_FADE_DP + 8).dp
+/** The hero's title block's pad under its foot (light: clear of the picture's round corners). */
+private fun heroFootPad(dark: Boolean): Dp = if (dark) 8.dp else 22.dp
 
 /** The title block's meta line ("Movie · 2010 · 2h 28m · Adventure, Sci-Fi"): its type and its lines. */
 @Composable
@@ -1991,7 +1994,8 @@ private fun LeadBlock(ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
         // The synopsis starts level with the meta line beside the logo (it reaches up into the
         // hero's dark foot, so the right column has no hole above it); with no meta line, level
         // with the top of Play (Play's 16dp, less the synopsis' own 20dp).
-        val lift = leadLift(ui, m)
+        // A light page's ink can't be read on that dark foot: there it starts level with Play (2026-12-22).
+        val lift = if (isNight()) leadLift(ui, m) else 0.dp
         // Beside the tall block of controls the synopsis gets more lines, and the title's people
         // and genres follow it, so the right column fills the height of Play and the actions
         // instead of three lines over an empty hole.
@@ -2342,7 +2346,7 @@ internal fun Modifier.combinedClickableCompat(onClick: () -> Unit, onLongClick: 
 
 private const val BAR_DP = 64
 private const val PLOT_LINES = 3
-private const val LIGHT_FADE_DP = 36
+private val LIGHT_CORNER = 28.dp
 
 /** Wide: the picture fades in from its left edge over this share of its width. */
 private const val WIDE_ART_RAMP = 0.38f

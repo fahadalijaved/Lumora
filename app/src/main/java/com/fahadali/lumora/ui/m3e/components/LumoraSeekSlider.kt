@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.m3e.components
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -186,23 +187,24 @@ fun LumoraSeekSlider(
     val label = stringResource(R.string.kit_seek_bar)
 
     val played = cs.primary
+    val rest = remember(cs.surface, cs.onSurface) { seekRest(cs.surface, cs.onSurface) }
     val colors = SliderDefaults.colors(
         thumbColor = played,
         activeTrackColor = played,
-        inactiveTrackColor = RestColor,
+        inactiveTrackColor = rest.track,
         disabledThumbColor = played,
         disabledActiveTrackColor = played,
-        disabledInactiveTrackColor = RestColor,
+        disabledInactiveTrackColor = rest.track,
     )
 
     if (liveEdge) {
         // The pill over the track's end; the caller's modifier goes on the whole (it is the bar).
         Box(modifier.fillMaxWidth().height(TouchHeight), contentAlignment = Alignment.CenterEnd) {
-            SeekSliderBody(state, Modifier, enabled, timeline, active, true, rtl, seek, scrub, step, label, played, colors, interactionSource, timeLabel)
+            SeekSliderBody(state, Modifier, enabled, timeline, active, true, rtl, seek, scrub, step, label, played, rest, colors, interactionSource, timeLabel)
             LivePill()
         }
     } else {
-        SeekSliderBody(state, modifier, enabled, timeline, active, false, rtl, seek, scrub, step, label, played, colors, interactionSource, timeLabel)
+        SeekSliderBody(state, modifier, enabled, timeline, active, false, rtl, seek, scrub, step, label, played, rest, colors, interactionSource, timeLabel)
     }
 }
 
@@ -220,6 +222,7 @@ private fun SeekSliderBody(
     step: Long,
     label: String,
     played: Color,
+    rest: SeekRest,
     colors: androidx.compose.material3.SliderColors,
     interactionSource: MutableInteractionSource,
     timeLabel: Boolean,
@@ -283,7 +286,7 @@ private fun SeekSliderBody(
                         onDrawBehind {
                             if (!state.hasTimeline) {
                                 // One whole track: lit at the live edge, else quiet (the length is not known yet).
-                                drawRoundRect(if (liveEdge) played else RestColor, Offset.Zero, size, CornerRadius(r))
+                                drawRoundRect(if (liveEdge) played else rest.track, Offset.Zero, size, CornerRadius(r))
                                 return@onDrawBehind
                             }
                             // Read here, in the draw phase: a tick redraws the track, nothing recomposes.
@@ -292,10 +295,10 @@ private fun SeekSliderBody(
                             val marks = state.marks
                             if (rtl) {
                                 scale(scaleX = -1f, scaleY = 1f) {
-                                    clipPath(pill) { drawTrack(f, buffered, marks, gap, inner, dot, played) }
+                                    clipPath(pill) { drawTrack(f, buffered, marks, gap, inner, dot, played, rest) }
                                 }
                             } else {
-                                clipPath(pill) { drawTrack(f, buffered, marks, gap, inner, dot, played) }
+                                clipPath(pill) { drawTrack(f, buffered, marks, gap, inner, dot, played, rest) }
                             }
                         }
                     },
@@ -391,6 +394,7 @@ internal fun DrawScope.drawTrack(
     inner: CornerRadius,
     dot: Float,
     played: Color,
+    rest: SeekRest,
 ) {
     val w = size.width
     val h = size.height
@@ -409,15 +413,15 @@ internal fun DrawScope.drawTrack(
         }
     }
     if (restStart < w) {
-        drawRoundRect(RestColor, Offset(restStart, 0f), Size(w - restStart, h), inner)
-        if (bufferedEnd > restStart) drawRoundRect(BufferedColor, Offset(restStart, 0f), Size(bufferedEnd - restStart, h), inner)
+        drawRoundRect(rest.track, Offset(restStart, 0f), Size(w - restStart, h), inner)
+        if (bufferedEnd > restStart) drawRoundRect(rest.buffered, Offset(restStart, 0f), Size(bufferedEnd - restStart, h), inner)
     }
     val cy = h / 2f
     for (m in marks) {
         val mx = m * w
         // Only ahead of the handle and clear of its gap.
         if (mx < restStart + dot * 2f) continue
-        drawCircle(MarkColor, dot, Offset(mx.coerceIn(dot, w - dot), cy))
+        drawCircle(rest.mark, dot, Offset(mx.coerceIn(dot, w - dot), cy))
     }
 }
 
@@ -440,9 +444,17 @@ private val ThumbGap = 6.dp
 private val InnerCorner = 2.dp
 private val MarkRadius = 2.dp
 private const val DisabledAlpha = 0.4f
-private val RestColor = Color.White.copy(alpha = 0.20f)
-private val BufferedColor = Color.White.copy(alpha = 0.45f)
-private val MarkColor = Color.White.copy(alpha = 0.70f)
+
+/** What is still to play: the track, its buffered part, the marks on it. */
+internal class SeekRest(val track: Color, val buffered: Color, val mark: Color)
+
+/**
+ * White over the picture and on a dark page; on a light page (the cast remote) the page's own ink,
+ * a little stronger, or the rest of the bar isn't there at all (2026-12-22).
+ */
+internal fun seekRest(surface: Color, onSurface: Color): SeekRest =
+    if (surface.luminance() > 0.5f) SeekRest(onSurface.copy(alpha = 0.24f), onSurface.copy(alpha = 0.42f), onSurface.copy(alpha = 0.70f))
+    else SeekRest(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.70f))
 
 /** The played part past the buffered end (a drag ahead of what is loaded): this share of its colour. */
 private const val UnbufferedPlayedAlpha = 0.7f

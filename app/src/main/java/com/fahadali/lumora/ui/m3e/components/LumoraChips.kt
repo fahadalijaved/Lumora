@@ -89,7 +89,7 @@ object LumoraChipDefaults {
      */
     @Composable
     fun colors(
-        containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor: Color = restFill(MaterialTheme.colorScheme),
         labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     ): SelectableChipColors {
         val cs = MaterialTheme.colorScheme
@@ -150,6 +150,13 @@ object LumoraChipDefaults {
         }
         return base to if (contrast(ink, base) >= contrast(Color.White, base)) ink else Color.White
     }
+
+    /**
+     * An unselected chip's fill. On a light page a step of ink: the container has the tone of a page
+     * in a title's colour there, and the chip read as loose text (2026-12-22).
+     */
+    fun restFill(cs: androidx.compose.material3.ColorScheme): Color =
+        if (cs.surface.luminance() > 0.5f) cs.onSurface.copy(alpha = 0.08f) else cs.surfaceContainerHigh
 
     /**
      * A selected chip's tick: the [accent] while it shows on the chip's own [fill] (3:1, a graphic),

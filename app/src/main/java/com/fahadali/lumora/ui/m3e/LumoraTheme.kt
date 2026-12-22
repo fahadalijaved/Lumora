@@ -301,7 +301,7 @@ private fun rememberHostLook(
         val flow = remember(activity) { LumoraSchemes.host(activity) }
         flow.collectAsStateWithLifecycle().value
     }
-    val scheme = if (dark) live.scheme else remember(live.key) { LumoraSchemes.scheme(live.key.copy(dark = false)) }
+    val scheme = if (dark) live.scheme else remember(live.key) { LumoraSchemes.lightScheme(live.key) }
     val now = remember(scheme, live.glow, live.paletteGlow) { ThemeLook(scheme, live.glow, live.paletteGlow) }
     val held = applied.look ?: return now
     if (held.scheme === now.scheme && held.glow == now.glow && held.paletteGlow == now.paletteGlow) return held

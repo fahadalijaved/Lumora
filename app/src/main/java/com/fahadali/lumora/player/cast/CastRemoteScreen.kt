@@ -312,7 +312,7 @@ fun CastRemoteScreen(ui: CastRemoteUi, actions: CastRemoteActions) {
                 // (the unfolded screen): one still, soft pool of the page's light fills the area
                 // around it, drawn once (no animation, nothing per frame). The page's scheme is
                 // Lumora light without a title colour (CastRemoteActivity), never the graphite.
-                val pool = cs.primary
+                val pool = com.fahadali.lumora.ui.m3e.components.statePoolColor(cs)
                 Box(
                     Modifier
                         .fillMaxWidth()

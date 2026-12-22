@@ -68,7 +68,7 @@ class DownloadsScreenTest {
             assertTrue("scrolled to it", frames(a, SCROLL_MS) { a.ui.target == null })
             assertEquals("still lit", DownloadSeeds.NO_TOTAL_ID, a.ui.highlight)
             val row = node(a, "Pulp Fiction")
-            assertNotNull("scrolled to it: its row is on screen", row)
+            assertNotNull("scrolled to it: its row is on screen (${texts(a)}; the page: ${a.isDestroyed}, light ${Screens.light})", row)
             val h = a.window.decorView.height
             assertTrue("its row inside the window (${row!!.boundsInWindow})", row.boundsInWindow.top >= 0f && row.boundsInWindow.bottom <= h)
             frames(a, LIGHT_IN_MS)
