@@ -66,7 +66,8 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     /** A title: [ch] for its page and meta; [resume] when it is the one being watched. */
     class Item(val key: String, val name: String, val ch: ChannelEntity, val resume: WatchProgressEntity? = null)
 
-    private class Art(val picture: Bitmap, val palette: ArtPalette?, val url: String)
+    /** [url] null: the picture's own colours are far from its light (teal stone behind a red title): the page takes the light alone. */
+    private class Art(val picture: Bitmap, val palette: ArtPalette?, val url: String?)
 
     private var items: List<Item> = emptyList()
     private var index = 0
@@ -304,7 +305,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         card.removeView(next)
         card.addView(next, 1, LayoutParams(-1, -1))
         next.animate().alpha(1f).setDuration(340).setInterpolator(Motion.DECELERATE).withEndAction { out.setImageDrawable(null) }.start()
-        tell(art.palette, art.url, item.ch.logo)
+        tell(art.palette, art.url, item.ch.logo.takeIf { art.url != null })
         if (!drawn) {
             // Start-up is done when the first hero picture is up (am start -W).
             drawn = true
@@ -403,7 +404,8 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             // Its picture is in Coil's cache now: that is where the palette is read from.
             val palette = if (LumoraPrefs.livingArt(act)) PaletteStore.cached(key) ?: PaletteStore.of(act, key, url.takeIf { src.width >= src.height }, item.ch.logo) else null
             val baked = withContext(Dispatchers.Default) { bake(src, palette?.let(TvLight::field)?.page(true)?.deep ?: TvColors.BG) }
-            return Art(baked, palette, url).also { arts.put(item.key, it) }
+            val alike = palette == null || withContext(Dispatchers.Default) { TvLight.suits(palette, src) }
+            return Art(baked, palette, url.takeIf { alike }).also { arts.put(item.key, it) }
         }
         return null
     }

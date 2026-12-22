@@ -50,6 +50,19 @@ object TvLight {
     val glow: Int get() = roles.glow
     val deep: Int get() = roles.deep
 
+    /** Whether [picture], blurred behind the page, is of [p]'s colour (or of none). */
+    fun suits(p: ArtPalette, picture: android.graphics.Bitmap): Boolean {
+        val tiny = android.graphics.Bitmap.createScaledBitmap(picture, 8, 6, true)
+        var r = 0; var g = 0; var b = 0
+        val n = tiny.width * tiny.height
+        for (y in 0 until tiny.height) for (x in 0 until tiny.width) tiny.getPixel(x, y).let { r += it shr 16 and 0xFF; g += it shr 8 and 0xFF; b += it and 0xFF }
+        val mean = Oklch.toLab(android.graphics.Color.rgb(r / n, g / n, b / n))
+        val accent = Oklch.toLab(p.page(true).accent)
+        if (Oklch.chroma(mean) < 0.012f || Oklch.chroma(accent) < 0.04f) return true
+        val d = kotlin.math.abs(Oklch.hue(accent) - Oklch.hue(mean)) % 360f
+        return (if (d > 180f) 360f - d else d) < 80f
+    }
+
     /** The light with no title. */
     val resting: ArtPalette get() = AppColour.palette ?: amber
 
