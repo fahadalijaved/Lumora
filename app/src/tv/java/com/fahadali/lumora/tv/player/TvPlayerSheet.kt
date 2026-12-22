@@ -750,7 +750,7 @@ class TvPlayerSheet(
         /** The card's dark background, a touch translucent over the video. */
         const val PANEL = 0xF5252525.toInt()
         /** The current choice: the TV's one accent (white), no One UI blue. */
-        const val ACCENT = TvColors.ACCENT
+        val ACCENT: Int get() = TvColors.ACCENT
         /** A chosen chip at rest: a light chip under white text (focus turns it white). */
         const val CHIP_CHOSEN = 0x59FFFFFF
         /** The live list's width (at most 62% of the screen). */

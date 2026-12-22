@@ -570,7 +570,7 @@ class TvRowsSource(private val context: Context) {
     }
 
     /** Related titles as cards (rows that aren't in the database, like search results). */
-    private fun cards(playlistId: Long, list: List<MetaPreview>): List<TvCard> =
+    internal fun cards(playlistId: Long, list: List<MetaPreview>): List<TvCard> =
         if (list.size < MIN_RELATED) emptyList() else list.mapIndexed { i, m -> TvCard.Title(m.toTransientRow(playlistId, i)) }
 
     private fun keyOf(m: MetaPreview) = Stremio.key(m.type, m.id)

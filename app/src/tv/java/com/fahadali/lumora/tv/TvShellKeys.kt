@@ -4,20 +4,20 @@ import android.view.KeyEvent
 
 /**
  * The shell's arrow-key rules (TvMainActivity.dispatchKeyEvent / pageKey), kept free of views so
- * they are unit-tested (TvShellKeysTest). The NuvioTV-style rail (CLAUDE.md "TV rail"): Left at
- * the start of a row, or with nothing further left, opens the rail on the current page's item;
- * Up / Down never go into it; Right from the rail goes back to where you were.
+ * they are unit-tested (TvShellKeysTest). The bar is at the top (TvTopBar, 2026-12-22): Up from the
+ * top of a page, with nothing further up, goes to the bar on the current page's tab; Left / Right /
+ * Down never do; Down from the bar goes back to where you were. ("Rail" in the names below is that bar.)
  *
  * Two kinds of page:
  * - View pages take the FocusFinder route (pageKey): [viewPassesFirst] before the focus search,
  *   [viewRoute] after it.
  * - Compose pages (the page's view is an AbstractComposeView: TvComposePage) have the arrow
  *   first, after the activity's held-D-pad pace. What Compose leaves unconsumed is the shell's
- *   ([composeRoute]): Left opens the rail, Up / Down / Right are consumed and focus stays.
+ *   ([composeRoute]): Up goes to the bar, Left / Down / Right are consumed and focus stays.
  *   Returning true is what stops ViewRootImpl's own focus search from carrying focus out of the
  *   page (into the rail).
  *
- * The rail's own keys (Right back into the page: [railRightSearches]) and Back are the shell's,
+ * The bar's own keys (Down back into the page: [barDownSearches]) and Back are the shell's,
  * whichever kind the page is.
  */
 internal object TvShellKeys {
@@ -50,39 +50,39 @@ internal object TvShellKeys {
     /**
      * View pages, before any focus search. True: [Route.PASS] at once. Right is always the page's
      * own (its next card, or the nearest view on the right), and so is Left in a text field whose
-     * cursor isn't at its start ([cursorAfterStart]): Left moves the cursor until it reaches the
-     * start, and only then opens the rail.
+     * cursor isn't at its start ([cursorAfterStart]): Left moves the cursor until it reaches the start.
      */
     fun viewPassesFirst(arrow: Arrow, cursorAfterStart: Boolean): Boolean =
         arrow == Arrow.RIGHT || (arrow == Arrow.LEFT && cursorAfterStart)
 
     /**
      * View pages, after the focus search. [leaves]: it found nothing inside the page that way (or
-     * only the rail, or the focused view itself). [firstInRow]: Left on a card of a horizontal row
+     * only the bar, or the focused view itself). [firstInRow]: Left on a card of a horizontal row
      * that is the row's first, or whose next view that way isn't in the same row (only its own
-     * row's cards count as "further left").
+     * row's cards count as "further left"): it stays, it doesn't jump to another row.
      */
     fun viewRoute(arrow: Arrow, leaves: Boolean, firstInRow: Boolean): Route = when (arrow) {
-        Arrow.LEFT -> if (leaves || firstInRow) Route.OPEN_RAIL else Route.PASS
-        // Up from the top / down from the bottom: stay put.
-        Arrow.UP, Arrow.DOWN -> if (leaves) Route.STAY else Route.PASS
+        Arrow.LEFT -> if (leaves || firstInRow) Route.STAY else Route.PASS
+        Arrow.UP -> if (leaves) Route.OPEN_RAIL else Route.PASS
+        // Down from the bottom: stay put.
+        Arrow.DOWN -> if (leaves) Route.STAY else Route.PASS
         Arrow.RIGHT -> Route.PASS
     }
 
     /** Compose pages: the arrow went to Compose first, and [consumed] is what it said. */
     fun composeRoute(arrow: Arrow, consumed: Boolean): Route = when {
         consumed -> Route.PAGE
-        arrow == Arrow.LEFT -> Route.OPEN_RAIL
+        arrow == Arrow.UP -> Route.OPEN_RAIL
         else -> Route.STAY
     }
 
     /**
-     * Right on the rail when the page's focusDefault() had nothing to land on. True: try the nearest
-     * view on the right first (View pages); false: only wait for the page's content
+     * Down on the bar when the page's focusDefault() had nothing to land on. True: try the nearest
+     * view below first (View pages); false: only wait for the page's content
      * (wantsPageFocus), as a Compose page does: a View focus search into it would land on whatever
      * it puts first, never where you were.
      */
-    fun railRightSearches(composePage: Boolean): Boolean = !composePage
+    fun barDownSearches(composePage: Boolean): Boolean = !composePage
 }
 
 /**

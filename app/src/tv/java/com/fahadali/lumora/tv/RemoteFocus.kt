@@ -15,7 +15,7 @@ import android.widget.TextView
  * turns white with dark text / icons. Touch never sees it (focus only exists with a remote).
  */
 object RemoteFocus {
-    private const val DARK = TvColors.ON_FOCUS
+    private val DARK: Int get() = TvColors.ON_FOCUS
     private const val ROUND = 10_000f
 
     /** A list row: white rounded highlight (inset from the edges), dark text and icons. */

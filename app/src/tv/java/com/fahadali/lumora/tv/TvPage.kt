@@ -22,6 +22,9 @@ interface TvPage {
      */
     fun onBack(): Boolean = false
 
+    /** An arrow with focus inside the page, before the shell's own rules. True: the page used it. */
+    fun onArrow(arrow: TvShellKeys.Arrow): Boolean = false
+
     /** OK on this page's rail item while the page is already up. True: it went to its top itself. */
     fun onReselect(): Boolean = false
 }
@@ -32,8 +35,7 @@ interface TvPage {
  */
 interface TvShellHost {
     /**
-     * Focus onto the current page's rail item (Left at the start of a row, or with nothing further
-     * left). Idempotent: a call while one is posted, or while the rail already holds focus, does
+     * Focus onto the current page's tab in the bar (Up with nothing further up). Idempotent: a call while one is posted, or while the rail already holds focus, does
      * nothing.
      */
     fun openRail()

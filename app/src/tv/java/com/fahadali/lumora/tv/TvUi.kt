@@ -15,9 +15,8 @@ import com.fahadali.lumora.ui.cine.LumoraFonts
 import com.fahadali.lumora.ui.common.Motion
 
 /**
- * The TV app's palette: always dark, artwork-first, a neutral near-black page (Nuvio-like). Focus is
- * Nuvio-style (2026-11-07, the owner: the glow "just looks bad on tv"): the focused thing turns
- * white with dark text; cards grow a little with a thin white border.
+ * The TV app's palette: always dark, artwork-first. What has focus wears the title's own light ([TvLight]: its accent,
+ * dark words on it, and a glow), as on the phone (2026-12-22; it was white from 2026-11-07).
  */
 object TvColors {
     const val BG = 0xFF0E0E0F.toInt()
@@ -29,24 +28,24 @@ object TvColors {
     const val CHIP = 0x2EFFFFFF
     const val GOLD = 0xFFF5C518.toInt()
 
-    /** A focused button / row / pill: white, its text and icons in [ON_FOCUS]. */
-    const val FOCUS_FILL = 0xFFFFFFFF.toInt()
-    const val ON_FOCUS = 0xFF111114.toInt()
+    /** A focused button / row / pill: the light's accent, its text and icons in [ON_FOCUS]. */
+    val FOCUS_FILL: Int get() = TvLight.accent
+    val ON_FOCUS: Int get() = TvLight.onAccent
 
-    /** The one accent (progress, ticks, the chosen item, news): white, the artwork is the colour. */
-    const val ACCENT = 0xFFFFFFFF.toInt()
+    /** The one accent (progress, ticks, the chosen item, news). */
+    val ACCENT: Int get() = TvLight.accent
 
     /** A focused card's border and a focused field's rim. */
-    const val FOCUS_RIM = 0xFFFFFFFF.toInt()
+    val FOCUS_RIM: Int get() = TvLight.accent
 }
 
 fun Context.dp(v: Number): Int = (v.toFloat() * resources.displayMetrics.density).toInt()
 fun View.dp(v: Number): Int = context.dp(v)
 
 /**
- * The TV's faces: bold text in Roboto Flex (a clean neutral sans, Nuvio-like; the rounded header face
- * read soft at 10 feet), the system sans until [init] has read it. Every TV activity calls [init]
- * before it builds its views.
+ * The TV's faces: [bold] / [heavy] in Roboto Flex for small and dense text, [title] in Lumora's rounded header face (the
+ * phone's) for headings, tabs and buttons, which are big enough here to stay crisp. The system sans until [init] has
+ * read them. Every TV activity calls [init] before it builds its views.
  */
 object TvFonts {
     @Volatile var bold: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -54,8 +53,12 @@ object TvFonts {
     @Volatile var heavy: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
         private set
 
+    @Volatile var title: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        private set
+
     fun init(context: Context) {
         LumoraFonts.init(context)
+        LumoraFonts.headerTypeface(context, com.fahadali.lumora.ui.cine.HeaderFace.GOOGLE_SANS_ROUNDED, 700)?.let { title = it }
         if (LumoraFonts.baseOrNull() == null) return
         bold = LumoraFonts.typeface(600)
         heavy = LumoraFonts.typeface(700)
@@ -64,6 +67,7 @@ object TvFonts {
 
 val TV_BOLD: Typeface get() = TvFonts.bold
 val TV_HEAVY: Typeface get() = TvFonts.heavy
+val TV_TITLE: Typeface get() = TvFonts.title
 
 fun Context.tvText(size: Float, color: Int = TvColors.TEXT, bold: Boolean = false, lines: Int = 1) = TextView(this).apply {
     textSize = size
@@ -75,20 +79,35 @@ fun Context.tvText(size: Float, color: Int = TvColors.TEXT, bold: Boolean = fals
 }
 
 /**
- * Focus, Nuvio-style: cards grow a little and get a thin white border; buttons and rows turn white
- * with dark text. Every change animates on the RenderThread (scale) or as one small drawable (no
- * shadows, no layers: TV GPU rules).
+ * Focus, Lumora's way: a card grows a little inside its title's light (a thin rim and the glow); a button or a row fills
+ * with the light. Every change animates on the RenderThread (scale), as one small drawable, or as the baked glow its
+ * parent draws ([TvHalo]): no shadows, no layers (TV GPU rules).
  */
 object TvFocus {
+
+    /** The focused view's colours again: the light changed while it had focus. */
+    private var relight: Pair<java.lang.ref.WeakReference<View>, () -> Unit>? = null
+
+    /** Called by the light's owner after [TvLight.set]. */
+    fun relight() {
+        val (ref, paint) = relight ?: return
+        if (ref.get()?.isFocused == true) paint()
+    }
+
+    private fun lit(v: View, has: Boolean, paint: () -> Unit) {
+        if (has) relight = java.lang.ref.WeakReference(v) to paint
+        else if (relight?.first?.get() === v) relight = null
+    }
+
+    /** The glow of a card, a button and a row. */
+    private const val CARD_REACH_DP = 20f
+    private const val PILL_REACH_DP = 16f
 
     /** A tag's chip on a focused (white) row: soft dark, so the chip stays visible. */
     private const val TAG_ON_WHITE = 0x1F000000
 
     /** A focused card's border (thin and crisp). */
     private const val BORDER_DP = 2f
-
-    /** The veil over a card at rest (Ambient's spotlight): black at about a quarter. */
-    private const val SPOT_VEIL = 0x47000000
 
     /** Posters, episode and channel cards. [onFocus] runs on every change (hero updates). */
     fun card(v: View, radiusDp: Float = 12f, scale: Float = 1.08f, onFocus: ((Boolean) -> Unit)? = null) {
@@ -99,22 +118,28 @@ object TvFocus {
             setStroke(stroke, TvColors.FOCUS_RIM)
         }
         val fg = InsetDrawable(ring, stroke / 2).apply { alpha = 0 }
-        // Spotlight (Ambient): every card at rest sits under a light veil, the focused one in full
-        // light. One rounded rect drawn over the card (no alpha on the view: that would be a layer).
-        val veil = GradientDrawable().apply { cornerRadius = v.dp(radiusDp).toFloat(); setColor(SPOT_VEIL) }
-        v.foreground = android.graphics.drawable.LayerDrawable(arrayOf(veil, fg))
+        v.foreground = fg
+        TvHalo.attach(v, v.dp(radiusDp).toFloat(), v.dp(CARD_REACH_DP).toFloat())
         var anim: ValueAnimator? = null
+        val colour = {
+            ring.setStroke(stroke, TvColors.FOCUS_RIM)
+            v.invalidate()
+            (v.parent as? View)?.invalidate()
+            Unit
+        }
         v.setOnFocusChangeListener { _, has ->
-            // Scale + border only: elevation shadows are slow to render on TV GPUs.
+            lit(v, has, colour)
+            if (has) ring.setStroke(stroke, TvColors.FOCUS_RIM)
+            // Never an elevation shadow: slow to render on TV GPUs.
             v.animate().scaleX(if (has) scale else 1f).scaleY(if (has) scale else 1f)
                 .setDuration(if (has) 180 else 150).setInterpolator(Motion.DECELERATE).start()
             anim?.cancel()
             anim = ValueAnimator.ofInt(fg.alpha, if (has) 255 else 0).apply {
                 duration = if (has) 160 else 120
                 addUpdateListener {
-                    val lit = it.animatedValue as Int
-                    fg.alpha = lit
-                    veil.alpha = 255 - lit
+                    val a = it.animatedValue as Int
+                    fg.alpha = a
+                    TvHalo.light(v, a / 255f)
                 }
                 start()
             }
@@ -122,8 +147,23 @@ object TvFocus {
         }
     }
 
+    /** [v]'s glow, coming and going with its focus (its parent draws it: [TvHalo]). */
+    private fun glow(v: View, has: Boolean) {
+        val from = TvHalo.level(v)
+        val to = if (has) 1f else 0f
+        if (from == to) return
+        ValueAnimator.ofFloat(from, to).apply {
+            duration = if (has) 180 else 120
+            addUpdateListener {
+                // Gone again meanwhile: the newer way wins.
+                if (v.isFocused == has) TvHalo.light(v, it.animatedValue as Float)
+            }
+            start()
+        }
+    }
+
     /**
-     * A pill button: translucent at rest, solid white with dark text when focused.
+     * A pill button: translucent at rest, filled with the light and glowing when focused.
      * [primary] buttons rest in the accent colour (Play).
      */
     fun pill(v: TextView, primary: Boolean = false, accent: Int = 0) {
@@ -133,17 +173,45 @@ object TvFocus {
         v.background = bg
         v.setTextColor(TvColors.TEXT)
         v.compoundDrawableTintList = ColorStateList.valueOf(TvColors.TEXT)
-        v.setOnFocusChangeListener { _, has ->
+        TvHalo.attach(v, v.dp(28).toFloat(), v.dp(PILL_REACH_DP).toFloat())
+        val colour = {
+            val has = v.isFocused
             bg.setColor(if (has) TvColors.FOCUS_FILL else restBg)
             val fgc = if (has) TvColors.ON_FOCUS else TvColors.TEXT
             v.setTextColor(fgc)
             v.compoundDrawableTintList = ColorStateList.valueOf(fgc)
+            (v.parent as? View)?.invalidate()
+            Unit
+        }
+        v.setOnFocusChangeListener { _, has ->
+            lit(v, has, colour)
+            colour()
+            glow(v, has)
             v.animate().scaleX(if (has) 1.06f else 1f).scaleY(if (has) 1.06f else 1f)
                 .setDuration(180).setInterpolator(Motion.EMPHASIZED).start()
         }
     }
 
-    /** A list row (settings, sources, groups): surface at rest, white with dark text when focused. */
+    /** A round icon button's focus ([tvIconButton]). */
+    fun disc(v: android.widget.ImageView, bg: GradientDrawable, rest: ColorStateList?) {
+        TvHalo.attach(v, v.dp(28).toFloat(), v.dp(PILL_REACH_DP).toFloat())
+        val colour = {
+            val has = v.isFocused
+            bg.setColor(if (has) TvColors.FOCUS_FILL else TvColors.CHIP)
+            v.imageTintList = if (has) ColorStateList.valueOf(TvColors.ON_FOCUS) else rest
+            (v.parent as? View)?.invalidate()
+            Unit
+        }
+        v.setOnFocusChangeListener { _, has ->
+            lit(v, has, colour)
+            colour()
+            glow(v, has)
+            v.animate().scaleX(if (has) 1.1f else 1f).scaleY(if (has) 1.1f else 1f)
+                .setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
+        }
+    }
+
+    /** A list row (settings, sources, groups): surface at rest, filled with the light when focused. */
     fun row(v: View, radiusDp: Float = 16f, rest: Int = TvColors.SURFACE, onFocus: ((Boolean) -> Unit)? = null) {
         v.isFocusable = true
         val bg = GradientDrawable().apply { cornerRadius = v.dp(radiusDp).toFloat(); setColor(rest) }
@@ -157,7 +225,7 @@ object TvFocus {
         }
     }
 
-    /** Text and icons inside a focused white row go dark (each keeps its own colour otherwise). */
+    /** Text and icons inside a focused, lit row go dark (each keeps its own colour otherwise). */
     private fun tint(v: View, color: Int?) {
         when (v) {
             is TextView -> {
@@ -185,7 +253,7 @@ fun Context.tvPill(label: CharSequence, icon: Int? = null, primary: Boolean = fa
     TextView(this).apply {
         text = label
         textSize = 16f
-        typeface = TV_BOLD
+        typeface = TV_TITLE
         gravity = Gravity.CENTER
         includeFontPadding = false
         setPadding(dp(26), 0, dp(28), 0)
@@ -202,7 +270,7 @@ fun Context.tvPill(label: CharSequence, icon: Int? = null, primary: Boolean = fa
 
 /**
  * A round icon button (Nuvio's title-page actions: My List, Watched, Trailer): a translucent disc
- * at rest, white with a dark icon when focused, a little bigger. [label] is read out (no text shown).
+ * at rest, lit with a dark icon when focused, a little bigger. [label] is read out (no text shown).
  * [keepIconColour]: a coloured icon (the watched tick) keeps its own colours at rest.
  */
 fun Context.tvIconButton(icon: Int, label: CharSequence, keepIconColour: Boolean = false): android.widget.ImageView =
@@ -216,19 +284,12 @@ fun Context.tvIconButton(icon: Int, label: CharSequence, keepIconColour: Boolean
         background = bg
         val rest = if (keepIconColour) null else ColorStateList.valueOf(TvColors.TEXT)
         imageTintList = rest
-        setOnFocusChangeListener { _, has ->
-            bg.setColor(if (has) TvColors.FOCUS_FILL else TvColors.CHIP)
-            imageTintList = if (has) ColorStateList.valueOf(TvColors.ON_FOCUS) else rest
-            animate().scaleX(if (has) 1.1f else 1f).scaleY(if (has) 1.1f else 1f)
-                .setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
-        }
+        TvFocus.disc(this, bg, rest)
     }
 
 /** A horizontal bar of pills with even gaps. */
-fun Context.tvButtonRow(vararg buttons: View): LinearLayout = LinearLayout(this).apply {
+fun Context.tvButtonRow(vararg buttons: View): LinearLayout = TvHaloRow(this).apply {
     orientation = LinearLayout.HORIZONTAL
-    clipChildren = false
-    clipToPadding = false
     buttons.forEachIndexed { i, b ->
         addView(b, LinearLayout.LayoutParams(-2, dp(52)).apply { if (i > 0) marginStart = dp(14) })
     }

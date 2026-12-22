@@ -49,22 +49,22 @@ class TvShellKeysTest {
     }
 
     @Test
-    fun viewPageLeftOpensTheRailAtARowStartOrWithNothingFurtherLeft() {
-        assertEquals(Route.OPEN_RAIL, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, firstInRow = false))
-        assertEquals(Route.OPEN_RAIL, TvShellKeys.viewRoute(Arrow.LEFT, leaves = false, firstInRow = true))
-        assertEquals(Route.OPEN_RAIL, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, firstInRow = true))
+    fun viewPageLeftStaysAtARowStartOrWithNothingFurtherLeft() {
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, firstInRow = false))
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = false, firstInRow = true))
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, firstInRow = true))
         // A card further left in the same row: the row's own move.
         assertEquals(Route.PASS, TvShellKeys.viewRoute(Arrow.LEFT, leaves = false, firstInRow = false))
     }
 
     @Test
-    fun viewPageUpAndDownStayPutAtTheEdgesAndNeverOpenTheRail() {
-        for (arrow in listOf(Arrow.UP, Arrow.DOWN)) {
-            assertEquals(Route.STAY, TvShellKeys.viewRoute(arrow, leaves = true, firstInRow = false))
-            assertEquals(Route.PASS, TvShellKeys.viewRoute(arrow, leaves = false, firstInRow = false))
+    fun viewPageUpFromTheTopGoesToTheBarAndDownFromTheBottomStays() {
+        for ((arrow, edge) in listOf(Arrow.UP to Route.OPEN_RAIL, Arrow.DOWN to Route.STAY)) {
             // "First in row" is a Left-only idea: it never sends Up / Down anywhere.
-            assertEquals(Route.PASS, TvShellKeys.viewRoute(arrow, leaves = false, firstInRow = true))
-            assertEquals(Route.STAY, TvShellKeys.viewRoute(arrow, leaves = true, firstInRow = true))
+            for (first in listOf(false, true)) {
+                assertEquals(edge, TvShellKeys.viewRoute(arrow, leaves = true, firstInRow = first))
+                assertEquals(Route.PASS, TvShellKeys.viewRoute(arrow, leaves = false, firstInRow = first))
+            }
         }
     }
 
@@ -76,20 +76,20 @@ class TvShellKeysTest {
     }
 
     @Test
-    fun composePageUnconsumedLeftOpensTheRail() {
-        assertEquals(Route.OPEN_RAIL, TvShellKeys.composeRoute(Arrow.LEFT, consumed = false))
+    fun composePageUnconsumedUpGoesToTheBar() {
+        assertEquals(Route.OPEN_RAIL, TvShellKeys.composeRoute(Arrow.UP, consumed = false))
     }
 
     @Test
-    fun composePageUnconsumedUpDownRightAreConsumedAndFocusStays() {
-        for (arrow in listOf(Arrow.UP, Arrow.DOWN, Arrow.RIGHT)) {
+    fun composePageUnconsumedLeftDownRightAreConsumedAndFocusStays() {
+        for (arrow in listOf(Arrow.LEFT, Arrow.DOWN, Arrow.RIGHT)) {
             assertEquals(arrow.name, Route.STAY, TvShellKeys.composeRoute(arrow, consumed = false))
         }
     }
 
     @Test
-    fun theRouteTableNeverSendsUpOrDownIntoTheRail() {
-        for (arrow in listOf(Arrow.UP, Arrow.DOWN)) {
+    fun theRouteTableSendsOnlyUpToTheBar() {
+        for (arrow in listOf(Arrow.LEFT, Arrow.DOWN, Arrow.RIGHT)) {
             for (consumed in listOf(false, true)) assertTrue(TvShellKeys.composeRoute(arrow, consumed) != Route.OPEN_RAIL)
             for (leaves in listOf(false, true)) for (first in listOf(false, true)) {
                 assertTrue(TvShellKeys.viewRoute(arrow, leaves, first) != Route.OPEN_RAIL)
@@ -97,12 +97,12 @@ class TvShellKeysTest {
         }
     }
 
-    // ── Right from the rail ──
+    // ── Down from the bar ──
 
     @Test
-    fun railRightSearchesViewPagesButOnlyWaitsForComposePages() {
-        assertTrue(TvShellKeys.railRightSearches(composePage = false))
-        assertFalse(TvShellKeys.railRightSearches(composePage = true))
+    fun barDownSearchesViewPagesButOnlyWaitsForComposePages() {
+        assertTrue(TvShellKeys.barDownSearches(composePage = false))
+        assertFalse(TvShellKeys.barDownSearches(composePage = true))
     }
 
     // ── openRail is idempotent ──

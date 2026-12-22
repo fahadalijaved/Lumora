@@ -43,8 +43,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The Android TV app's one screen: a navigation rail on the left (icons; it opens with labels when
- * focused), the current page behind it, and the focused title's artwork filling the background.
+ * The Android TV app's one screen: the floating bar at the top ([TvTopBar]), the current page under it, and the light of
+ * the title in focus filling the background ([light]: the phone's field, held still).
  * Starts on "Who's watching?" (IPTV playlists and Stremio profiles side by side), with Home already
  * built behind it; or straight in when there's only one profile or Settings says not to ask.
  */
@@ -72,8 +72,8 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     private lateinit var artHost: FrameLayout
     private lateinit var pageHost: FrameLayout
-    private lateinit var dim: View
-    private lateinit var rail: Rail
+    private lateinit var field: com.fahadali.lumora.ui.lumen.BreathingField
+    private lateinit var rail: TvTopBar
     private lateinit var profiles: TvProfiles
     private val pages = HashMap<Int, TvPage>()
     var currentPage: TvPage? = null
@@ -134,16 +134,21 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         val root = FrameLayout(this)
         artHost = FrameLayout(this)
         root.addView(artHost, FrameLayout.LayoutParams(-1, -1))
+        // The page's light, under any picture a page still puts up (Search's titles).
+        field = com.fahadali.lumora.ui.lumen.BreathingField(this).apply { still = true }
+        artHost.addView(field, FrameLayout.LayoutParams(-1, -1))
         backdrop = TvBackdrop(artHost)
         pageHost = FrameLayout(this).apply { clipChildren = false }
         root.addView(pageHost, FrameLayout.LayoutParams(-1, -1))
-        dim = View(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xF20E0E0F.toInt(), 0xCC0E0E0F.toInt(), 0x000E0E0F))
-            alpha = 0f
+        rail = TvTopBar(this) { id ->
+            when {
+                id == NAV_PROFILE -> showProfiles()
+                // The page already up: to its top (Netflix / Google TV), not a reload.
+                id == currentId && currentPage != null && currentPage === pages[id] -> reselect()
+                else -> select(id)
+            }
         }
-        root.addView(dim, FrameLayout.LayoutParams(dp(560), -1))
-        rail = Rail()
-        root.addView(rail.view, FrameLayout.LayoutParams(dp(RAIL_EXPANDED), -1))
+        root.addView(rail.view, FrameLayout.LayoutParams(-1, dp(TvTopBar.HEIGHT_DP)))
         profiles = TvProfiles(this)
         root.addView(profiles.view, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
@@ -156,8 +161,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             val inRail = new != null && rail.contains(new)
             val wasInRail = old != null && rail.contains(old)
             if (!inRail) rail.holdClosed = false
-            rail.setExpanded(inRail && !rail.holdClosed)
-            // Coming into the rail always lands on the current page's item. Posted: moving focus from
+            // Coming into the bar always lands on the current page's item. Posted: moving focus from
             // inside a focus callback left two items drawn as focused.
             if (inRail && !wasInRail && new !== rail.itemFor(currentId) && old != null && !profiles.isShowing) {
                 rail.view.post { rail.itemFor(currentId)?.requestFocus() }
@@ -291,7 +295,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     private fun resumeNow(owner: PlaylistEntity?, p: WatchProgressEntity) {
         if (owner != null && owner.id != active.value?.id) {
             // Pages built for another profile start from the top.
-            pages.values.forEach { (it as? TvHeroPage)?.scrollToTop() }
+            pages.values.forEach { (it as? TvHomePage)?.scrollToTop() }
         }
         if (owner != null) useProfile(owner)
         mark("profile chosen (home screen card)")
@@ -332,13 +336,18 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         val src = TvRowsSource(this)
         when (id) {
             NAV_SEARCH -> TvSearchPage(this)
-            NAV_MOVIES -> TvHeroPage(this, { p -> src.page(p, Kind.MOVIE) })
-            NAV_SERIES -> TvHeroPage(this, { p -> src.page(p, Kind.SERIES) })
+            NAV_MOVIES -> TvHomePage(this, src, Kind.MOVIE)
+            NAV_SERIES -> TvHomePage(this, src, Kind.SERIES)
             NAV_LIVE -> TvLivePage(this)
-            NAV_LIBRARY -> TvHeroPage(this, { p -> src.library(p) }, library = true)
+            NAV_LIBRARY -> TvHomePage(this, src, null, library = true)
             NAV_SETTINGS -> TvSettingsPage(this)
-            else -> TvHeroPage(this, { p -> src.page(p, null) })
-        }.also { pageHost.addView(it.view, FrameLayout.LayoutParams(-1, -1)); it.view.isVisible = false }
+            else -> TvHomePage(this, src, null)
+        }.also {
+            // Home and its kin place themselves under the bar (they slide); the others start below it.
+            val top = if (it is TvHomePage) 0 else dp(TvTopBar.HEIGHT_DP - PAGE_LIFT)
+            pageHost.addView(it.view, FrameLayout.LayoutParams(-1, -1).apply { topMargin = top })
+            it.view.isVisible = false
+        }
     }
 
     fun select(id: Int, focus: Boolean = true) {
@@ -364,7 +373,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
                 wantsPageFocus = false
             } else {
                 // Nothing to focus yet (rows still loading): park on the rail, closed, and hand focus
-                // to the page as soon as it has something (TvHeroPage asks via [wantsPageFocus]).
+                // to the page as soon as it has something (TvHomePage asks via [wantsPageFocus]).
                 wantsPageFocus = true
                 rail.holdClosed = true
                 rail.itemFor(id)?.requestFocus()
@@ -372,7 +381,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         }
     }
 
-    /** OK on the rail item of the page already up: the page goes back to its top / first item. */
+    /** OK on the tab of the page already up: the page goes back to its top / first item. */
     private fun reselect() {
         val page = currentPage ?: return
         wantsPageFocus = false
@@ -380,6 +389,14 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         if (page.onReselect()) return
         // Posted: this runs from the rail item's click, never move focus in the middle of it.
         page.view.post { if (!page.focusDefault()) wantsPageFocus = true }
+    }
+
+    /** The page wears [p]'s light: its field behind everything, and what lights up on it. Null: Lumora's own. */
+    fun light(p: com.fahadali.lumora.ui.lumen.ArtPalette?, backdrop: String?, poster: String?) {
+        val shown = p?.takeIf { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this) }
+        TvLight.set(shown)
+        TvFocus.relight()
+        field.show(shown ?: TvLight.resting, backdrop.takeIf { shown != null }, poster.takeIf { shown != null })
     }
 
     /** The page should take focus as soon as it can (it had nothing focusable when shown). */
@@ -409,7 +426,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         useProfile(p)
         if (p.updatedAt == 0L && p.id !in refreshing.value) RefreshScheduler.refreshNow(this, p.id)
         // Pages built for another profile start from the top.
-        pages.values.forEach { (it as? TvHeroPage)?.scrollToTop() }
+        pages.values.forEach { (it as? TvHomePage)?.scrollToTop() }
         rail.view.visibility = View.VISIBLE
         profiles.hide()
         select(NAV_HOME)
@@ -601,16 +618,21 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         if (dpad && event.action == KeyEvent.ACTION_DOWN && railHasFocus() && !profiles.isShowing) {
             // The user is steering the rail now.
             wantsPageFocus = false
-            if (rail.holdClosed) { rail.holdClosed = false; rail.setExpanded(true) }
+            rail.holdClosed = false
+            when (code) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> { rail.move(-1); return true }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { rail.move(1); return true }
+                KeyEvent.KEYCODE_DPAD_UP -> return true
+            }
         }
-        // Right from the rail goes back into the page, to where you were. It never stays stuck in
-        // the rail: if the page can't say where, the nearest thing on the right takes it.
-        if (code == KeyEvent.KEYCODE_DPAD_RIGHT && event.action == KeyEvent.ACTION_DOWN && railHasFocus() && !profiles.isShowing) {
+        // Down from the bar goes back into the page, to where you were. It never stays stuck in
+        // the bar: if the page can't say where, the nearest thing below takes it.
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN && event.action == KeyEvent.ACTION_DOWN && railHasFocus() && !profiles.isShowing) {
             val page = currentPage ?: return true
             if (page.focusDefault()) return true
             // Nothing to land on yet (rows still coming): stay here; the page takes focus when they come.
             // A Compose page only waits: a focus search into it would land on whatever it puts first.
-            if (!TvShellKeys.railRightSearches(page.view is AbstractComposeView) || !page.view.requestFocus(View.FOCUS_RIGHT)) wantsPageFocus = true
+            if (!TvShellKeys.barDownSearches(page.view is AbstractComposeView) || !page.view.requestFocus(View.FOCUS_DOWN)) wantsPageFocus = true
             return true
         }
         // The remote's search key: Search; pressed again on Search, voice search (the field where
@@ -625,13 +647,11 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         return super.dispatchKeyEvent(event)
     }
 
-    /**
-     * NuvioTV-style rail: Left at the start of a row (or of anything with nothing further left)
-     * opens the rail on the current page; Up / Down never wander into it. True = handled.
-     */
+    /** Up from the top of the page goes to the bar, on the page's own tab; nothing else wanders into it. True = handled. */
     private fun pageKey(code: Int): Boolean {
         val f = currentFocus ?: return false
         val arrow = TvShellKeys.arrow(code) ?: return false
+        if (currentPage?.onArrow(arrow) == true) return true
         // Right is the page's own. Typing in a field: Left moves the cursor until it reaches the start.
         if (TvShellKeys.viewPassesFirst(arrow, cursorAfterStart = f is EditText && f.selectionStart > 0)) return false
         val dir = when (code) {
@@ -640,10 +660,8 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             else -> View.FOCUS_DOWN
         }
         var next = f.focusSearch(dir)
-        // Up / Down never go into the rail, and the rail never blocks them: its rows are as wide
-        // collapsed as open, so a step down from Search's field found the rail before the results
-        // (seen on the Mi TV: Down from the field did nothing). Then look within the page only.
-        if (code != KeyEvent.KEYCODE_DPAD_LEFT && next != null && rail.contains(next)) {
+        // The bar is looked into only when the page has nothing further that way.
+        if (next != null && rail.contains(next)) {
             next = (pageHost as? android.view.ViewGroup)?.let { android.view.FocusFinder.getInstance().findNextFocus(it, f, dir) }
             if (next != null && next !== f && next.requestFocus(dir)) return true
         }
@@ -659,7 +677,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
                 openRail()
                 true
             }
-            // Up from the top / down from the bottom: stay put.
+            // At the page's edge: stay put.
             TvShellKeys.Route.STAY -> true
             else -> false
         }
@@ -678,7 +696,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     /**
      * The shell bridge for Compose pages: Compose has the arrow first (super.dispatchKeyEvent, after
      * the held-D-pad pace). What it leaves unconsumed is the shell's ([TvShellKeys.composeRoute]):
-     * Left opens the rail on the current page's item; Up / Down / Right stay put. Always consumed:
+     * Up goes to the bar on the current page's tab; Left / Down / Right stay put. Always consumed:
      * returning true is what stops ViewRootImpl's own focus search from carrying focus out of the
      * page (into the rail).
      */
@@ -741,197 +759,17 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
                 fun has(kind: String) = counts.any { it.kind == kind && it.count > 0 }
                 RailKinds(movies = has(Kind.MOVIE), series = has(Kind.SERIES), live = !stremio || has(Kind.LIVE))
             }
-        }.distinctUntilChanged().collect { kinds -> rail.bindKinds(kinds) }
+        }.distinctUntilChanged().collect { k ->
+            rail.bindKinds(k.movies, k.series, k.live)
+            // The page on screen went from the bar (the profile has none of it now): Home. Posted, and not under the
+            // picker (choosing a profile goes to Home anyway).
+            if (!rail.shows(currentId)) rail.view.post {
+                if (!rail.shows(currentId) && currentPage != null && !profiles.isShowing) select(NAV_HOME)
+            }
+        }
     }
 
     private data class RailKinds(val movies: Boolean, val series: Boolean, val live: Boolean)
-
-    // ── Navigation rail ──
-
-    private inner class Rail {
-        val view = LinearLayout(this@TvMainActivity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(36), dp(18), dp(36))
-            clipChildren = false
-            clipToPadding = false
-        }
-        private val items = LinkedHashMap<Int, LinearLayout>()
-        private val labels = ArrayList<TextView>()
-        private val pills = ArrayList<RevealPill>()
-        private var revealAnim: android.animation.ValueAnimator? = null
-        private var expanded = false
-        /** Focus was parked here by the app (not the user): stay closed. */
-        var holdClosed = false
-        private var selected = -1
-        private val avatar = ImageView(this@TvMainActivity).apply {
-            clipToOutline = true
-            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(TvColors.SURFACE_HI) }
-            scaleType = ImageView.ScaleType.CENTER_CROP
-        }
-        private val profileName = tvText(16f, bold = true)
-
-        init {
-            val profile = item(NAV_PROFILE, null, "")
-            profile.removeAllViews()
-            profile.addView(avatar, LinearLayout.LayoutParams(dp(34), dp(34)))
-            profile.addView(profileName, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(18) })
-            labels += profileName
-            view.addView(View(this@TvMainActivity), LinearLayout.LayoutParams(1, 0, 0.6f))
-            item(NAV_SEARCH, R.drawable.tv_ic_search, getString(R.string.search))
-            item(NAV_HOME, R.drawable.tv_ic_home, getString(R.string.nav_home))
-            item(NAV_MOVIES, R.drawable.tv_ic_movies, getString(R.string.tv_movies))
-            item(NAV_SERIES, R.drawable.tv_ic_video, getString(R.string.tv_series))
-            item(NAV_LIVE, R.drawable.ic_source_iptv, getString(R.string.tv_live_title))
-            item(NAV_LIBRARY, R.drawable.tv_ic_library, getString(R.string.library))
-            view.addView(View(this@TvMainActivity), LinearLayout.LayoutParams(1, 0, 1f))
-            item(NAV_SETTINGS, R.drawable.tv_ic_settings, getString(R.string.tv_settings))
-            labels.forEach { it.alpha = 0f }
-            // Shown once the profile's kinds say so (IPTV, or a Stremio addon with channels).
-            items[NAV_LIVE]?.isVisible = false
-        }
-
-        private fun item(id: Int, icon: Int?, label: String): LinearLayout {
-            val row = LinearLayout(this@TvMainActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(15), 0, dp(20), 0)
-                isFocusable = true
-            }
-            val iv = ImageView(this@TvMainActivity).apply {
-                if (icon != null) setImageResource(icon)
-                imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT3)
-            }
-            val tv = tvText(17f, TvColors.TEXT2, bold = true).apply { text = label }
-            if (icon != null) {
-                row.addView(iv, LinearLayout.LayoutParams(dp(24), dp(24)))
-                row.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(20) })
-                labels += tv
-            }
-            // Hugs the icon while the rail is closed, stretches under the label as it opens.
-            val bg = RevealPill(dp(15) * 2 + dp(if (icon == null) 34 else 24))
-            row.background = bg
-            pills += bg
-            row.setOnFocusChangeListener { _, _ -> style(id, row, iv, tv, bg, row.isFocused) }
-            row.setOnClickListener {
-                when {
-                    id == NAV_PROFILE -> showProfiles()
-                    // The page already up: to its top (Netflix / Google TV), not a reload.
-                    id == currentId && currentPage != null && currentPage === pages[id] -> reselect()
-                    else -> select(id)
-                }
-            }
-            items[id] = row
-            view.addView(row, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(6) })
-            style(id, row, iv, tv, bg, false)
-            return row
-        }
-
-        private fun style(id: Int, row: View, iv: ImageView, tv: TextView, bg: RevealPill, focused: Boolean) {
-            val sel = id == selected
-            bg.setColor(when {
-                focused -> TvColors.FOCUS_FILL
-                else -> 0
-            })
-            val fg = when {
-                focused -> TvColors.ON_FOCUS
-                sel -> TvColors.TEXT
-                else -> TvColors.TEXT3
-            }
-            if (id != NAV_PROFILE) iv.imageTintList = android.content.res.ColorStateList.valueOf(fg)
-            tv.setTextColor(if (focused) fg else if (sel) TvColors.TEXT else TvColors.TEXT2)
-            if (id == NAV_PROFILE) profileName.setTextColor(if (focused) TvColors.ON_FOCUS else TvColors.TEXT)
-            row.animate().scaleX(if (focused) 1.04f else 1f).scaleY(if (focused) 1.04f else 1f).setDuration(150).start()
-        }
-
-        fun setSelected(id: Int) {
-            selected = id
-            items.forEach { (k, row) ->
-                val iv = row.getChildAt(0) as? ImageView ?: return@forEach
-                val tv = row.getChildAt(1) as? TextView ?: return@forEach
-                style(k, row, iv, tv, row.background as RevealPill, row.isFocused)
-            }
-        }
-
-        fun itemFor(id: Int): View? = items[id]
-
-        /** The rail lists [id] (Movies, Series and Live come and go with the profile's kinds). */
-        fun shows(id: Int): Boolean = items[id]?.isVisible != false
-
-        /** Every item drawn from its real state (focused / selected / neither). */
-        fun restyle() = setSelected(selected)
-
-        fun contains(v: View): Boolean {
-            var p: View? = v
-            while (p != null) {
-                if (p === view) return true
-                p = p.parent as? View
-            }
-            return false
-        }
-
-        /** Open: labels slide in and the page behind darkens; closed: just the icons. No relayout. */
-        fun setExpanded(on: Boolean) {
-            if (on == expanded) return
-            expanded = on
-            labels.forEachIndexed { i, l ->
-                l.animate().cancel()
-                l.animate().alpha(if (on) 1f else 0f).translationX(if (on) 0f else -dp(12).toFloat())
-                    .setStartDelay(if (on) 20L + i * 12L else 0L).setDuration(if (on) 220 else 120).setInterpolator(Motion.DECELERATE).start()
-            }
-            dim.animate().cancel()
-            dim.animate().alpha(if (on) 1f else 0f).setDuration(if (on) 220 else 180).start()
-            revealAnim?.cancel()
-            revealAnim = android.animation.ValueAnimator.ofFloat(pills.firstOrNull()?.reveal ?: 0f, if (on) 1f else 0f).apply {
-                duration = if (on) 260 else 160
-                interpolator = if (on) Motion.EMPHASIZED else Motion.ACCELERATE
-                addUpdateListener { a -> val r = a.animatedValue as Float; pills.forEach { it.reveal = r } }
-                start()
-            }
-        }
-
-        fun bindProfile(p: PlaylistEntity?) {
-            profileName.text = p?.name.orEmpty()
-            avatarFor(p, avatar)
-        }
-
-        fun bindKinds(k: RailKinds) {
-            items[NAV_MOVIES]?.isVisible = k.movies
-            items[NAV_SERIES]?.isVisible = k.series
-            items[NAV_LIVE]?.isVisible = k.live
-            // The page on screen went from the rail (the profile has none of it now): Home. Posted,
-            // and not under the picker (choosing a profile goes to Home anyway).
-            if (!shows(currentId)) view.post {
-                if (!shows(currentId) && currentPage != null && !profiles.isShowing) select(NAV_HOME)
-            }
-        }
-    }
-
-    /** Rail item background: a pill [collapsedWidth] wide that grows to the full row by [reveal]. */
-    private class RevealPill(private val collapsedWidth: Int) : android.graphics.drawable.Drawable() {
-        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        private val rect = android.graphics.RectF()
-        private var color = 0
-        var reveal = 0f
-            set(value) { field = value; invalidateSelf() }
-
-        fun setColor(c: Int) { color = c; invalidateSelf() }
-
-        override fun draw(canvas: android.graphics.Canvas) {
-            if (color ushr 24 == 0) return
-            val b = bounds
-            val w = collapsedWidth + (b.width() - collapsedWidth) * reveal
-            rect.set(b.left.toFloat(), b.top.toFloat(), b.left + w, b.bottom.toFloat())
-            paint.color = color
-            val r = b.height() / 2f
-            canvas.drawRoundRect(rect, r, r, paint)
-        }
-
-        override fun setAlpha(alpha: Int) = Unit
-        override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) = Unit
-        @Deprecated("Deprecated in Java")
-        override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
-    }
 
     /** Profile picture: a Stremio profile's avatar, or the IPTV glyph on its colours. */
     internal fun avatarFor(p: PlaylistEntity?, iv: ImageView) {
@@ -969,9 +807,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         }
 
     companion object {
-        /** Where page content starts (right of the closed rail). */
-        const val CONTENT_START = 112
-        private const val RAIL_EXPANDED = 260
+        /** Where page content starts (the overscan margin; the bar is at the top). */
+        const val CONTENT_START = 64
+        /** Search, Live and Settings bring some room of their own at the top: they start this much higher (dp). */
+        private const val PAGE_LIFT = 24
         private const val REPEAT_MS = 85L
         /** A second Back on Home's rail within this leaves the app. */
         private const val EXIT_WINDOW_MS = 2000L

@@ -264,7 +264,7 @@ class TvRowsView(
             if (pills) {
                 h.list.setPadding(contentStart, ctx.dp(PILL_ROW_TOP_DP), ctx.dp(480), ctx.dp(PILL_ROW_BOTTOM_DP))
             } else {
-                h.list.setPadding(contentStart, ctx.dp(14), ctx.dp(480), ctx.dp(18))
+                h.list.setPadding(contentStart, ctx.dp(ROW_TOP_DP), ctx.dp(480), ctx.dp(ROW_BOTTOM_DP))
             }
             val lp = h.list.layoutParams
             lp.height = if (pills) ctx.dp(PILL_H_DP + PILL_ROW_TOP_DP + PILL_ROW_BOTTOM_DP) else ViewGroup.LayoutParams.WRAP_CONTENT
@@ -274,12 +274,13 @@ class TvRowsView(
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val t = perf.start()
             val ctx = parent.context
-            val title = ctx.tvText(19f, TvColors.TEXT, bold = true).apply {
+            val title = ctx.tvText(21f, TvColors.TEXT, bold = true).apply {
+                typeface = TV_TITLE
                 setPadding(contentStart, 0, ctx.dp(48), 0)
             }
             // Cards that scrolled off to the left vanish just before the anchor, never peeking out
             // under the rail.
-            val list = RowList(ctx, contentStart - ctx.dp(12)).apply {
+            val list = RowList(ctx, (contentStart - ctx.dp(CLIP_START_DP)).coerceAtLeast(0)).apply {
                 layoutManager = TvAlignedLayoutManager(ctx, HORIZONTAL).apply { initialPrefetchItemCount = 8 }
                 setRecycledViewPool(pool)
                 setHasFixedSize(true)
@@ -287,7 +288,7 @@ class TvRowsView(
                 clipChildren = false
                 clipToPadding = false
                 // Room for the focused card to grow and lift without being cut.
-                setPadding(contentStart, ctx.dp(14), ctx.dp(480), ctx.dp(18))
+                setPadding(contentStart, ctx.dp(ROW_TOP_DP), ctx.dp(480), ctx.dp(ROW_BOTTOM_DP))
                 isFocusable = false
                 descendantFocusability = FOCUS_AFTER_DESCENDANTS
             }
@@ -520,7 +521,7 @@ class TvRowsView(
     /** A title / channel / stand-in card: the frame, its art and its name. Nothing else until needed. */
     private fun makeCard(ctx: Context, type: Int): CardHolder {
         val root = CardFrame(ctx, barColor) { tick() }.apply {
-            background = GradientDrawable().apply { cornerRadius = ctx.dp(12).toFloat(); setColor(TvColors.SURFACE) }
+            background = GradientDrawable().apply { cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat(); setColor(TvColors.SURFACE) }
             clipToOutline = true
             layoutParams = RecyclerView.LayoutParams(ctx.dp(118), ctx.dp(177)).apply { marginEnd = ctx.dp(CARD_GAP_DP) }
         }
@@ -544,8 +545,7 @@ class TvRowsView(
         }
         // Continue watching always has its caption.
         if (type == TYPE_RESUME) caption(h)
-        // Nuvio-style: a thin white border and a little growth (2026-11-07).
-        TvFocus.card(root, radiusDp = 12f, scale = CARD_FOCUS_SCALE) { has -> cardFocus(h, has) }
+        TvFocus.card(root, radiusDp = CARD_RADIUS_DP.toFloat(), scale = CARD_FOCUS_SCALE) { has -> cardFocus(h, has) }
         root.setOnClickListener { v -> h.card?.takeIf { it !is TvCard.Skeleton }?.let { listener.onCardClicked(it, v) } }
         root.setOnLongClickListener { v ->
             h.card?.takeIf { it !is TvCard.Skeleton }?.let { listener.onCardLongClicked(it, v) }
@@ -558,7 +558,7 @@ class TvRowsView(
     private fun makeTile(ctx: Context): TileHolder {
         val root = FrameLayout(ctx).apply {
             background = GradientDrawable().apply {
-                cornerRadius = ctx.dp(12).toFloat()
+                cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat()
                 setColor(TvColors.SURFACE)
                 setStroke(ctx.dp(1), TILE_EDGE)
             }
@@ -582,7 +582,7 @@ class TvRowsView(
         }
         root.addView(column, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         val h = TileHolder(root, disc, title, icon, sub)
-        TvFocus.card(root, radiusDp = 12f, scale = 1f) { has -> if (has) lastFocused = root }
+        TvFocus.card(root, radiusDp = CARD_RADIUS_DP.toFloat(), scale = 1f) { has -> if (has) lastFocused = root }
         root.setOnClickListener { v ->
             val tile = h.tile ?: return@setOnClickListener
             val action = tile.action
@@ -601,7 +601,7 @@ class TvRowsView(
             layoutParams = RecyclerView.LayoutParams(ctx.dp(RANK_SLOT_W_DP), ctx.dp(POSTER_H_DP)).apply { marginEnd = ctx.dp(CARD_GAP_DP) }
         }
         val poster = CardFrame(ctx, barColor) { tick() }.apply {
-            background = GradientDrawable().apply { cornerRadius = ctx.dp(12).toFloat(); setColor(TvColors.SURFACE) }
+            background = GradientDrawable().apply { cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat(); setColor(TvColors.SURFACE) }
             clipToOutline = true
         }
         val placeholder = ctx.tvText(14f, TvColors.TEXT2, bold = true, lines = 3).apply {
@@ -616,7 +616,7 @@ class TvRowsView(
         val h = CardHolder(slot, poster, art, placeholder, slot)
         h.expand = Runnable { }
         h.showName = Runnable { }
-        TvFocus.card(poster, radiusDp = 12f, scale = CARD_FOCUS_SCALE) { has -> cardFocus(h, has) }
+        TvFocus.card(poster, radiusDp = CARD_RADIUS_DP.toFloat(), scale = CARD_FOCUS_SCALE) { has -> cardFocus(h, has) }
         poster.setOnClickListener { v -> h.card?.takeIf { it !is TvCard.Skeleton }?.let { listener.onCardClicked(it, v) } }
         poster.setOnLongClickListener { v ->
             h.card?.takeIf { it !is TvCard.Skeleton }?.let { listener.onCardLongClicked(it, v) }
@@ -646,6 +646,7 @@ class TvRowsView(
                 marginEnd = ctx.dp(PILL_GAP_DP)
             }
         }
+        v.typeface = TV_TITLE
         TvFocus.pill(v)
         val h = PillHolder(v)
         // The pill's own look on focus, and the row remembers it (back from the rail, from a grid).
@@ -1250,6 +1251,12 @@ class TvRowsView(
      * drawables"); the gradient is made only when the size or the rank changes, never per frame.
      */
     private class RankSlot(context: Context) : FrameLayout(context) {
+        /** The poster's glow (it sits in this slot, not in the row). */
+        override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+            TvHalo.draw(canvas, child)
+            return super.drawChild(canvas, child, drawingTime)
+        }
+
         var rank = 0
             set(value) {
                 if (field == value) return
@@ -1424,6 +1431,16 @@ class TvRowsView(
         private var selfLayoutPending = false
         private var selfLayout: Runnable? = null
 
+        init {
+            // The focused card last: its glow lies over its neighbours.
+            setChildDrawingOrderCallback { count, i -> focusedLast(count, i, focusedChild) }
+        }
+
+        override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+            TvHalo.draw(canvas, child)
+            return super.drawChild(canvas, child, drawingTime)
+        }
+
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
             super.onSizeChanged(w, h, oldw, oldh)
             clipBounds = Rect(clipStart, 0, w, h)
@@ -1589,12 +1606,18 @@ private const val TYPE_PILL = 4
 private const val PAYLOAD_TICK = "tick"
 
 private const val CARD_GAP_DP = 14
+private const val CARD_RADIUS_DP = 16
+
+/** The room around a row's cards for the focused one to grow and glow in. */
+private const val ROW_TOP_DP = 18
+private const val ROW_BOTTOM_DP = 20
+private const val CLIP_START_DP = 24
 
 /** The rows list's top few dp are never drawn (a scrolled-up row's tail; the focused row starts lower). */
 private const val ROWS_CLIP_TOP_DP = 8
 
-/** A focused row card grows this much (Nuvio-style, with a thin white border; 2026-11-07). */
-private const val CARD_FOCUS_SCALE = 1.04f
+/** A focused row card grows this much, inside its title's light. */
+private const val CARD_FOCUS_SCALE = 1.06f
 private const val POSTER_W_DP = 118
 private const val POSTER_H_DP = 177
 /** A Top 10 card's slot: one and a half posters (the numeral in the open half). */

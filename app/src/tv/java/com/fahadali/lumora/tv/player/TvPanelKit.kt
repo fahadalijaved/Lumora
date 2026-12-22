@@ -175,7 +175,7 @@ internal object TvPanelKit {
     /** Held D-pad in a list: one move per this long (TvMainActivity's pace). */
     const val REPEAT_MS = 85L
     /** Text on a focused (white) row. */
-    const val DARK = TvColors.ON_FOCUS
+    val DARK: Int get() = TvColors.ON_FOCUS
     const val DARK_2 = 0xB3111114.toInt()
 
     /**

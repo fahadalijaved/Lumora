@@ -50,7 +50,7 @@ import kotlin.math.abs
 /** The TV kit's list geometry. */
 object TvScrollSpecs {
     /** The content start of the browse pages (TvMainActivity.CONTENT_START): rows anchor here. */
-    val CONTENT_START: Dp = 112.dp
+    val CONTENT_START: Dp = 64.dp
 
     /** Where Sources keeps its focused row: a third of the way down. */
     const val SOURCES_KEYLINE: Float = 0.33f
