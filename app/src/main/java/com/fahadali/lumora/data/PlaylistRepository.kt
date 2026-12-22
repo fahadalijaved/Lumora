@@ -1286,8 +1286,11 @@ class PlaylistRepository(
                 load().also { playlists.setSource(playlist.id, playlist.source) }
             }
         } catch (e: Exception) {
-            playlists.setError(playlistId, e.message ?: e.javaClass.simpleName)
-            throw e
+            val said = if (e is com.fahadali.lumora.data.xtream.WebPageAnswer) {
+                IOException(context.getString(com.fahadali.lumora.R.string.playlist_error_web_page), e)
+            } else e
+            playlists.setError(playlistId, said.message ?: said.javaClass.simpleName)
+            throw said
         }
         val type = if (playlist.isStremio) "stremio" else if (playlist.isXtream) "xtream" else "m3u"
         PerfLog.log("refresh $playlistId ($type): $count rows in ${PerfLog.now() - started} ms")
@@ -1380,6 +1383,7 @@ class PlaylistRepository(
             val msg = XtreamParser.errorMessage(body)
             throw IOException(if (msg != null) "$msg (HTTP ${response.code})" else "HTTP ${response.code}")
         }
+        com.fahadali.lumora.data.xtream.WebPageAnswer.check(response)
         return response.body?.byteStream() ?: throw IOException("Empty response")
     }
 

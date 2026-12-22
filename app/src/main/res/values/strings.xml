@@ -29,6 +29,8 @@
     <!-- A playlist's last update, from the server's answer. %1$s: "HTTP 404", for whoever runs it. -->
     <string name="playlist_error_gone">The address doesn\'t work any more (%1$s)</string>
     <string name="playlist_error_refused">The provider refused the login (%1$s)</string>
+    <!-- The address of a playlist answered with a web page (a block page, a Wi-Fi sign-in page). -->
+    <string name="playlist_error_web_page">This address opened a web page, not a playlist. It may be blocked on your network. Open it in a browser to see why.</string>
     <string name="playlist_error_server">The provider\'s server has a problem (%1$s)</string>
 
     <string name="favorites">Favourites</string>

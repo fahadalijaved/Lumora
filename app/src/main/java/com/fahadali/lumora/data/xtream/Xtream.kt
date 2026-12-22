@@ -80,6 +80,7 @@ class XtreamClient(
                 if (msg != null) "$msg (HTTP ${response.code})" else "HTTP ${response.code}"
             )
         }
+        WebPageAnswer.check(response)
         return response
     }
 
