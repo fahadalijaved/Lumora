@@ -98,10 +98,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.common.BarFrost
+import com.fahadali.lumora.ui.common.BarHaptics
 import com.fahadali.lumora.ui.common.FloatingBarHider
 import com.fahadali.lumora.ui.common.ShellRoot
 import com.fahadali.lumora.ui.common.GlideRules
-import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.NavMetrics
 import com.fahadali.lumora.ui.common.PageColor
 import com.fahadali.lumora.ui.common.ShellPalette
@@ -280,7 +280,7 @@ class LumoraNavigationBar(
         val near = Math.round(at)
         if (near != glideNear) {
             glideNear = near
-            Motion.tick(compose)
+            BarHaptics.over(compose)
         }
     }
 
@@ -290,6 +290,8 @@ class LumoraNavigationBar(
         val from = GlideRules.clamp(glideRaw, glideTabs.size)
         val to = GlideRules.target(from, velocity, glideTabs.size)
         glideTo = to
+        // A flick carries it on to a tab the finger never came over.
+        if (to != glideNear) BarHaptics.opened(compose)
         val moves = animates()
         if (pull.value != 0f) scope.launch { if (moves) pull.animateTo(0f, PULL_BACK) else pull.snapTo(0f) }
         if (moves && from != to.toFloat()) {
@@ -1125,10 +1127,10 @@ class LumoraNavigationBar(
     private fun tap(item: Item) {
         finishGlide()
         if (item.id == selectedId) {
-            // No tick on a reselect.
+            BarHaptics.over(compose)
             onReselect?.invoke(item.id)
         } else {
-            Motion.tick(compose)
+            BarHaptics.opened(compose)
             setSelected(item.id)
             // The lit tab is on screen first, the page's own work comes right after that frame (a page
             // opened for the first time held the bar's answer back until it was built).
