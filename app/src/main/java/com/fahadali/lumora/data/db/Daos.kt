@@ -263,6 +263,10 @@ interface PlaylistDao {
     @Query("UPDATE playlists SET source = :source, xtreamUser = :user, xtreamPass = :pass WHERE id = :id")
     suspend fun upgradeToXtream(id: Long, source: String, user: String, pass: String)
 
+    /** The address that answered (PlainHttp), alone: see [upgradeToXtream]. */
+    @Query("UPDATE playlists SET source = :source WHERE id = :id")
+    suspend fun setSource(id: Long, source: String)
+
     @Query("DELETE FROM playlists WHERE id = :id")
     suspend fun delete(id: Long)
 }

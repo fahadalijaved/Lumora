@@ -1270,11 +1270,20 @@ class PlaylistRepository(
             }
         }
         val started = PerfLog.now()
+        suspend fun load(): Int = when {
+            playlist.isStremio -> refreshStremio(playlist)
+            playlist.isXtream -> refreshXtream(playlist)
+            else -> refreshM3u(playlist)
+        }
         val count = try {
-            when {
-                playlist.isStremio -> refreshStremio(playlist)
-                playlist.isXtream -> refreshXtream(playlist)
-                else -> refreshM3u(playlist)
+            try {
+                load()
+            } catch (e: IOException) {
+                // "https://" on a port that only speaks http: once, for a playlist that never loaded.
+                val plain = if (playlist.isStremio) null
+                else com.fahadali.lumora.data.xtream.PlainHttp.instead(playlist.source, e, everLoaded = playlist.updatedAt > 0L)
+                playlist = playlist.copy(source = plain?.toString() ?: throw e)
+                load().also { playlists.setSource(playlist.id, playlist.source) }
             }
         } catch (e: Exception) {
             playlists.setError(playlistId, e.message ?: e.javaClass.simpleName)
