@@ -77,6 +77,15 @@ class TabPillTest {
 
     // ── Glide ──
 
+    @Test fun aTapLightsItsTabAtOnce() {
+        // Home to Library: the selection's shape has only just left Home, and is passing over Movies.
+        val shape = 1.2f
+        assertEquals("the tapped tab", 1f, GlideRules.lit(false, GlideRules.nearness(shape, 4), selected = true), eps)
+        assertEquals("the one it left", 0f, GlideRules.lit(false, GlideRules.nearness(shape, 0), selected = false), eps)
+        assertEquals("one it only passes", 0f, GlideRules.lit(false, GlideRules.nearness(shape, 1), selected = false), eps)
+        assertEquals("under a finger it fills with it", 0.8f, GlideRules.lit(true, GlideRules.nearness(shape, 1), selected = false), eps)
+    }
+
     @Test fun letGoItSettlesOnTheNearestTab() {
         assertEquals(1, GlideRules.target(1.4f, 0f, 5))
         assertEquals(2, GlideRules.target(1.6f, 0f, 5))

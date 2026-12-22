@@ -226,6 +226,9 @@ class LumoraNavigationBar(
 
     /** A finger carries the selection, or it is still settling after one. */
     private var gliding = false
+
+    /** The selection is under a finger, or settling from one: the icons fill as it passes. Read in layers. */
+    private var byFinger by mutableStateOf(false)
     private var glideTabs: List<Int> = emptyList()
 
     /** Where the finger has brought it (past the ends too), and the tab it is settling on. */
@@ -252,6 +255,7 @@ class LumoraNavigationBar(
             val at = tabs.indexOf(selectedId)
             if (at < 0 || pager?.begin(tabs, at) != true) return
             gliding = true
+            byFinger = true
             glideTabs = tabs
             // The bar stays while a finger is on it.
             FloatingBarHider.of(host).hold()
@@ -307,6 +311,7 @@ class LumoraNavigationBar(
         gliding = false
         FloatingBarHider.of(host).release()
         glideTabs.getOrNull(glideTo)?.let { pager?.land(it) }
+        byFinger = false
         landings++
     }
 
@@ -742,7 +747,7 @@ class LumoraNavigationBar(
     /**
      * One tab: its icon over its name. How near the selection is ([place]) is read in layers only, so
      * a glide redraws and never recomposes; the name's weight alone changes with a composition, once,
-     * as the selection passes half way.
+     * as the tab lights up (a tap) or the selection passes half way (a finger).
      */
     @Composable
     private fun RowScope.Tab(
@@ -760,7 +765,10 @@ class LumoraNavigationBar(
         fold: () -> Float,
     ) {
         val near: () -> Float = { if (any) GlideRules.nearness(place.value, index) else 0f }
-        val under by remember(index, any) { derivedStateOf { any && GlideRules.nearness(place.value, index) > 0.5f } }
+        // How lit the icon and the name are. A tap lights its tab at once and the selection slides over
+        // to it (2026-12-22: filling as it arrived read as a slow tap); under a finger they fill with it.
+        val fill: () -> Float = { GlideRules.lit(byFinger, near(), any && item.id == selectedId) }
+        val under by remember(index, any, item.id) { derivedStateOf { GlideRules.lit(byFinger, near(), any && item.id == selectedId) > 0.5f } }
         val bounce = remember { Animatable(1f) }
         val scope = rememberCoroutineScope()
         val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
@@ -812,13 +820,13 @@ class LumoraNavigationBar(
                 Icon(
                     painterResource(rest), contentDescription = null, tint = ink,
                     modifier = Modifier.graphicsLayer {
-                        val t = near()
+                        val t = fill()
                         alpha = if (twin && t >= 1f) 0f else lerp(ShellPalette.TAB_REST, 1f, t)
                     },
                 )
                 if (twin) Icon(
                     painterResource(solid), contentDescription = null, tint = ink,
-                    modifier = Modifier.graphicsLayer { alpha = near() },
+                    modifier = Modifier.graphicsLayer { alpha = fill() },
                 )
             }
             CompositionLocalProvider(LocalDensity provides nameDensity) {
@@ -837,7 +845,7 @@ class LumoraNavigationBar(
                         .padding(horizontal = NAME_SIDE.dp)
                         .graphicsLayer {
                             val shown = if (collapse) 1f else (1f - fold()).coerceIn(0f, 1f)
-                            alpha = lerp(ShellPalette.TAB_REST, 1f, near()) * shown
+                            alpha = lerp(ShellPalette.TAB_REST, 1f, fill()) * shown
                         },
                 )
             }
@@ -1122,7 +1130,11 @@ class LumoraNavigationBar(
         } else {
             Motion.tick(compose)
             setSelected(item.id)
-            onSelect?.invoke(item.id)
+            // The lit tab is on screen first, the page's own work comes right after that frame (a page
+            // opened for the first time held the bar's answer back until it was built).
+            compose.postOnAnimation {
+                compose.post { if (selectedId == item.id && compose.isAttachedToWindow) onSelect?.invoke(item.id) }
+            }
         }
     }
 

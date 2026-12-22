@@ -214,6 +214,13 @@ internal object GlideRules {
     /** How much the selection is on [tab] (1: right on it, 0: a tab or more away). */
     fun nearness(place: Float, tab: Int): Float = (1f - kotlin.math.abs(place - tab)).coerceIn(0f, 1f)
 
+    /**
+     * How lit a tab is: with the selection's nearness while a finger carries it ([byFinger]), else
+     * wholly on or off by which tab is [selected], wherever the selection's shape still is.
+     */
+    fun lit(byFinger: Boolean, nearness: Float, selected: Boolean): Float =
+        if (byFinger) nearness else if (selected) 1f else 0f
+
     /** Where [tab]'s page lies (px from its place) on a page [width] px wide. */
     fun pageOffset(place: Float, tab: Int, width: Int, rtl: Boolean): Float =
         (tab - place) * width * (if (rtl) -1f else 1f)
