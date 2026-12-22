@@ -372,6 +372,12 @@ class LumoraNavigationBar(
             }
             return
         }
+        // The pages' recording is gone (destroyed with the hidden window) and nobody drew them again yet.
+        if (root.page == null) {
+            frostMissed = true
+            root.invalidate()
+            return
+        }
         // Slid away or hidden: nothing to follow.
         if (host.visibility != View.VISIBLE || host.translationY >= host.height) return
         frost?.record(root)

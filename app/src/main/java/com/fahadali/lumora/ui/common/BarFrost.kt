@@ -71,13 +71,6 @@ internal class BarFrost(private val bar: View, night: Boolean) {
             outline.setRoundRect(0, 0, nw, nh, r)
             pane.setOutline(outline)
             picture.setPosition(0, 0, nw + 2 * margin, nh + 2 * margin)
-            val c = pane.beginRecording()
-            try {
-                c.translate(-margin.toFloat(), -margin.toFloat())
-                c.drawRenderNode(picture)
-            } finally {
-                pane.endRecording()
-            }
         }
         base = deep or OPAQUE
         record(root)
@@ -98,6 +91,16 @@ internal class BarFrost(private val bar: View, night: Boolean) {
             c.drawRenderNode(page)
         } finally {
             picture.endRecording()
+        }
+        // This one too, every time, though it never changes: while the window is hidden Android destroys
+        // every recording in it, and with only the page's made again the bar came back with nothing
+        // under its see-through surface (2026-12-22).
+        val p = pane.beginRecording()
+        try {
+            p.translate(-margin.toFloat(), -margin.toFloat())
+            p.drawRenderNode(picture)
+        } finally {
+            pane.endRecording()
         }
     }
 

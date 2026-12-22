@@ -2,8 +2,6 @@ package com.fahadali.lumora.data.xtream
 
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,17 +18,28 @@ class PlainHttpTest {
     private val notTls = SSLException("Unable to parse TLS packet header")
     private val link = "https://tv.example:8080/get.php?username=u&password=p&type=m3u_plus"
 
+    /** As a real http server answers a TLS hello (nginx does): in plain words. */
     @Test fun aRealHttpServerAskedInHttpsIsRecognised() {
-        MockWebServer().use { server ->
-            server.enqueue(MockResponse().setBody("#EXTM3U"))
-            server.start()
-            val asked = "https://127.0.0.1:${server.port}/list.m3u"
+        java.net.ServerSocket(0, 4, java.net.InetAddress.getByName("127.0.0.1")).use { server ->
+            Thread {
+                try {
+                    while (true) server.accept().use { s ->
+                        s.getInputStream().read(ByteArray(1024))
+                        s.getOutputStream().apply { write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\nno".toByteArray()); flush() }
+                        s.shutdownOutput()
+                        while (s.getInputStream().read() >= 0) Unit
+                    }
+                } catch (_: IOException) {
+                    // The test is over.
+                }
+            }.apply { isDaemon = true }.start()
+            val asked = "https://127.0.0.1:${server.localPort}/list.m3u"
             try {
                 OkHttpClient().newCall(Request.Builder().url(asked).build()).execute().close()
                 fail("an http server can't answer https")
             } catch (e: IOException) {
                 assertTrue("${e.javaClass.name}: ${e.message}", PlainHttp.notTls(e))
-                assertEquals("http://127.0.0.1:${server.port}/list.m3u", PlainHttp.instead(asked, e, everLoaded = false).toString())
+                assertEquals("http://127.0.0.1:${server.localPort}/list.m3u", PlainHttp.instead(asked, e, everLoaded = false).toString())
             }
         }
     }

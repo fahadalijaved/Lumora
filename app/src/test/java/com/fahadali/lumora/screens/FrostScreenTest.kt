@@ -43,6 +43,49 @@ class FrostScreenTest {
     @Test @Config(qualifiers = "w384dp-h896dp-port-notnight-450dpi")
     fun light() = frost("light", iptv = false, light = true)
 
+    /**
+     * Back from another app (the owner, 2026-12-22: "the bar is completely transparent instead of
+     * frosted until you swipe"): while the window is hidden Android destroys everything it has drawn,
+     * and the frost has to be there again on the first frame.
+     */
+    @Test fun backFromAnotherApp() {
+        Screens.watchdog("frost_back", 300)
+        Screens.seedIptvPlaylist()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            Screens.settle(6000)
+            scenario.onActivity { a -> scrollPage(a, a.resources.displayMetrics.heightPixels * 0.9f) }
+            Screens.settle(2500)
+            scenario.onActivity { a -> FloatingBarHider.of(a.floatingBar).show() }
+            Screens.settle(900)
+            scenario.onActivity { a ->
+                fakeBars(a)
+                val before = shot(a, "frost_back_before", keep = true)!!
+                val root = org.robolectric.util.ReflectionHelpers.callInstanceMethod<Any>(a.window.decorView, "getViewRootImpl")
+                org.robolectric.util.ReflectionHelpers.callInstanceMethod<Any?>(root, "destroyHardwareResources")
+                val after = shot(a, "frost_back_after", keep = true)!!
+                // The band between the icons' tops and the bar's, inside the bar: only the frost is there.
+                val d = a.resources.displayMetrics.density
+                val at = IntArray(2).also { a.floatingBar.getLocationInWindow(it) }
+                val y = at[1] + (5 * d).toInt()
+                var off = 0
+                var n = 0
+                for (x in (60 * d).toInt() until before.width - (60 * d).toInt() step 4) {
+                    val p = before.getPixel(x, y)
+                    val q = after.getPixel(x, y)
+                    off += maxOf(
+                        kotlin.math.abs((p shr 16 and 0xFF) - (q shr 16 and 0xFF)),
+                        kotlin.math.abs((p shr 8 and 0xFF) - (q shr 8 and 0xFF)),
+                        kotlin.math.abs((p and 0xFF) - (q and 0xFF)),
+                    )
+                    n++
+                }
+                assertTrue("the same frost as before it left: ${off / n} of 255 apart", off / n <= 3)
+                before.recycle()
+                after.recycle()
+            }
+        }
+    }
+
     private fun frost(name: String, iptv: Boolean, light: Boolean) {
         Screens.watchdog("frost_$name", 300)
         if (iptv) Screens.seedIptvPlaylist() else Screens.seedStremioProfile()
@@ -78,7 +121,7 @@ class FrostScreenTest {
     }
 
     /** The window through the hardware pipeline (blur included), twice: the second frame has the page's recording. */
-    private fun shot(a: MainActivity, name: String) {
+    private fun shot(a: MainActivity, name: String, keep: Boolean = false): Bitmap? {
         val v = a.window.decorView
         val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         repeat(2) {
@@ -94,7 +137,9 @@ class FrostScreenTest {
         }
         File(Screens.out).mkdirs()
         File(Screens.out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        if (keep) return bmp
         bmp.recycle()
+        return null
     }
 
     private fun scrollPage(a: MainActivity, dy: Float) {
