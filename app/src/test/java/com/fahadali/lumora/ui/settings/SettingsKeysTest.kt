@@ -45,6 +45,8 @@ class SettingsKeysTest {
         // "lumora_desk": the desk is gone (2026-10-29), no setting any more.
         "lumora_tonight" to Old.Bool(true),
         "home_poster_titles" to Old.Bool(false),
+        // New 2026-12-22 (the owner: both icon sets, Lumora's own by default).
+        "lumora_tab_icons" to Old.Str("lumora"),
         "tab_bar_scroll" to Old.Str("hide"),
         // Wave 4: where the profile button sits (new key, default "top"; ShellProfilePlacementTest)
         "profile_button_position" to Old.Str("top"),

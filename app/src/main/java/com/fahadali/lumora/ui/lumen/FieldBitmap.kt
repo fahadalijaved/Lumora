@@ -72,12 +72,14 @@ object FieldBitmap {
     fun build(
         pixels: IntArray, srcW: Int, srcH: Int, hostW: Int, hostH: Int,
         dark: Boolean, neutral: Boolean, accentHue: Float, tint: Int? = null,
+        /** Light, neutral art: the page's own chroma ([toneLight]). */
+        neutralC: Float = NEUTRAL_C,
         /** Pure black: the colour stays at the top and fades to #000 ([fadeToBlack]). */
         pureBlack: Boolean = false,
     ): Field? {
         if (srcW <= 0 || srcH <= 0 || pixels.size < srcW * srcH) return null
         val t = if (neutral) null else tint
-        val toned = if (dark) toneDark(pixels, t) else toneLight(pixels, neutral, accentHue, t)
+        val toned = if (dark) toneDark(pixels, t) else toneLight(pixels, neutral, accentHue, t, neutralC)
         val size = outSize(hostW, hostH)
         val up = upscale(toned, srcW, srcH, size[0], size[1])
         val field = stackBlur(up, size[0], size[1], BLUR_RADIUS)
@@ -168,18 +170,21 @@ object FieldBitmap {
 
     /**
      * Light tone: L' = 0.93 + 0.05 L; the art's a / b x 0.9 mixed 85% toward the palette's hue
-     * ([tint]); C' clamped to 0.03..0.075; neutral art takes [accentHue] at C 0.02. Y held >= 0.80,
-     * and where the gamut is too narrow for the chroma near white the lightness steps down (never
-     * below that Y) so it stays a wash, not grey.
+     * ([tint]); C' clamped to 0.03..0.075; neutral art takes [accentHue] at [neutralC] (the
+     * page's own colour, so the field and the bars on it are one). Y held >= 0.80, and where the
+     * gamut is too narrow for the chroma near white the lightness steps down (never below that Y)
+     * so it stays a wash, not grey.
      */
-    fun toneLight(pixels: IntArray, neutral: Boolean, accentHue: Float, tint: Int? = null): IntArray {
+    fun toneLight(
+        pixels: IntArray, neutral: Boolean, accentHue: Float, tint: Int? = null, neutralC: Float = NEUTRAL_C,
+    ): IntArray {
         val t = if (neutral) null else tintAb(tint)
         return IntArray(pixels.size) { i ->
             val lab = Oklch.toLab(pixels[i])
             val c: Float
             val h: Float
             if (neutral) {
-                c = NEUTRAL_C
+                c = neutralC.coerceIn(NEUTRAL_C, LIGHT_MAX_C)
                 h = accentHue
             } else {
                 val ab = steer(lab, LIGHT_GAIN, t)

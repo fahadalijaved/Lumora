@@ -6,7 +6,8 @@
      - The status bar's and the gesture bar's protections are added by EdgeToEdge right above it.
      - shell_top_strip: the top strip (ShellTopStrip: back, the actions folded into the profile),
        two small Compose hosts; the row's middle lets touches through to the page.
-     - floating_tab_bar: the bottom bar's host (LumoraNavigationBar, an M3E ShortNavigationBar).
+     - floating_tab_bar: the bottom bar's host (LumoraNavigationBar, a floating frosted pill; the root
+       keeps a recording of the pages for its frost: ShellRoot, BarFrost).
        Hud finds it by this id and sits above it; FloatingBarHider slides it by its translation.
      - shell_download_pill: over the bar, under the FAB: the download pill's host (ShellDownloadPill,
        W6-DLVISIBLE): GONE while nothing downloads; while it shows, one full-size ComposeView that
@@ -16,7 +17,7 @@
        and takes touches only where the FAB (or its open menu's scrim) is.
 
      The root's background is null: each section's breathing field shows through. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.fahadali.lumora.ui.common.ShellRoot xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/shell_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -54,4 +55,4 @@
         android:layout_height="match_parent"
         android:clipChildren="false" />
 
-</FrameLayout>
+</com.fahadali.lumora.ui.common.ShellRoot>

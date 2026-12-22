@@ -76,6 +76,24 @@ class ArtPaletteTest {
         assertTrue(p.neutral)
     }
 
+    /** A light page of black-and-white art: warm, and the same colour as the field behind it. */
+    @Test
+    fun aGreyTitlesLightPageIsOneColour() {
+        val grey = Oklch.toLab(0xFF6E6E6E.toInt())
+        val p = ArtPalette.fromSwatches("bw", grey, 0.7f, grey, 0.7f, true, ArtPalette.Source.BACKDROP)
+        val deep = Oklch.toLab(p.pageLight.deep)
+        assertEquals(FieldBitmap.NEUTRAL_C, Oklch.chroma(deep), 0.004f)
+        val warm = Oklch.hue(Oklch.toLab(ArtPalette.NEUTRAL_SEED))
+        assertEquals("the warm neutral's hue", warm, Oklch.hue(deep), 12f)
+        val greys = IntArray(16) { val v = it * 17; 0xFF000000.toInt() or (v shl 16) or (v shl 8) or v }
+        for (c in FieldBitmap.toneLight(greys, neutral = true, accentHue = Oklch.hue(deep), neutralC = Oklch.chroma(deep))) {
+            val f = Oklch.toLab(c)
+            assertEquals("the field's hue", Oklch.hue(deep), Oklch.hue(f), 15f)
+            assertEquals("the field's strength", Oklch.chroma(deep), Oklch.chroma(f), 0.006f)
+        }
+        assertEquals("dark stays plain", 0f, Oklch.chroma(Oklch.toLab(p.pageDark.deep)), 0.005f)
+    }
+
     @Test
     fun rolesSitAtTheirLightness() {
         val p = ArtPalette.fromSeed("k", 0xFF2E7D8C.toInt(), ArtPalette.Source.BACKDROP)

@@ -476,6 +476,8 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
         }
         header(env.s(R.string.pref_cat_navigation), "navigation")
         group("navigation") {
+            // Lumora's own (the default) or the Material ones the bar had before; the bar follows at once.
+            listPref(env, host, SettingsKeys.TAB_ICONS, R.string.tab_icons)
             listPref(env, host, SettingsKeys.TAB_BAR_SCROLL, R.string.tab_bar_scroll)
             // Top: the avatar in the top strip. Bottom: an M3E FAB menu above the bar (W4-PROFILE);
             // MainActivity reads it again when it comes back from Settings.

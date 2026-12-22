@@ -18,11 +18,14 @@ object LumoraPrefs {
     const val KEY_TRAILERS = "lumora_trailers"
     const val KEY_COVER_HOME = "lumora_cover_home"
     const val KEY_TONIGHT = "lumora_tonight"
+    const val KEY_TAB_ICONS = "lumora_tab_icons"
 
     const val TRAILERS_WIFI = "wifi"
     const val TRAILERS_NEVER = "never"
     const val COVER_REMOTE = "remote"
     const val COVER_CLASSIC = "classic"
+    const val TAB_ICONS_LUMORA = "lumora"
+    const val TAB_ICONS_MATERIAL = "material"
 
     /** Per profile: "HH:mm", or absent for the default (G.5). */
     fun bedtimeKey(profileId: Long): String = "tonight_bedtime_$profileId"
@@ -47,6 +50,9 @@ object LumoraPrefs {
 
     /** Cover screen Home: true for "Remote" when selected, false for the default "Classic". */
     fun remoteHome(c: Context): Boolean = prefs(c).getString(KEY_COVER_HOME, COVER_CLASSIC) == COVER_REMOTE
+
+    /** The navigation's tabs wear the Material icons instead of Lumora's own (the default). */
+    fun materialTabIcons(c: Context): Boolean = prefs(c).getString(KEY_TAB_ICONS, TAB_ICONS_LUMORA) == TAB_ICONS_MATERIAL
 
     /** Show Tonight (the card's "Hide Tonight" turns it off). */
     fun tonight(c: Context): Boolean = prefs(c).getBoolean(KEY_TONIGHT, true)

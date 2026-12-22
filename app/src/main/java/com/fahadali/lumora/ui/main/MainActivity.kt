@@ -1169,15 +1169,33 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         tabBar = LumoraNavigationBar(
             binding.floatingTabBar,
             listOf(
-                // Material Symbols, outline at rest and filled when selected, the kit's meanings
-                // (LumoraIcons: live = LiveTv, movie = Movie, series = Tv; Library = VideoLibrary).
-                LumoraNavigationBar.Item(R.id.nav_home, R.drawable.ic_lumora_tab_home, R.string.nav_home, R.drawable.ic_lumora_tab_home_filled),
-                LumoraNavigationBar.Item(R.id.nav_live, R.drawable.ic_lumora_tab_live, R.string.tab_live, R.drawable.ic_lumora_tab_live_filled),
-                LumoraNavigationBar.Item(R.id.nav_movies, R.drawable.ic_lumora_tab_movie, R.string.tab_movies, R.drawable.ic_lumora_tab_movie_filled),
-                LumoraNavigationBar.Item(R.id.nav_series, R.drawable.ic_lumora_tab_series, R.string.tab_series, R.drawable.ic_lumora_tab_series_filled),
-                LumoraNavigationBar.Item(R.id.nav_library, R.drawable.ic_lumora_tab_library, R.string.library, R.drawable.ic_lumora_tab_library_filled),
+                // Lumora's own icons (tools/icons/tab_icons.py): the line at rest, solid when selected;
+                // the last two are the Material ones Settings > Appearance > Tab icons still offers.
                 // Search is a tab like the others (docs/DESIGN_ONE_SYSTEM.md 4): it opens the field.
-                LumoraNavigationBar.Item(R.id.nav_search, R.drawable.ic_lumora_tab_search, R.string.search),
+                LumoraNavigationBar.Item(
+                    R.id.nav_home, R.drawable.ic_lumora_tab_home, R.string.nav_home, R.drawable.ic_lumora_tab_home_filled,
+                    R.drawable.ic_material_tab_home, R.drawable.ic_material_tab_home_filled,
+                ),
+                LumoraNavigationBar.Item(
+                    R.id.nav_live, R.drawable.ic_lumora_tab_live, R.string.tab_live, R.drawable.ic_lumora_tab_live_filled,
+                    R.drawable.ic_material_tab_live, R.drawable.ic_material_tab_live_filled,
+                ),
+                LumoraNavigationBar.Item(
+                    R.id.nav_movies, R.drawable.ic_lumora_tab_movie, R.string.tab_movies, R.drawable.ic_lumora_tab_movie_filled,
+                    R.drawable.ic_material_tab_movie, R.drawable.ic_material_tab_movie_filled,
+                ),
+                LumoraNavigationBar.Item(
+                    R.id.nav_series, R.drawable.ic_lumora_tab_series, R.string.tab_series, R.drawable.ic_lumora_tab_series_filled,
+                    R.drawable.ic_material_tab_series, R.drawable.ic_material_tab_series_filled,
+                ),
+                LumoraNavigationBar.Item(
+                    R.id.nav_library, R.drawable.ic_lumora_tab_library, R.string.library, R.drawable.ic_lumora_tab_library_filled,
+                    R.drawable.ic_material_tab_library, R.drawable.ic_material_tab_library_filled,
+                ),
+                LumoraNavigationBar.Item(
+                    R.id.nav_search, R.drawable.ic_lumora_tab_search, R.string.search, R.drawable.ic_lumora_tab_search_filled,
+                    R.drawable.ic_material_tab_search,
+                ),
             ),
         )
         tabBar.onSelect = { select(it) }

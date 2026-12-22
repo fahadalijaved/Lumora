@@ -253,6 +253,12 @@ class ArtPalette(
             fun argb(): Int = Oklch.fromLch(l, c, h)
         }
 
+        /** Next to no colour: the warm neutral's hue, at the field's own strength for such art. */
+        private fun Lch.warmed(): Lch =
+            if (c >= FieldBitmap.NEUTRAL_C) this else Lch(l, FieldBitmap.NEUTRAL_C, WARM_HUE)
+
+        private val WARM_HUE: Float by lazy { Oklch.hue(Oklch.toLab(NEUTRAL_SEED)) }
+
         private fun role(t: Target, hD: Float, cD: Float, hV: Float, cV: Float, neutral: Boolean): Lch {
             val src = if (t.vivid) cV else cD
             val floor = if (!neutral && src >= FLOOR_FROM_C) t.maxC * CHROMA_FLOOR else 0f
@@ -260,8 +266,12 @@ class ArtPalette(
         }
 
         private fun derive(t: Targets, hD: Float, cD: Float, hV: Float, cV: Float, kind: Kind, mood: Boolean, neutral: Boolean): Roles {
-            val deep = role(t.deep, hD, cD, hV, cV, neutral)
-            val mid = role(t.mid, hD, cD, hV, cV, neutral)
+            // Black-and-white art on a light page: a grey page read as unfinished next to the field,
+            // which was warm there (2026-12-22, the Fold: a cream page between two grey strips). Both
+            // take Lumora's warm neutral, at one strength ([BreathingField] reads it off this role).
+            val warm = neutral && kind == Kind.LIGHT
+            val deep = role(t.deep, hD, cD, hV, cV, neutral).let { if (warm) it.warmed() else it }
+            val mid = role(t.mid, hD, cD, hV, cV, neutral).let { if (warm) it.warmed() else it }
             val glow = role(t.glow, hD, cD, hV, cV, neutral)
             val ink = role(t.ink, hD, cD, hV, cV, neutral)
             val accent = role(t.accent, hD, cD, hV, cV, neutral)

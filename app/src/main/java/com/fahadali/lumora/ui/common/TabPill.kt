@@ -26,14 +26,28 @@ internal object ShellPalette {
     /** Hairlines (the avatar's ring, the band's line). */
     const val HAIRLINE = 0.10f
 
-    /** The bottom bar: unselected tabs' ink. */
-    const val TAB_REST = 0.60f
+    /** The bottom bar: unselected tabs' ink (0.60 on the opaque bar; frosted, a bright poster can be behind it). */
+    const val TAB_REST = 0.66f
+
+    /** The selection's shape: the page's accent at this strength over the bar's surface. */
+    const val TAB_INDICATOR = 0.27f
 
     /** The floating bar's lift over the page's deep colour, and its outline: dark, light. */
     const val FLOAT_LIFT = 0.09f
     const val FLOAT_LIFT_LIGHT = 0.72f
     const val FLOAT_OUTLINE = 0.16f
     const val FLOAT_OUTLINE_LIGHT = 0.10f
+
+    /**
+     * The frosted bar (2026-12-22): its surface ([floatFill]) at this strength over the blurred page,
+     * and the page behind it at this much of its range (toward black in dark mode, white in light)
+     * with its colours a little stronger ([frostMatrix]). Together they keep every name at 4.5:1 or
+     * more over ANY picture, pure white and pure black included (ShellPaletteTest).
+     */
+    const val FROST_FILL = 0.64f
+    const val FROST_RANGE = 0.42f
+    const val FROST_RANGE_LIGHT = 0.5f
+    const val FROST_COLOUR = 1.8f
 
     fun ink(night: Boolean): Int = if (night) INK_DARK else INK_LIGHT
 
@@ -58,11 +72,32 @@ internal object ShellPalette {
     fun tabSelected(night: Boolean): Int = ink(night)
 
     /**
-     * The floating bar's own surface over the page's deep colour (opaque: nothing of the page ghosts
-     * behind the names): a step lighter than the page in both themes, as a container raised off it.
+     * The floating bar's own surface over the page's deep colour, opaque (frosted it is laid at
+     * [FROST_FILL] over the blurred page): a step lighter than the page in both themes, as a
+     * container raised off it.
      */
     fun floatFill(pageDeep: Int, night: Boolean): Int =
         ShellInk.over(ShellInk.withAlpha(INK_DARK, if (night) FLOAT_LIFT else FLOAT_LIFT_LIGHT), pageDeep or BLACK)
+
+    /** What the blur's colours go through, as a 4 x 5 colour matrix (offsets in 0..255). */
+    fun frostMatrix(night: Boolean): FloatArray {
+        val s = FROST_COLOUR
+        val k = if (night) FROST_RANGE else FROST_RANGE_LIGHT
+        val add = if (night) 0f else 255f * (1f - k)
+        val r = LUMA_R * (1f - s)
+        val g = LUMA_G * (1f - s)
+        val b = LUMA_B * (1f - s)
+        return floatArrayOf(
+            k * (r + s), k * g, k * b, 0f, add,
+            k * r, k * (g + s), k * b, 0f, add,
+            k * r, k * g, k * (b + s), 0f, add,
+            0f, 0f, 0f, 1f, 0f,
+        )
+    }
+
+    private const val LUMA_R = 0.213f
+    private const val LUMA_G = 0.715f
+    private const val LUMA_B = 0.072f
 
     /** Its 1dp outline: what keeps its shape over a dark picture as over the plain page. */
     fun floatOutline(night: Boolean): Int = ShellInk.withAlpha(ink(night), if (night) FLOAT_OUTLINE else FLOAT_OUTLINE_LIGHT)
@@ -71,20 +106,21 @@ internal object ShellPalette {
 }
 
 /**
- * The floating bottom bar's footprint (2026-12-21, the owner: "rounded floating bottombar", "matching
- * our hero cards shape"), pure so its numbers are tested (TabPillTest): M3E's floating toolbar, 64dp
- * tall, in from the page's sides by the hero card's own margin and with the hero card's corners, a
- * little above the gesture bar. Its tabs share its width equally, name under icon.
+ * The floating bottom bar's footprint (2026-12-21, the owner: "rounded floating bottombar"), pure so
+ * its numbers are tested (TabPillTest): M3E's floating toolbar, 64dp tall, in from the page's sides by
+ * the hero card's own margin, a little above the gesture bar, a full pill (2026-12-22, the owner: "as
+ * rounded as" Claude Duet's; the hero card's 28dp corners before). Its tabs share its width equally,
+ * name under icon.
  */
 internal object NavMetrics {
     /** The bar's own height, and once shrunk to its icons (its foot stays where it was). */
     const val BAR_DP = 64f
     const val COMPACT_DP = 48f
 
-    /** Its corners: the hero card's (HeroCardRadius). */
-    const val RADIUS_DP = 28f
+    /** Its corners: half its height, a full pill. */
+    const val RADIUS_DP = BAR_DP / 2f
 
-    /** From the bar's outline to the selection inside it (whose corners are concentric with it). */
+    /** From the bar's outline to the selection inside it (a pill too, concentric with the bar). */
     const val PAD_DP = 6f
 
     /** In from the page's sides (the hero card's margin); a very narrow phone gives the tabs the room. */
@@ -117,6 +153,16 @@ internal object NavMetrics {
     /** One tab's width on a page [widthDp] wide. */
     fun tabWidthDp(widthDp: Float, tabs: Int): Float =
         if (tabs <= 0) 0f else (barWidthDp(widthDp, tabs) - 2f * PAD_DP).coerceAtLeast(0f) / tabs
+
+    /**
+     * How wide a name can be in a tab [tabDp] wide: the selection's round ends come in under the
+     * icon, and the name sits low in it ([footDp]: its letters' foot, under the tab's middle).
+     */
+    fun nameRoomDp(tabDp: Float, footDp: Float): Float {
+        val r = minOf((BAR_DP - 2f * PAD_DP) / 2f, tabDp / 2f)
+        if (r <= 0f || footDp >= r) return 0f
+        return (tabDp - 2f * (r - kotlin.math.sqrt(r * r - footDp * footDp))).coerceAtLeast(0f)
+    }
 }
 
 /**

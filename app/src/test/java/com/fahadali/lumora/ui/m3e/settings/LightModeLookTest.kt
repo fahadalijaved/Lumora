@@ -84,4 +84,29 @@ class LightModeLookTest {
         assertTrue("middle ${mid.red} between ${a.red} and ${b.red}", mid.red > a.red && mid.red < b.red)
         assertEquals("opaque throughout", 1f, mid.alpha, 0.004f)
     }
+
+    /** A selected chip's tick shows on the chip: pale amber on pale amber was no tick (2026-12-22). */
+    @Test fun aChipsTickShowsOnItsFill() {
+        val chips = com.fahadali.lumora.ui.m3e.components.LumoraChipDefaults
+        for (hue in 0 until 360 step 30) for (tone in 10..90 step 10) for (fill in 10..95 step 5) {
+            val accent = Color(Hct.from(hue.toDouble(), 48.0, tone.toDouble()).toInt())
+            val on = Color(Hct.from(hue.toDouble(), 24.0, fill.toDouble()).toInt())
+            val label = if (fill > 55) Color(0xFF1B1714) else Color.White
+            val tick = chips.tickInk(accent, on, label)
+            assertTrue("hue $hue tone $tone on $fill", chips.contrast(tick, on) >= 3f)
+            if (chips.contrast(accent, on) >= 3f) assertEquals("the accent while it shows", accent, tick)
+        }
+    }
+
+    /** The hero's lit dash shows on the page, also for a black-and-white title. */
+    @Test fun theLitDashShowsOnThePage() {
+        for ((what, cs) in schemes()) {
+            val dash = com.fahadali.lumora.ui.m3e.components.heroDashInk(cs.primary, cs.surface, cs.onSurface)
+            val ratio = com.fahadali.lumora.ui.m3e.wcagContrast(dash.toArgb(), cs.surface.toArgb())
+            assertTrue("$what: the lit dash is %.2f:1".format(ratio), ratio >= 3.0)
+        }
+        val silver = Color(0xFFC9C6C4)
+        assertEquals("on a light page: the ink", Color.Black, com.fahadali.lumora.ui.m3e.components.heroDashInk(silver, Color(0xFFF3E6DB), Color.Black))
+        assertEquals("on a dark one: white", Color.White, com.fahadali.lumora.ui.m3e.components.heroDashInk(silver, Color(0xFF14100D), Color(0xFFE8E0D8)))
+    }
 }

@@ -64,6 +64,14 @@
     <string-array name="subs_positions">
         <item>Lowest</item><item>Low</item><item>Middle</item><item>Higher</item>
     </string-array>
+    <string-array name="tab_icons_entries">
+        <item>@string/tab_icons_lumora</item>
+        <item>@string/tab_icons_material</item>
+    </string-array>
+    <string-array name="tab_icons_values" translatable="false">
+        <item>lumora</item>
+        <item>material</item>
+    </string-array>
     <string-array name="tab_bar_scroll_entries">
         <item>@string/tab_bar_scroll_hide</item>
         <item>@string/tab_bar_scroll_shrink</item>

@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.main
 
+import android.os.Build
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
@@ -96,7 +97,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fahadali.lumora.R
+import com.fahadali.lumora.ui.common.BarFrost
 import com.fahadali.lumora.ui.common.FloatingBarHider
+import com.fahadali.lumora.ui.common.ShellRoot
 import com.fahadali.lumora.ui.common.GlideRules
 import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.NavMetrics
@@ -115,13 +118,15 @@ import kotlinx.coroutines.launch
  * expanded screen. Hosted in the shell's View [host] (activity_main's `floating_tab_bar`: Hud finds
  * it by id and sits above it, [FloatingBarHider] slides it by its View translation, no relayout).
  *
- * The bar (2026-12-21, the owner: "rounded floating bottombar", "matching our hero cards shape"; the
- * M3E ShortNavigationBar seated on the screen's edge read as an old design):
- * - M3E's floating toolbar: a 64dp container with the hero card's own corners and side margins
- *   ([NavMetrics]), a little above the gesture bar. The page runs on around and under it, and a touch
- *   beside it is the page's.
+ * The bar (2026-12-21, the owner: "rounded floating bottombar"; the M3E ShortNavigationBar seated on
+ * the screen's edge read as an old design):
+ * - M3E's floating toolbar: a 64dp pill with the hero card's side margins ([NavMetrics]), a little
+ *   above the gesture bar. The page runs on around and under it, and a touch beside it is the page's.
  * - Its surface is the page's deep colour (the activity's LumenHost frame while Living art is on)
- *   raised a step ([ShellPalette.floatFill], opaque: no glass), with a 1dp outline and a soft shadow.
+ *   raised a step ([ShellPalette.floatFill]), with a 1dp outline and a soft shadow. FROSTED
+ *   (2026-12-22, the owner: "a bit of frostedness ... like samsung bottombars"): see-through over the
+ *   page behind it, blurred ([BarFrost]), on Android 12 and newer; opaque before that, in power
+ *   saver and on a low-memory phone ([updateFrost]).
  * - Every tab the same width, its name under its icon, up to IPTV's six (no More menu any more). The
  *   selection is ONE shape in the page's accent, concentric with the bar, that moves between the
  *   tabs: the icon it reaches fills in, grows a little and rises, and its name turns bold.
@@ -159,8 +164,22 @@ class LumoraNavigationBar(
     private val host: FrameLayout,
     items: List<Item>,
 ) {
-    /** [filledIcon]: the solid version the tab shows while selected. */
-    data class Item(val id: Int, val icon: Int, val label: Int, val filledIcon: Int = icon)
+    /**
+     * [filledIcon]: the solid version the tab shows while selected. [materialIcon] / [materialFilled]:
+     * the same two in the Material set (Settings > Appearance > Tab icons).
+     */
+    data class Item(
+        val id: Int, val icon: Int, val label: Int, val filledIcon: Int = icon,
+        val materialIcon: Int = icon, val materialFilled: Int = materialIcon,
+    )
+
+    /** The tabs wear the Material icons: Compose state, follows the setting while attached. */
+    private var materialIcons by mutableStateOf(LumoraPrefs.materialTabIcons(host.context))
+
+    private fun iconOf(item: Item, on: Boolean): Int = when {
+        materialIcons -> if (on) item.materialFilled else item.materialIcon
+        else -> if (on) item.filledIcon else item.icon
+    }
 
     private val ctx: Context = host.context
     private val items: List<Item> = items.toList()
@@ -303,6 +322,60 @@ class LumoraNavigationBar(
      * in draw (the bar's drawWithCache, the rail's drawBehind): a fade redraws, never recomposes.
      */
     private var deep by mutableIntStateOf(PageColor.of(ctx) or OPAQUE)
+
+    // ── The frost: the page behind the bar, blurred (BarFrost) ──
+
+    /** The bar may be see-through now. Read in draw. */
+    private var frostOn by mutableStateOf(false)
+
+    /** Moved when the bar was drawn opaque because the page had not been recorded yet: draw it again. */
+    private var frostRedraw by mutableIntStateOf(0)
+    private var frostMissed = false
+    private var frost: BarFrost? = null
+
+    /** The last draw of the bar was frosted (screen tests). */
+    var isFrosted = false
+        private set
+
+    private val shellRoot: ShellRoot? get() = host.parent as? ShellRoot
+
+    /** Android 12's blur, a window to draw in, and not in power saver, on a low-memory phone or with the rail. */
+    private fun updateFrost() {
+        val root = shellRoot
+        val on = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && root != null &&
+            host.isAttachedToWindow && !rail && !powerSave && !lowMemory
+        root?.keepsPage = on
+        if (on != frostOn) frostOn = on
+    }
+
+    private val lowMemory: Boolean by lazy {
+        ctx.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
+    }
+
+    private fun drawFrost(canvas: android.graphics.Canvas, l: Float, t: Float, w: Float, h: Float, r: Float, deep: Int, night: Boolean): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        val root = shellRoot ?: return false
+        if (!canvas.isHardwareAccelerated) return false
+        val f = frost ?: BarFrost(compose, night).also { frost = it }
+        return f.draw(canvas, root, l, t, w, h, r, deep).also { frostMissed = !it }
+    }
+
+    /** Before every frame of the window: what is behind the bar may have moved, or the bar itself. */
+    private fun followFrost() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        if (!frostOn) return
+        val root = shellRoot ?: return
+        if (frostMissed) {
+            if (root.page != null) {
+                frostMissed = false
+                frostRedraw++
+            }
+            return
+        }
+        // Slid away or hidden: nothing to follow.
+        if (host.visibility != View.VISIBLE || host.translationY >= host.height) return
+        frost?.record(root)
+    }
     private var insetPx by mutableIntStateOf(0)
 
     /** Expanded width: the rail down the start edge instead of the bottom bar. */
@@ -340,6 +413,7 @@ class LumoraNavigationBar(
     /** Copies the host's visibility / alpha onto the rail (cheap: two compares while nothing changes). */
     private val railSync = android.view.ViewTreeObserver.OnPreDrawListener {
         syncRail()
+        followFrost()
         true
     }
 
@@ -487,7 +561,7 @@ class LumoraNavigationBar(
             val measurer = rememberTextMeasurer()
             val baseStyle = MaterialTheme.typography.labelMedium
             val nameStyle = remember(names, baseStyle, tabDp, nameDensity) {
-                val room = with(nameDensity) { (tabDp - (2 * NAME_SIDE).dp).toPx() }
+                val room = with(nameDensity) { NavMetrics.nameRoomDp(tabDp.value, NAME_FOOT).dp.toPx() }
                 val bold = baseStyle.copy(fontWeight = FontWeight.Bold)
                 val widest = names.maxOfOrNull {
                     measurer.measure(it, bold, softWrap = false, maxLines = 1, density = nameDensity).size.width
@@ -515,13 +589,19 @@ class LumoraNavigationBar(
                         // redraws, never recomposes), the accent or the size changes.
                         val fill = Color(ShellPalette.floatFill(deep, night))
                         val pillTone = indicator.compositeOver(fill)
+                        val frostFill = fill.copy(alpha = ShellPalette.FROST_FILL)
+                        val frostPillTone = indicator.compositeOver(frostFill)
+                        val base = deep
+                        // Read here: the frost coming or going draws the bar again.
+                        val mayFrost = frostOn && frostRedraw >= 0
                         val outline = Color(ShellPalette.floatOutline(night))
                         val hair = 1.dp.toPx()
                         val line = Stroke(hair)
                         val barW = barDp.toPx()
                         val reach = SHADOW_REACH.dp.toPx()
-                        // One mask through the whole shrink (the corners differ by about a dp).
-                        val shadowR = (if (collapse) NavMetrics.RADIUS_DP else NavMetrics.COMPACT_DP / 2f).dp.toPx()
+                        // Two masks at most, the full pill's and one through the whole fold (never one per frame).
+                        val shadowFull = NavMetrics.RADIUS_DP.dp.toPx()
+                        val shadowFold = ((if (collapse) NavMetrics.PILL_DP else NavMetrics.COMPACT_DP) / 2f).dp.toPx()
                         val shadow = if (night) SHADOW else SHADOW_LIGHT
                         onDrawBehind {
                             morphBox(size.width, barW, progress.value, collapse, rtl, drawBox)
@@ -534,10 +614,16 @@ class LumoraNavigationBar(
                                 val canvas = c.nativeCanvas
                                 val save = canvas.save()
                                 canvas.translate(left, top)
-                                drawLumoraHalo(canvas, w, h, shadowR, reach, OPAQUE, shadow, shadowPaint, shadowRect)
+                                drawLumoraHalo(canvas, w, h, if (progress.value <= 0f) shadowFull else shadowFold, reach, OPAQUE, shadow, shadowPaint, shadowRect)
                                 canvas.restoreToCount(save)
                             }
-                            val c = androidx.compose.ui.graphics.lerp(fill, pillTone, tint.value.coerceIn(0f, 1f))
+                            // The blurred page first (it covers the shadow's own middle), then the surface.
+                            var frosted = false
+                            if (mayFrost) drawIntoCanvas { c -> frosted = drawFrost(c.nativeCanvas, left, top, w, h, r, base, night) }
+                            isFrosted = frosted
+                            val c = androidx.compose.ui.graphics.lerp(
+                                if (frosted) frostFill else fill, if (frosted) frostPillTone else pillTone, tint.value.coerceIn(0f, 1f),
+                            )
                             drawRoundRect(c, Offset(left, top), Size(w, h), CornerRadius(r, r))
                             val half = hair / 2f
                             drawRoundRect(outline, Offset(left + half, top + half), Size(w - hair, h - hair), CornerRadius(r - half, r - half), style = line)
@@ -673,8 +759,10 @@ class LumoraNavigationBar(
         val scope = rememberCoroutineScope()
         val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
         val selected = item.id == selectedId
-        // Search has no filled twin: the one icon goes to full strength.
-        val twin = item.filledIcon != item.icon
+        // An icon with no solid twin (Material's Search) goes to full strength itself.
+        val rest = iconOf(item, false)
+        val solid = iconOf(item, true)
+        val twin = solid != rest
         Box(
             Modifier
                 .weight(1f)
@@ -716,14 +804,14 @@ class LumoraNavigationBar(
                     },
             ) {
                 Icon(
-                    painterResource(item.icon), contentDescription = null, tint = ink,
+                    painterResource(rest), contentDescription = null, tint = ink,
                     modifier = Modifier.graphicsLayer {
                         val t = near()
                         alpha = if (twin && t >= 1f) 0f else lerp(ShellPalette.TAB_REST, 1f, t)
                     },
                 )
                 if (twin) Icon(
-                    painterResource(item.filledIcon), contentDescription = null, tint = ink,
+                    painterResource(solid), contentDescription = null, tint = ink,
                     modifier = Modifier.graphicsLayer { alpha = near() },
                 )
             }
@@ -919,7 +1007,7 @@ class LumoraNavigationBar(
             }
         }
         Icon(
-            painterResource(if (on) item.filledIcon else item.icon),
+            painterResource(iconOf(item, on)),
             contentDescription = null,
             tint = tint,
             modifier = modifier
@@ -1044,6 +1132,7 @@ class LumoraNavigationBar(
             livingArt = LumoraPrefs.livingArt(ctx)
             paintFill(lumen?.frame())
         }
+        if (key == LumoraPrefs.KEY_TAB_ICONS) materialIcons = LumoraPrefs.materialTabIcons(ctx)
     }
 
     private fun activityOf(c: Context): androidx.fragment.app.FragmentActivity? {
@@ -1064,6 +1153,7 @@ class LumoraNavigationBar(
     private val powerReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(c: Context, intent: android.content.Intent) {
             powerSave = readPowerSave()
+            updateFrost()
         }
     }
 
@@ -1081,6 +1171,7 @@ class LumoraNavigationBar(
             powerRegistered = true
         }
         livingArt = LumoraPrefs.livingArt(ctx)
+        LumoraPrefs.materialTabIcons(ctx).let { if (it != materialIcons) materialIcons = it }
         if (lumen == null) {
             val act = activityOf(ctx)
             if (act != null && !act.isFinishing && !act.isDestroyed) {
@@ -1088,9 +1179,12 @@ class LumoraNavigationBar(
             }
         }
         paintFill(lumen?.frame())
+        updateFrost()
     }
 
     private fun detachLumen() {
+        shellRoot?.keepsPage = false
+        if (frostOn) frostOn = false
         prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         if (powerRegistered) {
             powerRegistered = false
@@ -1152,6 +1246,7 @@ class LumoraNavigationBar(
         if (want && settled != Settled.FULL) settled = Settled.FULL
         if (want == rail && (railView != null) == want) return
         rail = want
+        updateFrost()
         // The rail has no bottom bar: no gesture-bar protection either (it darkened the last row).
         (generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.firstOrNull { it is MainActivity } as? MainActivity)
             ?.takeIf { it.isEdgeReady }?.edge?.bottomBarShown = !want
@@ -1263,6 +1358,9 @@ class LumoraNavigationBar(
         const val ICON_UP = 9
         const val NAME_DOWN = 13
 
+        /** Where a name's letters stand, under the tab's middle (dp): the round selection is narrower there. */
+        const val NAME_FOOT = 17f
+
         /** The icon the selection is on: this much larger, and higher (dp). */
         const val GROW = 0.08f
         const val RISE = 1.5f
@@ -1298,7 +1396,7 @@ class LumoraNavigationBar(
         const val GLOW_ALPHA = 0.10f
 
         /** The selected tab's tonal pill: the page's glow at this strength over the bar's fill. */
-        const val INDICATOR_ALPHA = 0.30f
+        const val INDICATOR_ALPHA = ShellPalette.TAB_INDICATOR
 
         /** The collapsed pill (dp): room to the start edge, its least width, padding ([NavMetrics.PILL_DP] tall). */
         const val PILL_START = 16

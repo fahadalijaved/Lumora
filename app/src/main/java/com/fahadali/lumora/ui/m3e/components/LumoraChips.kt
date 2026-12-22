@@ -108,7 +108,7 @@ object LumoraChipDefaults {
             selectedContainerColor = tonal,
             disabledSelectedContainerColor = cs.onSurface.copy(alpha = 0.12f),
             selectedLabelColor = label,
-            selectedLeadingIconColor = accent,
+            selectedLeadingIconColor = tickInk(accent, tonal, label),
             selectedTrailingIconColor = label,
         )
     }
@@ -151,6 +151,12 @@ object LumoraChipDefaults {
         return base to if (contrast(ink, base) >= contrast(Color.White, base)) ink else Color.White
     }
 
+    /**
+     * A selected chip's tick: the [accent] while it shows on the chip's own [fill] (3:1, a graphic),
+     * else the [label]'s ink (light mode: pale amber on pale amber, 2026-12-22).
+     */
+    fun tickInk(accent: Color, fill: Color, label: Color): Color = if (contrast(accent, fill) >= MIN_GRAPHIC) accent else label
+
     /** WCAG contrast of two opaque colours. */
     fun contrast(a: Color, b: Color): Float {
         val la = a.luminance()
@@ -161,6 +167,7 @@ object LumoraChipDefaults {
     private const val SELECTED_TINT = 0.36f
     private const val TINT_STEP = 0.04f
     private const val MIN_CONTRAST = 4.5f
+    private const val MIN_GRAPHIC = 3f
 }
 
 /**

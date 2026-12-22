@@ -580,6 +580,11 @@
     <string name="mark_unwatched_done">Marked as not watched</string>
     <string name="watched">Watched</string>
     <string name="mark_watched_up_to">Mark watched up to here</string>
+    <string name="tab_icons">Tab icons</string>
+    <!-- Lumora's own icon set (the app's name: not translated). -->
+    <string name="tab_icons_lumora" translatable="false">Lumora</string>
+    <!-- Google's Material icon set (a name: not translated). -->
+    <string name="tab_icons_material" translatable="false">Material</string>
     <string name="tab_bar_scroll">Navigation bar while scrolling</string>
     <string name="tab_bar_scroll_hide">Hide</string>
     <string name="tab_bar_scroll_shrink">Shrink to icons</string>

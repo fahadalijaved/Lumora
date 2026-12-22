@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols (material-icons-extended 1.7.8, Apache 2.0) LiveTv, filled (its screen solid, the play mark cut out), the tab bar's selected Live TV icon (MainActivity.setupTabBar; the bar tints it). -->
+<!-- Lumora's own Live TV tab icon (selected: solid): a signal going out. Drawn by tools/icons/tab_icons.py; the bar tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,5 +8,29 @@
     <path
         android:fillColor="@android:color/white"
         android:fillType="evenOdd"
-        android:pathData="M21,6 h-7.59 l3.29,-3.29 L16,2 l-4,4 l-4,-4 l-0.71,0.71 L10.59,6 L3,6 c-1.1,0,-2,0.89,-2,2 v12 c0,1.1,0.9,2,2,2 h18 c1.1,0,2,-0.9,2,-2 L23,8 c0,-1.11,-0.9,-2,-2,-2 Z M9,10 v8 l7,-4 Z" />
+        android:pathData="M8.7,12 A3.3,3.3 0 1 1 15.3,12 A3.3,3.3 0 1 1 8.7,12 Z" />
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M15.936,7.472 A6,6 0 0 1 15.936,16.528" />
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.064,16.528 A6,6 0 0 1 8.064,7.472" />
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M18.364,4.679 A9.7,9.7 0 0 1 18.364,19.321" />
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5.636,19.321 A9.7,9.7 0 0 1 5.636,4.679" />
 </vector>

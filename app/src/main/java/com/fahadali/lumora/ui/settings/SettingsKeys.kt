@@ -62,6 +62,7 @@ object SettingsKeys {
     val COVER_HOME = Str("lumora_cover_home", "classic", R.array.lumora_cover_home_entries, R.array.lumora_cover_home_values)
     val TONIGHT = Bool("lumora_tonight", true)
     val HOME_POSTER_TITLES = Bool("home_poster_titles", false)
+    val TAB_ICONS = Str(com.fahadali.lumora.ui.lumen.LumoraPrefs.KEY_TAB_ICONS, com.fahadali.lumora.ui.lumen.LumoraPrefs.TAB_ICONS_LUMORA, R.array.tab_icons_entries, R.array.tab_icons_values)
     val TAB_BAR_SCROLL = Str("tab_bar_scroll", "hide", R.array.tab_bar_scroll_entries, R.array.tab_bar_scroll_values)
 
     /**
@@ -129,7 +130,7 @@ object SettingsKeys {
         ASK_SOURCE_AT_START, STREMIO_SYNC_PROGRESS, AUTO_REFRESH_HOURS, REFRESH_WIFI_ONLY,
         TRAKT_MARK_WATCHED, TRAKT_IMPORT_HISTORY, SIMKL_MARK_WATCHED, SIMKL_IMPORT_HISTORY,
     )
-    val APPEARANCE = listOf(THEME, PURE_BLACK, FONT, GLOW, LIVING_ART, BREATHING, TRAILERS, COVER_HOME, TONIGHT, HOME_POSTER_TITLES, TAB_BAR_SCROLL, PROFILE_BUTTON)
+    val APPEARANCE = listOf(THEME, PURE_BLACK, FONT, GLOW, LIVING_ART, BREATHING, TRAILERS, COVER_HOME, TONIGHT, HOME_POSTER_TITLES, TAB_ICONS, TAB_BAR_SCROLL, PROFILE_BUTTON)
     val PLAYBACK = listOf(
         STREMIO_RESUME_MODE, RESUME_PLAYBACK, AUTOPLAY_NEXT, ASK_STILL_WATCHING, HIDE_SPOILERS, SKIP_INTROS_AUTO,
         DEFAULT_ASPECT, SEEK_STEP, SMART_RESUME, RESUME_RECAP, MISSED_THAT, EVEN_SOUND, EVEN_SOUND_LEVEL,

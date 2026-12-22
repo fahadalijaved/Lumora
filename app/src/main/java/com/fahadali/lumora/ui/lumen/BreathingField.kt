@@ -140,7 +140,11 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
         val hostH = if (height > 0) height else resources.displayMetrics.heightPixels
         val isDark = dark
         val pal = palette(req)
-        val accentHue = Oklch.hue(Oklch.toLab(ArtPalette.system(context).art.accent))
+        // Neutral art has no hue to tint with: its field takes the page's own (the colour the top and
+        // bottom protections, the bar and the rail wear), or the page shows as two colours.
+        val page = Oklch.toLab(pal.page(isDark).deep)
+        val accentHue = Oklch.hue(page)
+        val neutralC = Oklch.chroma(page)
         // The bold pass: the palette's own hue is mixed into every pixel (its page mid, the hue of
         // the title's dominant colour), so the field reads as this title's colour at a glance.
         val tint = pal.page(isDark).mid
@@ -150,7 +154,7 @@ class BreathingField @JvmOverloads constructor(context: Context, attrs: Attribut
                 val px = ArtPixels.cached(app, req.backdrop, 24, 14) ?: ArtPixels.cached(app, req.poster, 16, 24)
                 if (px == null) null else withContext(Dispatchers.Default) {
                     FieldBitmap.build(
-                        px.argb, px.width, px.height, hostW, hostH, isDark, pal.neutral, accentHue, tint,
+                        px.argb, px.width, px.height, hostW, hostH, isDark, pal.neutral, accentHue, tint, neutralC,
                         pureBlack = com.fahadali.lumora.data.ThemePrefs.pureBlack,
                     )?.let { f ->
                         Triple(

@@ -102,6 +102,7 @@ import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import com.fahadali.lumora.ui.m3e.wordmark
@@ -1894,6 +1895,16 @@ private fun FittedPlayContent(icon: ImageVector, label: String, spoken: String?,
 }
 
 /**
+ * The lit dash: the title's accent; a hueless title's is white, or on a light page the page's ink
+ * (white on cream was no lit dash at all, 2026-12-22).
+ */
+internal fun heroDashInk(primary: Color, surface: Color, onSurface: Color): Color = when {
+    !heroIsSilver(primary) -> primary
+    surface.luminance() > 0.5f -> onSurface
+    else -> Color.White
+}
+
+/**
  * The turn's dashes: the card in the middle a wide pill in the hero's accent (the Play pill's
  * colour), the rest dots.
  *
@@ -1911,7 +1922,7 @@ private fun HeroDashes(n: Int, state: HeroShowcaseState, modifier: Modifier = Mo
     // (the Play pill is the white ink pill then). The colour is the scheme's as it is NOW (only the
     // on-ness moves): animating the colour itself lagged on the previous title's hue (round 1
     // critics: a lemon dash under an orange hero).
-    val accent = if (heroIsSilver(scheme.primary)) Color.White else scheme.primary
+    val accent = heroDashInk(scheme.primary, scheme.surface, scheme.onSurface)
     val off = scheme.onSurface.copy(alpha = 0.28f)
     val pos = remember { Animatable(state.focusedIndex.toFloat()) }
     LaunchedEffect(n) {

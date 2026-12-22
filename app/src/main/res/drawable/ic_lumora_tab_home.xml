@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols (material-icons-extended 1.7.8, Apache 2.0) Outlined.Home, the tab bar's Home icon (MainActivity.setupTabBar; the bar tints it). -->
+<!-- Lumora's own Home tab icon (at rest: its line): a soft-roofed house with a light at the door. Drawn by tools/icons/tab_icons.py; the bar tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M12,5.69 l5,4.5 V18 h-2 v-6 H9 v6 H7 v-7.81 l5,-4.5 M12,3 L2,12 h3 v8 h6 v-6 h2 v6 h6 v-8 h3 L12,3 Z" />
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10.324,3.964 A2.6,2.6 0 0 1 13.676,3.964 L19.163,8.591 A3.2,3.2 0 0 1 20.3,11.037 L20.3,16.5 A4.2,4.2 0 0 1 16.1,20.7 L7.9,20.7 A4.2,4.2 0 0 1 3.7,16.5 L3.7,11.037 A3.2,3.2 0 0 1 4.837,8.591 Z" />
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9.3,16.3 H14.7" />
 </vector>

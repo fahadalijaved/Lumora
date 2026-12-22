@@ -5,8 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The floating bottom bar's footprint ([NavMetrics]): its room over the gesture bar, the hero card's
- * corners and margins, its tabs' widths; where a glide settles ([GlideRules]); plus the shell's top band
+ * The floating bottom bar's footprint ([NavMetrics]): its room over the gesture bar, its full pill,
+ * the hero card's margins, its tabs' widths and the room for their names; where a glide settles ([GlideRules]); plus the shell's top band
  * past the hero (P77, [HeroBand]). Worked in dp.
  */
 class TabPillTest {
@@ -21,8 +21,9 @@ class TabPillTest {
         assertEquals("the room it takes", 64f + 32f, NavMetrics.heightDp(24f), eps)
     }
 
-    @Test fun itHasTheHeroCardsCornersAndMargins() {
-        assertEquals(com.fahadali.lumora.ui.m3e.components.HeroCardRadius.value, NavMetrics.RADIUS_DP, eps)
+    @Test fun itIsAFullPillWithTheHeroCardsMargins() {
+        assertEquals("half its height", NavMetrics.BAR_DP / 2f, NavMetrics.RADIUS_DP, eps)
+        assertEquals("and so is the selection inside it", (NavMetrics.BAR_DP - 2 * NavMetrics.PAD_DP) / 2f, NavMetrics.RADIUS_DP - NavMetrics.PAD_DP, eps)
         assertEquals("cover screen: 16dp each side", 384f - 32f, NavMetrics.barWidthDp(384f, 5), eps)
         assertEquals("a very narrow phone gives the tabs the room", 320f - 16f, NavMetrics.barWidthDp(320f, 6), eps)
     }
@@ -40,6 +41,22 @@ class TabPillTest {
         for (w in listOf(320f, 339f, 340f, 360f, 384f)) for (n in 3..6) {
             assertTrue("$n tabs on ${w}dp: ${NavMetrics.tabWidthDp(w, n)}", NavMetrics.tabWidthDp(w, n) >= 48f)
         }
+    }
+
+    @Test fun aNameStaysInsideTheRoundSelection() {
+        // At the letters' foot the selection's round ends have come in by r - sqrt(r2 - foot2) a side.
+        for (tab in listOf(48f, 52f, 57f, 68f, 104f)) {
+            val r = minOf(26f, tab / 2f)
+            val room = NavMetrics.nameRoomDp(tab, 17f)
+            assertTrue("$tab: $room is inside it", room < tab)
+            val half = room / 2f
+            // The corner of the name, from the centre of the round end it is nearest to.
+            val dx = half - (tab / 2f - r)
+            assertTrue("$tab: its corner is on the shape", dx * dx + 17f * 17f <= r * r + 0.1f)
+        }
+        assertTrue("six tabs on the cover screen", NavMetrics.nameRoomDp(NavMetrics.tabWidthDp(384f, 6), 17f) > 40f)
+        assertEquals("lower than the shape: no room", 0f, NavMetrics.nameRoomDp(60f, 26f), eps)
+        assertEquals("no tab: no room", 0f, NavMetrics.nameRoomDp(0f, 17f), eps)
     }
 
     @Test fun noTabsOrNoRoomIsNoWidth() {
