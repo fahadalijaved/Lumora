@@ -510,7 +510,6 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             onAction = ::onTopAction,
             onLongPress = { ChipEditor.show(this) },
         )
-        edge.onBottomInset { fab.setBottomInset(it) }
         // Notices sit above the FAB and the download pill (Hud's optional extra lift, kept on the bar's
         // view), and line up with the pill's column while it is up (round 1 critics: centred above an
         // end-aligned pill, the two stood staggered).
@@ -540,9 +539,9 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         FloatingBarHider.of(binding.floatingTabBar).let { h ->
             h.onHiddenChanged = {
                 strip.setScrollHidden(it)
-                // The FAB drops with the bar only when the bar slides away ("Hide"); it stays above
-                // a bar that shrinks or collapses.
-                fab.setBarHidden(it && !h.shrinkMode)
+                // The FAB leaves with a bar that slides away; with one that shrinks or collapses it moves
+                // on the bar's own fold (FabFollow). The rail stays, and so does the FAB there.
+                fab.setBarHidden(it && !h.shrinkMode && !h.railed)
                 if (::edge.isInitialized) edge.setBarAway(it && !h.shrinkMode)
             }
             h.compact = { on -> if (::tabBar.isInitialized) tabBar.setCompact(on) }

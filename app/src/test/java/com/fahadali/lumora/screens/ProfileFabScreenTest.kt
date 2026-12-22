@@ -55,6 +55,91 @@ class ProfileFabScreenTest {
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun topUnfolded() = top("unfolded")
 
+    /**
+     * The button does what the bar does while scrolling, in every "Navigation bar while scrolling" mode, on the bar's own
+     * animation; and its menu opens and closes as one thing (the owner's recording, 2026-12-22). Pictures mid-way too.
+     */
+    @Test fun goesWithTheBar() {
+        Screens.watchdog("profile_fab_follow", 600)
+        Screens.seedStremioProfile()
+        val prefs = Screens.app().settings.prefs
+        prefs.edit().putString(ShellProfilePlacement.KEY, ShellProfilePlacement.BOTTOM).commit()
+        withMain { a, _ ->
+            Screens.settle(6000)
+            // Robolectric's animator scale is 0 (everything snaps): the real one, to see the way there.
+            android.animation.ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, 1f)
+            android.provider.Settings.Global.putFloat(a.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+            fakeBars(a)
+            scrollPage(a, a.resources.displayMetrics.heightPixels * 0.7f)
+            frames(a, 2500)
+            fakeBars(a)
+            frames(a, 600)
+            val fab = a.profileFab
+            val hider = com.fahadali.lumora.ui.common.FloatingBarHider.of(a.floatingBar)
+            hider.show()
+            frames(a, 900)
+            val d = a.resources.displayMetrics.density
+            val h = a.window.decorView.height
+            val barTop = IntArray(2).also { a.floatingBar.getLocationInWindow(it) }[1]
+            val rest = android.graphics.Rect(fab.ui.bounds)
+            assertEquals("over the full bar", barTop - 16 * d, rest.bottom.toFloat(), 3f)
+            for (mode in listOf("shrink", "collapse", "hide")) {
+                prefs.edit().putString(com.fahadali.lumora.ui.common.FloatingBarHider.KEY_SCROLL_MODE, mode).commit()
+                hider.hide()
+                frames(a, 100)
+                Screens.captureNow(a, "profile_fab_${mode}_mid_cover_dark")
+                frames(a, 1500)
+                val b = android.graphics.Rect(fab.ui.bounds)
+                System.err.println("ProfileFabScreenTest: $mode: fab $b (rest $rest) bar top $barTop fold ${a.navigationBar.foldProgress}")
+                Screens.captureNow(a, "profile_fab_${mode}_cover_dark")
+                when (mode) {
+                    "shrink" -> {
+                        assertEquals("small", 40 * d, b.width().toFloat(), 3f)
+                        assertEquals("over the shrunk bar", barTop + 4 * d, b.bottom.toFloat(), 3f)
+                        assertEquals("in its corner", rest.right.toFloat(), b.right.toFloat(), 2f)
+                    }
+                    "collapse" -> {
+                        assertEquals("on the pill's line", barTop + 64 * d, b.bottom.toFloat(), 3f)
+                        assertEquals("as it was", rest.width().toFloat(), b.width().toFloat(), 2f)
+                    }
+                    else -> {
+                        assertTrue("away with the bar ($b)", b.isEmpty || b.top >= h - 1)
+                        assertNull("no landing for the profile's flight", fab.profileBounds())
+                    }
+                }
+                hider.show()
+                frames(a, 1500)
+                assertEquals("$mode: back where it was", rest.bottom.toFloat(), fab.ui.bounds.bottom.toFloat(), 2f)
+                assertEquals("$mode: and as big", rest.width().toFloat(), fab.ui.bounds.width().toFloat(), 2f)
+            }
+            // The menu over a compact bar brings the bar back and holds it.
+            prefs.edit().putString(com.fahadali.lumora.ui.common.FloatingBarHider.KEY_SCROLL_MODE, "shrink").commit()
+            hider.hide()
+            frames(a, 900)
+            fab.open()
+            for (step in 1..4) {
+                frames(a, 64)
+                Screens.captureNow(a, "profile_fab_menu_in_${step}_cover_dark")
+            }
+            frames(a, 1200)
+            assertTrue(fab.isOpen)
+            assertFalse("the full bar under the menu", hider.compacted)
+            hider.hide()
+            assertFalse("held while the menu is open", hider.compacted)
+            Screens.captureNow(a, "profile_fab_menu_open_cover_dark")
+            fab.close()
+            for (step in 1..4) {
+                frames(a, 32)
+                Screens.captureNow(a, "profile_fab_menu_out_${step}_cover_dark")
+            }
+            frames(a, 900)
+            hider.hide()
+            assertTrue("free again", hider.compacted)
+            hider.show()
+            frames(a, 600)
+        }
+    }
+
     private fun bottom(size: String) {
         Screens.watchdog("profile_fab_$size", 500)
         Screens.seedIptvPlaylist()
@@ -72,7 +157,7 @@ class ProfileFabScreenTest {
             assertNotNull("the FAB's bounds (the flight's landing)", fab.profileBounds())
             val bar = a.floatingBar
             val barTop = IntArray(2).also { bar.getLocationInWindow(it) }[1]
-            System.err.println("ProfileFabScreenTest: fab ${fab.profileBounds()} bar top $barTop height ${bar.height} ty ${bar.translationY} full ${com.fahadali.lumora.ui.common.FloatingBarHider.of(bar).fullHeight} state ${com.fahadali.lumora.ui.common.FloatingBarHider.of(bar).heightState.intValue} dropped ${fab.ui.dropped} inset ${fab.ui.inset} hidden ${com.fahadali.lumora.ui.common.FloatingBarHider.of(bar).hidden}")
+            System.err.println("ProfileFabScreenTest: fab ${fab.profileBounds()} bar top $barTop height ${bar.height} ty ${bar.translationY} full ${com.fahadali.lumora.ui.common.FloatingBarHider.of(bar).fullHeight} state ${com.fahadali.lumora.ui.common.FloatingBarHider.of(bar).heightState.intValue} away ${fab.ui.away} hidden ${com.fahadali.lumora.ui.common.FloatingBarHider.of(bar).hidden}")
             assertTrue("the FAB sits above the bar", fab.profileBounds()!!.bottom <= barTop)
             Screens.captureWindows(a, "profile_fab_home_${size}_dark")
 

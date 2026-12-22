@@ -147,7 +147,11 @@ class DownloadPillRulesTest {
         )
         val line = DownloadPillRules.Place(DownloadPillRules.Side.END, onBarLine = true)
         assertEquals("collapsed to one: the other edge, on the pill's line", line, DownloadPillRules.place(rail = false, collapsed = true, fab = false))
-        assertEquals("collapsed with the FAB: still the other edge (the FAB is above)", line, DownloadPillRules.place(rail = false, collapsed = true, fab = true))
+        assertEquals(
+            "collapsed with the FAB beside the pill: it stays at the start, over them",
+            DownloadPillRules.Place(DownloadPillRules.Side.START, onBarLine = false),
+            DownloadPillRules.place(rail = false, collapsed = true, fab = true),
+        )
         assertEquals("the rail: bottom end", end, DownloadPillRules.place(rail = true, collapsed = false, fab = false))
         val railFab = DownloadPillRules.place(rail = true, collapsed = false, fab = true)
         assertEquals("the rail with the FAB in the corner: the end, just before the FAB", DownloadPillRules.Place(DownloadPillRules.Side.END, false, besideFab = true), railFab)
@@ -167,6 +171,9 @@ class DownloadPillRulesTest {
         assertEquals("shrunk to icons: it sinks with the bar's settled top", 240 - 60 + 24, DownloadPillRules.bottomPx(above, false, 240, 60, 48, 24, 48, 108, 144))
         val line = DownloadPillRules.Place(DownloadPillRules.Side.END, true)
         assertEquals("on the collapsed line: centred on it", 48 + 108 - 72, DownloadPillRules.bottomPx(line, false, 240, 0, 48, 24, 48, 108, 144))
+        val fabRow = DownloadPillRules.Place(DownloadPillRules.Side.START, false)
+        assertEquals("beside the FAB, over the full bar: on the FAB's line", 240 + 132 - 72, DownloadPillRules.bottomPx(fabRow, false, 240, 0, 48, 24, 48, 108, 144, fabLinePx = 132))
+        assertEquals("and over a compact bar: the gap over its top", 240 - 48 + 24, DownloadPillRules.bottomPx(fabRow, false, 240, 48, 48, 24, 48, 108, 144, fabLinePx = 132, compactSunkPx = 48))
         assertEquals("the rail: above the gesture bar", 48 + 48, DownloadPillRules.bottomPx(above, true, 48, 0, 48, 24, 48, 108, 144))
         assertEquals("never under the gesture bar", 48 + 24, DownloadPillRules.bottomPx(above, false, 0, 0, 48, 24, 48, 108, 144))
     }

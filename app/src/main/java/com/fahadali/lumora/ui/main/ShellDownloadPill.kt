@@ -254,22 +254,23 @@ object DownloadPillRules {
      * - The rail (expanded width): the bottom end, clear of the rail down the start edge; with the
      *   profile FAB there (the same corner), just before it on its line.
      * - Collapsed to one (settled): the end, on the collapsed pill's line (the opposite edge).
-     * - The profile FAB at the bottom: the start (the FAB holds the end above the bar).
+     * - The profile FAB at the bottom: the start, in every fold of the bar (the FAB holds the end: above the
+     *   bar, or beside the collapsed pill).
      * - Else the end, a small gap above the bar.
      */
     fun place(rail: Boolean, collapsed: Boolean, fab: Boolean): Place = when {
         rail -> Place(Side.END, onBarLine = false, besideFab = fab)
-        collapsed -> Place(Side.END, onBarLine = true)
         fab -> Place(Side.START, onBarLine = false)
+        collapsed -> Place(Side.END, onBarLine = true)
         else -> Place(Side.END, onBarLine = false)
     }
 
     /**
      * The pill's bottom edge above the window's bottom (px). Beside the profile FAB
      * ([Place.onFabLine]): centred on the FAB's line, [fabLinePx] (its middle) above the bar's full
-     * room [barPx], exactly as the FAB sits (it holds that line when the bar shrinks, so the pill
-     * does too; round 2 critics: 8dp over the bar against the FAB's 16dp, the pill's centre sat 12dp
-     * under the FAB's). Above the bar: its full room ([barPx], gesture bar included) less how far its
+     * room [barPx], exactly as the FAB sits over the full bar (round 2 critics: 8dp over the bar against
+     * the FAB's 16dp, the pill's centre sat 12dp under the FAB's); over a compact bar, whose top sank by
+     * [compactSunkPx] (null: the full bar), the plain gap: the FAB came down too ([FabFollow]). Above the bar: its full room ([barPx], gesture bar included) less how far its
      * settled top sank ([dropPx]: shrunk to icons) plus [gapPx]. On the collapsed pill's line:
      * centred on it ([linePx]: the line's middle above the gesture bar, [pillPx] this pill's
      * height). The rail: [railGapPx] above the gesture bar. [fabLinePx] by default: a plain [gapPx]
@@ -286,7 +287,9 @@ object DownloadPillRules {
         linePx: Int,
         pillPx: Int,
         fabLinePx: Int = gapPx + pillPx / 2,
+        compactSunkPx: Int? = null,
     ): Int = when {
+        place.onFabLine && !rail && compactSunkPx != null -> (barPx - compactSunkPx).coerceAtLeast(insetPx) + gapPx
         place.onFabLine -> barPx + fabRoomGapPx(fabLinePx, pillPx)
         rail -> insetPx + railGapPx
         place.onBarLine -> insetPx + (linePx - pillPx / 2).coerceAtLeast(0)
@@ -362,7 +365,7 @@ object DownloadPillRules {
  * - It rides with the bar: follows FloatingBarHider's slide as a View translation of its host
  *   (clamped above the gesture bar), sinks with the settled shrunk bar, sits on the collapsed
  *   pill's line at the other edge, at the start beside the profile FAB on the FAB's centre line
- *   (one row; it holds that line as the FAB does when the bar shrinks), at the bottom end on the
+ *   (one row; both come down over a compact bar), at the bottom end on the
  *   rail (just before the FAB there, on its line too); it steps aside while the FAB's menu is open, while the page is covered, on a page that
  *   doesn't keep its room ([DownloadPillRules.keepsRoom]), on Library while its own Downloads
  *   section is on screen ([setPageShowsDownloads]) and over a hero page's first screen
@@ -696,6 +699,8 @@ private fun PillHost(
         place, rail, barPx, settled.dropPx, ui.inset,
         gapPx, with(density) { RailGap.roundToPx() }, nav.pillLinePx(ui.inset), pillPx,
         fabLinePx = with(density) { ProfileFabLineMid.roundToPx() },
+        compactSunkPx = if (settled == LumoraNavigationBar.Settled.FULL) null
+        else with(density) { FabFollow.barSunk(settled.collapsed).dp.roundToPx() },
     )
     val snap = ui.snap
     val motion = MaterialTheme.motionScheme

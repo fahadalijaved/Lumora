@@ -440,8 +440,10 @@ class LumoraNavigationBar(
     val compact: Boolean get() = labelsFolded
 
     /** The fold's progress now (0 full, 1 compact; past 1 in the collapse spring's overshoot): screen tests. */
-    private var progressRef: Animatable<Float, *>? = null
-    val foldProgress: Float get() = progressRef?.value ?: if (labelsFolded) 1f else 0f
+    val foldProgress: Float get() = fold.value
+
+    /** The fold itself, the bar's own: what rides on the bar follows it ([FloatingBarHider.fold]). */
+    private val fold = Animatable(0f)
 
     /** The last fold / unfold snapped (animations off, power saver): screen tests. */
     val snapped: Boolean get() = snapNext
@@ -529,7 +531,7 @@ class LumoraNavigationBar(
             // 0 = the full bar, 1 = shrunk to icons / collapsed to one pill. Shrink: the fast effects
             // spec (a fade and a sink). Collapse: the expressive default spatial spring, overshoot and
             // all (it runs a little past 1 and settles back). Animations off / power saver: a snap.
-            val progress = remember { Animatable(if (folded) 1f else 0f) }.also { progressRef = it }
+            val progress = fold
             // The container's colour on the effects spec (no overshoot on a colour).
             val tint = animateFloatAsState(
                 if (folded && collapse) 1f else 0f,
@@ -1233,6 +1235,8 @@ class LumoraNavigationBar(
         host.clipChildren = false
         host.removeAllViews()
         host.addView(compose, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // The rail never folds, whatever the setting says.
+        FloatingBarHider.of(host).fold = FloatingBarHider.Fold({ if (rail) 0f else fold.value }, { collapseStyle })
         host.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) = attachLumen()
             override fun onViewDetachedFromWindow(v: View) = detachLumen()

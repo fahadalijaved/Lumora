@@ -9,8 +9,9 @@ import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -20,32 +21,43 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButtonMenu
-import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -57,6 +69,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -67,12 +81,19 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import com.fahadali.lumora.R
@@ -84,25 +105,26 @@ import com.fahadali.lumora.ui.m3e.components.LumoraDownloadProfileRing
 import com.fahadali.lumora.ui.m3e.components.MorphShape
 import com.fahadali.lumora.ui.m3e.components.ProfileFace
 import com.fahadali.lumora.ui.m3e.components.profileFaceFill
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * The profile button at the bottom (W4-PROFILE, Settings › Appearance › Profile button = Bottom):
- * an M3E [FloatingActionButtonMenu] at the end side above the bottom bar, like X's "+" FAB. Its
+ * an M3E FAB menu at the end side above the bottom bar, like X's "+" FAB. Its
  * face is the profile's avatar in its own colour on the 9-sided cookie; a tap opens the menu
- * (a [ToggleFloatingActionButton], the motion scheme's springs) whose items are exactly the top
+ * (a [ToggleFloatingActionButton] and [FabMenu], the motion scheme's springs) whose items are exactly the top
  * strip's actions for the page (ShellTopBarRules, the user's ChipEditor order) plus the profile
  * entry nearest the button. A long press opens Top bar buttons, as the strip's avatar does.
  *
  * - One ComposeView in LumoraTheme inside activity_main's `shell_profile_fab` (over the bottom
- *   bar's host). No insets listener: the bar's height is [FloatingBarHider.heightState], the gesture
- *   inset comes from the activity's listener ([setBottomInset]).
+ *   bar's host). No insets listener: the bar's height is [FloatingBarHider.heightState], gesture bar included.
  * - Items are ids ([ShellAction.id], [R.id.action_profile]) handed to [onAction]: MainActivity's
  *   onTopAction, the strip's own click path. No lambdas cross a recreate.
  * - The menu's open state is rememberSaveable (the ComposeView has a fixed id), so a fold reopens it
  *   on the recreated screen; nothing is added outside this host, so nothing is left behind.
- * - It follows the bar: drops with it in "Hide" mode (down to just above the gesture bar), stays
- *   above it when it shrinks / collapses, and is gone where the bar is (settings pages) or where the
- *   page has no profile (Search). The profile flight lands on [profileBounds].
+ * - It goes with the bar, in every mode and on the bar's own animation ([FabFollow]): smaller and lower over the
+ *   shrunk bar, beside the collapsed pill, away with a bar that hides; and it is gone where the bar is (settings
+ *   pages) or where the page has no profile (Search). The profile flight lands on [profileBounds].
  */
 class ShellProfileFab(
     private val host: FrameLayout,
@@ -121,7 +143,7 @@ class ShellProfileFab(
         // A fixed id: the menu's rememberSaveable state is kept with the window's (a fold).
         id = R.id.shell_profile_fab_compose
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent { LumoraTheme { FabHost(ui, hider.heightState.intValue, ::clicked, ::longPressed) } }
+        setContent { LumoraTheme { FabHost(ui, hider, ::clicked, ::longPressed) } }
     }
 
     init {
@@ -153,15 +175,10 @@ class ShellProfileFab(
         ui.barShown = shown
     }
 
-    /** The bar slid away ("Hide" mode only): the FAB drops to just above the gesture bar. */
+    /** The bar slides away ("Hide" mode only) or comes back: the FAB with it. */
     fun setBarHidden(hidden: Boolean) {
         if (hidden) close()
-        ui.dropped = hidden
-    }
-
-    /** The gesture bar's height (px), from the activity's insets listener. */
-    fun setBottomInset(px: Int) {
-        ui.inset = px.coerceAtLeast(0)
+        ui.away = hidden
     }
 
     /** Hides the face while the profile flight is in the air (true); shown again it settles in. */
@@ -201,8 +218,8 @@ class ShellProfileFab(
         if (ui.open) ui.closeToken++
     }
 
-    /** The button in window coordinates (the profile flight's landing), null when it isn't there. */
-    fun profileBounds(): Rect? = ui.bounds.takeIf { isShown && !it.isEmpty && view.isAttachedToWindow }?.let(::Rect)
+    /** The button in window coordinates (the profile flight's landing), null when it isn't there or is away with the bar. */
+    fun profileBounds(): Rect? = ui.bounds.takeIf { isShown && !ui.away && !it.isEmpty && view.isAttachedToWindow }?.let(::Rect)
 
     /** The download ring's room round the face (px): it reaches past the face's bounds. */
     private val ringRoomPx = (LumoraDownloadIndicatorDefaults.RingRoom.value * context.resources.displayMetrics.density).toInt() + 1
@@ -213,7 +230,7 @@ class ShellProfileFab(
      * face, the ring's top (it reaches [LumoraDownloadIndicatorDefaults.RingRoom] past the face).
      */
     fun liftOver(barTopInWindow: Int): Int {
-        if (!isShown || ui.bounds.isEmpty) return 0
+        if (!isShown || ui.away || ui.bounds.isEmpty) return 0
         val ring = if (ui.download != null && !ui.open) ringRoomPx else 0
         return (barTopInWindow - (ui.bounds.top - ring)).coerceAtLeast(0)
     }
@@ -242,8 +259,7 @@ internal class FabUi {
     var download by mutableStateOf<Float?>(null)
     var present by mutableStateOf(false)
     var barShown by mutableStateOf(true)
-    var dropped by mutableStateOf(false)
-    var inset by mutableIntStateOf(0)
+    var away by mutableStateOf(false)
     var faceAlpha by mutableFloatStateOf(1f)
     var openToken by mutableIntStateOf(0)
     var closeToken by mutableIntStateOf(0)
@@ -260,14 +276,14 @@ internal class FabUi {
 
 /** The FAB's gap from the screen's end edge and from the bar's top. */
 private val EndGap = 16.dp
-private val BarGap = 16.dp
+private val BarGap = FabFollow.GAP.dp
 
 /**
  * The face (M3E FAB, 56dp) and the download ring round it: the pill lead's ring (its stroke, wave
  * and depth) with its room on every side (LumoraDownloadIndicatorDefaults.RingRoom), so no trough
  * touches the face (round 1 critics: the default ring in 64dp ran 7dp into it).
  */
-private val FaceSize = 56.dp
+private val FaceSize = FabFollow.FACE.dp
 private val RingSize = FaceSize + LumoraDownloadIndicatorDefaults.RingRoom * 2
 
 /**
@@ -285,7 +301,7 @@ internal val ProfileFabReach: Dp = FaceSize + LumoraDownloadIndicatorDefaults.Ri
 internal val ProfileFabLineMid: Dp = BarGap + FaceSize / 2
 
 @Composable
-private fun FabHost(ui: FabUi, barPx: Int, onAction: (Int) -> Unit, onLongPress: () -> Unit) {
+private fun FabHost(ui: FabUi, hider: FloatingBarHider, onAction: (Int) -> Unit, onLongPress: () -> Unit) {
     val density = LocalDensity.current
     val visible = ui.present && ui.barShown
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -300,93 +316,181 @@ private fun FabHost(ui: FabUi, barPx: Int, onAction: (Int) -> Unit, onLongPress:
     }
     // Gone (Search, a settings page, Top chosen): never left open behind.
     LaunchedEffect(visible) { if (!visible) expanded = false }
+    val open = expanded && visible
     SideEffect {
-        ui.open = expanded && visible
+        ui.open = open
         if (ui.menuOpen != ui.open) ui.menuOpen = ui.open
     }
-    BackHandler(enabled = expanded && visible) { expanded = false }
+    BackHandler(enabled = open) { expanded = false }
+    // The menu stands on the full bar: opened over a compact one it brings the bar back, and holds it.
+    if (open) DisposableEffect(hider) {
+        hider.show()
+        hider.hold()
+        onDispose { hider.release() }
+    }
 
-    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val scrim by animateFloatAsState(if (expanded && visible) 1f else 0f, effects, label = "fabScrim")
+    val motion = MaterialTheme.motionScheme
+    val effects = motion.fastEffectsSpec<Float>()
+    // Two values for the whole menu. [shown]: the dark page and the rows, coming and going TOGETHER (M3E's own menu
+    // let the rows go one by one after the scrim had gone, see-through over the page: the owner's recording,
+    // 2026-12-22). [rows]: the rows coming out of the button, only ever forwards.
+    val shown = remember { Animatable(0f) }
+    val rows = remember { Animatable(0f) }
+    val pop = motion.defaultSpatialSpec<Float>()
+    LaunchedEffect(open) {
+        if (open) {
+            launch { shown.animateTo(1f, effects) }
+            rows.animateTo(1f, pop)
+        } else {
+            shown.animateTo(0f, effects)
+            rows.snapTo(0f)
+        }
+    }
+    val menuThere by remember { derivedStateOf { shown.value > 0f || rows.value > 0f } }
+
+    // Away with a bar that hides, in its time and on its curves (FloatingBarHider.hide / show).
+    val away = remember { Animatable(if (ui.away) 1f else 0f) }
+    LaunchedEffect(ui.away) {
+        if (ui.away) away.animateTo(1f, tween(FloatingBarHider.HIDE_MS.toInt(), easing = BarLeaves))
+        else away.animateTo(0f, tween(FloatingBarHider.SHOW_MS.toInt(), easing = BarReturns))
+    }
+
     Box(Modifier.fillMaxSize()) {
-        if (scrim > 0f) {
+        if (open || menuThere) {
             // Over the page while the menu is open: a tap anywhere else closes it.
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = scrim }
+                    .graphicsLayer { alpha = shown.value }
                     // Dense enough that nothing behind reads between the items (round 1 critics:
                     // a mood chip's label showed through the gap at 45% black).
                     .background(MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA))
-                    .pointerInput(Unit) { detectTapGestures { expanded = false } },
+                    .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { expanded = false } } else Modifier),
             )
         }
-        // Above the bar ("Hide" mode: dropped to just above the gesture bar while the bar is away).
+        val barPx = hider.heightState.intValue
         val barDp = with(density) { barPx.toDp() }
-        val insetDp = with(density) { ui.inset.toDp() }
-        val dropTo = if (ui.dropped) (barDp - insetDp).coerceAtLeast(0.dp) else 0.dp
-        val drop by animateDpAsState(dropTo, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "fabDrop")
-        val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+        val spatial = motion.fastSpatialSpec<Float>()
         AnimatedVisibility(
             visible = visible,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = barDp + BarGap - FabMenuBottomPad, end = EndGap - FabMenuEndPad)
-                .offset { IntOffset(0, drop.roundToPx()) },
-            enter = scaleIn(spatial) + fadeIn(effects),
-            exit = scaleOut(spatial) + fadeOut(effects),
-        ) {
-            FloatingActionButtonMenu(
-                expanded = expanded,
-                horizontalAlignment = Alignment.End,
-                button = {
-                    FabButton(ui, expanded, onToggle = { expanded = it }, onLongPress = onLongPress)
+                .padding(top = MenuTop, bottom = barDp + BarGap, end = EndGap)
+                // Read while placing: with the bar on every frame, nothing recomposes.
+                .offset {
+                    val fold = hider.fold
+                    val down = FabFollow.down(fold.progress(), fold.collapses()).dp.toPx()
+                    val out = away.value * (barPx + (BarGap + RingSize + AwayPast).toPx())
+                    IntOffset(0, (down + out).roundToInt())
                 },
-            ) {
-                // One width for every item (round 1 critics: the longest label's pill stuck out
-                // left of the others, so the right-aligned stack looked ragged): the longest
-                // label's width plus the item's icon and padding, as a minimum only.
-                val measurer = rememberTextMeasurer()
-                val labelStyle = MaterialTheme.typography.titleMedium
-                val itemMin = remember(ui.items, labelStyle, density) {
-                    val widest = ui.items.maxOfOrNull { measurer.measure(it.title, labelStyle, maxLines = 1).size.width } ?: 0
-                    with(density) { widest.toDp() } + ItemChrome
-                }
-                ui.items.forEach { item ->
-                    FloatingActionButtonMenuItem(
-                        modifier = Modifier
-                            // M3E's 4dp between items let the page show through: 12dp, all alike.
-                            .padding(vertical = ItemGapHalf)
-                            .widthIn(min = itemMin),
-                        onClick = {
+            enter = scaleIn(spatial) + fadeIn(motion.defaultEffectsSpec()),
+            exit = scaleOut(spatial) + fadeOut(motion.defaultEffectsSpec()),
+        ) {
+            Column(horizontalAlignment = Alignment.End) {
+                if (open || menuThere) {
+                    FabMenu(
+                        ui, open,
+                        shown = { shown.value },
+                        rows = { rows.value },
+                        onPick = { id ->
                             expanded = false
-                            onAction(item.id)
+                            onAction(id)
                         },
-                        text = { Text(item.title) },
-                        icon = {
-                            val v = item.icon
-                            if (v != null) Icon(v, contentDescription = null)
-                            else MiniFace(ui)
-                        },
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
+                FabButton(
+                    ui, expanded,
+                    scale = { hider.fold.let { FabFollow.scale(it.progress(), it.collapses()) } },
+                    onToggle = { expanded = it },
+                    onLongPress = onLongPress,
+                )
             }
         }
     }
 }
 
+/** The bar's own curves as it slides away and back (FloatingBarHider). */
+private val BarLeaves = Easing { Motion.ACCELERATE.getInterpolation(it) }
+private val BarReturns = CubicBezierEasing(0f, 0f, 0.2f, 1f)
+
+/** Away: this far past the screen's edge, so nothing of the face or its ring is left on it. */
+private val AwayPast = 8.dp
+
+/** The open menu keeps this much of the window's top free (the status bar and a little air). */
+private val MenuTop = 48.dp
+
+/**
+ * The menu's rows, M3E's FAB menu items in look (56dp pills, primaryContainer, icon and name), one width for all with
+ * the icons in one column. Not FloatingActionButtonMenuItem: that one shows a row by growing its width, and rows held
+ * to one width were there at once with their words sliding in cut off ("witch profile"). Here a row is whole from
+ * its first frame: it grows out of the button's corner, the nearest first, and they all leave as one.
+ */
+@Composable
+private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Float, onPick: (Int) -> Unit, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val corner = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TransformOrigin(0f, 1f) else TransformOrigin(1f, 1f)
+    val n = ui.items.size
+    Column(
+        modifier
+            .semantics {
+                isTraversalGroup = true
+                traversalIndex = -0.9f
+            }
+            .width(IntrinsicSize.Max)
+            .verticalScroll(rememberScrollState(), enabled = open),
+        verticalArrangement = Arrangement.spacedBy(ItemGap),
+    ) {
+        ui.items.forEachIndexed { i, item ->
+            Surface(
+                // A row on its way out takes no more taps.
+                onClick = { if (open) onPick(item.id) },
+                shape = CircleShape,
+                color = cs.primaryContainer,
+                contentColor = cs.onPrimaryContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        val t = FabFollow.row(rows(), n - 1 - i, n)
+                        alpha = (t * 2f).coerceIn(0f, 1f) * shown()
+                        val k = 1f - (1f - t) * ROW_GROW
+                        scaleX = k
+                        scaleY = k
+                        translationY = (1f - t) * ROW_RISE.toPx()
+                        transformOrigin = corner
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+                    .semantics { role = Role.Button },
+            ) {
+                Row(
+                    Modifier.heightIn(min = ItemHeight).padding(start = 20.dp, end = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val v = item.icon
+                    if (v != null) Icon(v, contentDescription = null, modifier = Modifier.size(24.dp)) else MiniFace(ui)
+                    Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        // The last row's gap to the button: inside the scroll, so a row on its way in is never cut there.
+        Spacer(Modifier.height(ItemGap - ItemGap / 3))
+    }
+}
+
+/** A row starts at this much less than its size, and this far under its place. */
+private const val ROW_GROW = 0.3f
+private val ROW_RISE = 12.dp
+
 /** The open menu's scrim over the page. */
 private const val SCRIM_ALPHA = 0.62f
 
-/** Half the extra gap around each menu item (12dp between items with M3E's own 4dp). */
-private val ItemGapHalf = 4.dp
+/** The share of the toggle the face takes to go, and Close to come. */
+private const val SWAP = 0.7f
 
-/** A menu item's room besides its label: start padding, icon, icon gap, end padding (generous). */
-private val ItemChrome = 84.dp
-
-/** FloatingActionButtonMenu's own padding around its button (M3E: 16dp bottom, 16dp end). */
-private val FabMenuBottomPad = 16.dp
-private val FabMenuEndPad = 16.dp
+/** Between the menu's rows (M3E's 4dp let the page show through), and a row's height. */
+private val ItemGap = 12.dp
+private val ItemHeight = 56.dp
 
 /**
  * The menu's button: closed, the profile's face on the 9-sided cookie (no ripple: the press
@@ -396,7 +500,7 @@ private val FabMenuEndPad = 16.dp
  * the control that closes them). The shadow is clipped to the face's shape (no square under the cookie).
  */
 @Composable
-private fun FabButton(ui: FabUi, expanded: Boolean, onToggle: (Boolean) -> Unit, onLongPress: () -> Unit) {
+private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle: (Boolean) -> Unit, onLongPress: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
     // The profile's own, untoned colour, exactly the face's over it (ProfileFace) and everywhere else.
@@ -419,9 +523,17 @@ private fun FabButton(ui: FabUi, expanded: Boolean, onToggle: (Boolean) -> Unit,
     val label = if (expanded) stringResource(R.string.w4p_fab_close) else stringResource(R.string.w4p_fab_open)
     // The button keeps the face's size whether the ring shows or not (the face never moves when a
     // download starts or the pill takes over); the ring is drawn round it, past its bounds.
+    val corner = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TransformOrigin(0f, 1f) else TransformOrigin(1f, 1f)
     Box(
         Modifier
             .size(FaceSize)
+            // Smaller with the shrunk bar, in its corner (the ring round it with it).
+            .graphicsLayer {
+                val k = scale()
+                scaleX = k
+                scaleY = k
+                transformOrigin = corner
+            }
             .graphicsLayer {
                 alpha = a
                 scaleX = landing.value
@@ -454,7 +566,9 @@ private fun FabButton(ui: FabUi, expanded: Boolean, onToggle: (Boolean) -> Unit,
             SideEffect { shapeAt = p.coerceIn(0f, 1f) }
             val face = ui.face
             if (p < 1f) {
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - p }) {
+                // The face is mostly gone before Close is there (the two through each other were a smudge), and they
+                // meet in the middle, so the disc is never empty.
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = (1f - p / SWAP).coerceIn(0f, 1f) }) {
                     if (face != null) ProfileFace(face, ui.tint, MorphShape(morph, p.coerceIn(0f, 1f)), Modifier.fillMaxSize())
                     else Icon(Icons.Rounded.Person, contentDescription = null, tint = cs.onSurface, modifier = Modifier.align(Alignment.Center).size(24.dp))
                 }
@@ -464,7 +578,10 @@ private fun FabButton(ui: FabUi, expanded: Boolean, onToggle: (Boolean) -> Unit,
                     Icons.Rounded.Close,
                     contentDescription = null,
                     tint = cs.onPrimary,
-                    modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = p },
+                    modifier = Modifier.align(Alignment.Center).graphicsLayer {
+                        alpha = ((p - 1f + SWAP) / SWAP).coerceIn(0f, 1f)
+                        rotationZ = (p - 1f) * 90f
+                    },
                 )
             }
         }

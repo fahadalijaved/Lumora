@@ -1,5 +1,7 @@
 package com.fahadali.lumora.ui.common
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.core.view.ViewCompat
@@ -136,6 +138,16 @@ class FloatingBarHider private constructor(private val bar: View) {
     var hidden = false
         private set
 
+    /**
+     * The bar's fold as it runs (LumoraNavigationBar's own animation: 0 full, 1 compact, a little past 1 in the
+     * collapse spring) and which way it folds: what rides on the bar reads it while placing and drawing, so the two
+     * can't drift apart (the profile button; the owner, 2026-12-22: "it doesnt follow the bottombars settings").
+     */
+    class Fold(val progress: () -> Float, val collapses: () -> Boolean)
+
+    /** See [Fold]; Compose state, set once by the bar. */
+    var fold by androidx.compose.runtime.mutableStateOf(Fold({ 0f }, { false }))
+
     /** Also tuck away other chrome (the top action chip) in step with the bar. */
     var onHiddenChanged: ((Boolean) -> Unit)? = null
 
@@ -230,7 +242,7 @@ class FloatingBarHider private constructor(private val bar: View) {
 
     /**
      * True when the bar stays on screen while scrolling (shrunk to icons, or collapsed to one pill)
-     * instead of sliding away. The profile FAB stays above it; the top strip tucks away up in
+     * instead of sliding away. The profile FAB shrinks or comes down with it ([fold]); the top strip tucks away up in
      * every mode (ShellTopStrip.setScrollHidden, round 4 critics).
      */
     val shrinkMode: Boolean
@@ -302,7 +314,7 @@ class FloatingBarHider private constructor(private val bar: View) {
         }
         val lp = bar.layoutParams as? android.view.ViewGroup.MarginLayoutParams
         val distance = bar.height + (lp?.bottomMargin ?: 0) + HIDE_PAST_DP * bar.resources.displayMetrics.density
-        bar.animate().translationY(distance).setDuration(240)
+        bar.animate().translationY(distance).setDuration(HIDE_MS)
             .setInterpolator(com.fahadali.lumora.ui.common.Motion.ACCELERATE).start()
     }
 
@@ -346,6 +358,7 @@ class FloatingBarHider private constructor(private val bar: View) {
         /** Hidden: this far past the screen's edge (dp), so none of its shadow is left on it. */
         const val HIDE_PAST_DP = 16
 
+        const val HIDE_MS = 240L
         const val SHOW_MS = 280L
         const val KEY_SCROLL_MODE = "tab_bar_scroll"
         const val MODE_HIDE = "hide"
