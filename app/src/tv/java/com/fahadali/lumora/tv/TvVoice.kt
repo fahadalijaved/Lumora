@@ -185,7 +185,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
         root.requestFocus()
         root.animate().alpha(1f).setDuration(180).start()
         dressChips()
-        permission = act.activityResultRegistry.register("tv_voice_permission", ActivityResultContracts.RequestPermission()) { ok -> if (ok) listen() else askSystem() }
+        permission = act.activityResultRegistry.register("tv_voice_permission", ActivityResultContracts.RequestPermission()) { ok -> if (ok) begin() else askSystem() }
         system = act.activityResultRegistry.register("tv_voice_system", ActivityResultContracts.StartActivityForResult()) { r ->
             val heard = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS).orEmpty().filter { it.isNotBlank() }
             if (heard.isEmpty()) missed(R.string.tv_voice_missed) else heard(heard)
@@ -194,10 +194,18 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
             !TvVoice.available(act) -> missed(R.string.tv_voice_none)
             TvVoice.demo(act) != null && !SpeechRecognizer.isRecognitionAvailable(act) -> demo(TvVoice.demo(act).orEmpty())
             ears.isEmpty() -> askSystem()
-            ContextCompat.checkSelfPermission(act, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> listen()
+            ContextCompat.checkSelfPermission(act, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> begin()
             else -> permission?.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
+
+    /**
+     * The switch on the TV's frame shuts every app out, Google's own window too: said at once, not after eight seconds of
+     * listening to nothing. OK tries all the same (the switch has been moved, or this TV's remote gets through).
+     */
+    private val switchedOff: Boolean get() = act.getSystemService(android.media.AudioManager::class.java)?.isMicrophoneMute == true
+
+    private fun begin() = if (switchedOff) missed(R.string.tv_voice_mic_off) else listen()
 
     private fun close() {
         working?.cancel()
@@ -285,6 +293,8 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
     private fun nextEar(why: String): Boolean {
         android.util.Log.i("Lumora", "voice: ${ears.getOrNull(ear)} $why, ${ears.size - ear - 1} left")
         if (ear >= ears.lastIndex) return false
+        // It may report more than one thing going wrong: only the first counts (the next one opened twice).
+        stopEar()
         ear++
         asks = 2
         root.post { if (overlay.isOpen) listen() }
@@ -320,12 +330,13 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
     }
 
     override fun onError(error: Int) {
-        if (state != State.LISTENING) return
+        if (state != State.LISTENING || recognizer == null) return
         val quick = android.os.SystemClock.uptimeMillis() - startedAt < QUICK_MS
         when {
             // It doesn't know the languages asked for in this way: less is asked, down to the first one alone.
             asks > 0 && one.isEmpty() && (error == 12 || error == 13 || error == 14 || quick && error != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) -> {
                 asks--
+                stopEar()
                 root.post { if (overlay.isOpen) listen() }
             }
             quick && nextEar("won't listen ($error)") -> Unit
@@ -335,7 +346,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
             error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> missed(R.string.tv_voice_offline)
             error == 12 || error == 13 -> missed(R.string.tv_voice_no_language)
             deaf && nextEar("heard nothing ($error)") -> Unit
-            deaf && act.getSystemService(android.media.AudioManager::class.java)?.isMicrophoneMute == true -> missed(R.string.tv_voice_mic_off)
+            deaf && switchedOff -> missed(R.string.tv_voice_mic_off)
             else -> missed(R.string.tv_voice_missed)
         }
     }
