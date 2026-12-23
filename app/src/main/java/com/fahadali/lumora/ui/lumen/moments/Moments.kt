@@ -443,7 +443,7 @@ object Moments {
                 r.endTimer = t
                 main.postDelayed(t, MOMENT_S * 1000L + TrailerClip.REVEAL_DELAY_MS)
             }
-            TrailerClip.State.FAILED -> if (r.kind == Kind.WINDOW && !r.kept) still(r) else close(r, "failed")
+            TrailerClip.State.FAILED -> if (r.kind == Kind.WINDOW) still(r) else close(r, "failed")
             TrailerClip.State.ENDED -> close(r, "ended")
             else -> Unit
         }
