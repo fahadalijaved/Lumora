@@ -1024,6 +1024,8 @@
     <string name="lumora_player_origin">Откуда</string>
     <string name="m3p_editor_character">Персонаж</string>
     <string name="avatar_symbol">Символ</string>
+    <string name="profile_follows">Фото профиля меняется вместе со страницей</string>
+    <string name="profile_follows_summary">Оно берёт цвет того, что вы смотрите, как и кнопки. Если выключено: всегда свой цвет.</string>
     <string name="avatar_shape">Форма</string>
     <string name="avatar_film">Из фильма или сериала</string>
     <string name="m3p_editor_colour">Цвет</string>

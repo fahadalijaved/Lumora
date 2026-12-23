@@ -982,6 +982,8 @@
     <string name="lumora_player_origin">Von</string>
     <string name="m3p_editor_character">Figur</string>
     <string name="avatar_symbol">Symbol</string>
+    <string name="profile_follows">Profilbild folgt der Seite</string>
+    <string name="profile_follows_summary">Es nimmt wie die Tasten die Farbe von dem an, was du gerade ansiehst. Aus: immer die eigene Farbe.</string>
     <string name="avatar_shape">Form</string>
     <string name="avatar_film">Aus Film oder Serie</string>
     <string name="m3p_editor_colour">Farbe</string>

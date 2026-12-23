@@ -982,6 +982,8 @@
     <string name="lumora_player_origin">ماخذ</string>
     <string name="m3p_editor_character">کردار</string>
     <string name="avatar_symbol">نشان</string>
+    <string name="profile_follows">پروفائل تصویر صفحے کے ساتھ بدلے</string>
+    <string name="profile_follows_summary">یہ بٹنوں کی طرح اسی چیز کا رنگ لیتی ہے جو آپ دیکھ رہے ہیں۔ بند ہو تو: ہمیشہ اپنا رنگ۔</string>
     <string name="avatar_shape">شکل</string>
     <string name="avatar_film">کسی فلم یا سیریز سے</string>
     <string name="m3p_editor_colour">رنگ</string>

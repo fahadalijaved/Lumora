@@ -1003,6 +1003,8 @@
     <string name="lumora_player_origin">Da</string>
     <string name="m3p_editor_character">Personaggio</string>
     <string name="avatar_symbol">Simbolo</string>
+    <string name="profile_follows">La foto del profilo segue la pagina</string>
+    <string name="profile_follows_summary">Prende il colore di ciò che stai guardando, come i pulsanti. Se disattivato: sempre il suo colore.</string>
     <string name="avatar_shape">Forma</string>
     <string name="avatar_film">Da un film o una serie</string>
     <string name="m3p_editor_colour">Colore</string>

@@ -982,6 +982,8 @@
     <string name="lumora_player_origin">কোথা থেকে</string>
     <string name="m3p_editor_character">ক্যারেক্টার</string>
     <string name="avatar_symbol">চিহ্ন</string>
+    <string name="profile_follows">প্রোফাইল ছবি পেজের সঙ্গে বদলায়</string>
+    <string name="profile_follows_summary">বোতামগুলোর মতো আপনি যা দেখছেন তার রং নেয়। বন্ধ থাকলে: সবসময় নিজের রং।</string>
     <string name="avatar_shape">আকৃতি</string>
     <string name="avatar_film">কোনো মুভি বা সিরিজ থেকে</string>
     <string name="m3p_editor_colour">রং</string>

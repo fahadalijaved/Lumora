@@ -507,7 +507,9 @@ private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle
     val own = remember(ui.face) { com.fahadali.lumora.ui.m3e.components.ownPicture(ui.face) }
     val morph = remember(own?.shape) { Morph(own?.let { ProfileShapes.ALL[it.shape] } ?: MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
     // The profile's own, untoned colour, exactly the face's over it (ProfileFace) and everywhere else.
-    val closedFill = profileFaceFill(ui.tint)?.first ?: if (ui.face != null) Color.Transparent else cs.surfaceContainerHighest
+    // A profile's own picture: its tone under it, never clear: on the way back from Close the button was see-through for a moment, the
+    // cross and the picture one over the other (2026-12-23, "it flickers").
+    val closedFill = own?.let { Color(it.tone) } ?: profileFaceFill(ui.tint)?.first ?: if (ui.face != null) Color.Transparent else cs.surfaceContainerHighest
     // Checked (open): M3E's toggle goes from primaryContainer to primary, its icon to onPrimary, so
     // Close stands apart from the menu's primaryContainer items.
     val openFill = cs.primary
@@ -560,7 +562,7 @@ private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle
         // The page's light behind the face, gone with it when the menu opens.
         if (own != null) Box(
             Modifier.matchParentSize().padding(6.dp).graphicsLayer { alpha = 1f - shapeAt }
-                .lumoraGlow(CircleShape, rest = 0.8f, halo = 14.dp, rim = false),
+                .lumoraGlow(CircleShape, color = Color(own.light), rest = 0.8f, halo = 14.dp, rim = false),
         )
         ToggleFloatingActionButton(
             checked = expanded,

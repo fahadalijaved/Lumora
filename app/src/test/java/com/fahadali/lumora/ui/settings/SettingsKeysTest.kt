@@ -41,6 +41,8 @@ class SettingsKeysTest {
         "lumora_pure_black" to Old.Bool(false),
         // New 2026-12-22 (App colour, asked for on X): the titles' own, so nobody's app changes on update.
         "lumora_app_colour" to Old.Str("watching"),
+        // New 2026-12-23 (the owner asked for the switch): it follows, as it did the day it came.
+        "lumora_profile_follows" to Old.Bool(true),
         "lumora_font" to Old.Str("lumora"),
         "lumora_trailers" to Old.Str("wifi"),
         "lumora_cover_home" to Old.Str("classic"),

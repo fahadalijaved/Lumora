@@ -19,6 +19,7 @@ object LumoraPrefs {
     const val KEY_COVER_HOME = "lumora_cover_home"
     const val KEY_TONIGHT = "lumora_tonight"
     const val KEY_TAB_ICONS = "lumora_tab_icons"
+    const val KEY_PROFILE_FOLLOWS = "lumora_profile_follows"
 
     const val TRAILERS_WIFI = "wifi"
     const val TRAILERS_NEVER = "never"
@@ -42,6 +43,9 @@ object LumoraPrefs {
         prefs(c).edit { putBoolean("lumora_glow", on) }
         glowOverride.value = on
     }
+
+    /** On the pages the profile's picture takes the page's colour, as the bar and the buttons do (off: always its own). */
+    fun profileFollows(c: Context): Boolean = prefs(c).getBoolean(KEY_PROFILE_FOLLOWS, true)
 
     fun breathing(c: Context): Boolean = prefs(c).getBoolean(KEY_BREATHING, true)
 

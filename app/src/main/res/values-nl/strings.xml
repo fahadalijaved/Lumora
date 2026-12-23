@@ -982,6 +982,8 @@
     <string name="lumora_player_origin">Van</string>
     <string name="m3p_editor_character">Personage</string>
     <string name="avatar_symbol">Symbool</string>
+    <string name="profile_follows">Profielfoto volgt de pagina</string>
+    <string name="profile_follows_summary">Neemt net als de knoppen de kleur aan van wat je bekijkt. Uit: altijd de eigen kleur.</string>
     <string name="avatar_shape">Vorm</string>
     <string name="avatar_film">Uit een film of serie</string>
     <string name="m3p_editor_colour">Kleur</string>

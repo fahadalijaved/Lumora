@@ -1572,6 +1572,8 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
 
     override fun onResume() {
         super.onResume()
+        // Back from Settings: whose colour the profile's picture takes may have changed.
+        if (listsReady && activePlaylist.value != null) updateMenu()
         // Settings › Appearance › Profile button may have changed while Settings was up: no recreate.
         val bottom = ShellProfilePlacement.isBottom(settings.prefs)
         if (bottom != profileBottom) {
@@ -1683,7 +1685,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         val look = if (p.isStremio) app.stremioProfiles.look(p.id, p.name) else null
         // It wears the page's light, whoever's it is, so the page's palette is part of its key.
         val scheme = com.fahadali.lumora.ui.lumen.LumenHost.of(this).palette.value
-        val key = listOf(p.id, p.name, look, look?.photo?.let { java.io.File(it).lastModified() }, scheme)
+        val key = listOf(p.id, p.name, look, look?.photo?.let { java.io.File(it).lastModified() }, look?.let { profileLight(it.color) } ?: scheme)
         if (key == profileIconKey) return profileIconCache
         val drawable = buildProfileIcon(p, look)
         return ProfileIcon(drawable, profileTint(p, look)).also { profileIconKey = key; profileIconCache = it }
@@ -1730,9 +1732,17 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             val (c, ink) = letterTint()
             return AvatarDrawable(0, c, size, letter = letter, tile = false, ink = ink).apply { setBounds(0, 0, size, size) }
         }
-        val photo = look.photo?.let { android.graphics.BitmapFactory.decodeFile(it) ?: return null }
+        // Read once: the picture is made again with every colour of the page.
+        val photo = look.photo?.let { path ->
+            val file = path + "|" + java.io.File(path).lastModified()
+            profilePhoto?.takeIf { it.first == file }?.second
+                ?: (android.graphics.BitmapFactory.decodeFile(path) ?: return null).also { profilePhoto = file to it }
+        }
         return AvatarDrawable.of(look.copy(color = profileLight(look.color)), size, photo).apply { setBounds(0, 0, size, size) }
     }
+
+    /** The profile's photo as last read, and which file it was. */
+    private var profilePhoto: Pair<String, android.graphics.Bitmap>? = null
 
     /**
      * One light on a screen (2026-12-23, the owner: the picture "doesn't even match the rest of the glow"): on the pages the profile button
@@ -1740,7 +1750,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
      * round: the page takes the profile's.
      */
     internal fun profileLight(own: Int): Int {
-        if (!com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this)) return own
+        if (!com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this) || !com.fahadali.lumora.ui.lumen.LumoraPrefs.profileFollows(this)) return own
         val p = com.fahadali.lumora.ui.lumen.LumenHost.of(this).palette.value
         // Muted art still lights its page (a grey-blue still, blue buttons); only a page with no colour at all leaves it its own.
         val o = com.fahadali.lumora.ui.lumen.Oklch

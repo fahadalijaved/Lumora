@@ -4,6 +4,9 @@
     <string name="m3p_editor_character">Character</string>
     <!-- What stands on a profile's picture: a flame, a rocket, its first letter. -->
     <string name="avatar_symbol">Symbol</string>
+    <!-- Settings, Appearance: a switch, and what it does. -->
+    <string name="profile_follows">Profile picture follows the page</string>
+    <string name="profile_follows_summary">It takes the colour of what you\'re looking at, like the buttons do. Off: always its own colour.</string>
     <!-- What a profile's picture is cut to: a flower, a sun, a circle. -->
     <string name="avatar_shape">Shape</string>
     <!-- A profile's picture out of a film's poster. -->

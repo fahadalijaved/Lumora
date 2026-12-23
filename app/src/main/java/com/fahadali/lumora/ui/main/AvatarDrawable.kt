@@ -38,6 +38,10 @@ class AvatarDrawable(
     /** An initial on the page's scheme, not a profile's own picture ([tile]: its host paints under it). */
     val isLetter: Boolean get() = letter != null && !tile
 
+    /** Its own middle tone and its light, for a host that has something of it to paint (the button it stands on, the glow behind it). */
+    val tone: Int get() = tones.bottom
+    val light: Int get() = tones.rim
+
     /** A finger on it: 0 its shape, 1 a circle. Read at the next draw. */
     var press = 0f
 

@@ -458,6 +458,7 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
         group("lumora") {
             switchPref(env, SettingsKeys.LIVING_ART, R.string.lumora_pref_living_art, R.string.lumora_pref_living_art_summary)
             colourPref(env, host)
+            switchPref(env, SettingsKeys.PROFILE_FOLLOWS, R.string.profile_follows, R.string.profile_follows_summary)
             switchPref(env, SettingsKeys.GLOW, R.string.appearance_glow) {
                 com.fahadali.lumora.ui.lumen.LumoraPrefs.setGlow(env.activity, it)
             }
