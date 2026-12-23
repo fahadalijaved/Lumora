@@ -179,6 +179,12 @@
     <string name="tv_avatar">प्रोफ़ाइल फ़ोटो</string>
     <string name="tv_avatar_line">रंग, निशान, किसी फ़िल्म की तस्वीर या आपकी अपनी फ़ोटो</string>
     <string name="tv_avatar_film">किसी फ़िल्म या सीरीज़ से</string>
+    <string name="tv_place_right">क्या फ़ोटो का यही हिस्सा सही है?</string>
+    <string name="tv_place_use">इस्तेमाल करें</string>
+    <string name="tv_place_move">खिसकाएँ</string>
+    <string name="tv_place_closer">और पास</string>
+    <string name="tv_place_wider">और दूर</string>
+    <string name="tv_place_arrows">तीर वाले बटन इसे खिसकाते हैं। सही होने पर OK दबाएँ।</string>
     <string name="tv_avatar_phone">अपने फ़ोन से फ़ोटो</string>
     <string name="tv_dock_pick_language">किसी भाषा के संस्करण देखने के लिए उसे चुनें</string>
     <string name="tv_photo_no_network">यह टीवी अभी घर के नेटवर्क पर नहीं है। इसे उसी Wi-Fi से जोड़ें जिस पर आपका फ़ोन है।</string>

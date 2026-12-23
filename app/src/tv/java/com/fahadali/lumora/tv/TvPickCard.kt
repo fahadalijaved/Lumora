@@ -151,6 +151,13 @@ internal class TvPickCard(private val act: TvMainActivity, picks: List<Pick>, pr
         logo.isVisible = false
         val series = ch.kind == Kind.SERIES
         play.setText(if (series) R.string.cine_grids_quick_episodes else R.string.play)
+        // The list's own mark where OK opens the episodes, as on Home's big card.
+        play.compoundDrawablesRelative[0]?.let { was ->
+            androidx.core.content.ContextCompat.getDrawable(act, if (series) R.drawable.tv_ic_list else R.drawable.tv_ic_play)?.mutate()?.let { d ->
+                d.bounds = was.bounds
+                play.setCompoundDrawablesRelative(d, null, null, null)
+            }
+        }
         tell(TvMeta.cached(ch))
         job?.cancel()
         job = act.lifecycleScope.launch {

@@ -179,6 +179,12 @@
     <string name="tv_avatar">Profil resmi</string>
     <string name="tv_avatar_line">Renk, simge, bir filmin görseli veya kendi fotoğrafınız</string>
     <string name="tv_avatar_film">Film veya diziden</string>
+    <string name="tv_place_right">Resmin doğru kısmı bu mu?</string>
+    <string name="tv_place_use">Kullan</string>
+    <string name="tv_place_move">Taşı</string>
+    <string name="tv_place_closer">Yakınlaş</string>
+    <string name="tv_place_wider">Uzaklaş</string>
+    <string name="tv_place_arrows">Oklar resmi taşır. Doğru olunca OK tuşuna basın.</string>
     <string name="tv_avatar_phone">Telefondan fotoğraf</string>
     <string name="tv_dock_pick_language">Sürümlerini görmek için bir dil seçin</string>
     <string name="tv_photo_no_network">Bu TV şu anda bir ev ağında değil. Telefonunuzla aynı Wi-Fi ağına bağlayın.</string>

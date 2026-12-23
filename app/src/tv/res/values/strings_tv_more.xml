@@ -66,6 +66,13 @@
     <string name="tv_avatar">Picture</string>
     <string name="tv_avatar_line">Colour, symbol, a film\'s picture or your own photo</string>
     <string name="tv_avatar_film">From a film or series</string>
+    <!-- The picture just chosen for a profile: is it the right part? Then four buttons; and what is said while the arrows move it. -->
+    <string name="tv_place_right">Is this the right part of the picture?</string>
+    <string name="tv_place_use">Use it</string>
+    <string name="tv_place_move">Move</string>
+    <string name="tv_place_closer">Closer</string>
+    <string name="tv_place_wider">Wider</string>
+    <string name="tv_place_arrows">The arrows move it. Press OK when it\'s right.</string>
     <string name="tv_avatar_phone">Photo from your phone</string>
     <string name="tv_dock_pick_language">Pick a language to see its versions</string>
     <string name="tv_photo_no_network">This TV isn\'t on a home network right now. Connect it to the same Wi-Fi as your phone.</string>

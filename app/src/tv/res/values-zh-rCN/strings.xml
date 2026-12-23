@@ -176,6 +176,12 @@
     <string name="tv_avatar">头像</string>
     <string name="tv_avatar_line">颜色、图标、影片画面或你自己的照片</string>
     <string name="tv_avatar_film">从电影或剧集中选择</string>
+    <string name="tv_place_right">这是图片中合适的部分吗？</string>
+    <string name="tv_place_use">使用</string>
+    <string name="tv_place_move">移动</string>
+    <string name="tv_place_closer">靠近</string>
+    <string name="tv_place_wider">拉远</string>
+    <string name="tv_place_arrows">用方向键移动图片，合适后按 OK。</string>
     <string name="tv_avatar_phone">手机中的照片</string>
     <string name="tv_dock_pick_language">选择一种语言以查看其版本</string>
     <string name="tv_photo_no_network">此电视目前没有连接家庭网络。请将它连接到与手机相同的 Wi-Fi。</string>

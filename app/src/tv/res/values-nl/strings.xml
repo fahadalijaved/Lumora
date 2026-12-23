@@ -179,6 +179,12 @@
     <string name="tv_avatar">Profielfoto</string>
     <string name="tv_avatar_line">Kleur, symbool, een beeld uit een film of je eigen foto</string>
     <string name="tv_avatar_film">Uit een film of serie</string>
+    <string name="tv_place_right">Is dit het juiste deel van de foto?</string>
+    <string name="tv_place_use">Gebruiken</string>
+    <string name="tv_place_move">Verplaatsen</string>
+    <string name="tv_place_closer">Dichterbij</string>
+    <string name="tv_place_wider">Verder weg</string>
+    <string name="tv_place_arrows">De pijlen verplaatsen de foto. Druk op OK als het goed is.</string>
     <string name="tv_avatar_phone">Foto van je telefoon</string>
     <string name="tv_dock_pick_language">Kies een taal om de versies te zien</string>
     <string name="tv_photo_no_network">Deze tv zit nu niet op een thuisnetwerk. Verbind hem met dezelfde wifi als je telefoon.</string>

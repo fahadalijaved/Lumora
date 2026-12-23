@@ -176,6 +176,12 @@
     <string name="tv_avatar">Foto profil</string>
     <string name="tv_avatar_line">Warna, simbol, gambar film, atau fotomu sendiri</string>
     <string name="tv_avatar_film">Dari film atau serial</string>
+    <string name="tv_place_right">Apakah ini bagian gambar yang tepat?</string>
+    <string name="tv_place_use">Pakai</string>
+    <string name="tv_place_move">Geser</string>
+    <string name="tv_place_closer">Lebih dekat</string>
+    <string name="tv_place_wider">Lebih luas</string>
+    <string name="tv_place_arrows">Tombol panah menggesernya. Tekan OK jika sudah pas.</string>
     <string name="tv_avatar_phone">Foto dari ponselmu</string>
     <string name="tv_dock_pick_language">Pilih bahasa untuk melihat versinya</string>
     <string name="tv_photo_no_network">TV ini sedang tidak terhubung ke jaringan rumah. Hubungkan ke Wi-Fi yang sama dengan ponselmu.</string>

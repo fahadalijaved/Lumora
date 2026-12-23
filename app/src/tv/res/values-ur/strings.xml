@@ -179,6 +179,12 @@
     <string name="tv_avatar">پروفائل تصویر</string>
     <string name="tv_avatar_line">رنگ، نشان، کسی فلم کی تصویر یا آپ کی اپنی تصویر</string>
     <string name="tv_avatar_film">کسی فلم یا سیریز سے</string>
+    <string name="tv_place_right">کیا تصویر کا یہی حصہ درست ہے؟</string>
+    <string name="tv_place_use">استعمال کریں</string>
+    <string name="tv_place_move">ہلائیں</string>
+    <string name="tv_place_closer">اور قریب</string>
+    <string name="tv_place_wider">اور دور</string>
+    <string name="tv_place_arrows">تیر کے بٹن اسے ہلاتے ہیں۔ درست ہو تو OK دبائیں۔</string>
     <string name="tv_avatar_phone">اپنے فون سے تصویر</string>
     <string name="tv_dock_pick_language">کسی زبان کے ورژن دیکھنے کے لیے اسے منتخب کریں</string>
     <string name="tv_photo_no_network">یہ TV ابھی گھر کے نیٹ ورک پر نہیں ہے۔ اسے اسی Wi-Fi سے جوڑیں جس پر آپ کا فون ہے۔</string>

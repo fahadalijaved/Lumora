@@ -179,6 +179,12 @@
     <string name="tv_avatar">Profilbild</string>
     <string name="tv_avatar_line">Färg, symbol, en bild från en film eller ditt eget foto</string>
     <string name="tv_avatar_film">Från en film eller serie</string>
+    <string name="tv_place_right">Är det här rätt del av bilden?</string>
+    <string name="tv_place_use">Använd</string>
+    <string name="tv_place_move">Flytta</string>
+    <string name="tv_place_closer">Närmare</string>
+    <string name="tv_place_wider">Längre bort</string>
+    <string name="tv_place_arrows">Pilarna flyttar bilden. Tryck på OK när det är rätt.</string>
     <string name="tv_avatar_phone">Foto från telefonen</string>
     <string name="tv_dock_pick_language">Välj ett språk för att se dess versioner</string>
     <string name="tv_photo_no_network">Den här tv:n är inte på något hemnätverk just nu. Anslut den till samma wifi som telefonen.</string>

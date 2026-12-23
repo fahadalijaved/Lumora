@@ -182,6 +182,12 @@
     <string name="tv_avatar">Photo de profil</string>
     <string name="tv_avatar_line">Couleur, symbole, image d\'un film ou votre propre photo</string>
     <string name="tv_avatar_film">D\'un film ou d\'une série</string>
+    <string name="tv_place_right">Est-ce la bonne partie de l’image ?</string>
+    <string name="tv_place_use">Utiliser</string>
+    <string name="tv_place_move">Déplacer</string>
+    <string name="tv_place_closer">Plus près</string>
+    <string name="tv_place_wider">Plus large</string>
+    <string name="tv_place_arrows">Les flèches la déplacent. Appuyez sur OK quand c’est bon.</string>
     <string name="tv_avatar_phone">Photo du téléphone</string>
     <string name="tv_dock_pick_language">Choisissez une langue pour voir ses versions</string>
     <string name="tv_photo_no_network">Cette TV n\'est pas sur un réseau domestique en ce moment. Connectez-la au même Wi-Fi que votre téléphone.</string>

@@ -185,6 +185,12 @@
     <string name="tv_avatar">Фото профиля</string>
     <string name="tv_avatar_line">Цвет, символ, кадр из фильма или своё фото</string>
     <string name="tv_avatar_film">Из фильма или сериала</string>
+    <string name="tv_place_right">Это нужная часть картинки?</string>
+    <string name="tv_place_use">Использовать</string>
+    <string name="tv_place_move">Сдвинуть</string>
+    <string name="tv_place_closer">Ближе</string>
+    <string name="tv_place_wider">Дальше</string>
+    <string name="tv_place_arrows">Стрелки двигают картинку. Нажмите OK, когда всё верно.</string>
     <string name="tv_avatar_phone">Фото с телефона</string>
     <string name="tv_dock_pick_language">Выберите язык, чтобы увидеть его варианты</string>
     <string name="tv_photo_no_network">Телевизор сейчас не подключён к домашней сети. Подключите его к той же сети Wi-Fi, что и телефон.</string>

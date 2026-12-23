@@ -367,6 +367,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             prefs.edit().putBoolean(LumoraPrefs.KEY_LIVING_ART, !art).apply()
             relook(R.string.lumora_pref_living_art)
         }
+        val follows = LumoraPrefs.profileFollows(act)
+        row(act.getString(R.string.profile_follows), act.getString(R.string.profile_follows_summary), R.drawable.tv_ic_profile, follows) {
+            prefs.edit().putBoolean(LumoraPrefs.KEY_PROFILE_FOLLOWS, !follows).apply()
+            relook(R.string.profile_follows)
+        }
         val glow = LumoraPrefs.glow(act)
         row(act.getString(R.string.appearance_glow), null, R.drawable.tv_ic_night, glow) {
             LumoraPrefs.setGlow(act, !glow)

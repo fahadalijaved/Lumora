@@ -29,6 +29,7 @@ import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.Titles
 import com.fahadali.lumora.ui.main.AvatarDrawable
+import com.fahadali.lumora.ui.main.FaceCrop
 import com.fahadali.lumora.ui.main.ProfileLight
 import com.fahadali.lumora.ui.main.ProfileShapes
 import com.fahadali.lumora.ui.main.ProfileSigns
@@ -183,7 +184,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
     /** [look] in the big one at the left, and the page in its light. */
     private fun preview(look: StremioProfiles.Look) {
         val photo = look.photo?.let { BitmapFactory.decodeFile(it) }
-        big.setImageDrawable(AvatarDrawable.of(look, photo = photo))
+        big.setImageDrawable(AvatarDrawable.of(ProfileLight.worn(look), photo = photo))
         TvHalo.light(big, 1f, ProfileLight.halo(look))
         stage.invalidate()
         val palette = ProfileLight.palette(look)
@@ -215,7 +216,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         }
         panel.addView(scroll, FrameLayout.LayoutParams(act.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, act.dp(16), 0, act.dp(16)); marginEnd = act.dp(16) })
         val layer = TvOverlay(act, panel)
-        fun shut() = layer.close { then -> panel.animate().alpha(0f).setDuration(180).withEndAction { then() }.start() }
+        fun shut(after: () -> Unit = {}) = layer.close { then -> panel.animate().alpha(0f).setDuration(180).withEndAction { then(); after() }.start() }
         layer.onBack = { shut() }
         layer.open()
         panel.isFocusable = true
@@ -243,24 +244,34 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
                     if (face == null) v.isVisible = false
                     else { v.setImageDrawable(AvatarDrawable.of(kept, photo = face)); v.animate().alpha(1f).setDuration(200).start() }
                 }
-                v.setOnClickListener { act.lifecycleScope.launch { if (wear(url)) shut() } }
+                v.setOnClickListener { act.lifecycleScope.launch { if (poster(url, 780, 1170)?.let { wear(it) } == true) shut(::place) } }
                 body.addView(v, GridLayout.LayoutParams().apply { width = act.dp(FACE_DP); height = act.dp(FACE_DP); marginEnd = act.dp(18); bottomMargin = act.dp(18) })
             }
             body.getChildAt(0)?.requestFocus()
         }
     }
 
-    /** The part of the poster at [url] people are on: most of its width, from a little under its top (the title's letters stay out). */
-    private suspend fun face(url: String, w: Int, h: Int): Bitmap? {
-        val r = SingletonImageLoader.get(act).execute(ImageRequest.Builder(act).data(url).size(w, h).allowHardware(false).build()) as? SuccessResult ?: return null
-        val from = r.image.toBitmap()
-        return withContext(Dispatchers.Default) {
-            val side = (minOf(from.width, from.height) * FACE_W).toInt()
-            Bitmap.createBitmap(from, (from.width - side) / 2, ((from.height - side) * FACE_AT).toInt(), side, side)
-        }
+    private suspend fun poster(url: String, w: Int, h: Int): Bitmap? =
+        (SingletonImageLoader.get(act).execute(ImageRequest.Builder(act).data(url).size(w, h).allowHardware(false).build()) as? SuccessResult)?.image?.toBitmap()
+
+    /** The part of the poster at [url] somebody's face is on. */
+    private suspend fun face(url: String, w: Int, h: Int): Bitmap? = poster(url, w, h)?.let { withContext(Dispatchers.Default) { FaceCrop.find(it).of(it) } }
+
+    /** The picture just chosen, whole, and the part of it that is worn. */
+    private var chosen: Pair<Bitmap, FaceCrop.Square>? = null
+
+    /** [from] on the profile, the part with a face on it: at once. [place] then asks whether that is the right one. */
+    private suspend fun wear(from: Bitmap): Boolean {
+        val part = withContext(Dispatchers.Default) { FaceCrop.find(from) }
+        chosen = from to part
+        return photo(part.of(from))
     }
 
-    private suspend fun wear(url: String): Boolean = face(url, 780, 1170)?.let { photo(it) } == true
+    private fun place() {
+        val (from, part) = chosen ?: return
+        chosen = null
+        if (overlay.isOpen) TvPlacePicture(act, kept, from, part) { to -> act.lifecycleScope.launch { photo(to.of(from)) } }.open()
+    }
 
     private suspend fun photo(square: Bitmap): Boolean = try {
         val file = File(act.filesDir, "profile_${p.id}.jpg")
@@ -289,10 +300,10 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         take = { data ->
             val bytes = runCatching { android.util.Base64.decode(data.substringAfter("base64,", ""), android.util.Base64.DEFAULT) }.getOrNull()
             val b = bytes?.takeIf { it.isNotEmpty() }?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-            val ok = b != null && withContext(Dispatchers.Main) { photo(b.let { s -> val m = minOf(s.width, s.height); Bitmap.createBitmap(s, (s.width - m) / 2, (s.height - m) / 2, m, m) }) }
+            val ok = b != null && withContext(Dispatchers.Main) { wear(b) }
             if (ok) Result.success(p.name) else Result.failure(IllegalStateException(act.getString(R.string.tv_r3_shell_page_bad)))
         },
-    ), onAdded = {}, onTyped = {})
+    ), onAdded = ::place, onTyped = {})
 
     private companion object {
         const val BIG_DP = 220
@@ -306,9 +317,5 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         const val FILMS = 40
         const val PANEL_DP = 520
         const val PHOTO_PX = 512
-        /** How far down a poster the circle sits: 0 its top, 1 its foot. */
-        const val FACE_AT = 0.2f
-        /** How much of its width the circle shows. */
-        const val FACE_W = 0.84f
     }
 }

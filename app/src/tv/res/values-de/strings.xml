@@ -179,6 +179,12 @@
     <string name="tv_avatar">Profilbild</string>
     <string name="tv_avatar_line">Farbe, Symbol, ein Filmbild oder dein eigenes Foto</string>
     <string name="tv_avatar_film">Aus Film oder Serie</string>
+    <string name="tv_place_right">Ist das der richtige Ausschnitt?</string>
+    <string name="tv_place_use">Verwenden</string>
+    <string name="tv_place_move">Verschieben</string>
+    <string name="tv_place_closer">Näher</string>
+    <string name="tv_place_wider">Weiter</string>
+    <string name="tv_place_arrows">Mit den Pfeilen verschieben. OK drücken, wenn es passt.</string>
     <string name="tv_avatar_phone">Foto vom Handy</string>
     <string name="tv_dock_pick_language">Wähle eine Sprache, um ihre Versionen zu sehen</string>
     <string name="tv_photo_no_network">Dieser TV ist gerade in keinem Heimnetz. Verbinde ihn mit demselben WLAN wie dein Handy.</string>

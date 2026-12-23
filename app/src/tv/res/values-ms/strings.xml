@@ -176,6 +176,12 @@
     <string name="tv_avatar">Gambar profil</string>
     <string name="tv_avatar_line">Warna, simbol, gambar filem atau foto anda sendiri</string>
     <string name="tv_avatar_film">Daripada filem atau siri</string>
+    <string name="tv_place_right">Adakah ini bahagian gambar yang betul?</string>
+    <string name="tv_place_use">Guna</string>
+    <string name="tv_place_move">Gerak</string>
+    <string name="tv_place_closer">Lebih dekat</string>
+    <string name="tv_place_wider">Lebih luas</string>
+    <string name="tv_place_arrows">Anak panah menggerakkannya. Tekan OK apabila sudah betul.</string>
     <string name="tv_avatar_phone">Foto dari telefon anda</string>
     <string name="tv_dock_pick_language">Pilih bahasa untuk melihat versinya</string>
     <string name="tv_photo_no_network">TV ini tidak bersambung ke rangkaian rumah sekarang. Sambungkan ke Wi-Fi yang sama dengan telefon anda.</string>

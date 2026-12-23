@@ -948,7 +948,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             val key = path + "|" + java.io.File(path).lastModified()
             faces[key] ?: android.graphics.BitmapFactory.decodeFile(path)?.also { faces[key] = it }
         }
-        iv.setImageDrawable(AvatarDrawable.of(if (light != null) look.copy(color = light) else look, photo = photo))
+        iv.setImageDrawable(AvatarDrawable.of(if (light != null) look.copy(color = light) else com.fahadali.lumora.ui.main.ProfileLight.worn(look), photo = photo))
     }
 
     /**

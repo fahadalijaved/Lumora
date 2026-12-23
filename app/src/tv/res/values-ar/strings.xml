@@ -191,6 +191,12 @@
     <string name="tv_avatar">صورة الملف الشخصي</string>
     <string name="tv_avatar_line">لون أو رمز أو صورة من فيلم أو صورتك الخاصة</string>
     <string name="tv_avatar_film">من فيلم أو مسلسل</string>
+    <string name="tv_place_right">هل هذا هو الجزء المناسب من الصورة؟</string>
+    <string name="tv_place_use">استخدامها</string>
+    <string name="tv_place_move">تحريك</string>
+    <string name="tv_place_closer">أقرب</string>
+    <string name="tv_place_wider">أوسع</string>
+    <string name="tv_place_arrows">الأسهم تحرّكها. اضغط OK عندما تصبح مناسبة.</string>
     <string name="tv_avatar_phone">صورة من هاتفك</string>
     <string name="tv_dock_pick_language">اختر لغة لرؤية نسخها</string>
     <string name="tv_photo_no_network">هذا التلفزيون غير متصل بشبكة منزلية الآن. صِله بشبكة Wi-Fi نفسها التي يستخدمها هاتفك.</string>

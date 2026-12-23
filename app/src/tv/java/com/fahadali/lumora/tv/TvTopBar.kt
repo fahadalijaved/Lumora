@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.fahadali.lumora.R
+import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.ui.common.Motion
 
@@ -113,9 +114,7 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         val inset = act.dp(8).toFloat()
         TvHalo.attach(profile, act.dp(DISC_DP) / 2f - inset, act.dp(18).toFloat(), inset)
         val dress = {
-            // In the page's light, as everything on it; a little of it always, all of it with the remote on it.
-            TvHalo.light(profile, if (profile.isFocused) 1f else 0.4f)
-            act.avatarFor(who, avatar, TvLight.accent)
+            wearProfile()
         }
         profile.setOnFocusChangeListener { _, has ->
             dress()
@@ -225,7 +224,16 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
     fun bindProfile(p: PlaylistEntity?) {
         profile.contentDescription = p?.name
         who = p
-        act.avatarFor(p, avatar, TvLight.accent)
+        wearProfile()
+    }
+
+    /** In the page's light, as everything on it, or always in its own (Settings, Look: "Profile picture follows the page"); all of it with the remote on it. */
+    private fun wearProfile() {
+        val follows = com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(act) && com.fahadali.lumora.ui.lumen.LumoraPrefs.profileFollows(act)
+        val p = who
+        val own = if (follows || p == null) null else com.fahadali.lumora.ui.main.ProfileLight.halo(act.app.stremioProfiles.look(p.id, p.name))
+        TvHalo.light(profile, if (profile.isFocused) 1f else 0.4f, own)
+        act.avatarFor(p, avatar, if (follows) TvLight.accent else null)
     }
 
     /** The way over to the other kind; null: only one kind is set up, no switch. */
