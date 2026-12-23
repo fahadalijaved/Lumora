@@ -137,7 +137,7 @@ class TvFace(context: Context, private val sizeDp: Int) : FrameLayout(context) {
         val bg = GradientDrawable().apply { cornerRadius = dp(sizeDp).toFloat() / 2f }
         background = bg
         clipToOutline = true
-        TvLight.follow(this) { bg.setColor(TvLight.own) }
+        TvLight.follow(this) { bg.setColor(TvLight.card) }
         addView(initials, LayoutParams(-1, -1))
         addView(photo, LayoutParams(-1, -1))
     }

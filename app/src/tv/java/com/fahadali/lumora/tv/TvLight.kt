@@ -246,6 +246,11 @@ class TvLit(private val role: () -> Int) : android.graphics.drawable.GradientDra
  */
 internal fun <V : View> V.fadesWhole(): V = apply { forceHasOverlappingRendering(false) }
 
+/** The window behind a screen in the page's colour: with Pure black on it is black too (the theme's own is a hair above). */
+internal fun android.app.Activity.pageColour() {
+    if (com.fahadali.lumora.data.ThemePrefs.pureBlack) window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(TvColors.BG))
+}
+
 /** A row (or column) of buttons whose focused one glows. */
 open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.util.AttributeSet? = null) : LinearLayout(context, attrs) {
     /** The focused round button's name under it: an icon alone is a guess, and there is no hovering on a TV. */

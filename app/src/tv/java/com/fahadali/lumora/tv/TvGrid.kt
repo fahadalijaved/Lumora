@@ -221,6 +221,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         // Always dark, like the rest of the TV app (and the shared dialogs it may open).
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
+        pageColour()
         TvFonts.init(this)
         // No window / root backgrounds: the backdrop paints the whole screen (one layer, not three).
         window.setBackgroundDrawable(null)

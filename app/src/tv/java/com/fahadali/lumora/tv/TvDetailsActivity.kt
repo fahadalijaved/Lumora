@@ -138,6 +138,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     override fun onCreate(savedInstanceState: Bundle?) {
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
+        pageColour()
         TvFonts.init(this)
         window.setBackgroundDrawable(null)
         // Before any TvOverlay (menus, sources) adds its own: callbacks added later win, so an open

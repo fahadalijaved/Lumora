@@ -118,6 +118,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
+        pageColour()
         // Lumora's header face for the TV's bold text, before any view is built.
         TvFonts.init(this)
         // No window / root backgrounds: the backdrop paints the whole screen (one layer, not three).
@@ -135,7 +136,11 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         artHost = FrameLayout(this)
         root.addView(artHost, FrameLayout.LayoutParams(-1, -1))
         // The page's light, under any picture a page still puts up (Search's titles).
-        field = com.fahadali.lumora.ui.lumen.BreathingField(this).apply { still = true }
+        field = com.fahadali.lumora.ui.lumen.BreathingField(this).apply {
+            still = true
+            // Pure black is black, right up to the glows: no haze of the title behind them.
+            isVisible = !com.fahadali.lumora.data.ThemePrefs.pureBlack
+        }
         artHost.addView(field, FrameLayout.LayoutParams(-1, -1))
         backdrop = TvBackdrop(artHost)
         pageHost = FrameLayout(this).apply { clipChildren = false }

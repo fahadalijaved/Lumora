@@ -43,6 +43,9 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         // Room around the focused row (no fading edges on a TV, which ScrollView would use for this).
         override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect): Int {
             val room = act.dp(FOCUS_ROOM_DP)
+            // The first row brings the page's own title with it (it was left cut in half under the bar).
+            val first = (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.isFocusable }
+            if (first != null && rect.top <= first.bottom - 1 && rect.bottom <= first.bottom + room) return -scrollY
             return super.computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect(rect.left, rect.top - room, rect.right, rect.bottom + room))
         }
     }.apply {
@@ -70,6 +73,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     }
 
     private var keep: String? = null
+
+    private companion object {
+        /** The row that had the app made again ([relook]). */
+        var cameFrom: String? = null
+    }
 
     /** The row that had the focus before the list was made again. */
     private fun focusKept(): Boolean {
@@ -140,6 +148,23 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             R.drawable.tv_ic_profiles,
         )
 
+        section(act.getString(R.string.pref_cat_appearance))
+        val black = ThemePrefs.pureBlack
+        row(act.getString(R.string.appearance_pure_black), act.getString(if (black) R.string.tv_pure_black_on else R.string.tv_pure_black_off), R.drawable.tv_ic_brightness) {
+            ThemePrefs.setPureBlack(act, !black)
+            relook(R.string.appearance_pure_black)
+        }
+        row(act.getString(R.string.app_colour), act.getString(AppColour.choice.label), R.drawable.tv_ic_video) {
+            TvMenu.show(act, act.getString(R.string.app_colour), null, AppColour.Choice.entries.map { c ->
+                TvMenu.Item(act.getString(c.label), if (c == AppColour.choice) R.drawable.tv_ic_check else null) {
+                    if (c != AppColour.choice) {
+                        AppColour.set(act, c)
+                        relook(R.string.app_colour)
+                    }
+                }
+            })
+        }
+
         section(act.getString(R.string.tv_section_iptv))
         list.filterNot { it.isStremio }.forEach { p ->
             val status = when {
@@ -194,23 +219,6 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         }
 
         playback()
-
-        section(act.getString(R.string.pref_cat_appearance))
-        val black = ThemePrefs.pureBlack
-        row(act.getString(R.string.appearance_pure_black), act.getString(if (black) R.string.tv_pure_black_on else R.string.tv_pure_black_off), R.drawable.tv_ic_brightness) {
-            ThemePrefs.setPureBlack(act, !black)
-            act.relook()
-        }
-        row(act.getString(R.string.app_colour), act.getString(AppColour.choice.label), R.drawable.tv_ic_video) {
-            TvMenu.show(act, act.getString(R.string.app_colour), null, AppColour.Choice.entries.map { c ->
-                TvMenu.Item(act.getString(c.label), if (c == AppColour.choice) R.drawable.tv_ic_check else null) {
-                    if (c != AppColour.choice) {
-                        AppColour.set(act, c)
-                        act.relook()
-                    }
-                }
-            })
-        }
 
         section(act.getString(R.string.tv_section_general))
         if (active != null) row(act.getString(R.string.tv_refresh_now), if (active.id in busy) act.getString(R.string.updating) else null, R.drawable.tv_ic_refresh) {
@@ -301,8 +309,15 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
 
     private fun refresh() = build(act.active.value, act.playlistsFlow.value, act.refreshing.value)
 
+    /** The whole app again in its new look, and back on the row that changed it. */
+    private fun relook(row: Int) {
+        cameFrom = act.getString(row)
+        act.relook()
+    }
+
     override fun onShown() {
-        keep = null
+        keep = cameFrom
+        cameFrom = null
         act.backdrop.show(null)
         act.light(null, null, null)
     }
