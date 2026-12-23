@@ -539,7 +539,7 @@ private class PhonePage(
         val after = {
             // However it closes after a playlist came (on its own, Back, the TV going to sleep).
             if (got != null) {
-                TvNotice.show(ctx, ctx.getString(R.string.tv_r3_shell_phone_added, got.second))
+                TvNotice.show(act, ctx.getString(R.string.tv_r3_shell_phone_added, got.second))
                 onAdded(got.first)
             }
             then()
