@@ -100,7 +100,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
 
     val isOpen: Boolean get() = open
 
-    private val header = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.tv_r3pp_episodes) }
+    private val header = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.tv_r3pp_episodes); typeface = com.fahadali.lumora.tv.TV_TITLE }
     /** One season only: its name instead of a single pill. */
     private val seasonName = ctx.tvText(16f, TvColors.TEXT2)
     private val pillRow = LinearLayout(ctx).apply {

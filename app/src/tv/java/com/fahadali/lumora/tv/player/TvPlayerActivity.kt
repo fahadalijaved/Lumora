@@ -3120,6 +3120,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      */
     private fun setupTvControls() {
         tvButton(binding.btnPlayPause)
+        listOf(binding.title, binding.tvClock, binding.pauseTitle).forEach { it.typeface = com.fahadali.lumora.tv.TV_TITLE }
         com.fahadali.lumora.tv.TvLight.follow(binding.seekBar) {
             binding.seekBar.progressTintList = android.content.res.ColorStateList.valueOf(com.fahadali.lumora.tv.TvLight.accent)
         }

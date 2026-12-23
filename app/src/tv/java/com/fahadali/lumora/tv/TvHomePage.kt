@@ -349,6 +349,8 @@ class TvHomePage(
         val (url, poster) = when (card) {
             is TvCard.Title -> card.ch.url to card.ch.logo
             is TvCard.Resume -> card.p.url to card.p.poster
+            // A channel has no colour of its own: Lumora's.
+            is TvCard.Live -> return act.light(null, null, null)
             else -> return
         }
         lightJob = act.lifecycleScope.launch {

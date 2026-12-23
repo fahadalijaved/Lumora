@@ -176,7 +176,7 @@ internal object TvPanelKit {
     const val REPEAT_MS = 85L
     /** Text on a focused (white) row. */
     val DARK: Int get() = TvColors.ON_FOCUS
-    const val DARK_2 = 0xB3111114.toInt()
+    const val DARK_2 = 0xD9111114.toInt()
 
     /**
      * Sets [v]'s background to [d] and keeps its padding: a drawable with insets (the lit row) would

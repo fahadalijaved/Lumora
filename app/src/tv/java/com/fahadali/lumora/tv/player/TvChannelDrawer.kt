@@ -270,8 +270,8 @@ class TvChannelDrawer(
     private val groupList = TvPanelKit.list(ctx, groupAdapter)
     private val channelList = TvPanelKit.list(ctx, channelAdapter)
 
-    private val groupsTitle = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.channels) }
-    private val channelsTitle = ctx.tvText(20f, TvColors.TEXT, bold = true)
+    private val groupsTitle = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.channels); typeface = com.fahadali.lumora.tv.TV_TITLE }
+    private val channelsTitle = ctx.tvText(20f, TvColors.TEXT, bold = true).apply { typeface = com.fahadali.lumora.tv.TV_TITLE }
     private val channelsCount = ctx.tvText(15f, TvColors.TEXT2)
     private val emptyNote = ctx.tvText(16f, TvColors.TEXT2, lines = 2).apply {
         text = ctx.getString(R.string.tv_no_channels)
@@ -281,7 +281,7 @@ class TvChannelDrawer(
 
     private val groupsPane = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(TvColors.BG)
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::deep)
         // The TV crops its outer edge: the near side keeps 48dp.
         setPadding(ctx.dp(44), ctx.dp(36), ctx.dp(12), 0)
         addView(groupsTitle, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(14) })

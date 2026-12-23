@@ -45,15 +45,21 @@ class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Lon
         val plate = FrameLayout(act)
         plate.background = TvLit(TvLight::card).apply { cornerRadius = act.dp(18).toFloat() }
         plate.addView(logo, FrameLayout.LayoutParams(act.dp(140), act.dp(72), Gravity.CENTER))
-        put(plate, 0, act.dp(104))
-        put(name, 16)
-        put(remaining, 14)
+        put(plate, 0, act.dp(92))
+        put(name, 14)
+        put(remaining, 12)
         put(title, 4)
         put(line, 10, act.dp(4))
         put(times, 8)
         put(about, 10)
-        put(nextHead, 18)
-        put(next, 6)
+        put(nextHead, 16)
+        put(next, 4)
+        // What comes next takes the room there is: a line that doesn't fit whole isn't shown.
+        addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
+            val foot = b - t - act.dp(12)
+            for (i in 0 until next.childCount) next.getChildAt(i).let { it.alpha = if (next.top + it.bottom <= foot) 1f else 0f }
+            nextHead.alpha = if (next.childCount > 0 && next.top + next.getChildAt(0).bottom <= foot) 1f else 0f
+        }
     }
 
     private var job: Job? = null
@@ -115,7 +121,7 @@ class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Lon
                 orientation = LinearLayout.HORIZONTAL
                 addView(act.tvText(14f, TvColors.TEXT3).apply { text = clock.format(Date(p.startMs)) }, LinearLayout.LayoutParams(act.dp(70), -2))
                 addView(act.tvText(14f, TvColors.TEXT2).apply { text = p.title }, LinearLayout.LayoutParams(0, -2, 1f))
-            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(6) })
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(5) })
         }
     }
 

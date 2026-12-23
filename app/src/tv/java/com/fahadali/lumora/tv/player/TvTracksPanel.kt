@@ -103,7 +103,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     private var lastColumn = COL_SUBS
     private val lastRow = arrayOfNulls<String>(2)
 
-    private val title = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.tv_r3pnl_audio_subs) }
+    private val title = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.tv_r3pnl_audio_subs); typeface = com.fahadali.lumora.tv.TV_TITLE }
     private val audioAdapter = RowsAdapter(COL_AUDIO)
     private val subsAdapter = RowsAdapter(COL_SUBS)
     private val audioList = TvPanelKit.list(ctx, audioAdapter)

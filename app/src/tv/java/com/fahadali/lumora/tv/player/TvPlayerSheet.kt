@@ -441,7 +441,7 @@ class TvPlayerSheet(
         // The TV crops its outer edge: the far side keeps 48dp.
         panel.setPadding(dp(8), dp(30), dp(44), 0)
         title.textSize = 22f
-        title.typeface = TV_BOLD
+        title.typeface = com.fahadali.lumora.tv.TV_TITLE
         title.setTextColor(TvColors.TEXT)
         // A home for focus before any row is there (Back and the arrows keep working).
         panel.isFocusable = true

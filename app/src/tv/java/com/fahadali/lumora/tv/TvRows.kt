@@ -521,10 +521,11 @@ class TvRowsView(
     /** A title / channel / stand-in card: the frame, its art and its name. Nothing else until needed. */
     private fun makeCard(ctx: Context, type: Int): CardHolder {
         val root = CardFrame(ctx, barColor) { tick() }.apply {
-            background = GradientDrawable().apply { cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat(); setColor(TvColors.SURFACE) }
+            background = TvLit(TvLight::card).apply { cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat() }
             clipToOutline = true
             layoutParams = RecyclerView.LayoutParams(ctx.dp(118), ctx.dp(177)).apply { marginEnd = ctx.dp(CARD_GAP_DP) }
         }
+        TvLight.follow(root) { root.invalidate() }
         val placeholder = ctx.tvText(14f, TvColors.TEXT2, bold = true, lines = 3).apply {
             gravity = Gravity.CENTER
             setPadding(ctx.dp(10), 0, ctx.dp(10), 0)
@@ -557,14 +558,14 @@ class TvRowsView(
     /** "See all" / "Categories": a quiet tile with an icon, a name and a count. */
     private fun makeTile(ctx: Context): TileHolder {
         val root = FrameLayout(ctx).apply {
-            background = GradientDrawable().apply {
+            background = TvLit(TvLight::card).apply {
                 cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat()
-                setColor(TvColors.SURFACE)
                 setStroke(ctx.dp(1), TILE_EDGE)
             }
             clipToOutline = true
             layoutParams = RecyclerView.LayoutParams(ctx.dp(118), ctx.dp(177)).apply { marginEnd = ctx.dp(CARD_GAP_DP) }
         }
+        TvLight.follow(root) { root.invalidate() }
         val disc = FrameLayout(ctx).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(TvColors.CHIP) }
         }
@@ -757,7 +758,11 @@ class TvRowsView(
         val card = h.card
         h.art.load(u) {
             crossfade(true)
-            listener(onError = { _, _ -> if (h.card === card) h.art.setImageDrawable(null) })
+            listener(
+                // A channel's logo is see-through: its name would show behind it.
+                onSuccess = { _, _ -> if (h.card === card) h.placeholder.visibility = View.INVISIBLE },
+                onError = { _, _ -> if (h.card === card) h.art.setImageDrawable(null) },
+            )
         }
     }
 
@@ -765,6 +770,7 @@ class TvRowsView(
     private fun clearArt(h: CardHolder) {
         h.art.dispose()
         h.art.setImageDrawable(null)
+        h.placeholder.visibility = View.VISIBLE
         h.artUrl = null
     }
 
