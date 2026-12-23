@@ -85,7 +85,7 @@ class TrailerClip(context: Context) : FrameLayout(context) {
     private var destroyed = false
     private var loadStartedAt = 0L
 
-    private val timeout = Runnable { fail("no PLAYING in ${TIMEOUT_MS}ms", mark = true) }
+    private val timeout = Runnable { fail("no PLAYING in ${TIMEOUT_MS}ms", mark = false) }
     private val reveal = Runnable { revealNow() }
     private val poll = object : Runnable {
         override fun run() {

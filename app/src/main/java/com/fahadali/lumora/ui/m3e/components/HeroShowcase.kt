@@ -683,7 +683,7 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
         manager.addTouchExplorationStateChangeListener(listener)
         onDispose { manager.removeTouchExplorationStateChangeListener(listener) }
     }
-    val canRun = loops && !exploring && state.autoAdvance && !state.held && !scrolling && !pulled &&
+    val canRun = !com.fahadali.lumora.ui.lumen.moments.Moments.showing && loops && !exploring && state.autoAdvance && !state.held && !scrolling && !pulled &&
         state.menu == null && state.artReady[focusedKey] == true
     LaunchedEffect(canRun, page) {
         if (!canRun) return@LaunchedEffect
