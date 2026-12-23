@@ -186,7 +186,7 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, pri
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             val outBmp = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888)
             val c = android.graphics.Canvas(outBmp)
-            c.drawColor(TvColors.BG)
+            c.drawColor(if (beside) roomLight(src) else TvColors.BG)
             if (src.height > src.width) {
                 // A poster standing in (no backdrop): its title would show again under the logo,
                 // so only its colours, as a soft wash (shrunk to a few pixels and drawn back up:
@@ -216,6 +216,9 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, pri
                 p.shader = android.graphics.LinearGradient(0f, 0f, 0f, H.toFloat(),
                     intArrayOf(a(0.25f), a(0.05f), a(0.12f), a(0.82f), a(0.97f)), floatArrayOf(0f, 0.18f, 0.32f, 0.62f, 1f),
                     android.graphics.Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+                // Where the moved picture ends, behind the panel: into the room's colour, not a hard edge.
+                p.shader = android.graphics.LinearGradient(W * 0.42f, 0f, W * (1f - BESIDE_SHIFT), 0f, a(0f), a(1f), android.graphics.Shader.TileMode.CLAMP)
                 c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
                 return@withContext outBmp
             }

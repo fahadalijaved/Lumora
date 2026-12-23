@@ -443,7 +443,7 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
                 val group = repo.observeGroups(p.id, kind, hide).first()
                     .firstOrNull { it.name != PlaylistRepository.STREMIO_LIBRARY_GROUP } ?: return@forEach
                 val cards = repo.groupPreview(p.id, kind, group.name).distinctBy { it.url }.map { TvCard.Title(it) }
-                if (cards.isNotEmpty()) out += TvRow("pop:$kind", "${group.name}  ·  ${act.getString(label)}", TvStyle.POSTER, cards)
+                if (cards.isNotEmpty()) out += TvRow("pop:$kind", TvRowTitles(act).catalog(group.name, kind == Kind.SERIES), TvStyle.POSTER, cards)
             }
         } else {
             listOf(

@@ -60,7 +60,17 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         }
     }
 
-    override fun focusDefault(): Boolean = (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.isFocusable }?.requestFocus() == true
+    private var keep: String? = null
+
+    /** The row that had the focus before the list was made again. */
+    private fun focusKept(): Boolean {
+        val row = (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.tag == keep } ?: return false
+        if (!row.requestFocus()) return false
+        keep = null
+        return true
+    }
+
+    override fun focusDefault(): Boolean = focusKept() || (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.isFocusable }?.requestFocus() == true
 
     private fun section(title: String) {
         column.addView(act.tvText(15f, TvColors.TEXT3, bold = true).apply { text = title.uppercase() },
@@ -90,6 +100,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         }
         TvFocus.row(row, 22f)
+        row.tag = title
         row.setOnClickListener { onClick() }
         column.addView(row, LinearLayout.LayoutParams(act.dp(720), -2).apply { bottomMargin = act.dp(10) })
     }
@@ -104,7 +115,9 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     }
 
     private fun build(active: PlaylistEntity?, list: List<PlaylistEntity>, busy: Set<Long>) {
-        val focused = column.findFocus()?.let { f -> (0 until column.childCount).firstOrNull { column.getChildAt(it) === f } }
+        // By its name: the list may have another row before it now. Kept until it is really back (a panel over the page
+        // blocks the focus until it has closed).
+        (column.findFocus()?.tag as? String)?.let { keep = it }
         column.removeAllViews()
         column.addView(act.tvText(32f, bold = true).apply { text = act.getString(R.string.tv_settings); typeface = TV_TITLE })
 
@@ -193,7 +206,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             TvAbout.show(act)
         }
 
-        focused?.let { i -> column.post { column.getChildAt(i.coerceAtMost(column.childCount - 1))?.takeIf { it.isFocusable }?.requestFocus() } }
+        if (keep != null) focusKept()
     }
 
     /**
@@ -254,7 +267,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
 
     private fun refresh() = build(act.active.value, act.playlistsFlow.value, act.refreshing.value)
 
-    override fun onShown() = act.backdrop.show(null)
+    override fun onShown() {
+        keep = null
+        act.backdrop.show(null)
+        act.light(null, null, null)
+    }
 }
 
 /**
