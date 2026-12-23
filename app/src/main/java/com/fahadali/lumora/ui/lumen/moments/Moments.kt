@@ -1,5 +1,7 @@
 package com.fahadali.lumora.ui.lumen.moments
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.ContextWrapper
@@ -137,6 +139,17 @@ object Moments {
     private val warming = HashSet<ComponentActivity>()
 
     private var current: Run? = null
+        set(v) {
+            field = v
+            showing = v != null
+        }
+
+    /**
+     * A trailer is up (Compose state). The big card holds its turn while it is: turning by itself, it
+     * closed the trailer of a poster further down ("only sometimes", 2026-12-23).
+     */
+    var showing by androidx.compose.runtime.mutableStateOf(false)
+        private set
 
     // ---------------------------------------------------------------- the API
 
