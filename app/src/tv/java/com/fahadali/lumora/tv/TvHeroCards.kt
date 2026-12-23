@@ -27,6 +27,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.size.Precision
 import coil3.toBitmap
+import com.fahadali.lumora.data.stremio.PrintCheck
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.ChannelEntity
@@ -251,6 +252,22 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         }
     }
 
+    // ── What print it can be watched in ──
+
+    private val prints = HashMap<String, PrintCheck.Print?>()
+    private var printJob: Job? = null
+
+    /** Asked once a title has stood in the middle for a moment: it is a search among the sources, never one per card passed. */
+    private fun printOf(item: Item) {
+        printJob?.cancel()
+        if (item.key in prints || item.ch.kind == Kind.SERIES) return
+        printJob = act.lifecycleScope.launch {
+            delay(PRINT_AFTER_MS)
+            prints[item.key] = act.app.repository.heroPrint(item.ch)
+            if (current?.key == item.key) words[front].say(prints[item.key])
+        }
+    }
+
     // ── The title in the middle ──
 
     private fun show(slides: Boolean) {
@@ -259,6 +276,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         val w = words[front]
         w.at = at
         w.fill(item, TvMeta.cached(item.ch))
+        printOf(item)
         stop.contentDescription = item.name
         slideTo(at.toFloat(), animate = slides && ValueAnimator.areAnimatorsEnabled())
         listedJob?.cancel()
@@ -407,6 +425,23 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             background = pill
         }
 
+        /** What it can be watched in: "4K", "HD", or a filmed-in-the-cinema "CAM", in red ([PrintCheck], the phone's own mark). */
+        private val print = act.tvText(12.5f, bold = true).apply {
+            setPadding(act.dp(8), act.dp(2), act.dp(8), act.dp(2))
+            isVisible = false
+        }
+
+        fun say(p: PrintCheck.Print?) {
+            print.isVisible = p != null
+            if (p == null) return
+            print.text = p.label
+            print.setTextColor(if (p.cam) 0xFFFFDAD6.toInt() else TvColors.TEXT)
+            print.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = act.dp(6).toFloat()
+                if (p.cam) setColor(0xFF93000A.toInt()) else setStroke(act.dp(1), 0x66FFFFFF)
+            }
+        }
+
         /** It is in My List. */
         val saved = ImageView(act).apply {
             setImageResource(R.drawable.tv_ic_in_my_list)
@@ -429,7 +464,11 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
                 addView(eyebrow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = act.dp(10) })
                 addView(logo, LinearLayout.LayoutParams(act.dp(320), act.dp(LOGO_H_DP)))
                 addView(title, LinearLayout.LayoutParams(-1, -2))
-                addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
+                addView(LinearLayout(act).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(meta, LinearLayout.LayoutParams(-2, -2))
+                    addView(print, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(12) })
+                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
                 addView(about, LinearLayout.LayoutParams(act.dp(ABOUT_DP), -2).apply { topMargin = act.dp(8) })
                 addView(act.tvButtonRow(play).apply {
                     gravity = Gravity.CENTER_VERTICAL
@@ -445,7 +484,10 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         fun stand() {
             val d = if (at == NOWHERE) 9f else at - place
             alpha = (1f - abs(d) * WORDS_OUT).coerceIn(0f, 1f)
-            translationX = (if (rtl) -d else d).coerceIn(-1f, 1f) * width * WORDS_GO
+            // On its own card's edge all the way: any slower and they run out over the card before it.
+            val side = dp(SIDE_DP).toFloat()
+            val go = TvHeroSlide.left(d.coerceIn(-1f, 1f), side, width.toFloat(), dp(SIDE_DP - PEEK_DP).toFloat(), dp(PEEK_DP + RADIUS_DP).toFloat()) - side
+            translationX = if (rtl) -go else go
         }
 
         fun dress() {
@@ -461,6 +503,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         }
 
         fun fill(item: Item, info: TvMeta.Info?) {
+            say(prints[item.key])
             val facts = info ?: TvMeta.quick(item.ch)
             val look = item.resume?.let { ResumeLabels.of(act, it) }
             dashes.count = items.size
@@ -601,7 +644,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         private const val SLIDE_DAMPING = 0.88f
         /** The words are gone when their card has gone this share of the way (1 / it), and move this share of its width. */
         private const val WORDS_OUT = 2.2f
-        private const val WORDS_GO = 0.62f
+        private const val PRINT_AFTER_MS = 900L
         private const val NOWHERE = Int.MIN_VALUE
         private const val W = 1080
         private const val H = 489

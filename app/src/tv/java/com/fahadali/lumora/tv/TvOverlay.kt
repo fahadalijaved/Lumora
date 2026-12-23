@@ -13,7 +13,7 @@ import androidx.core.view.isVisible
  */
 class TvOverlay(private val activity: ComponentActivity, val root: FrameLayout) {
     private val content = activity.findViewById<ViewGroup>(android.R.id.content)
-    private val blocked = ArrayList<Pair<ViewGroup, Int>>()
+    private val blocked = ArrayList<ViewGroup>()
     private var onClose: (() -> Unit)? = null
     /** What Back does (default: close at once). */
     var onBack: (() -> Unit)? = null
@@ -32,8 +32,8 @@ class TvOverlay(private val activity: ComponentActivity, val root: FrameLayout) 
         opener = activity.currentFocus
         for (i in 0 until content.childCount) {
             val v = content.getChildAt(i) as? ViewGroup ?: continue
-            blocked += v to v.descendantFocusability
-            v.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            blocked += v
+            Blocks.add(v)
         }
         content.addView(root, FrameLayout.LayoutParams(-1, -1))
         activity.onBackPressedDispatcher.addCallback(activity, back)
@@ -60,7 +60,7 @@ class TvOverlay(private val activity: ComponentActivity, val root: FrameLayout) 
         hidden.forEach { it.visibility = View.VISIBLE }
         hidden.clear()
         animate {
-            blocked.forEach { (v, f) -> v.descendantFocusability = f }
+            blocked.forEach(Blocks::remove)
             blocked.clear()
             // Back where it was (the episode, the card) before the layer (and its focus) goes.
             // Nothing to go back to (it opened over a page still loading, or from the profile picker): the page
@@ -71,5 +71,27 @@ class TvOverlay(private val activity: ComponentActivity, val root: FrameLayout) 
             content.removeView(root)
             onClose?.invoke()
         }
+    }
+}
+
+/**
+ * Who keeps the focus out of a view, counted: a layer that opens while another one is still closing (a title played from the
+ * voice screen) found the page blocked, took that for how it had been, and left it so for good.
+ */
+private object Blocks {
+    private class Block(val before: Int, var layers: Int)
+
+    private val all = java.util.WeakHashMap<ViewGroup, Block>()
+
+    fun add(v: ViewGroup) {
+        all.getOrPut(v) { Block(v.descendantFocusability, 0) }.layers++
+        v.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+    }
+
+    fun remove(v: ViewGroup) {
+        val b = all[v] ?: return
+        if (--b.layers > 0) return
+        all.remove(v)
+        v.descendantFocusability = b.before
     }
 }
