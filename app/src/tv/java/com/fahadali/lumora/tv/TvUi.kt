@@ -111,7 +111,7 @@ object TvFocus {
     private const val BORDER_DP = 2f
 
     /** Posters, episode and channel cards. [onFocus] runs on every change (hero updates). */
-    fun card(v: View, radiusDp: Float = 12f, scale: Float = 1.08f, onFocus: ((Boolean) -> Unit)? = null) {
+    fun card(v: View, radiusDp: Float = 12f, scale: Float = 1.08f, reachDp: Float = CARD_REACH_DP, onFocus: ((Boolean) -> Unit)? = null) {
         v.isFocusable = true
         val stroke = v.dp(BORDER_DP).coerceAtLeast(2)
         val ring = GradientDrawable().apply {
@@ -120,7 +120,7 @@ object TvFocus {
         }
         val fg = InsetDrawable(ring, stroke / 2).apply { alpha = 0 }
         v.foreground = fg
-        TvHalo.attach(v, v.dp(radiusDp).toFloat(), v.dp(CARD_REACH_DP).toFloat())
+        TvHalo.attach(v, v.dp(radiusDp).toFloat(), v.dp(reachDp).toFloat())
         var anim: ValueAnimator? = null
         val colour = {
             ring.setStroke(stroke, TvColors.FOCUS_RIM)

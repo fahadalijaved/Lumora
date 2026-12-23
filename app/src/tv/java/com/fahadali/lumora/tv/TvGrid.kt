@@ -200,7 +200,13 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
     private var warmJob: Job? = null
     private val warmGate = Semaphore(2)
     private var nextBackdrop: String? = null
-    private val applyBackdrop = Runnable { backdrop.show(nextBackdrop) }
+    /** The page wears the colour of the title in focus, once focus rests on it. */
+    private val light = TvPageLight(this)
+    private var lightFor: ChannelEntity? = null
+    private val applyBackdrop = Runnable {
+        backdrop.show(nextBackdrop)
+        lightFor?.let { light.of(it.url, nextBackdrop, it.logo) }
+    }
     private var lastRepeat = 0L
 
     // Categories mode.
@@ -344,16 +350,15 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
 
         // Header: where you are and how many, the order on the right.
         heading = tvText(24f, bold = true).apply {
-            typeface = TV_HEAVY
+            typeface = TV_TITLE
             setShadowLayer(dp(10).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt())
             text = intent.getStringExtra(EXTRA_TITLE).orEmpty()
         }
         countText = tvText(15f, TvColors.TEXT3, bold = true).apply { isVisible = false }
-        pillBar = LinearLayout(this).apply {
+        pillBar = TvHaloRow(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            clipChildren = false
-            clipToPadding = false
+            TvLight.follow(this) { stylePills() }
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -399,7 +404,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             override fun getSpanSize(position: Int) = if (position >= cards.itemCount) columns else 1
         }
         val rowGap = dp(ROW_GAP)
-        grid = RecyclerView(this).apply {
+        grid = TvHaloList(this).apply {
             layoutManager = lm
             adapter = ConcatAdapter(ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build(), cards, footer)
             itemAnimator = null
@@ -411,8 +416,9 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
-            // Rows scrolled up out of the grid must not draw over the hero.
-            clipToPadding = true
+            // Rows scrolled up out of the grid must not draw over the hero: a sliver of room only, for the glow.
+            clipToPadding = false
+            setPadding(0, dp(GLOW_ROOM), 0, 0)
             addItemDecoration(object : RecyclerView.ItemDecoration() {
                 override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
                     // Room around every card for the focus scale and outline.
@@ -423,7 +429,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         // The grid reaches half a gap past the content edges, so the cards line up with the text.
         root.addView(grid, FrameLayout.LayoutParams(paneW + gapPx, -1).apply {
             leftMargin = paneStart - gapPx / 2
-            topMargin = gridTop
+            topMargin = gridTop - dp(GLOW_ROOM)
         })
         skeleton = SkeletonGrid(this, columns, ratio, gapPx, rowGap)
         root.addView(skeleton, FrameLayout.LayoutParams(paneW + gapPx, -1).apply {
@@ -431,7 +437,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             topMargin = gridTop
         })
 
-        stateTitle = tvText(22f, bold = true).apply { typeface = TV_HEAVY }
+        stateTitle = tvText(22f, bold = true).apply { typeface = TV_TITLE }
         stateHint = tvText(15f, TvColors.TEXT2, lines = 3)
         retry = tvPill(getString(R.string.retry), R.drawable.tv_ic_refresh).apply {
             setOnClickListener { retryLoad() }
@@ -465,7 +471,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
 
     /** Categories mode: the kind's name and its categories, the Live page's left column. */
     private fun buildGroups() {
-        val list = RecyclerView(this).apply {
+        val list = TvHaloList(this).apply {
             layoutManager = LinearLayoutManager(this@TvGridActivity)
             adapter = groupAdapter
             itemAnimator = null
@@ -483,7 +489,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             // ...but rows scrolled off the top end at the list's edge, never over the title.
             clipChildren = true
             addView(tvText(28f, bold = true).apply {
-                typeface = TV_HEAVY
+                typeface = TV_TITLE
                 text = getString(kindTitle())
                 setPadding(dp(14), 0, 0, 0)
             })
@@ -522,11 +528,11 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         fitHeading()
     }
 
-    /** The chosen order rests in a light chip; focus is white, like every TV pill. */
+    /** The chosen order rests in a tint of the light; focus fills with it, like every TV pill. */
     private fun stylePills() {
         pills.forEach { (s, v) ->
             // Nearly opaque at rest: the pills sit over the bright part of the artwork.
-            TvFocus.pill(v, primary = true, accent = if (s == sort) PILL_CHOSEN else PILL_REST)
+            TvFocus.pill(v, primary = true, accent = if (s == sort) androidx.core.graphics.ColorUtils.blendARGB(TvLight.sheet, TvLight.accent, 0.42f) else TvLight.card)
             if (v.isFocused) v.onFocusChangeListener?.onFocusChange(v, true)
         }
     }
@@ -1116,7 +1122,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         hero?.bind(key, name, null, now, ch.rating)
         infoLine?.text = describe(ch, now)
         if (cached != null) {
-            setBackdrop(cached.backdrop ?: ch.logo)
+            setBackdrop(cached.backdrop ?: ch.logo, ch)
             return
         }
         // Only once focus rests on a poster (not for every poster flown past).
@@ -1128,7 +1134,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
                 infoLine?.text = describe(ch, meta)
             }
             // No info: the poster's colours as a soft wash (TvBackdrop), not the last title's picture.
-            setBackdrop(meta?.backdrop ?: ch.logo)
+            setBackdrop(meta?.backdrop ?: ch.logo, ch)
         }
     }
 
@@ -1138,12 +1144,12 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         infoLine?.text = ""
         if (ch.kind == Kind.LIVE) return
         TvMeta.cached(ch)?.let {
-            setBackdrop(it.backdrop ?: ch.logo)
+            setBackdrop(it.backdrop ?: ch.logo, ch)
             return
         }
         heroJob = lifecycleScope.launch {
             delay(META_REST_MS)
-            setBackdrop(TvMeta.of(this@TvGridActivity, ch)?.backdrop ?: ch.logo)
+            setBackdrop(TvMeta.of(this@TvGridActivity, ch)?.backdrop ?: ch.logo, ch)
         }
     }
 
@@ -1170,8 +1176,9 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
     }
 
     /** The artwork changes only once focus rests (a crossfade per poster passed is heavy on TV GPUs). */
-    private fun setBackdrop(url: String?) {
+    private fun setBackdrop(url: String?, of: ChannelEntity? = null) {
         nextBackdrop = url
+        lightFor = of
         root.removeCallbacks(applyBackdrop)
         root.postDelayed(applyBackdrop, BACKDROP_REST_MS)
     }
@@ -1214,7 +1221,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
     private fun newCard(): CardHolder {
         val card = AspectFrame(this, if (live) LOGO_RATIO else POSTER_RATIO).apply {
             background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
+                cornerRadius = dp(16).toFloat()
                 setColor(TvColors.SURFACE)
             }
             clipToOutline = true
@@ -1241,7 +1248,8 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         })
         val h = CardHolder(card, art, label, tick)
         // Scale + white outline, no shadow (slow on TV GPUs).
-        TvFocus.card(card, 12f, FOCUS_SCALE) { has -> if (has) onCardFocused(h) }
+        // The glow keeps to the room around a card: the grid ends right above its first row.
+        TvFocus.card(card, 16f, FOCUS_SCALE, reachDp = 14f) { has -> if (has) onCardFocused(h) }
         // The row as it is now (a refresh gives it a new id), not the one first bound.
         card.setOnClickListener { h.channel()?.let(::openTitle) }
         card.setOnLongClickListener {
@@ -1549,6 +1557,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         private const val PANE_GAP = 24
         private const val GAP = 24
         private const val ROW_GAP = 12
+        private const val GLOW_ROOM = 8
         private const val POSTER_DP = 118
         private const val LOGO_DP = 176
         private const val POSTER_RATIO = 1.5f
@@ -1564,8 +1573,6 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         private const val BROWSE_DIM = 0.35f
         private const val FOCUS_SCALE = 1.06f
         /** The chosen sort at rest: a light chip (focus is white). */
-        private const val PILL_CHOSEN = 0x59FFFFFF
-        private const val PILL_REST = 0xD92A2A2D.toInt()
 
         // Timing.
         private const val SCROLL_MS = 260
