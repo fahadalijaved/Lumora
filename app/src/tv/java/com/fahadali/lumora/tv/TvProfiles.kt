@@ -215,6 +215,11 @@ internal class TvProfiles(private val act: TvMainActivity) {
             frame.animate().scaleX(if (has) 1.1f else 1f).scaleY(if (has) 1.1f else 1f).setDuration(180).setInterpolator(Motion.EMPHASIZED).start()
             TvHalo.light(frame, if (has) 1f else if (p != null) 0.35f else 0f, own)
             if (has && p != null) wear(p, frame)
+            // Not see-through while it is lit: the light under it showed in it, with a hole.
+            if (p == null) (pic.background as android.graphics.drawable.ShapeDrawable).let {
+                it.paint.color = if (has) androidx.core.graphics.ColorUtils.compositeColors(0x33FFFFFF, TvLight.deep or 0xFF000000.toInt()) else 0x1FFFFFFF
+                it.invalidateSelf()
+            }
             label.setTextColor(if (has) TvColors.TEXT else TvColors.TEXT2)
         }
         frame.setOnClickListener {
