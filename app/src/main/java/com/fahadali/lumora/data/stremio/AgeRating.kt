@@ -4,7 +4,8 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * What age a film is for, as its country's board says it, from Wikidata (the same open data as [Filmography]). America's rating
- * first, since most films have one, then the others'. Films only: series aren't rated there.
+ * first, since most films have one, then the others'. Films only: series aren't rated there. A title's addon may have said it already
+ * ([Meta.certification], series too): that is read first ([read]), and nothing is asked.
  *
  * What a guide for parents would add (how much violence, nudity, language) is nobody's open data: IMDb has it and lends it to
  * no app. When there is a source for it, it goes beside this ([Rating]).
@@ -49,7 +50,8 @@ class AgeRating(private val ask: suspend (url: String, read: (java.io.Reader) ->
         /** The boards' properties: MPA, BBFC, FSK, CNC (France), Australia, Eirin (Japan). */
         private val BOARDS = listOf("P1657", "P2629", "P1981", "P2758", "P3156", "P2756")
         private val NUMBER = Regex("(?<!\\d)(\\d{1,2})(?!\\d)")
-        private val AMERICAN = mapOf("G" to 0, "PG" to 8, "PG-13" to 13, "R" to 17, "NC-17" to 18, "X" to 18)
+        private val AMERICAN = mapOf("G" to 0, "PG" to 8, "PG-13" to 13, "R" to 17, "NC-17" to 18, "X" to 18,
+            "TV-Y" to 0, "TV-G" to 0, "TV-PG" to 8, "TV-MA" to 17)
 
         /** A board's label ("R", "PG-13", "FSK 16", "15 certificate", "MA15+") as an age; null: it says none. */
         fun read(label: String?): Rating? {

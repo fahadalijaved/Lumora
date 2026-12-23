@@ -87,6 +87,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -3351,6 +3352,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
         override fun onRenderedFirstFrame() {
             firstFrameShown = true
+            sayAge()
             showBuffering(false)
             overlays.audio = null
             refreshStreamBadges()
@@ -4535,6 +4537,33 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 p.logo?.takeIf { it.isNotBlank() }?.let { com.fahadali.lumora.ui.common.ArtPrefetch.logo(this@PlayerActivity, it) }
                 p.background?.takeIf { it.isNotBlank() }?.let { loader.enqueue(coverBackdropRequest(it)) }
             }
+        }
+    }
+
+    private var ageJob: Job? = null
+    /** The film it has been said for: once each. */
+    private var ageFor: String? = null
+
+    /** The picture is up: who the film is for ([PlayerOverlaysState.age]). Its addon's word for it first (series too), else the open data's (films only). */
+    private fun sayAge() {
+        val ch = current ?: return
+        val url = ch.url
+        if (url == ageFor || !isStremio) return
+        ageFor = url
+        ageJob?.cancel()
+        overlays.age = null
+        val (type, id) = Stremio.parseKey(url) ?: return
+        ageJob = lifecycleScope.launch {
+            val meta = stremioRepo.meta(type, if (type == Stremio.TYPE_SERIES) seriesIdOf(ch, id) else id, saved = true)
+            val rating = com.fahadali.lumora.data.stremio.AgeRating.read(meta?.certification)
+                ?: (if (type == Stremio.TYPE_MOVIE && id.startsWith("tt")) app.ageRatings.of(id) else null) ?: return@launch
+            val kinds = meta?.preview?.genres.orEmpty().take(2).joinToString(" · ")
+            // The loading cover may still be fading over the first picture.
+            delay(700)
+            if (current?.url != url) return@launch
+            overlays.age = PlayerOverlaysState.AgeUi(if (rating.age == 0) rating.mark else "${rating.age}+", rating.mark, kinds)
+            delay(6_500)
+            overlays.age = null
         }
     }
 

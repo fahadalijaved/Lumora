@@ -45,7 +45,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
         managing = on
         question.setText(if (on) R.string.tv_profiles_editing else R.string.tv_whos_watching)
         manage.setText(if (on) R.string.done else R.string.tv_profiles_edit)
-        manage.setCompoundDrawablesRelative(androidx.core.content.ContextCompat.getDrawable(act, if (on) R.drawable.tv_ic_check else R.drawable.tv_ic_edit)?.mutate()?.apply { setBounds(0, 0, dp(22), dp(22)) }, null, null, null)
+        manage.setCompoundDrawablesRelative(androidx.core.content.ContextCompat.getDrawable(act, if (on) R.drawable.tv_ic_check else R.drawable.tv_ic_edit)?.mutate()?.apply { setBounds(0, 0, act.dp(22), act.dp(22)) }, null, null, null)
         pencils.forEach { it.isVisible = on }
         if (on) (row.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus()
     }

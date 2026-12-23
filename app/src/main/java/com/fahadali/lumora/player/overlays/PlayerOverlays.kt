@@ -202,12 +202,52 @@ fun PlayerOverlay(
     deck: PlayerDeckSlot? = null,
 ) {
     Box(modifier.fillMaxSize()) {
+        AgeLayer(o, Modifier.align(Alignment.TopEnd))
         SaidLayer(o, listener)
         IndicatorLayer(o)
         LevelLayer(o)
         RecapLayer(o, listener, deckBelow = deck?.below == true)
         StillWatchingLayer(o, listener)
         TonightLayer(o, listener, deckBelow = deck?.below == true)
+    }
+}
+
+/**
+ * Who the film is for, at the top as it begins (2026-12-23, asked for by the owner; the TV's is TvAgeCard): the age in the film's
+ * colour, the board's own mark, what kind of film it is. It takes no touch, and steps aside for the controls.
+ */
+@Composable
+private fun AgeLayer(o: PlayerOverlaysState, modifier: Modifier = Modifier) {
+    val motion = MaterialTheme.motionScheme
+    val cs = MaterialTheme.colorScheme
+    val now = o.age
+    var last by remember { mutableStateOf(now) }
+    if (now != null) last = now
+    AnimatedVisibility(
+        visible = now != null && !o.controlsUp && !o.cover.shown,
+        enter = fadeIn(motion.defaultEffectsSpec()),
+        exit = fadeOut(motion.slowEffectsSpec()),
+        modifier = modifier,
+    ) {
+        val a = last ?: return@AnimatedVisibility
+        Row(
+            Modifier
+                .windowInsetsPadding(WindowInsets.displayCutout)
+                .padding(24.dp)
+                .lumoraGlow(CircleShape, color = cs.primary, rest = 0.9f)
+                .background(cs.surfaceContainer, CircleShape)
+                .padding(start = 6.dp, top = 6.dp, end = 18.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                a.age, color = cs.onPrimary, style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                modifier = Modifier.background(cs.primary, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+            Column(Modifier.padding(start = 12.dp)) {
+                Text(a.mark, color = cs.onSurface, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                if (a.kinds.isNotEmpty()) Text(a.kinds, color = cs.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        }
     }
 }
 

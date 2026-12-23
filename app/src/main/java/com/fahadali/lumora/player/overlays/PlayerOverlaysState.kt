@@ -54,6 +54,12 @@ class PlayerOverlaysState {
     /** How far the level pill moves down to clear the top bar while the controls are up (px). */
     var levelLiftPx by mutableFloatStateOf(0f)
 
+    /** Who the film is for, said once as it begins, while the controls are down; null: not (or no longer) said. */
+    var age by mutableStateOf<AgeUi?>(null)
+
+    /** [age] ("17+"), the board's own [mark] ("R") and what [kinds] of film it is ("Action · Sci-Fi"; empty: not known). */
+    data class AgeUi(val age: String, val mark: String, val kinds: String)
+
     /** The seek preview and the zap ("Next channel"); null: none. */
     var indicator by mutableStateOf<Indicator?>(null)
 

@@ -3512,14 +3512,17 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** The film is up: who it is for, once, from its start or wherever it goes on. */
     private fun sayAge() {
         val url = current?.url ?: return
-        if (url == ageFor || !isStremio) return
+        if (url == ageFor || isLive()) return
         ageFor = url
-        val (type, id) = Stremio.parseKey(url) ?: return
-        if (type != Stremio.TYPE_MOVIE || !id.startsWith("tt")) return
         ageJob?.cancel()
+        ageCard.hide()
         ageJob = lifecycleScope.launch {
-            val rating = app.ageRatings.of(id.substringBefore(':')) ?: return@launch
-            val kinds = metaChannel()?.let { com.fahadali.lumora.tv.TvMeta.cached(it) }?.genres.orEmpty()
+            // Its addon's or its playlist's own word first (series too), else the open data's (films only).
+            val info = metaChannel()?.let { com.fahadali.lumora.tv.TvMeta.cached(it) ?: com.fahadali.lumora.tv.TvMeta.of(this@TvPlayerActivity, it) }
+            val (type, id) = Stremio.parseKey(url) ?: ("" to "")
+            val rating = com.fahadali.lumora.data.stremio.AgeRating.read(info?.certification)
+                ?: (if (type == Stremio.TYPE_MOVIE && id.startsWith("tt")) app.ageRatings.of(id) else null) ?: return@launch
+            val kinds = info?.genres.orEmpty()
             // Not into the controls, and not late: it belongs to the beginning.
             if (current?.url == url && coverFor == null && !controlsShown && !isFinishing) ageCard.show(rating, kinds)
         }
