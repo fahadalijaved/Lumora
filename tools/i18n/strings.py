@@ -82,8 +82,10 @@ def used():
 
 def lines(lang=None):
     have = read("values-" + lang) if lang else {}
-    # What the phone's own list has or will have is translated there.
-    if TV: have = {**have, **read("values-" + (lang or "de"), MAIN)}
+    # What the phone's own list has is translated there, unless the TV says it in its own words.
+    if TV:
+        own = read("values")
+        have = {**have, **{k: v for k, v in read("values-" + (lang or "de"), MAIN).items() if k not in own}}
     want = used()
     for name, (tag, v) in english().items():
         if name in have or name not in want: continue
