@@ -62,7 +62,7 @@
     <string name="tv_sign_out">سائن آؤٹ کریں</string>
     <string name="tv_install_addon">ایڈ آن انسٹال کریں</string>
     <string name="tv_addons">ایڈ آنز</string>
-    <string name="tv_addons_count">%1$d انسٹال ہیں</string>
+    <string name="tv_addons_count">انسٹال شدہ: %1$d</string>
     <string name="tv_remove_addon">ایڈ آن ہٹائیں</string>
     <string name="tv_refresh_now">کیٹلاگ ابھی ریفریش کریں</string>
     <string name="tv_refresh_started">بیک گراؤنڈ میں ریفریش ہو رہا ہے</string>
@@ -317,7 +317,7 @@
     <string name="tv_r3pp_min_left">%1$d منٹ باقی</string>
     <string name="tv_r3pp_h_min_left">%1$d گھنٹہ %2$d منٹ باقی</string>
     <string name="tv_r3pp_not_out_yet">ابھی ریلیز نہیں ہوئی</string>
-    <string name="tv_r3pp_not_out_yet_on">ابھی ریلیز نہیں ہوئی · %1$s ریلیز ہوگی</string>
+    <string name="tv_r3pp_not_out_yet_on">ابھی ریلیز نہیں ہوئی · %1$s کو ریلیز ہوگی</string>
     <string name="tv_r3pp_skip_intro">انٹرو چھوڑیں</string>
     <string name="tv_r3pp_skip_recap">خلاصہ چھوڑیں</string>
     <string name="tv_r3pp_skip_credits">کریڈٹس چھوڑیں</string>
@@ -470,7 +470,7 @@
         <item quantity="one">%d ایڈ آن سے دوبارہ پوچھ رہے ہیں…</item>
         <item quantity="other">%d ایڈ آنز سے دوبارہ پوچھ رہے ہیں…</item>
     </plurals>
-    <string name="tv_r3src_airs">%1$s نشر ہوگی</string>
+    <string name="tv_r3src_airs">%1$s کو نشر ہوگی</string>
     <string name="tv_r3src_note_airs">ابھی نشر نہیں ہوئی۔ سورسز عام طور پر نشر ہونے کے بعد ہی آتے ہیں۔ پھر بھی ایڈ آنز سے پوچھنا ہو تو OK دبائیں۔</string>
     <string name="tv_r3src_remove_failed">ہٹایا نہیں جا سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="tv_main_addon_make">اسے میرا مین ایڈ آن بنائیں (پہلے کھلے گا)</string>

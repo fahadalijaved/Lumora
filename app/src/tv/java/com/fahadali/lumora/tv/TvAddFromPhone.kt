@@ -739,4 +739,5 @@ private fun pageCopy(ctx: Context, ask: TvAddFromPhone.LinkAsk?) = TvPhoneForm.C
             },
         )
     },
+    lang = ctx.resources.configuration.locales[0].language,
 )

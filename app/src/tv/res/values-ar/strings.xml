@@ -34,7 +34,7 @@
     <string name="tv_add_what">إضافة ملف شخصي</string>
     <string name="tv_add_iptv">قائمة تشغيل IPTV</string>
     <string name="tv_add_iptv_hint">Xtream Codes أو رابط M3U</string>
-    <string name="tv_add_stremio">ملف Stremio الشخصي</string>
+    <string name="tv_add_stremio">ملف شخصي لـ Stremio</string>
     <string name="tv_iptv">IPTV</string>
     <string name="tv_stremio">Stremio</string>
     <string name="tv_profile_name">اسم الملف الشخصي</string>
@@ -81,7 +81,7 @@
     <string name="tv_open">فتح</string>
     <string name="tv_link_title">تسجيل الدخول إلى Stremio</string>
     <string name="tv_link_steps">1. امسح رمز QR بهاتفك\n2. سجّل الدخول إلى Stremio هناك ووافق على هذا التلفزيون</string>
-    <string name="tv_link_or">أو افتح link.stremio.com على أي جهاز وأدخل</string>
+    <string name="tv_link_or">أو افتح link.stremio.com على أي جهاز وأدخل هذا الرمز</string>
     <string name="tv_link_waiting">في انتظار موافقتك…</string>
     <string name="tv_link_signing_in">تمت الموافقة. جارٍ إحضار إضافاتك…</string>
     <string name="tv_link_done">تم تسجيل الدخول باسم %1$s · الإضافات: %2$d</string>
@@ -119,8 +119,8 @@
     <string name="tv_dock_in_film">مدمجة في الفيلم</string>
     <string name="tv_dock_your_file">ملفك</string>
     <string name="tv_dock_edge">حواف الحروف</string>
-    <string name="tv_dock_later">إظهارها لاحقًا</string>
-    <string name="tv_dock_earlier">إظهارها أبكر</string>
+    <string name="tv_dock_later">تأخير الظهور</string>
+    <string name="tv_dock_earlier">تقديم الظهور</string>
     <string name="tv_dock_sample">هكذا تظهر الترجمة</string>
     <string name="tv_kit_look_loading">جارٍ التحميل</string>
     <string name="tv_kit_look_imdb_rating">تقييم IMDb %1$s</string>
@@ -142,9 +142,9 @@
         <item quantity="zero">لا شيء مفعّل</item>
         <item quantity="one">واحد مفعّل</item>
         <item quantity="two">اثنان مفعّلان</item>
-        <item quantity="few">%1$d مفعّلة</item>
-        <item quantity="many">%1$d مفعّلًا</item>
-        <item quantity="other">%1$d مفعّل</item>
+        <item quantity="few">المفعّلة: %1$d</item>
+        <item quantity="many">المفعّلة: %1$d</item>
+        <item quantity="other">المفعّلة: %1$d</item>
     </plurals>
     <string name="tv_explore">تصفح الإضافات</string>
     <string name="tv_explore_summary">اختر إضافة من قائمة Stremio واضغط على OK</string>
@@ -179,7 +179,7 @@
     <string name="tv_guide_nothing">لا معلومات عن البرامج</string>
     <string name="tv_plugins_intro">المكوّن الإضافي أداة استخراج كتبها شخص آخر، من مستودع تضيفه أنت. يبحث عن مصادر للعنوان الذي تفتحه ويعرضها بجانب مصادر إضافاتك. يعمل كل منها في بيئة معزولة خاصة بـ Lumora: يمكنه الوصول إلى الإنترنت، ولا يصل إلى أي شيء آخر على تلفزيونك. أضف فقط المستودعات التي تثق بها.</string>
     <string name="tv_set_edit_profile">تعديل هذا الملف الشخصي</string>
-    <string name="tv_set_edit_profile_line">اسمه، أو رمز PIN، أو حذفه</string>
+    <string name="tv_set_edit_profile_line">الاسم أو رمز PIN أو الحذف</string>
     <string name="tv_peek_checking">جارٍ التحقق من المصادر…</string>
     <string name="tv_peek_ready">جاهز: %1$s</string>
     <string name="tv_peek_none">لم نجد مصادر بعد</string>
@@ -305,8 +305,8 @@
     <string name="tv_r1_shell_rename_title">إعادة تسمية الملف الشخصي</string>
     <string name="tv_r1_shell_rename_hint">اضغط على OK فوق الاسم لكتابة اسم جديد</string>
     <string name="tv_r1_shell_delete_title">حذف %1$s؟</string>
-    <string name="tv_r1_shell_delete_profile_hint">ستُحذف أيضًا إضافاته وقائمتي الخاصة به من هذا التلفزيون. ولن يتغير شيء في حسابك على Stremio.</string>
-    <string name="tv_r1_shell_delete_playlist_hint">ستُحذف أيضًا قنواتها ومفضلتها من هذا التلفزيون.</string>
+    <string name="tv_r1_shell_delete_profile_hint">ستُحذف معه إضافاته و«قائمتي» من هذا التلفزيون. ولن يتغير شيء في حسابك على Stremio.</string>
+    <string name="tv_r1_shell_delete_playlist_hint">ستُحذف معها قنواتها ومفضلتها من هذا التلفزيون.</string>
     <string name="tv_r1_shell_refresh_now">تحديث الآن</string>
     <string name="tv_r1_shell_edit_login">تعديل بيانات الدخول</string>
     <string name="tv_r1_shell_delete_playlist">حذف قائمة التشغيل</string>
@@ -415,7 +415,7 @@
     <string name="tv_r3_rows_genre_error">تعذّر تحميل %1$s</string>
     <string name="tv_r3_rows_genre_error_all">تعذّر تحميل هذه العناوين</string>
     <string name="tv_r3_rows_genre_error_hint">لم تستجب إضافاتك. تحقّق من الاتصال ثم أعد المحاولة.</string>
-    <string name="tv_r3_rows_genre_none">لا توجد إضافة تعرض عناوين %1$s</string>
+    <string name="tv_r3_rows_genre_none">لا توجد إضافة تعرض عناوين في تصنيف %1$s</string>
     <string name="tv_r3_rows_genre_none_all">لا توجد إضافة تعرض هذه العناوين</string>
     <string name="tv_r3_rows_genre_none_hint">أضف إضافة فيها قوائم حسب التصنيف، مثل Cinemeta، من الإعدادات › Stremio.</string>
     <string name="tv_r3_shell_locked">مقفل</string>
@@ -495,7 +495,7 @@
     </plurals>
     <string name="tv_r3_shell_page_too_many">رموز خاطئة كثيرة. أُغلقت هذه الصفحة: ابدأ من جديد على التلفزيون.</string>
     <string name="tv_r3_shell_page_busy">الإرسال جارٍ بالفعل: انظر إلى تلفزيونك</string>
-    <string name="tv_r3_shell_page_too_large">هذا أكبر من أن يُرسل</string>
+    <string name="tv_r3_shell_page_too_large">البيانات أكبر من أن تُرسل</string>
     <string name="tv_r3_shell_page_bad">حدث خطأ. حاول الإرسال مجددًا.</string>
     <string name="tv_r3_shell_page_kind">اختر حساب Xtream أو رابط M3U</string>
     <string name="tv_r3_shell_page_server_missing">أدخل عنوان الخادم</string>
@@ -511,7 +511,7 @@
     <string name="tv_r3_shell_page_not_xtream">لا يبدو هذا خادم Xtream. تحقّق من العنوان، أو أرسله على أي حال.</string>
     <string name="tv_r3_shell_page_not_playlist">لا يبدو هذا رابط قائمة تشغيل. تحقّق منه، أو أرسله على أي حال.</string>
     <string name="tv_r3_shell_page_unreachable_link">تعذّر على التلفزيون فتح هذا الرابط. تحقّق منه، أو أرسله على أي حال.</string>
-    <string name="tv_r3src_tab_failed">%1$s · لا رد ↻</string>
+    <string name="tv_r3src_tab_failed">%1$s · لم تستجب ↻</string>
     <string name="tv_r3src_tab_retrying">%1$s · جارٍ السؤال مجددًا…</string>
     <string name="tv_r3src_note_failed">لم تستجب %1$s. اضغط على OK لسؤالها مجددًا.</string>
     <string name="tv_r3src_note_retrying">جارٍ سؤال %1$s مجددًا…</string>
@@ -561,7 +561,7 @@
     <string name="tv_tonight_film">ينتهي قبل موعد نومك</string>
     <string name="tv_tonight_line">%1$s · ينتهي %2$s</string>
     <string name="tv_update_chip">التحديث إلى %1$s</string>
-    <string name="tv_update_none">لم نجد إصدارًا أحدث. حاول لاحقًا.</string>
+    <string name="tv_update_none">لم نجد إصدارًا أحدث. أعد المحاولة لاحقًا.</string>
     <string name="tv_voice">تحدّث</string>
     <string name="tv_voice_listening">أستمع إليك…</string>
     <string name="tv_voice_try">جرّب أن تقول «%1$s»</string>

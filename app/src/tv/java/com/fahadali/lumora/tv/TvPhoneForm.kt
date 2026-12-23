@@ -415,6 +415,8 @@ object TvPhoneForm {
         val problem: (Problem) -> String,
         /** The page has one field, for a link. */
         val linkOnly: Boolean = false,
+        /** The app's language, for the browser (and which side its lines start on). */
+        val lang: String = "en",
     )
 
     /** The page's reply as HTTP: JSON for its script, a small page otherwise (no script). */
@@ -463,13 +465,19 @@ object TvPhoneForm {
         else -> "Error"
     }
 
+    /** The address and login fields are typed from the left in every language. */
+    private fun top(copy: Copy) = "<!doctype html><html lang=\"${esc(copy.lang)}\"" + (if (copy.lang in RTL) " dir=\"rtl\"" else "") +
+        "><head><meta charset=\"utf-8\"><style>[dir=rtl] input{direction:ltr;text-align:right}</style>"
+
+    private val RTL = setOf("ar", "ur")
+
     /**
      * The form: Xtream login / M3U link tabs (radio buttons and CSS, so they work without the
      * script), big fields, one Send button; the script sends it in place and shows the TV's answer
      * under it ("Send anyway" after a failed look at the server, as the typed form's Save anyway).
      */
     fun page(copy: Copy, action: String, needsCode: Boolean): String = buildString {
-        append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">")
+        append(top(copy))
         append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
         append("<meta name=\"color-scheme\" content=\"dark\"><meta name=\"referrer\" content=\"no-referrer\">")
         append("<title>").append(esc(copy.title)).append("</title><style>").append(CSS).append("</style></head><body><main>")
@@ -512,7 +520,7 @@ object TvPhoneForm {
 
     /** The answer to a POST sent without the script: the message on its own. */
     fun messagePage(copy: Copy, message: String): String = buildString {
-        append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">")
+        append(top(copy))
         append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
         append("<meta name=\"color-scheme\" content=\"dark\"><meta name=\"referrer\" content=\"no-referrer\">")
         append("<title>").append(esc(copy.title)).append("</title><style>").append(CSS).append("</style></head><body><main>")

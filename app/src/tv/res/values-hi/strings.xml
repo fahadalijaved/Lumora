@@ -62,7 +62,7 @@
     <string name="tv_sign_out">साइन आउट करें</string>
     <string name="tv_install_addon">ऐड-ऑन इंस्टॉल करें</string>
     <string name="tv_addons">ऐड-ऑन</string>
-    <string name="tv_addons_count">%1$d इंस्टॉल हैं</string>
+    <string name="tv_addons_count">इंस्टॉल किए हुए: %1$d</string>
     <string name="tv_remove_addon">ऐड-ऑन हटाएं</string>
     <string name="tv_refresh_now">कैटलॉग अभी रीफ़्रेश करें</string>
     <string name="tv_refresh_started">बैकग्राउंड में रीफ़्रेश हो रहा है</string>
