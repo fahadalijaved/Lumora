@@ -22,7 +22,7 @@ object MomentPolicy {
     /** Why a trailer may not play, in the order [check] tests them. */
     enum class Block { SETTING, METERED, OFFLINE, POWER_SAVE, NO_MOTION, FAILED, NO_TRAILER }
 
-    /** The trailers that failed this session (an error, or no PLAYING within 8 s): not tried again. */
+    /** The trailers YouTube refused this session (an error; a slow start is no refusal): not tried again. */
     private val failed: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /** The first [Block] for [ytId] now, or null when it may play. */
@@ -37,7 +37,7 @@ object MomentPolicy {
      */
     fun checkDevice(context: Context): Block? = decideNow(context, DEVICE_ONLY_ID, false)
 
-    /** [ytId] failed (an onError, or no PLAYING within 8 s): it is not tried again this session. */
+    /** [ytId] failed (an onError): it is not tried again this session. */
     fun markFailed(ytId: String) {
         val id = ytId.trim()
         if (id.isNotEmpty()) failed += id

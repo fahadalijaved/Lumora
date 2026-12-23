@@ -350,6 +350,7 @@ fun LumoraAnchoredMenu(anchor: Rect, groups: List<List<LumoraMenuEntry>>, close:
         ) {
             // Composed while the popup shows (also during its exit): gone = the overlay goes.
             DisposableEffect(Unit) { onDispose { close() } }
+            KeepsTrailer { expanded = false }
             groups.forEachIndexed { g, group ->
                 if (g > 0) Spacer(Modifier.height(MenuDefaults.GroupSpacing))
                 DropdownMenuGroup(

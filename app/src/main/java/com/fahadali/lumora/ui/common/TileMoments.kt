@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 object TileMoments {
 
     /** A trailer id that takes longer than this to find is too late: the menu has moved on. */
-    private const val FRESH_MS = 4_000L
+    private const val FRESH_MS = 10_000L
 
     /**
      * [card] (showing [url] of [playlistId]) was long-pressed. [still]: whether the card still shows
@@ -57,7 +57,9 @@ object TileMoments {
         val repo = app.stremioFor(playlistId)
         val saved = repo.savedMeta(type, id)
         val meta = saved ?: if (MomentPolicy.checkDevice(ctx) == null) repo.meta(type, id, saved = true) else null
-        meta?.trailers?.firstOrNull { it.isNotBlank() }?.trim()
+        // The first one that hasn't been refused here; when all were, the first (its still, and YouTube on a tap).
+        val all = meta?.trailers.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
+        all.firstOrNull { !MomentPolicy.hasFailed(it) } ?: all.firstOrNull()
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

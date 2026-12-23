@@ -50,7 +50,11 @@ import kotlin.math.roundToInt
  * - [playInCard]: a WIDE card's art box plays 6 s of its trailer, muted, from 30% in, then the
  *   clip fades out (300 ms) and the art, untouched under it, is back.
  * - [playWindow]: a poster tile opens a 16:9 moment window that grows out of the card (220 ms
- *   EMPHASIZED), plays the same 6 s and goes back into the card (180 ms ACCELERATE).
+ *   EMPHASIZED), plays muted for as long as its menu is open and goes back into the card (180 ms
+ *   ACCELERATE). A tap on it keeps it ([keepAt]): it grows to the middle of the page and plays from
+ *   the start with sound until a tap outside, Back or its end (2026-12-23, the owner: "as soon as you
+ *   try to interact with it it just goes away"). A trailer YouTube won't play here shows its still,
+ *   and the tap opens YouTube.
  *
  * The desk's stage trailer went with the desk (W2-SWEEP). The window's rim is a plain stroke in
  * the title's glow ([LumoraGlowDefaults] widths and fallback colour); its title comes from
@@ -107,6 +111,11 @@ object Moments {
     val PALETTE_KEY_TAG: Int = R.id.lumora_moment_palette_key
 
     private const val TAG = "Moments"
+
+    /** A kept trailer: at most this wide (dp), over the page dimmed by this much. */
+    private const val KEPT_MAX_DP = 720
+    private const val KEPT_DIM = 0xB3000000.toInt()
+    private const val KEPT_GROW_MS = 320L
 
     /** How deep in a card its palette key tag is looked for. */
     private const val KEY_SEARCH_DEPTH = 3
@@ -178,7 +187,10 @@ object Moments {
         val activity = activityOf(card) ?: return false
         val id = ytId.trim()
         if (playingOn(card, id)) return true
-        if (!canStart(activity, id, "window")) return false
+        // One that failed here before: its still, and a tap opens YouTube. Saying nothing read as "only sometimes".
+        val broken = MomentPolicy.check(activity, id) == MomentPolicy.Block.FAILED
+        if (!broken && !canStart(activity, id, "window")) return false
+        if (broken && (activity is PlayerActivity || !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))) return false
         if (!card.isAttachedToWindow || card.width == 0 || card.height == 0) return false
         val content = activity.findViewById<FrameLayout>(android.R.id.content) ?: return false
         val geo = windowGeometry(activity, content, card) ?: return false
@@ -190,13 +202,101 @@ object Moments {
         val r = begin(Kind.WINDOW, id, activity, clip, card)
         buildWindow(r, content, geo, paletteKey)
         watch(r, card, null)
-        startClip(r)
+        if (broken) still(r) else startClip(r)
         return true
     }
 
     /** Ends the card or window moment (a menu item was tapped): it settles back. */
     fun stopMoment() {
         current?.let { close(it, "stopped") }
+    }
+
+    /**
+     * The menu over a trailer window takes every touch on the screen (its popup is a window of its own),
+     * so it asks here first: a finger at [rawX], [rawY] (screen px) on the trailer keeps it. True: it was
+     * on it, and the menu may go.
+     */
+    fun keepAt(rawX: Float, rawY: Float): Boolean {
+        val r = current?.takeIf { it.kind == Kind.WINDOW && !it.closing && !it.finished } ?: return false
+        val f = r.frame?.takeIf { it.isAttachedToWindow } ?: return false
+        val at = IntArray(2).also { f.getLocationOnScreen(it) }
+        if (rawX < at[0] || rawY < at[1] || rawX > at[0] + f.width || rawY > at[1] + f.height) return false
+        keep(r)
+        return true
+    }
+
+    private fun keep(r: Run) {
+        if (r.still) {
+            Trailers.open(r.activity, r.ytId)
+            close(r, "youtube")
+            return
+        }
+        if (r.kept) return
+        val f = r.frame ?: return
+        val g = r.geo ?: return
+        val content = r.content ?: return
+        r.kept = true
+        log(r.ytId, r.kind.label, "kept", elapsed(r.startedAt))
+        // Its menu goes now, and the still copy of the card with it: that must not end it any more.
+        clearWatches(r)
+        r.catcher?.apply {
+            alpha = 0f
+            setBackgroundColor(KEPT_DIM)
+            animate().alpha(1f).setDuration(WINDOW_IN_MS).start()
+            // The page under it is dimmed: a tap there only closes the trailer.
+            setOnTouchListener { _, e ->
+                if (e.actionMasked == MotionEvent.ACTION_DOWN) close(r, "outside")
+                true
+            }
+        }
+        r.back = object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = close(r, "back")
+        }.also { r.activity.onBackPressedDispatcher.addCallback(it) }
+        val d = r.activity.resources.displayMetrics.density
+        val w = min(min(content.width - (32 * d).roundToInt(), (KEPT_MAX_DP * d).roundToInt()), ((content.height * 0.8f) * 16f / 9f).roundToInt())
+        val h = (w * 9f / 16f).roundToInt()
+        val x = (content.width - w) / 2
+        val y = (content.height - h) / 2
+        r.geo = Geometry(x, y, w, h, g.cardX, g.cardY, g.cardW, g.cardH)
+        f.animate().cancel()
+        f.layoutParams = absolute(w, h, x, y)
+        f.pivotX = 0f
+        f.pivotY = 0f
+        f.alpha = 1f
+        f.scaleX = g.w.toFloat() / w
+        f.scaleY = g.h.toFloat() / h
+        f.translationX = (g.x - x).toFloat()
+        f.translationY = (g.y - y).toFloat()
+        f.animate().scaleX(1f).scaleY(1f).translationX(0f).translationY(0f)
+            .setDuration(KEPT_GROW_MS).setInterpolator(Motion.EMPHASIZED).start()
+        if (r.playing) aloud(r)
+    }
+
+    /** From its start, with sound (a kept one; one still loading: when it plays). */
+    private fun aloud(r: Run) {
+        if (r.loud) return
+        r.loud = true
+        r.clip.seekTo(0L)
+        r.clip.setMuted(false)
+    }
+
+    /** YouTube won't play it here: its still stays with a play mark, and a tap opens YouTube. */
+    private fun still(r: Run) {
+        val f = r.frame ?: return
+        r.still = true
+        r.clip.onState = null
+        r.clip.stop()
+        (r.clip.parent as? ViewGroup)?.removeView(r.clip)
+        val d = r.activity.resources.displayMetrics.density
+        // On the picture, never on the player: that one is gone.
+        f.addView(
+            ImageView(r.activity).apply {
+                setImageResource(R.drawable.lumora_trailer_play)
+                contentDescription = r.activity.getString(R.string.trailer)
+            },
+            FrameLayout.LayoutParams((56 * d).roundToInt(), (56 * d).roundToInt(), Gravity.CENTER),
+        )
+        f.setOnClickListener { keep(r) }
     }
 
     /** Stops the moment at once (no settle animation). */
@@ -274,6 +374,12 @@ object Moments {
         var attachWatch: View.OnAttachStateChangeListener? = null
         var attachView: View? = null
         var endTimer: Runnable? = null
+        var back: androidx.activity.OnBackPressedCallback? = null
+        /** Tapped: big, with sound, until it is closed. */
+        var kept = false
+        var loud = false
+        /** YouTube wouldn't play it here: only its still. */
+        var still = false
         var playing = false
         var closing = false
         var finished = false
@@ -307,7 +413,8 @@ object Moments {
     private fun startClip(r: Run) {
         r.clip.onState = { s -> onMomentState(r, s) }
         log(r.ytId, r.kind.label, "start", 0)
-        r.clip.play(r.ytId, startS = null, endS = null, fromFraction = FROM_FRACTION, muted = true, lengthS = MOMENT_S)
+        // A window plays on while its menu is open; a card's art comes back after its 6 s.
+        r.clip.play(r.ytId, startS = null, endS = null, fromFraction = FROM_FRACTION, muted = true, lengthS = if (r.kind == Kind.CARD) MOMENT_S else null)
     }
 
     private fun onMomentState(r: Run, s: TrailerClip.State) {
@@ -316,12 +423,15 @@ object Moments {
         when (s) {
             TrailerClip.State.PLAYING -> if (!r.playing) {
                 r.playing = true
+                if (r.kept) aloud(r)
+                if (r.kind == Kind.WINDOW) return
                 // YouTube reports ENDED at the 6 s mark; this is the safety net (the reveal takes 800 ms of it).
                 val t = Runnable { if (current === r) close(r, "time") }
                 r.endTimer = t
                 main.postDelayed(t, MOMENT_S * 1000L + TrailerClip.REVEAL_DELAY_MS)
             }
-            TrailerClip.State.ENDED, TrailerClip.State.FAILED -> close(r, s.name.lowercase())
+            TrailerClip.State.FAILED -> if (r.kind == Kind.WINDOW && !r.kept) still(r) else close(r, "failed")
+            TrailerClip.State.ENDED -> close(r, "ended")
             else -> Unit
         }
     }
@@ -332,6 +442,8 @@ object Moments {
         r.closing = true
         log(r.ytId, r.kind.label, "close $why", elapsed(r.startedAt))
         clearWatches(r)
+        r.back?.remove()
+        if (r.kept) r.catcher?.animate()?.alpha(0f)?.setDuration(WINDOW_OUT_MS)?.start()
         when (r.kind) {
             Kind.CARD -> {
                 val clip = r.clip
@@ -512,6 +624,8 @@ object Moments {
     }
 
     private fun removeWindow(r: Run) {
+        r.back?.remove()
+        r.back = null
         val content = r.content ?: return
         r.thumb?.dispose()
         r.thumb = null

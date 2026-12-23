@@ -246,6 +246,7 @@ fun StillMenu(state: TileLongPress, modifier: Modifier = Modifier, content: @Com
                 onDismissRequest = state::dismiss,
                 popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below, DpOffset(0.dp, LumoraMenuDefaults.Gap)),
             ) {
+                KeepsTrailer(state::dismiss)
                 // The kit's menu look (LumoraAnchoredMenu's): one tone above the cards, lifted by a
                 // shadow; on the title's light the field's own tone (LumoraPageMenuDefaults).
                 DropdownMenuGroup(
@@ -257,6 +258,27 @@ fun StillMenu(state: TileLongPress, modifier: Modifier = Modifier, content: @Com
                 }
             }
         }
+    }
+}
+
+/**
+ * In a long-press menu's popup: a finger on the trailer window beside the menu keeps the trailer and
+ * closes only the menu. The popup is a focusable window and takes every touch on the screen, so the
+ * tap on the trailer read as one outside the menu and both went.
+ */
+@Composable
+internal fun KeepsTrailer(close: () -> Unit) {
+    val root = LocalView.current.rootView
+    val shut by androidx.compose.runtime.rememberUpdatedState(close)
+    DisposableEffect(root) {
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        fun listen() = root.setOnTouchListener { _, e ->
+            val on = e.actionMasked == android.view.MotionEvent.ACTION_DOWN && com.fahadali.lumora.ui.lumen.moments.Moments.keepAt(e.rawX, e.rawY)
+            if (on) shut()
+            on
+        }
+        listen()
+        onDispose { root.setOnTouchListener(null) }
     }
 }
 
