@@ -453,6 +453,9 @@ object TvSources {
         var navigated = false
         var frozen: Map<String, Int>? = null
         var frozenFilter: String? = null
+        /** What the list on screen is of. */
+        var shownFilter: String? = null
+        var shownQuery = ""
         var frozenQuery = ""
         /** The next list is a new one, asked for (another main addon): shown and stood on from its top. */
         var fromTop = false
@@ -900,6 +903,9 @@ object TvSources {
             }
 
             val out = ArrayList<Item>()
+            val sameList = filter == shownFilter && query == shownQuery
+            shownFilter = filter
+            shownQuery = query
             var leftOut = 0
             when {
                 // Not out yet: when it airs, and a way to ask anyway. No addon was asked.
@@ -972,7 +978,10 @@ object TvSources {
                     "torrents",
                 ) { showTorrents = true; render() }
             }
+            // Another tab or search is another list: from its top, whatever row of the old one is in it too.
+            val otherList = !sameList
             adapter.submitList(out) {
+                if (otherList && !list.hasFocus()) list.scrollToPosition(0)
                 // Whose a source is is said on All only: another tab, and every row says it anew (in place).
                 if (saidFor != filter) {
                     saidFor = filter
