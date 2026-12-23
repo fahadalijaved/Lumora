@@ -415,6 +415,9 @@ class TvHomePage(
 
     // ── Pick for me and the moods ──
 
+    /** The chip that opens the streaming services. */
+    private var servicesChip: View? = null
+
     /** A newer version that is out (Home only). */
     private var newer: String? = null
 
@@ -425,10 +428,17 @@ class TvHomePage(
         chip(act.getString(R.string.pick_for_me), R.drawable.tv_ic_dice, null) { pickForMe(p) }
         // These rows exist (nobody found them in the phone's Settings either): gone once one service is on.
         val some = TvServices.any(act, p.id)
-        fun services(label: Int) = chip(act.getString(label), R.drawable.tv_ic_add, null) {
-            TvServices.show(act, p.id) { if (TvServices.any(act, p.id) != some) { dressChips(p); focusChips() } }
+        fun services(label: String, icon: Int) {
+            servicesChip = chip(label, icon, null) {
+                TvServices.show(act, p.id) {
+                    dressChips(p)
+                    // Its own chip again, wherever it stands now.
+                    servicesChip?.requestFocus() ?: focusChips()
+                }
+            }
         }
-        if (p.isStremio && !some) services(R.string.tv_services_chip)
+        servicesChip = null
+        if (p.isStremio && !some) services(act.getString(R.string.tv_services_chip), R.drawable.tv_ic_add)
         // A playlist has no catalogs to pick a mood from.
         if (p.isStremio) Mood.entries.forEach { m ->
             chip(act.getString(m.label), m.glyph, m) { v ->
@@ -441,8 +451,8 @@ class TvHomePage(
                 }
             }
         }
-        // One is on: the way to the others stays, at the end.
-        if (p.isStremio && some) services(R.string.services)
+        // Some are on: how many, and the way to the others, at the end. ("+ Streaming services" read as if none was.)
+        if (p.isStremio && some) services(act.getString(R.string.tv_r3pp_dot_join, act.getString(R.string.services), TvServices.count(act, p.id).toString()), R.drawable.tv_ic_check)
         markChips()
     }
 
@@ -452,7 +462,7 @@ class TvHomePage(
         chip.postDelayed({ toMood(chip, tries - 1) }, MOOD_AGAIN_MS)
     }
 
-    private fun chip(label: String, icon: Int, mood: Mood?, click: (View) -> Unit) {
+    private fun chip(label: String, icon: Int, mood: Mood?, click: (View) -> Unit): View {
         val v = TextView(act).apply {
             text = label
             textSize = 15f
@@ -482,6 +492,7 @@ class TvHomePage(
         v.setOnClickListener(click)
         chips.addView(v, LinearLayout.LayoutParams(-2, act.dp(38)).apply { marginEnd = act.dp(10) })
         rest(v)
+        return v
     }
 
     private fun rest(v: TextView) {
@@ -534,8 +545,8 @@ class TvHomePage(
             }
             if (picks.isEmpty()) {
                 // Too little watched to know: something from the top of the page.
-                val any = hero.random() ?: return@launch
-                offer(listOf(TvPickCard.Pick(any, act.getString(R.string.pick_why_popular))))
+                val any = hero.titles().shuffled().ifEmpty { return@launch }
+                offer(any.map { TvPickCard.Pick(it, act.getString(R.string.pick_why_popular)) })
             } else offer(picks.shuffled())
         }
     }

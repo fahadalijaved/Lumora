@@ -76,6 +76,8 @@ object TvServices {
     /** Some service is on for this profile. */
     fun any(context: Context, profileId: Long): Boolean = StreamingServices.picked(context.app.stremioFor(profileId).addons.value).isNotEmpty()
 
+    fun count(context: Context, profileId: Long): Int = StreamingServices.picked(context.app.stremioFor(profileId).addons.value).size
+
     /** "Netflix, Prime Video", or what the page is for. */
     fun summary(context: Context, profileId: Long): String {
         val on = StreamingServices.picked(context.app.stremioFor(profileId).addons.value)

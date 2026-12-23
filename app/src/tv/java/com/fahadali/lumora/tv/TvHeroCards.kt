@@ -206,8 +206,8 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         show(slides = false)
     }
 
-    /** Any of its titles, for Pick for me when nothing is known yet. */
-    fun random(): ChannelEntity? = items.filter { it.resume == null }.randomOrNull()?.ch
+    /** Its titles that aren't being watched, for Pick for me when nothing is known yet. */
+    fun titles(): List<ChannelEntity> = items.filter { it.resume == null }.map { it.ch }
 
     fun focusPlay(): Boolean = items.isNotEmpty() && stop.requestFocus()
 
