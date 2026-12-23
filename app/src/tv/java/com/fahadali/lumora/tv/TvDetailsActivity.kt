@@ -224,7 +224,10 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         }
         col.addView(hero, LinearLayout.LayoutParams(-1, -2))
         // Three lines, so the first section's header peeks under the buttons.
-        info = TvHeroInfo(this).apply { description.maxLines = 3 }
+        info = TvHeroInfo(this).apply {
+            description.maxLines = 3
+            keepsCalloutRoom = false
+        }
         hero.addView(info, LinearLayout.LayoutParams(dp(640), -2))
         credits = tvText(13f, TvColors.TEXT3, lines = 2)
         hero.addView(credits, LinearLayout.LayoutParams(dp(560), -2).apply { topMargin = dp(12) })
@@ -243,12 +246,10 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             defaultFocusHighlightEnabled = false
         }
         col.addView(episodesSection, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(SECTION_GAP_DP) })
-        episodesTitle = tvText(19f, bold = true).apply { setText(R.string.episodes) }
+        episodesTitle = tvText(20f, bold = true).apply { setText(R.string.episodes); typeface = TV_TITLE }
         episodesSection.addView(episodesTitle, LinearLayout.LayoutParams(-2, -2).apply { marginStart = start })
-        seasonsBar = LinearLayout(this).apply {
+        seasonsBar = TvHaloRow(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            clipChildren = false
-            clipToPadding = false
             setPadding(start, dp(10), dp(64), dp(10))
         }
         seasonsScroll = HorizontalScrollView(this).apply {
@@ -263,7 +264,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             addView(seasonsBar)
         }
         episodesSection.addView(seasonsScroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        episodes = RecyclerView(this).apply {
+        episodes = TvHaloList(this).apply {
             layoutManager = TvAlignedLayoutManager(this@TvDetailsActivity, RecyclerView.HORIZONTAL)
             adapter = episodeAdapter
             itemAnimator = null
@@ -591,13 +592,20 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             }
             val bg = GradientDrawable().apply { cornerRadius = dp(22).toFloat() }
             pill.background = bg
+            TvHalo.attach(pill, dp(22).toFloat(), dp(14).toFloat())
             fun style(focused: Boolean) {
                 val sel = i == selectedSeason
-                bg.setColor(when { focused -> TvColors.FOCUS_FILL; sel -> 0x40FFFFFF; else -> 0x00000000 })
-                pill.setTextColor(when { focused -> TvColors.ON_FOCUS; sel -> TvColors.TEXT; else -> TvColors.TEXT3 })
+                bg.setColor(when {
+                    focused -> TvColors.FOCUS_FILL
+                    sel -> androidx.core.graphics.ColorUtils.setAlphaComponent(TvLight.accent, 0x5C)
+                    else -> 0x1FFFFFFF
+                })
+                pill.setTextColor(when { focused -> TvColors.ON_FOCUS; sel -> TvColors.TEXT; else -> TvColors.TEXT2 })
+                TvHalo.light(pill, if (focused) 1f else 0f)
             }
             style(false)
             pill.tag = ::style
+            TvLight.follow(pill) { style(pill.isFocused) }
             pill.setOnFocusChangeListener { _, has ->
                 style(has)
                 pill.animate().scaleX(if (has) 1.06f else 1f).scaleY(if (has) 1.06f else 1f).setDuration(160).start()
@@ -1004,7 +1012,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val ctx = parent.context
             val frame = FrameLayout(ctx).apply {
-                background = GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(TvColors.SURFACE) }
+                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(TvColors.SURFACE) }
                 clipToOutline = true
             }
             val number = tvText(22f, TvColors.TEXT3, bold = true).apply { gravity = Gravity.CENTER }
@@ -1025,17 +1033,16 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             frame.addView(tick, FrameLayout.LayoutParams(dp(26), dp(26), Gravity.TOP or Gravity.END).apply { topMargin = dp(8); marginEnd = dp(8) })
             frame.addView(date, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { marginStart = dp(10); bottomMargin = dp(10) })
             val title = tvText(14f, TvColors.TEXT2, bold = true)
-            val root = LinearLayout(ctx).apply {
+            // Its glow is drawn by what holds it.
+            val root = TvHaloRow(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                clipChildren = false
-                clipToPadding = false
                 addView(frame, LinearLayout.LayoutParams(dp(272), dp(153)))
                 addView(title, LinearLayout.LayoutParams(dp(272), -2).apply { topMargin = dp(12) })
                 layoutParams = RecyclerView.LayoutParams(dp(272), -2).apply { marginEnd = dp(20) }
             }
             val h = Holder(root, frame, still, number, title, bar, tick, date)
             // The card (the still) is what focuses; the root forwards to it.
-            TvFocus.card(frame, 12f, 1.06f) { has ->
+            TvFocus.card(frame, 16f, 1.06f) { has ->
                 title.setTextColor(if (has) TvColors.TEXT else TvColors.TEXT2)
                 if (has) h.ep?.let(::describeEpisode)
             }

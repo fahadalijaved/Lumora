@@ -55,9 +55,9 @@ class TvDetailsSection(
         val watched: Boolean = false,
     )
 
-    val header: TextView = context.tvText(19f, TvColors.TEXT, bold = true)
+    val header: TextView = context.tvText(20f, TvColors.TEXT, bold = true).apply { typeface = TV_TITLE }
     private val cards = CardAdapter()
-    val list: RecyclerView = RecyclerView(context).apply {
+    val list: RecyclerView = TvHaloList(context).apply {
         layoutManager = TvAlignedLayoutManager(context, RecyclerView.HORIZONTAL)
         adapter = cards
         itemAnimator = null

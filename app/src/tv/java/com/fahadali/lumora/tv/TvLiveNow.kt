@@ -41,19 +41,19 @@ class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Lon
         setPadding(act.dp(20), act.dp(20), act.dp(20), act.dp(20))
         val r = act.dp(28).toFloat()
         background = TvLit(TvLight::sheet).apply { cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
-        fun add(v: View, top: Int, w: Int = -1, h: Int = -2) = addView(v, LinearLayout.LayoutParams(w, h).apply { topMargin = act.dp(top) })
-        add(FrameLayout(act).apply {
-            background = TvLit(TvLight::card).apply { cornerRadius = act.dp(18).toFloat() }
-            addView(logo, FrameLayout.LayoutParams(act.dp(140), act.dp(72), Gravity.CENTER))
-        }, 0, h = act.dp(104))
-        add(name, 16)
-        add(left, 14)
-        add(title, 4)
-        add(line, 10, h = act.dp(4))
-        add(times, 8)
-        add(about, 10)
-        add(nextHead, 18)
-        add(next, 6)
+        fun put(v: View, top: Int, h: Int = -2) = addView(v, LinearLayout.LayoutParams(-1, h).apply { topMargin = act.dp(top) })
+        val plate = FrameLayout(act)
+        plate.background = TvLit(TvLight::card).apply { cornerRadius = act.dp(18).toFloat() }
+        plate.addView(logo, FrameLayout.LayoutParams(act.dp(140), act.dp(72), Gravity.CENTER))
+        put(plate, 0, act.dp(104))
+        put(name, 16)
+        put(left, 14)
+        put(title, 4)
+        put(line, 10, act.dp(4))
+        put(times, 8)
+        put(about, 10)
+        put(nextHead, 18)
+        put(next, 6)
     }
 
     private var job: Job? = null

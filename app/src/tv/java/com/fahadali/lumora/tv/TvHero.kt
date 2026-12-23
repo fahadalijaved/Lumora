@@ -434,8 +434,16 @@ class TvHeroInfo(context: Context) : LinearLayout(context) {
             calloutRow.isVisible = value
         }
 
+    /** The title page: one title, so an empty line needs no room kept for the next one's. */
+    var keepsCalloutRoom: Boolean = true
+        set(value) {
+            field = value
+            showCallout()
+        }
+
     private fun showCallout() {
         val c = callout
+        if (!keepsCalloutRoom) calloutRow.isVisible = showsCallouts && (!c?.text.isNullOrBlank() || c?.progress != null || bindProgress != null)
         val text: CharSequence = c?.text ?: ""
         if (!android.text.TextUtils.equals(calloutText.text, text)) calloutText.text = text
         val color = if (c?.accent == true) accent else TvColors.TEXT2
@@ -514,6 +522,17 @@ class TvHeroInfo(context: Context) : LinearLayout(context) {
             logo.animate().alpha(1f).setDuration(220).start()
         } else logo.alpha = 1f
         title.isVisible = false
+        trimLogo()
+    }
+
+    /** Without the empty room its file has around it: the lines under it stood far off, and it wasn't at the margin. */
+    private fun trimLogo() {
+        val url = logoUrl
+        val b = (logo.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return
+        (context as? androidx.lifecycle.LifecycleOwner)?.lifecycleScope?.launch {
+            val cut = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { TvArt.ink(b) } ?: return@launch
+            if (logoUrl == url && logoShown) logo.setImageBitmap(cut)
+        }
     }
 
     private fun logoFailed(url: String, error: Throwable) {
