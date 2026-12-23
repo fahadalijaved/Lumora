@@ -67,6 +67,8 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         val row = (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.tag == keep } ?: return false
         if (!row.requestFocus()) return false
         keep = null
+        // The rows aren't laid out yet: into view once they are.
+        row.post { if (row.isFocused) row.requestRectangleOnScreen(android.graphics.Rect(0, 0, row.width, row.height), true) }
         return true
     }
 

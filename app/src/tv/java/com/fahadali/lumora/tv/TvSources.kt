@@ -554,6 +554,9 @@ object TvSources {
         lateinit var render: () -> Unit
         lateinit var cycle: (Int) -> Boolean
         lateinit var focusTab: () -> Unit
+        var toSearch: () -> Boolean = { false }
+        /** The row last in focus (Right from the search field goes back to it). */
+        var lastRow: View? = null
         lateinit var load: () -> Unit
         lateinit var retry: (List<Slot>) -> Unit
         val batch = Runnable { render() }
@@ -650,7 +653,7 @@ object TvSources {
                 }
                 val h = Holder(row, tile, glyph, tileBox, head, size, facts, release, side, addon, quiet)
                 // Opaque (it was 80% over the backdrop: every row blended, ~30 ms frames on the Mi TV).
-                TvFocus.row(row, ROW_RADIUS_DP)
+                TvFocus.row(row, ROW_RADIUS_DP) { has -> if (has) lastRow = row }
                 row.setOnKeyListener { _, code, e ->
                     if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                     if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) navigated = true
@@ -831,7 +834,8 @@ object TvSources {
                     else -> list.post { focusList() }
                 }
             }
-            setOnKeyListener { _, code, e ->
+            setOnKeyListener { v, code, e ->
+                if (e.action == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_LEFT && tabRow.indexOfChild(v) == 0) return@setOnKeyListener toSearch()
                 if (code != KeyEvent.KEYCODE_DPAD_DOWN || e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                 // Nothing to go down to yet (grey rows): the focus waits on the tab.
                 focusList()
@@ -1143,6 +1147,14 @@ object TvSources {
         overlay.open()
         root.animate().alpha(1f).setDuration(200).withEndAction { if (overlay.isOpen) overlay.hideBehind() }.start()
         again.setOnClickListener { askAnyway = true; load() }
+        // Left of the addons is the search field, and Right of either is the source you were on: the nearest thing by
+        // place was the refresh button, and a row in the middle of the list.
+        fun back(): Boolean {
+            val row = lastRow?.takeIf { it.isAttachedToWindow && it.isShown }
+            return row?.requestFocus() == true || focusList() || run { focusTab(); true }
+        }
+        again.setOnKeyListener { _, code, e -> e.action == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_RIGHT && back() }
+        toSearch = { search.requestFocus() }
         panel.translationX = ctx.dp(48).toFloat()
         panel.animate().translationX(0f).setDuration(300).setInterpolator(Motion.DECELERATE).start()
         // The tabs first (load builds them), then the focus on All: it used to start in the search

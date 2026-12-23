@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -170,6 +175,9 @@ fun FormDialog(
     bodyGap: Dp = 20.dp,
 ) {
     val cs = MaterialTheme.colorScheme
+    // Down from a field is the main action (Cancel was nearer, and first).
+    val main = remember { FocusRequester() }
+    val actions = Modifier.focusProperties { onEnter = { if (requestedFocusDirection == FocusDirection.Down) main.requestFocus() } }.focusGroup()
     Dialog(onDismissRequest = onDismissRequest, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         // The kit's dim (one write per composition, nothing per frame).
         LumoraDialogScrim()
@@ -193,7 +201,7 @@ fun FormDialog(
                     }
                     if (neutralButton != null) {
                         FlowRow(
-                            Modifier.fillMaxWidth(),
+                            actions.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
@@ -202,17 +210,17 @@ fun FormDialog(
                             // Takes what is left of the first line: the neutral at the start, the rest at the end.
                             Spacer(Modifier.weight(1f))
                             dismissButton?.let { KeyRing(it) }
-                            KeyRing(confirmButton)
+                            KeyRing(confirmButton, Modifier.focusRequester(main))
                         }
                     } else {
                         FlowRow(
-                            Modifier.align(Alignment.End),
+                            actions.align(Alignment.End),
                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
                         ) {
                             dismissButton?.let { KeyRing(it) }
-                            KeyRing(confirmButton)
+                            KeyRing(confirmButton, Modifier.focusRequester(main))
                         }
                     }
                 }
@@ -226,11 +234,11 @@ fun FormDialog(
  * glows at rest, so without this the focused Cancel beside it looked like the one that wasn't chosen.
  */
 @Composable
-private fun KeyRing(button: @Composable () -> Unit) {
+private fun KeyRing(button: @Composable () -> Unit, modifier: Modifier = Modifier) {
     var on by remember { mutableStateOf(false) }
     val ink = MaterialTheme.colorScheme.onSurface
     Box(
-        Modifier.onFocusChanged { on = it.hasFocus }.drawWithContent {
+        modifier.onFocusChanged { on = it.hasFocus }.drawWithContent {
             drawContent()
             if (!on) return@drawWithContent
             // Around the pill you see (40dp), not the 48dp it can be touched in.
