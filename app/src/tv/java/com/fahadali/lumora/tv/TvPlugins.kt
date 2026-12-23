@@ -30,12 +30,16 @@ internal object TvPlugins {
 
     fun show(act: AppCompatActivity, onClosed: () -> Unit) {
         val store = Plugins.store ?: return
-        val panel = TvListPanel(act, act.getString(R.string.plugins)) {
+        var said: String? = null
+        lateinit var panel: TvListPanel
+        panel = TvListPanel(act, act.getString(R.string.plugins)) {
             val state = store.state.value
             note(act.getString(R.string.plugins_intro))
             if (!state.loaded) return@TvListPanel
             row("use", act.getString(R.string.plugins_use), on = state.enabled) { act.lifecycleScope.launch { store.setEnabled(!state.enabled) } }
-            row("add", act.getString(R.string.plugins_add), act.getString(R.string.tv_link_from_phone), R.drawable.tv_ic_add) { add(act, store) }
+            row("add", act.getString(R.string.plugins_add), act.getString(R.string.tv_link_from_phone), R.drawable.tv_ic_add) { add(act, store) { said = it; panel.refresh() } }
+            // How the last typed one went.
+            said?.let { note(it, 14) }
             if (state.repos.isEmpty()) note(act.getString(R.string.plugins_none), 18)
             for (repo in state.repos) {
                 head(repo.name)
@@ -55,7 +59,7 @@ internal object TvPlugins {
         panel.open { follow.cancel(); onClosed() }
     }
 
-    private fun add(act: AppCompatActivity, store: PluginStore) {
+    private fun add(act: AppCompatActivity, store: PluginStore, tell: (String) -> Unit) {
         fun name(r: Result<PluginRepo>): Result<String> = r.fold(
             { Result.success(it.name) },
             { Result.failure(IllegalStateException(act.getString(R.string.plugins_add_failed, PluginStore.reason(act, it)))) },
@@ -71,7 +75,7 @@ internal object TvPlugins {
                 TvPrompt.show(act, act.getString(R.string.plugins_add), "", act.getString(R.string.plugins_add_message), link = true) { typed ->
                     act.lifecycleScope.launch {
                         val r = store.add(typed)
-                        android.widget.Toast.makeText(act, r.fold({ act.getString(R.string.plugins_added, it.name, it.scrapers.size) }, { act.getString(R.string.plugins_add_failed, PluginStore.reason(act, it)) }), android.widget.Toast.LENGTH_LONG).show()
+                        tell(r.fold({ act.getString(R.string.plugins_added, it.name, it.scrapers.size) }, { act.getString(R.string.plugins_add_failed, PluginStore.reason(act, it)) }))
                     }
                 }
             },

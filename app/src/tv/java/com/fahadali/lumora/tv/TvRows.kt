@@ -760,7 +760,10 @@ class TvRowsView(
         c.title.text = name
         c.title.isVisible = true
         c.logo.isVisible = false
-        c.sub.isVisible = false
+        // "3 new episodes", "S2 E4 · Fri 2 Jan", what fits tonight.
+        val said = ch.groupTitle.takeIf { it.firstOrNull() == TvRowsSource.SAID }?.drop(1) ?: h.card?.key?.let(TvTonight::callout)?.text
+        c.sub.text = said
+        c.sub.isVisible = !said.isNullOrBlank()
         val wide = TitleArt.backdrop(ch.url)
         if (wide == null) h.art.scaleType = ImageView.ScaleType.CENTER_CROP
         art(h, wide ?: ch.logo, name)

@@ -50,10 +50,10 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     }
     override val view: View get() = root
 
-    private data class Group(val name: String?, val label: String, val count: Int, val favorites: Boolean = false) {
+    private data class Group(val name: String?, val label: String, val count: Int, val favorites: Boolean = false, /** Not a group: the way to the guide. */ val guide: Boolean = false) {
         /** The same group, whatever its count (removing a favourite changed it, and jumped to All channels). */
-        fun sameAs(o: Group?) = o != null && o.name == name && o.favorites == favorites
-        val id: Long get() = (if (favorites) "\u0000fav" else name ?: "\u0000all").hashCode().toLong()
+        fun sameAs(o: Group?) = o != null && o.name == name && o.favorites == favorites && o.guide == guide
+        val id: Long get() = (if (guide) "\u0000guide" else if (favorites) "\u0000fav" else name ?: "\u0000all").hashCode().toLong()
     }
 
     private var groups: List<Group> = emptyList()
@@ -109,7 +109,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             TvFocus.row(row, 24f, { restOf(groups.getOrNull(h.bindingAdapterPosition)) }) { has ->
                 if (has) {
                     val g = groups.getOrNull(h.bindingAdapterPosition) ?: return@row
-                    if (!g.sameAs(selected)) {
+                    if (!g.guide && !g.sameAs(selected)) {
                         wantFirst = false
                         row.removeCallbacks(pending)
                         pendingGroup = g
@@ -266,6 +266,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
                         act.app.repository.observeFavoriteCount(p.id, Kind.LIVE),
                     ) { gs, fav ->
                         buildList {
+                            if (act.app.epg.range(p.id) != null) add(Group(null, act.getString(R.string.tv_guide), 0, guide = true))
                             if (fav > 0) add(Group(null, act.getString(R.string.tv_favourite_channels), fav, favorites = true))
                             add(Group(null, act.getString(R.string.tv_all_channels), gs.sumOf { it.count }))
                             gs.forEach { add(Group(it.name, it.name, it.count)) }
@@ -281,7 +282,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
                         selected = still
                         groupCount.text = if (still.count > 0) still.count.toString() else ""
                     }
-                    else list.firstOrNull { !it.favorites }?.let(::select)
+                    else list.firstOrNull { !it.favorites && !it.guide }?.let(::select)
                 }
             }
         }
@@ -321,7 +322,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     /** The group asked for, once the groups are here. */
     private fun takeWanted(): Boolean {
         val name = wanted ?: return false
-        val g = groups.firstOrNull { !it.favorites && it.name == name.takeIf { n -> n != ALL } } ?: return false
+        val g = groups.firstOrNull { !it.favorites && !it.guide && it.name == name.takeIf { n -> n != ALL } } ?: return false
         wanted = null
         lastChannel = null
         if (g.sameAs(selected)) {
@@ -339,6 +340,12 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     private fun enterChannels() {
         val row = groupList.focusedChild
         val g = row?.let { groups.getOrNull(groupList.getChildAdapterPosition(it)) }
+        if (g?.guide == true) {
+            val p = act.active.value ?: return
+            val s = selected
+            TvGuide.open(act, p, s?.name, s?.favorites == true, s?.label ?: act.getString(R.string.tv_all_channels))
+            return
+        }
         if (g != null && !g.sameAs(selected)) {
             row.removeCallbacks(pending)
             select(g)
@@ -399,11 +406,12 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
 
     /** OK on Live's rail item: the first group, chosen and focused. */
     override fun onReselect(): Boolean {
-        val g = groups.firstOrNull() ?: return false
+        val at = groups.indexOfFirst { !it.guide }.takeIf { it >= 0 } ?: return false
+        val g = groups[at]
         lastChannel = null
         select(g)
         groupList.scrollToPosition(0)
-        groupList.post { (groupList.findViewHolderForAdapterPosition(0)?.itemView ?: groupList.getChildAt(0))?.requestFocus() }
+        groupList.post { (groupList.findViewHolderForAdapterPosition(at)?.itemView ?: groupList.getChildAt(0))?.requestFocus() }
         return true
     }
 

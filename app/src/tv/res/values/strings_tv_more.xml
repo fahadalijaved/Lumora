@@ -38,4 +38,9 @@
     <string name="tv_set_language">App language</string>
     <string name="tv_set_language_tv">Same as this TV</string>
     <string name="tv_seconds">%1$d seconds</string>
+    <!-- The guide: channels against the hours. -->
+    <string name="tv_guide">TV guide</string>
+    <!-- %1$s: the group ("News"). -->
+    <string name="tv_guide_of">TV guide · %1$s</string>
+    <string name="tv_guide_nothing">No programme information</string>
 </resources>

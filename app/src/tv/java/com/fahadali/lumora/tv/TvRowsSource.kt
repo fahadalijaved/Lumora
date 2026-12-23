@@ -35,6 +35,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -104,7 +105,10 @@ class TvRowsSource(private val context: Context) {
                 after = listOfNotNull(seeAllFavorites(p, Kind.LIVE, live.count, mixed = false))),
             TvRow("recent", s(R.string.home_recent_channels), TvStyle.LOGO, recent.map { TvCard.Live(it) }),
         ).filter { it.cards.isNotEmpty() }
-    }
+    }.let { own -> if (!p.isStremio) own else combine(own, newEpisodes(p), comingUp(p)) { rows, fresh, next ->
+        val at = rows.indexOfFirst { it.key == "resume" } + 1
+        rows.take(at) + listOfNotNull(fresh, next) + rows.drop(at)
+    } }
 
     // ── IPTV ──
 
@@ -325,7 +329,7 @@ class TvRowsSource(private val context: Context) {
             .distinctUntilChanged()
         // Tonight (Lumora TV's concierge): Home's first row in the evening, re-planned when Continue
         // watching or My List changes (saved metas only, never the network).
-        val tonight: Flow<TvRow?> = if (home) {
+        val tonight: Flow<TvRow?> = if (home && com.fahadali.lumora.ui.lumen.LumoraPrefs.tonight(context)) {
             combine(resume, favs) { cw, fav -> cw to fav.flatMap { it.list } }
                 .mapLatest { (cw, favList) -> try { TvTonight.row(context, p, cw, favList) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null } }
                 .distinctUntilChanged()
@@ -363,8 +367,55 @@ class TvRowsSource(private val context: Context) {
             }
             rows
         }
+        // Episodes that came out for the shows followed: right after what is being watched.
+        val fresh = if (k == null || k == Kind.SERIES) newEpisodes(p) else flowOf(null)
         // Something was turned down (Not for me): For you is made again without it.
-        return combine(pageRows, tonight, turnedDown) { rows, t, _ -> if (t == null) rows else listOf(t) + rows }
+        return combine(pageRows, tonight, turnedDown, fresh) { rows, t, _, eps ->
+            val at = rows.indexOfFirst { it.key == "resume" } + 1
+            val all = if (eps == null) rows else rows.take(at) + eps + rows.drop(at)
+            if (t == null) all else listOf(t) + all
+        }
+    }
+
+    /** The shows followed (My List, Continue watching) that have episodes out and not watched yet: the phone's New episodes. */
+    private fun newEpisodes(p: PlaylistEntity): Flow<TvRow?> = feed(p).map { state ->
+        val shows = state?.newByShow.orEmpty().filter { it.value.isNotEmpty() }
+        if (shows.isEmpty()) return@map null
+        TvRow("newEpisodes", s(R.string.r2e_new_title), TvStyle.WIDE, shows.map { (key, eps) ->
+            showCard(p, key, eps.first(), context.resources.getQuantityString(R.plurals.r2e_new_count, eps.size, eps.size))
+        }, owner = p.id)
+    }.distinctUntilChanged()
+
+    /** What comes next of them, by day: the phone's Coming up, a card per show. */
+    private fun comingUp(p: PlaylistEntity): Flow<TvRow?> = feed(p).map { state ->
+        val now = System.currentTimeMillis()
+        val next = state?.upcoming.orEmpty().filter { it.releasedMs > now }.distinctBy { it.showKey }
+        if (next.isEmpty()) return@map null
+        TvRow("comingUp", s(R.string.r2e_calendar_title), TvStyle.WIDE, next.map { ep ->
+            val day = android.text.format.DateUtils.formatDateTime(context, ep.releasedMs, android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_ABBREV_ALL)
+            showCard(p, ep.showKey, ep, context.getString(R.string.tv_r3pp_dot_join, context.getString(R.string.tv_r3pp_episode_code, ep.season, ep.episode), day))
+        }, owner = p.id)
+    }.distinctUntilChanged()
+
+    private fun feed(p: PlaylistEntity): Flow<com.fahadali.lumora.data.stremio.FeedState?> {
+        val feed = com.fahadali.lumora.data.stremio.EpisodeFeeds.of(context.app, p.id)
+        return kotlinx.coroutines.flow.channelFlow {
+            launch { runCatchingQuiet { feed.refresh() } }
+            feed.state.collect { send(it) }
+        }
+    }
+
+    private suspend fun runCatchingQuiet(ask: suspend () -> Unit) = try {
+        ask()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("TvRowsSource", "new episodes", e)
+    }
+
+    /** A show's card with [said] under its name ([TvRowsSource.SAID]). */
+    private fun showCard(p: PlaylistEntity, key: String, ep: com.fahadali.lumora.data.stremio.FeedEpisode, said: String): TvCard {
+        return TvCard.Title(ChannelEntity(id = -1, playlistId = p.id, position = 0, name = ep.showName, groupTitle = SAID + said, logo = ep.poster, url = key, kind = Kind.SERIES))
     }
 
     /**
@@ -702,6 +753,8 @@ class TvRowsSource(private val context: Context) {
             turnedDown.value++
         }
 
+        /** Before a line a wide card says under its title, carried where a playlist's title has its group. */
+        const val SAID = '\u0001'
         private const val SOURCE_TAG = "TvRowsSource"
         /** PlaylistRepository's HOME_ROW_LIMIT: a row shows at most this many titles. */
         private const val ROW_LIMIT = 24
