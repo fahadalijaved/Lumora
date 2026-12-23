@@ -50,7 +50,10 @@ object LumoraPrefs {
     fun breathing(c: Context): Boolean = prefs(c).getBoolean(KEY_BREATHING, true)
 
     /** Trailers play by themselves: true for "On Wi-Fi" (the default), false for "Never". */
-    fun trailers(c: Context): Boolean = prefs(c).getString(KEY_TRAILERS, TRAILERS_WIFI) != TRAILERS_NEVER
+    fun trailers(c: Context): Boolean = prefs(c).getString(KEY_TRAILERS, TRAILERS_AT_FIRST) != TRAILERS_NEVER
+
+    /** Off on a TV until it is asked for: the web player stutters on a TV's chip (the owner's TCL, 2026-12-23: "sooo laggy"). */
+    private val TRAILERS_AT_FIRST = if (com.fahadali.lumora.BuildConfig.FLAVOR == "tv") TRAILERS_NEVER else TRAILERS_WIFI
 
     /** Cover screen Home: true for "Remote" when selected, false for the default "Classic". */
     fun remoteHome(c: Context): Boolean = prefs(c).getString(KEY_COVER_HOME, COVER_CLASSIC) == COVER_REMOTE
