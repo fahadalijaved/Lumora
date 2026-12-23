@@ -654,7 +654,7 @@ class DownloadsActivity : AppCompatActivity(), M3eNoticeHost {
         val look = if (p?.isStremio == true) app.stremioProfiles.look(id, p.name) else null
         val photo = look?.photo?.let { path -> runCatching { android.graphics.BitmapFactory.decodeFile(path) }.getOrNull() }
         when {
-            look != null -> com.fahadali.lumora.ui.main.AvatarDrawable.of(look, size, photo)
+            look != null -> com.fahadali.lumora.ui.main.AvatarDrawable.of(com.fahadali.lumora.ui.main.ProfileLight.worn(look), size, photo)
             else -> {
                 val color = palette[(id.mod(palette.size.toLong())).toInt()]
                 val letter = p?.name?.trim()?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "#"

@@ -961,8 +961,12 @@
     <string name="lumora_player_origin">Daripada</string>
     <string name="m3p_editor_character">Watak</string>
     <string name="avatar_symbol">Simbol</string>
+    <string name="profile_follows">Gambar profil mengikut halaman</string>
+    <string name="profile_follows_summary">Ia mengambil warna apa yang anda lihat, seperti butang. Mati: sentiasa warnanya sendiri.</string>
     <string name="avatar_shape">Bentuk</string>
     <string name="avatar_film">Daripada filem atau siri</string>
+    <string name="avatar_place">Gerak dan zum</string>
+    <string name="avatar_place_hint">Seret gambar, atau cubit untuk zum.</string>
     <string name="m3p_editor_colour">Warna</string>
     <string name="m3p_editor_character_n">Watak %1$d</string>
     <string name="m3p_editor_colour_hex">Warna %1$s</string>

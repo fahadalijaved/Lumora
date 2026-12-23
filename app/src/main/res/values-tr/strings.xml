@@ -982,8 +982,12 @@
     <string name="lumora_player_origin">Nereden</string>
     <string name="m3p_editor_character">Karakter</string>
     <string name="avatar_symbol">Simge</string>
+    <string name="profile_follows">Profil resmi sayfaya uyar</string>
+    <string name="profile_follows_summary">Düğmeler gibi, baktığınız içeriğin rengini alır. Kapalıyken: hep kendi rengi.</string>
     <string name="avatar_shape">Şekil</string>
     <string name="avatar_film">Film veya diziden</string>
+    <string name="avatar_place">Taşı ve yakınlaştır</string>
+    <string name="avatar_place_hint">Resmi sürükleyin veya iki parmağınızla yakınlaştırın.</string>
     <string name="m3p_editor_colour">Renk</string>
     <string name="m3p_editor_character_n">Karakter %1$d</string>
     <string name="m3p_editor_colour_hex">Renk %1$s</string>

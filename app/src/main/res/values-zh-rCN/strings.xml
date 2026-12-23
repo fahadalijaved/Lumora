@@ -961,8 +961,12 @@
     <string name="lumora_player_origin">来自</string>
     <string name="m3p_editor_character">形象</string>
     <string name="avatar_symbol">图标</string>
+    <string name="profile_follows">头像跟随页面</string>
+    <string name="profile_follows_summary">像按钮一样，使用您正在浏览的内容的颜色。关闭后：始终使用自己的颜色。</string>
     <string name="avatar_shape">形状</string>
     <string name="avatar_film">从电影或剧集中选择</string>
+    <string name="avatar_place">移动和缩放</string>
+    <string name="avatar_place_hint">拖动图片，或用双指缩放。</string>
     <string name="m3p_editor_colour">颜色</string>
     <string name="m3p_editor_character_n">形象 %1$d</string>
     <string name="m3p_editor_colour_hex">颜色 %1$s</string>

@@ -1003,8 +1003,12 @@
     <string name="lumora_player_origin">De</string>
     <string name="m3p_editor_character">Personnage</string>
     <string name="avatar_symbol">Symbole</string>
+    <string name="profile_follows">La photo de profil suit la page</string>
+    <string name="profile_follows_summary">Elle prend la couleur de ce que vous regardez, comme les boutons. Désactivé : toujours sa propre couleur.</string>
     <string name="avatar_shape">Forme</string>
     <string name="avatar_film">D\'un film ou d\'une série</string>
+    <string name="avatar_place">Déplacer et zoomer</string>
+    <string name="avatar_place_hint">Faites glisser l’image, ou pincez-la pour zoomer.</string>
     <string name="m3p_editor_colour">Couleur</string>
     <string name="m3p_editor_character_n">Personnage %1$d</string>
     <string name="m3p_editor_colour_hex">Couleur %1$s</string>

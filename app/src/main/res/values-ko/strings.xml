@@ -961,8 +961,12 @@
     <string name="lumora_player_origin">출처</string>
     <string name="m3p_editor_character">캐릭터</string>
     <string name="avatar_symbol">아이콘</string>
+    <string name="profile_follows">프로필 사진이 페이지 색을 따라감</string>
+    <string name="profile_follows_summary">버튼처럼 지금 보고 있는 작품의 색으로 바뀌어요. 끄면 항상 고유한 색을 써요.</string>
     <string name="avatar_shape">모양</string>
     <string name="avatar_film">영화나 시리즈에서 선택</string>
+    <string name="avatar_place">이동 및 확대</string>
+    <string name="avatar_place_hint">사진을 끌어서 옮기거나 두 손가락으로 확대하세요.</string>
     <string name="m3p_editor_colour">색상</string>
     <string name="m3p_editor_character_n">캐릭터 %1$d</string>
     <string name="m3p_editor_colour_hex">색상 %1$s</string>

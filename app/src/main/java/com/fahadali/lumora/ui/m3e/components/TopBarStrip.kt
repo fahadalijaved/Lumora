@@ -527,7 +527,7 @@ fun ProfileFace(
         // With its light it stands a little in: a clover fills its whole box, and touched the button beside it.
         Box(if (glow) modifier.padding(3.dp) else modifier, contentAlignment = Alignment.Center) {
             if (glow) Box(
-                Modifier.fillMaxSize().padding(5.dp).lumoraGlow(androidx.compose.foundation.shape.CircleShape, rest = 0.8f, halo = 13.dp, rim = false),
+                Modifier.fillMaxSize().padding(5.dp).lumoraGlow(androidx.compose.foundation.shape.CircleShape, color = Color(own.light), rest = 0.8f, halo = 13.dp, rim = false),
             )
             Box(
                 Modifier.fillMaxSize().drawBehind {

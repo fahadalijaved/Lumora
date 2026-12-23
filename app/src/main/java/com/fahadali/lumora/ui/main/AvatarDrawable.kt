@@ -38,6 +38,10 @@ class AvatarDrawable(
     /** An initial on the page's scheme, not a profile's own picture ([tile]: its host paints under it). */
     val isLetter: Boolean get() = letter != null && !tile
 
+    /** Its own middle tone and its light, for a host that has something of it to paint (the button it stands on, the glow behind it). */
+    val tone: Int get() = tones.bottom
+    val light: Int get() = tones.rim
+
     /** A finger on it: 0 its shape, 1 a circle. Read at the next draw. */
     var press = 0f
 
@@ -54,9 +58,23 @@ class AvatarDrawable(
         val b = photo
         if (b == null) LinearGradient(0f, 0f, 0f, 100f, tones.top, tones.bottom, Shader.TileMode.CLAMP)
         else android.graphics.BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-            val k = 100f / minOf(b.width, b.height)
-            setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate((100f - b.width * k) / 2f, (100f - b.height * k) / 2f) })
+            setLocalMatrix(placed(b))
         }
+    }
+
+    /** Which square of the photo shows; null: its middle. Set while somebody moves it. */
+    var part: FaceCrop.Square? = null
+        set(v) {
+            field = v
+            if (photo != null) fill.setLocalMatrix(placed(photo))
+            invalidateSelf()
+        }
+
+    private fun placed(b: android.graphics.Bitmap) = Matrix().apply {
+        val side = minOf(b.width, b.height).toFloat()
+        val q = part ?: FaceCrop.Square((b.width - side) / 2f, (b.height - side) / 2f, side)
+        setTranslate(-q.left, -q.top)
+        postScale(100f / q.side, 100f / q.side)
     }
 
     /** Reset before every stroke of it: what the last one left (a shader, an alpha) stays on a paint otherwise. */

@@ -1024,8 +1024,12 @@
     <string name="lumora_player_origin">Skąd</string>
     <string name="m3p_editor_character">Postać</string>
     <string name="avatar_symbol">Symbol</string>
+    <string name="profile_follows">Zdjęcie profilowe dopasowuje się do strony</string>
+    <string name="profile_follows_summary">Przyjmuje kolor tego, co oglądasz, tak jak przyciski. Wyłączone: zawsze własny kolor.</string>
     <string name="avatar_shape">Kształt</string>
     <string name="avatar_film">Z filmu lub serialu</string>
+    <string name="avatar_place">Przesuń i przybliż</string>
+    <string name="avatar_place_hint">Przeciągnij obraz lub przybliż go dwoma palcami.</string>
     <string name="m3p_editor_colour">Kolor</string>
     <string name="m3p_editor_character_n">Postać %1$d</string>
     <string name="m3p_editor_colour_hex">Kolor %1$s</string>
