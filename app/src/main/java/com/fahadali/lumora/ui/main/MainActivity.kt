@@ -1742,7 +1742,9 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
     internal fun profileLight(own: Int): Int {
         if (!com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this)) return own
         val p = com.fahadali.lumora.ui.lumen.LumenHost.of(this).palette.value
-        return if (p.neutral) own else p.art.accent
+        // Muted art still lights its page (a grey-blue still, blue buttons); only a page with no colour at all leaves it its own.
+        val o = com.fahadali.lumora.ui.lumen.Oklch
+        return if (o.chroma(o.toLab(p.art.accent)) < 0.03f) own else p.art.accent
     }
 
     /** The profile button before there is a picture (the top bar shows its Material Symbol, Person). */
