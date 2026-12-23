@@ -100,6 +100,8 @@ internal object ComposeSheet {
                             sheetMaxWidth = 640.dp,
                             // Lumora light: the sheet is the title's (its seed's, else the page's)
                             // colour, not a neutral grey slab; a firm scrim keeps the page behind back.
+                            // Said, not worked out: for a mixed container Material finds no pair, and text without a colour of its own was black.
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             containerColor = lerp(
                                 MaterialTheme.colorScheme.surfaceContainerLow,
                                 MaterialTheme.colorScheme.primaryContainer,
