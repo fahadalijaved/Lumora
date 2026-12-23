@@ -1153,7 +1153,14 @@ object TvSources {
             val row = lastRow?.takeIf { it.isAttachedToWindow && it.isShown }
             return row?.requestFocus() == true || focusList() || run { focusTab(); true }
         }
-        again.setOnKeyListener { _, code, e -> e.action == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_RIGHT && back() }
+        // Up of them: the addons. Down: nothing is there.
+        fun leave(code: Int): Boolean = when (code) {
+            KeyEvent.KEYCODE_DPAD_UP -> { focusTab(); true }
+            KeyEvent.KEYCODE_DPAD_DOWN -> true
+            else -> false
+        }
+        again.setOnKeyListener { _, code, e -> e.action == KeyEvent.ACTION_DOWN && (leave(code) || code == KeyEvent.KEYCODE_DPAD_RIGHT && back()) }
+        search.setOnKeyListener { _, code, e -> e.action == KeyEvent.ACTION_DOWN && leave(code) }
         toSearch = { search.requestFocus() }
         panel.translationX = ctx.dp(48).toFloat()
         panel.animate().translationX(0f).setDuration(300).setInterpolator(Motion.DECELERATE).start()

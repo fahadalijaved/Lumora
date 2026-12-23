@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -68,7 +69,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         if (!row.requestFocus()) return false
         keep = null
         // The rows aren't laid out yet: into view once they are.
-        row.post { if (row.isFocused) row.requestRectangleOnScreen(android.graphics.Rect(0, 0, row.width, row.height), true) }
+        row.doOnLayout { it.post { if (row.isFocused) row.requestRectangleOnScreen(android.graphics.Rect(0, 0, row.width, row.height), true) } }
         return true
     }
 
