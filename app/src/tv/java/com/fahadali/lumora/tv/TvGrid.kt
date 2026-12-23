@@ -1362,7 +1362,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
                 addView(count, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(10) })
             }
             val h = object : RecyclerView.ViewHolder(row) {}
-            TvFocus.row(row, 25f, 0x00000000) { has ->
+            TvFocus.row(row, 25f, { 0 }) { has ->
                 // A category passed on the way (Down then Up again, or focus leaving the column)
                 // must not get chosen once the focus is somewhere else: B was chosen with focus on A.
                 groupList?.removeCallbacks(selectRested)

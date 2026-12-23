@@ -1,6 +1,5 @@
 package com.fahadali.lumora.tv.player
 
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -64,7 +63,7 @@ class TvStillWatching(private val activity: ComponentActivity, private val host:
 
     private val card = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(24).toFloat(); setColor(TvColors.SURFACE) }
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = ctx.dp(24).toFloat() }
         setPadding(ctx.dp(40), ctx.dp(34), ctx.dp(40), ctx.dp(36))
         clipChildren = false
         clipToPadding = false

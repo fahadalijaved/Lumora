@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +23,7 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.ChannelRow
 import com.fahadali.lumora.data.db.Kind
+import com.fahadali.lumora.tv.player.TvProgressLine
 import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.NowPlaying
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,14 +35,15 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 /**
- * Live TV, the way TV apps do it: groups on the left, that group's channels on the right with the
- * programme on now. Moving across groups previews their channels; OK plays (zapping stays in the group).
+ * Live TV: groups on the left, the group's channels in the middle with what is on now and how far it is, and beside them
+ * what the channel in focus shows: the programme, its time left, what it is about and what comes next ([LiveNow]).
+ * Moving across groups previews their channels; OK plays (zapping stays in the group).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TvLivePage(private val act: TvMainActivity) : TvPage {
     private val root = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL
-        setPadding(act.dp(TvMainActivity.CONTENT_START), act.dp(40), 0, 0)
+        setPadding(act.dp(TvMainActivity.CONTENT_START - 16), act.dp(34), act.dp(40), 0)
         clipChildren = false
         clipToPadding = false
     }
@@ -58,22 +61,31 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     private var lastChannel: View? = null
     private var lastGroup: View? = null
 
-    private val groupList = RecyclerView(act).apply {
+    private val groupList = TvHaloList(act).apply {
         layoutManager = LinearLayoutManager(act)
         itemAnimator = null
         isFocusable = false
         clipChildren = false
         clipToPadding = false
-        setPadding(act.dp(4), act.dp(8), act.dp(12), act.dp(40))
+        setPadding(act.dp(16), act.dp(10), act.dp(12), act.dp(40))
+        clipRows()
     }
-    private val channelList = RecyclerView(act).apply {
+    private val channelList = TvHaloList(act).apply {
         layoutManager = LinearLayoutManager(act)
         itemAnimator = null
         isFocusable = false
         clipChildren = false
         clipToPadding = false
-        setPadding(act.dp(12), act.dp(8), act.dp(56), act.dp(40))
+        setPadding(act.dp(16), act.dp(10), act.dp(16), act.dp(40))
+        clipRows()
     }
+
+    /** A row scrolled up ends at its list's top, under the heading (it ran through it). */
+    private fun RecyclerView.clipRows() = addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, 0, r - l, b - t) }
+
+    private val groupName = act.tvText(22f, bold = true).apply { typeface = TV_TITLE }
+    private val groupCount = act.tvText(14f, TvColors.TEXT3, bold = true)
+    private val onNow = LiveNow(act) { act.active.value?.id }
     private val emptyNote = act.tvText(17f, TvColors.TEXT2).apply { text = act.getString(R.string.tv_no_channels); isVisible = false }
     private val now: NowPlaying = NowPlaying(act.lifecycleScope, act.app.epg, { act.active.value?.id ?: -1 }) {
         channels.notifyItemRangeChanged(0, channels.itemCount)
@@ -88,13 +100,13 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             val row = LinearLayout(act).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(act.dp(20), 0, act.dp(18), 0)
-                layoutParams = RecyclerView.LayoutParams(-1, act.dp(50)).apply { bottomMargin = act.dp(6) }
+                setPadding(act.dp(18), 0, act.dp(16), 0)
+                layoutParams = RecyclerView.LayoutParams(-1, act.dp(48)).apply { bottomMargin = act.dp(6) }
                 addView(act.tvText(16f, TvColors.TEXT2, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
                 addView(act.tvText(13f, TvColors.TEXT3))
             }
             val h = object : RecyclerView.ViewHolder(row) {}
-            TvFocus.row(row, 25f, 0x00000000) { has ->
+            TvFocus.row(row, 24f, { restOf(groups.getOrNull(h.bindingAdapterPosition)) }) { has ->
                 if (has) {
                     lastGroup = row
                     val g = groups.getOrNull(h.bindingAdapterPosition) ?: return@row
@@ -117,6 +129,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             val row = holder.itemView as LinearLayout
             val label = row.getChildAt(0) as TextView
             label.text = g.label
+            if (!row.isFocused) (row.background as? GradientDrawable)?.setColor(restOf(g))
             // Rebound while focused: it keeps its focused look (the colours come back on blur).
             val color = if (g.sameAs(selected)) TvColors.TEXT else TvColors.TEXT2
             label.setTag(R.id.tv_saved_color, color)
@@ -128,6 +141,9 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             }
         }
     }
+
+    /** The group whose channels are shown stays marked in the light when the focus is among them. */
+    private fun restOf(g: Group?): Int = if (g != null && g.sameAs(selected)) ColorUtils.setAlphaComponent(TvLight.accent, 0x52) else 0
 
     private var pendingGroup: Group? = null
     private val pending = Runnable { pendingGroup?.let(::select) }
@@ -146,22 +162,30 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             val number = act.tvText(14f, TvColors.TEXT3, bold = true).apply { gravity = Gravity.END }
             val name = act.tvText(17f, TvColors.TEXT, bold = true)
             val programme = act.tvText(13f, TvColors.TEXT2)
+            val line = TvProgressLine(act)
             val texts = LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(name)
                 addView(programme, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(4) })
+                addView(line, LinearLayout.LayoutParams(act.dp(132), act.dp(3)).apply { topMargin = act.dp(7) })
             }
             val row = LinearLayout(act).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(act.dp(14), 0, act.dp(20), 0)
-                addView(number, LinearLayout.LayoutParams(act.dp(40), -2).apply { marginEnd = act.dp(14) })
-                addView(logo, LinearLayout.LayoutParams(act.dp(92), act.dp(52)))
-                addView(texts, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = act.dp(18) })
-                layoutParams = RecyclerView.LayoutParams(-1, act.dp(70)).apply { bottomMargin = act.dp(8) }
+                setPadding(act.dp(8), 0, act.dp(18), 0)
+                addView(number, LinearLayout.LayoutParams(act.dp(32), -2).apply { marginEnd = act.dp(12) })
+                addView(logo, LinearLayout.LayoutParams(act.dp(84), act.dp(50)))
+                addView(texts, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = act.dp(16) })
+                layoutParams = RecyclerView.LayoutParams(-1, act.dp(74)).apply { bottomMargin = act.dp(8) }
             }
-            TvFocus.row(row, 18f, TvColors.SURFACE) { has -> if (has) lastChannel = row }
             val h = object : RecyclerView.ViewHolder(row) {}
+            TvFocus.row(row, 20f) { has ->
+                line.inks(has)
+                if (has) {
+                    lastChannel = row
+                    onNow.show(getItem(h.bindingAdapterPosition)?.channel)
+                }
+            }
             row.setOnClickListener {
                 val item = getItem(h.bindingAdapterPosition)?.channel ?: return@setOnClickListener
                 val g = selected
@@ -187,6 +211,11 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             val on = now.get(item?.tvgId)
             programme.text = on?.title.orEmpty()
             programme.isVisible = on != null
+            (texts.getChildAt(2) as TvProgressLine).apply {
+                isVisible = on != null
+                inks(row.isFocused)
+                if (on != null) fraction = LiveTimes.fraction(on.startMs, on.endMs, System.currentTimeMillis())
+            }
             if (!row.isFocused) {
                 name.setTextColor(TvColors.TEXT); programme.setTextColor(TvColors.TEXT2); number.setTextColor(TvColors.TEXT3)
             }
@@ -201,17 +230,28 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
             clipToPadding = false
-            addView(act.tvText(30f, bold = true).apply { text = act.getString(R.string.tv_live_title); typeface = TV_HEAVY; setPadding(act.dp(20), 0, 0, 0) })
-            addView(groupList, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = act.dp(18) })
+            addView(act.tvText(30f, bold = true).apply { text = act.getString(R.string.tv_live_title); typeface = TV_TITLE; setPadding(act.dp(20), 0, 0, 0) },
+                LinearLayout.LayoutParams(-1, act.dp(HEAD_DP)))
+            addView(groupList, LinearLayout.LayoutParams(-1, 0, 1f))
         }
-        root.addView(left, LinearLayout.LayoutParams(act.dp(300), -1))
+        root.addView(left, LinearLayout.LayoutParams(act.dp(226), -1))
         val right = FrameLayout(act).apply { clipChildren = false; clipToPadding = false }
-        right.addView(channelList, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(48) })
+        right.addView(LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+            setPadding(act.dp(20), 0, act.dp(20), act.dp(12))
+            addView(groupName)
+            addView(groupCount, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(10); bottomMargin = act.dp(2) })
+        }, FrameLayout.LayoutParams(-1, act.dp(HEAD_DP)))
+        right.addView(channelList, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(HEAD_DP) })
         right.addView(emptyNote, FrameLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(64); leftMargin = act.dp(24) })
-        root.addView(right, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = act.dp(16) })
+        root.addView(right, LinearLayout.LayoutParams(0, -1, 1f))
+        root.addView(onNow.view, LinearLayout.LayoutParams(act.dp(INFO_DP), -1).apply { marginStart = act.dp(8); topMargin = act.dp(10) })
         groupList.adapter = groupAdapter
         channelList.adapter = channels
         channels.addLoadStateListener { emptyNote.isVisible = channels.itemCount == 0 && it.refresh is androidx.paging.LoadState.NotLoading }
+        // Among the groups: the panel says what the first channel shows, so it is never empty.
+        channels.addOnPagesUpdatedListener { if (!channelList.hasFocus()) onNow.show(if (channels.itemCount > 0) channels.peek(0)?.channel else null) }
 
         act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -231,7 +271,10 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
                     @Suppress("NotifyDataSetChanged") groupAdapter.notifyDataSetChanged()
                     // The same group (a new count) stays chosen; only a gone one falls back.
                     val still = list.firstOrNull { it.sameAs(selected) }
-                    if (still != null) selected = still
+                    if (still != null) {
+                        selected = still
+                        groupCount.text = if (still.count > 0) still.count.toString() else ""
+                    }
                     else list.firstOrNull { !it.favorites }?.let(::select)
                 }
             }
@@ -244,6 +287,8 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         // In place (a full reset lost the focused row and focus went to group 0, which then
         // previewed itself).
         groupAdapter.notifyItemRangeChanged(0, groupAdapter.itemCount)
+        groupName.text = g.label
+        groupCount.text = if (g.count > 0) g.count.toString() else ""
         val p = act.active.value ?: return
         channelsJob?.cancel()
         lastChannel = null
@@ -266,6 +311,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
 
     override fun onShown() {
         act.backdrop.show(null)
+        act.light(null, null, null)
         now.clear()
     }
 
@@ -288,4 +334,15 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         groupList.post { (groupList.findViewHolderForAdapterPosition(0)?.itemView ?: groupList.getChildAt(0))?.requestFocus() }
         return true
     }
+
+    private companion object {
+        const val HEAD_DP = 56
+        const val INFO_DP = 286
+    }
+}
+
+/** The line's colours on a row at rest, and on one filled with the light. */
+private fun TvProgressLine.inks(lit: Boolean) {
+    fillColor = if (lit) TvColors.ON_FOCUS else TvLight.accent
+    trackColor = if (lit) 0x33000000 else 0x24FFFFFF
 }

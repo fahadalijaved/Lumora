@@ -1,7 +1,6 @@
 package com.fahadali.lumora.tv.player
 
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -97,7 +96,7 @@ class TvPostPlayCard(private val activity: ComponentActivity, private val host: 
         }
         val name = ctx.tvText(16f, TvColors.TEXT2, bold = true, lines = 3).apply { gravity = Gravity.CENTER }
         val frame = FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { cornerRadius = ctx.dp(12).toFloat(); setColor(TvColors.SURFACE_HI) }
+            background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(12).toFloat() }
             clipToOutline = true
             addView(name, FrameLayout.LayoutParams(-1, -1).apply { val m = ctx.dp(14); setMargins(m, m, m, m) })
             addView(logo, FrameLayout.LayoutParams(-1, -1).apply { val m = ctx.dp(22); setMargins(m, m, m, m) })
@@ -205,7 +204,7 @@ class TvPostPlayCard(private val activity: ComponentActivity, private val host: 
 
     private val card = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(20).toFloat(); setColor(TvColors.SURFACE) }
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = ctx.dp(20).toFloat() }
         setPadding(ctx.dp(PAD_DP), ctx.dp(22), ctx.dp(PAD_DP), ctx.dp(24))
         clipChildren = false
         clipToPadding = false

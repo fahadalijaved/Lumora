@@ -212,7 +212,7 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, pri
             if (beside) {
                 // The words stand at the foot of the picture.
                 p.shader = android.graphics.LinearGradient(0f, 0f, 0f, H.toFloat(),
-                    intArrayOf(a(0.25f), a(0.05f), a(0.10f), a(0.80f), a(0.97f)), floatArrayOf(0f, 0.22f, 0.40f, 0.66f, 1f),
+                    intArrayOf(a(0.25f), a(0.05f), a(0.12f), a(0.82f), a(0.97f)), floatArrayOf(0f, 0.18f, 0.32f, 0.62f, 1f),
                     android.graphics.Shader.TileMode.CLAMP)
                 c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
                 return@withContext outBmp

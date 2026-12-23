@@ -447,10 +447,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         nextCard = TvNextCard(root)
         infoBar = TvLiveInfoBar(root)
         // The number being typed: an opaque pill (no gradient, no shadow).
-        binding.channelNumber.background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = dp(18).toFloat()
-            setColor(TvColors.SURFACE)
-        }
+        binding.channelNumber.background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = dp(18).toFloat() }
     }
 
     /** Once a second while the player is on screen: the cards and the pill follow the position. */
@@ -1490,6 +1487,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     // ── Playback ────────────────────────────────────────────────────────────────
 
     private fun play(forceHls: Boolean = false) {
+        if (liveChannel()) light.resting()
         val channel = current ?: return
         if (!forceHls) {
             retries = 0
@@ -3122,6 +3120,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      */
     private fun setupTvControls() {
         tvButton(binding.btnPlayPause)
+        com.fahadali.lumora.tv.TvLight.follow(binding.seekBar) {
+            binding.seekBar.progressTintList = android.content.res.ColorStateList.valueOf(com.fahadali.lumora.tv.TvLight.accent)
+        }
         binding.seekBar.setOnFocusChangeListener { v, has ->
             v.animate().scaleY(if (has) 1.8f else 1f).setDuration(150).start()
         }
@@ -3134,7 +3135,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(0x24FFFFFF)
         }
-        com.fahadali.lumora.tv.RemoteFocus.button(v, scale = 1f)
+        com.fahadali.lumora.tv.TvHalo.attach(v, dp(28).toFloat(), dp(16).toFloat())
+        com.fahadali.lumora.tv.RemoteFocus.button(v, scale = 1f) { has -> com.fahadali.lumora.tv.TvHalo.light(v, if (has) 1f else 0f) }
     }
 
     // ── Clock, "ends at", and the pause screen (NuvioTV) ──

@@ -216,19 +216,20 @@ object TvFocus {
      * A list row (settings, sources, groups): the page's own colour a step up at rest ([rest]: another), filled with the
      * light when focused, glowing where its list draws it ([TvHaloList]).
      */
-    fun row(v: View, radiusDp: Float = 16f, rest: Int? = null, onFocus: ((Boolean) -> Unit)? = null) {
+    fun row(v: View, radiusDp: Float = 16f, rest: (() -> Int)? = null, onFocus: ((Boolean) -> Unit)? = null) {
         v.isFocusable = true
-        val bg = GradientDrawable().apply { cornerRadius = v.dp(radiusDp).toFloat(); setColor(rest ?: TvLight.card) }
+        fun atRest() = rest?.invoke() ?: TvLight.card
+        val bg = GradientDrawable().apply { cornerRadius = v.dp(radiusDp).toFloat(); setColor(atRest()) }
         v.background = bg
         TvHalo.attach(v, v.dp(radiusDp).toFloat(), v.dp(ROW_REACH_DP).toFloat())
         TvLight.follow(v) {
             val has = v.isFocused
-            bg.setColor(if (has) TvColors.FOCUS_FILL else rest ?: TvLight.card)
+            bg.setColor(if (has) TvColors.FOCUS_FILL else atRest())
             // Only then: at rest its words may have been bound since.
             if (has) tint(v, TvColors.ON_FOCUS)
         }
         v.setOnFocusChangeListener { _, has ->
-            bg.setColor(if (has) TvColors.FOCUS_FILL else rest ?: TvLight.card)
+            bg.setColor(if (has) TvColors.FOCUS_FILL else atRest())
             tint(v, if (has) TvColors.ON_FOCUS else null)
             glow(v, has)
             v.animate().scaleX(if (has) 1.02f else 1f).scaleY(if (has) 1.02f else 1f)

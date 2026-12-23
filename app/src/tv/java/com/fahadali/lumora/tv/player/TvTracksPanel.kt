@@ -4,7 +4,6 @@ import com.fahadali.lumora.tv.accent
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.KeyEvent
@@ -130,7 +129,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         visibility = View.GONE
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(16).toFloat(); setColor(TvColors.SURFACE_HI) }
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(16).toFloat() }
         setPadding(ctx.dp(18), ctx.dp(12), ctx.dp(14), ctx.dp(12))
         clipChildren = false
         clipToPadding = false
@@ -159,8 +158,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     }.apply {
         orientation = LinearLayout.VERTICAL
         val r = ctx.dp(24).toFloat()
-        background = GradientDrawable().apply {
-            setColor(TvColors.SURFACE)
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
             cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
         }
         // Swallows touches (they would reach the video), never a focus stop of its own.

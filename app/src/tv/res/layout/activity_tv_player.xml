@@ -332,8 +332,8 @@
                     android:layout_width="0dp"
                     android:layout_height="20dp"
                     android:layout_weight="1"
-                    android:maxHeight="6dp"
-                    android:minHeight="6dp"
+                    android:maxHeight="8dp"
+                    android:minHeight="8dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:progressDrawable="@drawable/tv_seek_progress"
@@ -370,7 +370,7 @@
                 android:textColor="#C8FFFFFF"
                 android:textSize="14sp" />
 
-            <LinearLayout
+            <com.fahadali.lumora.tv.TvHaloRow
                 android:id="@+id/tv_button_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -392,7 +392,7 @@
                     app:tint="@android:color/white" />
 
                 <!-- The labelled pills (TvPlayerActions.order), built in updateActions. -->
-                <LinearLayout
+                <com.fahadali.lumora.tv.TvHaloRow
                     android:id="@+id/action_row"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -400,7 +400,7 @@
                     android:clipToPadding="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal" />
-            </LinearLayout>
+            </com.fahadali.lumora.tv.TvHaloRow>
         </LinearLayout>
     </FrameLayout>
 

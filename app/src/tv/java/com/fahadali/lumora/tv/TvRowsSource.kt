@@ -115,7 +115,7 @@ class TvRowsSource(private val context: Context) {
             favorites(p, Kind.LIVE),
             repo.observeRecentChannels(p.id),
         ) { m, sr, live, recent -> Mine(m, sr, live, recent) }
-        return combine(resume, fresh, totals, mine, moreInPick(p, resume)) { cw, lists, total, my, more ->
+        val own = combine(resume, fresh, totals, mine, moreInPick(p, resume)) { cw, lists, total, my, more ->
             val (newM, newS, topM, topS) = lists
             val newMovies = s(R.string.home_new_movies)
             val newSeries = s(R.string.home_new_series)
@@ -152,6 +152,14 @@ class TvRowsSource(private val context: Context) {
                 TvRow("favLive", favChannels, TvStyle.LOGO, my.live.list.map { TvCard.Live(it) },
                     after = listOfNotNull(seeAllFavorites(p, Kind.LIVE, my.live.count, mixed = false))),
             )
+        }
+        // A playlist with channels and nothing else: its groups are the page (it said "Nothing here yet").
+        val groups = combine(repo.observeGroups(p.id, Kind.LIVE, hide), totals) { gs, (m, sr) -> if (m + sr > 0) emptyList() else gs }
+        return combine(own, groups) { rows, gs ->
+            rows + gs.take(LIVE_GROUPS).map { g ->
+                TvRow("group:live:${g.name}", g.name, TvStyle.LOGO, emptyList(), owner = p.id, loadKey = "live:${g.name}:${g.count}:${p.updatedAt}",
+                    loader = { repo.groupPreview(p.id, Kind.LIVE, g.name).map { TvCard.Live(it) } })
+            }
         }
     }
 
@@ -656,6 +664,8 @@ class TvRowsSource(private val context: Context) {
         const val SOURCE_TAG = "TvRowsSource"
         /** PlaylistRepository's HOME_ROW_LIMIT: a row shows at most this many titles. */
         const val ROW_LIMIT = 24
+        /** A channels-only playlist's Home: this many of its groups. */
+        const val LIVE_GROUPS = 12
         /** A related row with fewer titles than this isn't worth a row. */
         const val MIN_RELATED = 6
         const val MIN_CATEGORIES = 2

@@ -191,9 +191,8 @@ internal object TvPanelKit {
 
     /** A panel row's focused background: white, rounded, inset [insetV] top and bottom. */
     fun litRow(ctx: android.content.Context, radiusDp: Int, insetV: Int): android.graphics.drawable.InsetDrawable =
-        android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
+        android.graphics.drawable.InsetDrawable(com.fahadali.lumora.tv.TvLit(TvColors::FOCUS_FILL).apply {
             cornerRadius = ctx.dp(radiusDp).toFloat()
-            setColor(TvColors.FOCUS_FILL)
         }, 0, insetV, 0, insetV)
 
     fun isOk(code: Int) = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER ||

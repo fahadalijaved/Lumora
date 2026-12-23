@@ -136,8 +136,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
     private val panel = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         val r = ctx.dp(24).toFloat()
-        background = GradientDrawable().apply {
-            setColor(TvColors.SURFACE)
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
             cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
         }
         isClickable = true
@@ -379,7 +378,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
         val tick: ImageView,
     ) : RecyclerView.ViewHolder(root) {
         var row: Row? = null
-        val lit = GradientDrawable().apply { cornerRadius = root.dp(16).toFloat(); setColor(TvColors.TEXT) }
+        val lit = com.fahadali.lumora.tv.TvLit(TvColors::FOCUS_FILL).apply { cornerRadius = root.dp(16).toFloat() }
 
         /** Rest or focused colours for what is bound now (the focused row is white with dark ink). */
         fun look(focused: Boolean) {
@@ -435,7 +434,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
             val track = View(ctx).apply { setBackgroundColor(0x4DFFFFFF) }
             val fill = View(ctx).apply { setBackgroundColor(accent) }
             val frame = FrameLayout(ctx).apply {
-                background = GradientDrawable().apply { cornerRadius = ctx.dp(8).toFloat(); setColor(TvColors.SURFACE_HI) }
+                background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(8).toFloat() }
                 clipToOutline = true
                 addView(standIn, FrameLayout.LayoutParams(-1, -1))
                 addView(still, FrameLayout.LayoutParams(-1, -1))

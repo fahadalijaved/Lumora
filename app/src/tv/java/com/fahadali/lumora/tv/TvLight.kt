@@ -147,6 +147,14 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
         }
     }
 
+    /** Nothing here has a colour of its own (a channel): Lumora's. */
+    fun resting() {
+        if (asked == RESTING) return
+        job?.cancel()
+        asked = RESTING
+        wear(TvLight.resting)
+    }
+
     private fun wear(p: ArtPalette) {
         palette = p
         // Stopped: another screen is up, in its own light; ours comes back with onStart.
@@ -162,6 +170,7 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
     override fun onStart(owner: LifecycleOwner) = show()
 
     private companion object {
+        const val RESTING = "\u0000resting"
         const val TRIES = 8
         const val AGAIN_MS = 500L
     }
@@ -204,8 +213,26 @@ object TvHalo {
     }
 }
 
+/** A fill in the light's colour as it is when drawn (a panel built before its title's colour was known wears it too). */
+class TvLit(private val role: () -> Int) : android.graphics.drawable.GradientDrawable() {
+    private var now = role()
+
+    init {
+        setColor(now)
+    }
+
+    override fun draw(canvas: Canvas) {
+        val c = role()
+        if (c != now) {
+            now = c
+            setColor(c)
+        }
+        super.draw(canvas)
+    }
+}
+
 /** A row (or column) of buttons whose focused one glows. */
-open class TvHaloRow(context: Context) : LinearLayout(context) {
+open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.util.AttributeSet? = null) : LinearLayout(context, attrs) {
     init {
         clipChildren = false
         clipToPadding = false

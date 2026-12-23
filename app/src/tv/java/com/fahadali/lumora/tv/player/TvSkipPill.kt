@@ -2,7 +2,6 @@ package com.fahadali.lumora.tv.player
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -55,7 +54,7 @@ class TvSkipPill(private val host: FrameLayout) {
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = ctx.dp(52)
         setPadding(ctx.dp(24), ctx.dp(7), ctx.dp(20), ctx.dp(7))
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(26).toFloat(); setColor(TvColors.SURFACE_HI) }
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(26).toFloat() }
         isFocusable = false
         descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
         visibility = View.GONE

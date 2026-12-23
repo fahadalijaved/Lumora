@@ -291,8 +291,7 @@ class TvChannelDrawer(
     private val channelsPane = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         val r = ctx.dp(24).toFloat()
-        background = GradientDrawable().apply {
-            setColor(TvColors.SURFACE)
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
             cornerRadii = floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f)
         }
         setPadding(ctx.dp(12), ctx.dp(38), ctx.dp(20), ctx.dp(18))
@@ -636,7 +635,7 @@ class TvChannelDrawer(
             val label = ctx.tvText(16f, TvColors.TEXT2)
             val count = ctx.tvText(14f, TvColors.TEXT2)
             val lit = TvPanelKit.litRow(ctx, 12, ctx.dp(2))
-            val mark = GradientDrawable().apply { cornerRadius = ctx.dp(12).toFloat(); setColor(TvColors.SURFACE_HI) }
+            val mark = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(12).toFloat() }
             val root = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -726,7 +725,7 @@ class TvChannelDrawer(
             }
             val logo = ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                background = GradientDrawable().apply { cornerRadius = ctx.dp(8).toFloat(); setColor(TvColors.SURFACE_HI) }
+                background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(8).toFloat() }
                 setPadding(ctx.dp(4), ctx.dp(3), ctx.dp(4), ctx.dp(3))
             }
             val name = ctx.tvText(16f, TvColors.TEXT, bold = true)

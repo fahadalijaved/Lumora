@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
@@ -87,7 +86,7 @@ class TvNextCard(private val host: FrameLayout) {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val stillFrame = FrameLayout(ctx).apply {
-        setBackgroundColor(TvColors.SURFACE_HI)
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card)
         addView(standIn, FrameLayout.LayoutParams(ctx.dp(44), ctx.dp(44), Gravity.CENTER))
         addView(still, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     }
@@ -97,7 +96,7 @@ class TvNextCard(private val host: FrameLayout) {
 
     private val card = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(16).toFloat(); setColor(TvColors.SURFACE) }
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = ctx.dp(16).toFloat() }
         clipToOutline = true
         isFocusable = false
         descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS

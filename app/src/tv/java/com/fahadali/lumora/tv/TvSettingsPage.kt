@@ -33,7 +33,7 @@ private const val KEY_SUBTITLES_AUTO = "subtitles_auto"
 class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     private val column = TvHaloRow(act).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(act.dp(TvMainActivity.CONTENT_START), act.dp(44), act.dp(56), act.dp(60))
+        setPadding(act.dp(TvMainActivity.CONTENT_START), act.dp(20), act.dp(56), act.dp(60))
     }
     private val scroll = object : ScrollView(act) {
         // Room around the focused row (no fading edges on a TV, which ScrollView would use for this).
@@ -46,7 +46,10 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         clipChildren = false
         addView(column)
     }
-    override val view: View get() = scroll
+    /** Rows scrolled up end under the bar: this clips them, the list itself doesn't (its rows' glow). */
+    override val view = FrameLayout(act).apply {
+        addView(scroll, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT) })
+    }
     private val prefs get() = act.app.settings.prefs
 
     init {

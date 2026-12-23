@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -24,24 +26,32 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import com.fahadali.lumora.LumoraApp
 import com.fahadali.lumora.ui.m3e.LumoraLightTheme
 import com.fahadali.lumora.ui.m3e.LumoraTheme
-import com.fahadali.lumora.ui.m3e.isNight
 import com.fahadali.lumora.ui.m3e.components.LumoraDialogScrim
+import com.fahadali.lumora.ui.m3e.isNight
 
 /** An activity that is a picture first (the player): its dialogs stay dark in light mode, as its own controls do. */
 interface OverVideo
@@ -188,11 +198,11 @@ fun FormDialog(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
                         ) {
-                            neutralButton()
+                            KeyRing(neutralButton)
                             // Takes what is left of the first line: the neutral at the start, the rest at the end.
                             Spacer(Modifier.weight(1f))
-                            dismissButton?.invoke()
-                            confirmButton()
+                            dismissButton?.let { KeyRing(it) }
+                            KeyRing(confirmButton)
                         }
                     } else {
                         FlowRow(
@@ -201,8 +211,8 @@ fun FormDialog(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
                         ) {
-                            dismissButton?.invoke()
-                            confirmButton()
+                            dismissButton?.let { KeyRing(it) }
+                            KeyRing(confirmButton)
                         }
                     }
                 }
@@ -210,3 +220,30 @@ fun FormDialog(
         }
     }
 }
+
+/**
+ * A ring around a dialog's button while a remote or a keyboard is on it (a finger never focuses one). The main action
+ * glows at rest, so without this the focused Cancel beside it looked like the one that wasn't chosen.
+ */
+@Composable
+private fun KeyRing(button: @Composable () -> Unit) {
+    var on by remember { mutableStateOf(false) }
+    val ink = MaterialTheme.colorScheme.onSurface
+    Box(
+        Modifier.onFocusChanged { on = it.hasFocus }.drawWithContent {
+            drawContent()
+            if (!on) return@drawWithContent
+            // Around the pill you see (40dp), not the 48dp it can be touched in.
+            val out = 3.dp.toPx()
+            val h = minOf(size.height, 40.dp.toPx()) + 2 * out
+            drawRoundRect(
+                ink,
+                topLeft = Offset(-out, (size.height - h) / 2f),
+                size = Size(size.width + 2 * out, h),
+                cornerRadius = CornerRadius(h / 2f),
+                style = Stroke(2.5.dp.toPx()),
+            )
+        },
+    ) { button() }
+}
+

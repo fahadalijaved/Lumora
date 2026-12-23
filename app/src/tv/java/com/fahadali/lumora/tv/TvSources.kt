@@ -205,6 +205,7 @@ object TvSources {
             logo.setImageBitmap(bmp)
             logo.isVisible = true
             name.isVisible = false
+            trim(ctx, logo)
             return
         }
         logo.load(url) {
@@ -217,7 +218,17 @@ object TvSources {
                 logo.alpha = 0f
                 logo.animate().alpha(1f).setDuration(240).start()
                 name.isVisible = false
+                trim(ctx, logo)
             })
+        }
+    }
+
+    /** The logo without the empty room its file has around it (the lines under it stood far off). */
+    private fun trim(ctx: Activity, logo: ImageView) {
+        val b = (logo.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return
+        (ctx as ComponentActivity).lifecycleScope.launch {
+            val cut = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { TvArt.ink(b) } ?: return@launch
+            if (logo.isAttachedToWindow) logo.setImageBitmap(cut)
         }
     }
 

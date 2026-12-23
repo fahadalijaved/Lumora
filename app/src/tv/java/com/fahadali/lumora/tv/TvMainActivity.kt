@@ -346,10 +346,6 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             // Home and its kin place themselves under the bar (they slide); the others start below it.
             val top = if (it is TvHomePage) 0 else dp(TvTopBar.HEIGHT_DP - PAGE_LIFT)
             pageHost.addView(it.view, FrameLayout.LayoutParams(-1, -1).apply { topMargin = top })
-            // What scrolls up ends under the bar, never behind it (Settings' rows ran through its tabs).
-            if (top > 0) it.view.addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
-                v.clipBounds = android.graphics.Rect(0, dp(PAGE_LIFT), r - l, b - t)
-            }
             it.view.isVisible = false
         }
     }
@@ -838,7 +834,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         /** Where page content starts (the overscan margin; the bar is at the top). */
         const val CONTENT_START = 64
         /** Search, Live and Settings bring some room of their own at the top: they start this much higher (dp). */
-        private const val PAGE_LIFT = 24
+        const val PAGE_LIFT = 24
         private const val REPEAT_MS = 85L
         /** A second Back on Home's rail within this leaves the app. */
         private const val EXIT_WINDOW_MS = 2000L

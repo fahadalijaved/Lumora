@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -53,7 +52,7 @@ class TvLiveInfoBar(private val host: FrameLayout) {
 
     private val logoView = ImageView(ctx).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(10).toFloat(); setColor(TvColors.SURFACE_HI) }
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(10).toFloat() }
         setPadding(ctx.dp(8), ctx.dp(6), ctx.dp(8), ctx.dp(6))
     }
     private val numberText = ctx.tvText(22f, TvColors.TEXT2, bold = true).apply { fontFeatureSettings = "tnum" }
@@ -70,7 +69,7 @@ class TvLiveInfoBar(private val host: FrameLayout) {
     private val bar = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(20).toFloat(); setColor(BAR) }
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = ctx.dp(24).toFloat() }
         setPadding(ctx.dp(20), ctx.dp(12), ctx.dp(28), ctx.dp(12))
         visibility = View.GONE
         isFocusable = false
@@ -193,8 +192,6 @@ class TvLiveInfoBar(private val host: FrameLayout) {
     private companion object {
         const val BAR_H_DP = 120
         const val BOTTOM_DP = 32
-        /** A solid near-black (opaque over the video). */
-        const val BAR = 0xFF0E0E0F.toInt()
     }
 }
 

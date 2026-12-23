@@ -225,9 +225,8 @@ class TvPlayerSheet(
         // A live list was up: it ends here (its owner hears onClose), the panel becomes a menu again.
         if (liveMode) leaveLive()
         panel.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
-        panel.background = GradientDrawable().apply {
-            setColor(PANEL)
-            cornerRadius = 26 * d
+        panel.background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
+            cornerRadius = 28 * d
         }
         panel.clipToOutline = true
         panel.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
@@ -432,8 +431,7 @@ class TvPlayerSheet(
         // No scrim over the video (a full-screen fade is a whole layer a frame on a TV's GPU).
         if (scrim.isVisible) scrim.animate().alpha(0f).setDuration(120).withEndAction { scrim.isVisible = false }.start()
         val r = dp(24).toFloat()
-        panel.background = GradientDrawable().apply {
-            setColor(TvColors.SURFACE)
+        panel.background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
             cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
         }
         panel.clipToOutline = false
@@ -688,8 +686,8 @@ class TvPlayerSheet(
                 setPadding(dp(10), dp(5), dp(10), dp(5))
                 background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(accent) }
             }
-            val rest = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(TvColors.SURFACE_HI) }
-            val lit = InsetDrawable(GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(TvColors.TEXT) }, 0)
+            val rest = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = dp(14).toFloat() }
+            val lit = InsetDrawable(com.fahadali.lumora.tv.TvLit(TvColors::FOCUS_FILL).apply { cornerRadius = dp(14).toFloat() }, 0)
             val root = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -747,8 +745,6 @@ class TvPlayerSheet(
     }
 
     private companion object {
-        /** The card's dark background, a touch translucent over the video. */
-        const val PANEL = 0xF5252525.toInt()
         /** The current choice: the TV's one accent (white), no One UI blue. */
         val ACCENT: Int get() = TvColors.ACCENT
         /** A chosen chip at rest: a light chip under white text (focus turns it white). */
