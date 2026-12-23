@@ -175,7 +175,7 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
 
     /** A profile's tile as the page shows it (its look read from the settings, its photo's stamp from the disk). */
     private fun tileOf(p: PlaylistEntity): PickerTile {
-        val look = looks.look(p.id)
+        val look = looks.look(p.id, p.name)
         val stamp = look.photo?.let { runCatching { java.io.File(it).lastModified() }.getOrNull() } ?: 0L
         return PickerTile(p, look, lock.isLocked(p.id), p.id == looks.lastProfile, stamp)
     }
@@ -451,10 +451,10 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
     /** The picked avatar for the flight: where it is now (a circle) and what it shows. */
     private fun flightStart(p: PlaylistEntity): ProfileFlight.Start? {
         val r = state.bounds[p.id]?.takeIf { !it.isEmpty } ?: return null
-        val look = tile(p.id)?.look ?: looks.look(p.id)
+        val look = tile(p.id)?.look ?: looks.look(p.id, p.name)
         val photo: Bitmap? = look.photo?.let { path -> runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
         val drawable = if (photo != null) BitmapDrawable(activity.resources, photo)
-        else AvatarDrawable(look.avatar, look.gradient[0], look.gradient[1], circle = true)
+        else AvatarDrawable.of(look, circle = true)
         val s = state
         return ProfileFlight.Start(Rect(r), drawable, photo != null) { s.lifted = true }
     }
@@ -463,12 +463,12 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
 
     /** New profile: the editor; on Done it pops in where "Add profile" was, then "Set up <name>" (P42). */
     private fun create(typed: String? = null, startLook: StremioProfiles.Look? = null, picking: Boolean = false) {
-        val look = startLook ?: StremioProfiles.Look((0 until AvatarDrawable.COUNT).random(), StremioProfiles.PALETTE.random())
+        val look = startLook ?: StremioProfiles.Look(ProfileSigns.INITIAL, StremioProfiles.PALETTE.random())
         openEditor(EditorState(NEW, typed.orEmpty(), look, 0, picking))
     }
 
     private fun edit(p: PlaylistEntity) {
-        openEditor(EditorState(p.id, p.name, looks.look(p.id), state.tiles.size, picking = false))
+        openEditor(EditorState(p.id, p.name, looks.look(p.id, p.name), state.tiles.size, picking = false))
     }
 
     private fun openEditor(e: EditorState) {

@@ -578,6 +578,15 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     /** Its name, PIN and Delete (Settings; also held on its tile). */
     fun editProfile(p: PlaylistEntity) = profiles.edit(p)
 
+    /** Its picture (Settings; also in its menu). */
+    fun editPicture(p: PlaylistEntity) = profiles.picture(p)
+
+    /** [p] looks different now: the bar shows it. */
+    fun lookChanged(p: PlaylistEntity) {
+        if (p.id == active.value?.id) rail.bindProfile(p)
+        (currentPage as? TvSettingsPage)?.onShown()
+    }
+
     // ── Profile PINs (R3-16, T18: the phone's per-profile lock, asked on the TV too) ──
 
     /** OK on [p] in Who's watching: its PIN first when it is locked. */
@@ -919,21 +928,13 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         iv.setPadding(0, 0, 0, 0)
         when {
             p == null -> iv.setImageDrawable(null)
-            p.isStremio -> {
-                val look = app.stremioProfiles.look(p.id)
-                if (look.photo != null) iv.setImageBitmap(android.graphics.BitmapFactory.decodeFile(look.photo))
-                else iv.setImageDrawable(AvatarDrawable(look.avatar, look.gradient[0], look.gradient[1]))
-                iv.scaleType = ImageView.ScaleType.CENTER_CROP
-            }
+            // A playlist has a picture of its own too: its light, its first letter until something else is chosen.
             else -> {
-                iv.setImageResource(R.drawable.ic_source_iptv)
-                iv.imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
-                iv.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AVATAR_TOP, AVATAR_BOTTOM)).apply {
-                    cornerRadius = 999f
-                }
-                iv.scaleType = ImageView.ScaleType.FIT_CENTER
-                val pad = (iv.layoutParams?.width ?: dp(34)) / 5
-                iv.setPadding(pad, pad, pad, pad)
+                val look = app.stremioProfiles.look(p.id, p.name)
+                iv.background = null
+                val photo = look.photo?.let { android.graphics.BitmapFactory.decodeFile(it) }
+                if (photo != null) iv.setImageBitmap(photo) else iv.setImageDrawable(AvatarDrawable.of(look, circle = true))
+                iv.scaleType = ImageView.ScaleType.CENTER_CROP
             }
         }
     }

@@ -225,12 +225,11 @@ private fun PickerPageThemed(picker: ProfilePicker, state: PickerState, start: S
 }
 
 /**
- * The rest shape of an avatar and its two morphs: the 9-sided cookie Home's header and top bar give
- * the profile (round 4: a squircle here, a cookie there), squished to the 12-sided one under the
- * finger, a circle when picked (the circle that flies to the chip).
+ * The rest shape of an avatar and its two morphs: a circle, as the light on it is round (2026-12-23; it was a cookie, and its
+ * scallops cut into the picture), squished to the 12-sided cookie under the finger, a circle when picked (it flies to the chip).
  */
-private val pressMorph by lazy { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Cookie12Sided) }
-private val pickMorph by lazy { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
+private val pressMorph by lazy { Morph(MaterialShapes.Circle, MaterialShapes.Cookie12Sided) }
+private val pickMorph by lazy { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
 
 /** An avatar's shape now: the pick (a circle) wins over the press. */
 private fun avatarShape(press: Float, pick: Float): Shape =
@@ -600,9 +599,8 @@ internal fun ProfileAvatar(
     // Always the profile's own colour (W4-PROFILE): every profile looks like itself, here, in the
     // strip / FAB, in Settings and in the flight. The character is drawn without its tile over the
     // same gradient, so the shape's corners are filled too.
-    val drawable = remember(look.avatar, look.color) {
-        AvatarDrawable(look.avatar, look.gradient[0], look.gradient[1], tile = false)
-    }
+    val drawable = remember(look.avatar, look.color, look.initial) { AvatarDrawable.of(look, tile = false) }
+    // Under a photo on its way: its colour alone.
     val brush = remember(look.color) {
         Brush.linearGradient(listOf(Color(look.gradient[0]), Color(look.gradient[1])))
     }

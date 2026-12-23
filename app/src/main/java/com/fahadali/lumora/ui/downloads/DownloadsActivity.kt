@@ -651,7 +651,7 @@ class DownloadsActivity : AppCompatActivity(), M3eNoticeHost {
         val p = ui.profiles[id]
         val size = (40 * resources.displayMetrics.density).toInt()
         val palette = com.fahadali.lumora.data.stremio.StremioProfiles.PALETTE
-        val look = if (p?.isStremio == true) app.stremioProfiles.look(id) else null
+        val look = if (p?.isStremio == true) app.stremioProfiles.look(id, p.name) else null
         val photo = look?.photo?.let { path ->
             runCatching { android.graphics.BitmapFactory.decodeFile(path) }.getOrNull()?.let { bmp ->
                 androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
@@ -661,7 +661,7 @@ class DownloadsActivity : AppCompatActivity(), M3eNoticeHost {
         }
         when {
             photo != null -> photo
-            look != null -> com.fahadali.lumora.ui.main.AvatarDrawable(look.avatar, look.gradient[0], look.gradient[1], circle = true)
+            look != null -> com.fahadali.lumora.ui.main.AvatarDrawable.of(look, circle = true)
             else -> {
                 val color = palette[(id.mod(palette.size.toLong())).toInt()]
                 val letter = p?.name?.trim()?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "#"

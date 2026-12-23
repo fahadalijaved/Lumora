@@ -14,15 +14,20 @@ class StremioProfiles(
     private val stores: List<SharedPreferences> = emptyList(),
 ) {
 
-    /** [avatar] = character (see AvatarDrawable), [color] = tile colour (any RGB), [photo] = own picture file. */
-    data class Look(val avatar: Int, val color: Int, val photo: String? = null) {
+    /**
+     * [avatar]: the sign on it (ProfileSigns), or its first letter ([initial], what a profile has until one is chosen);
+     * [color]: its light (any RGB); [photo]: a picture of its own, over both.
+     */
+    data class Look(val avatar: Int, val color: Int, val photo: String? = null, val initial: String? = null) {
         val gradient: IntArray get() = intArrayOf(color, com.fahadali.lumora.ui.main.AvatarDrawable.shade(color))
     }
 
-    fun look(id: Long): Look = Look(
-        prefs.getInt("stremio_profile_avatar_$id", (id % com.fahadali.lumora.ui.main.AvatarDrawable.COUNT).toInt()),
+    /** [name]: whose it is, for the letter. */
+    fun look(id: Long, name: String?): Look = Look(
+        prefs.getInt("stremio_profile_avatar_$id", com.fahadali.lumora.ui.main.ProfileSigns.INITIAL),
         prefs.getInt("stremio_profile_rgb_$id", PALETTE[(id % PALETTE.size).toInt()]),
         prefs.getString("stremio_profile_photo_$id", null)?.takeIf { java.io.File(it).exists() },
+        com.fahadali.lumora.ui.main.ProfileSigns.initial(name),
     )
 
     fun setLook(id: Long, look: Look) = prefs.edit {
@@ -50,12 +55,13 @@ class StremioProfiles(
     companion object {
         /**
          * Ready-made tile colours (any RGB can be picked too). The first ones are the defaults of
-         * profiles 0 and 1 (`look` picks by id), so they are Lumora-warm tones (terracotta, deep
-         * teal), never One UI blue / indigo. Shared with the TV app's profile tiles.
+         * profiles 0 and 1 (`look` picks by id), so they are Lumora-warm tones (ember, deep
+         * teal), never One UI blue / indigo. Shared with the TV app's profile tiles. Each is the middle of a light
+         * (AvatarDrawable makes the deep and the glows of it).
          */
         val PALETTE = listOf(
-            0xFFE07A5F, 0xFF2A9D8F, 0xFFA55EEA, 0xFFF368E0, 0xFFFF6B81, 0xFFEE5253, 0xFFFF9F43, 0xFFFECA57,
-            0xFF1DD1A1, 0xFF10AC84, 0xFF48DBFB, 0xFF0ABDE3, 0xFF576574, 0xFF222F3E,
+            0xFFE8734A, 0xFF17B7A6, 0xFF9A6BFF, 0xFFE5486B, 0xFFF2A93B, 0xFF5B7CFF, 0xFFD957B8, 0xFF3DBB6B,
+            0xFF2FA8E8, 0xFF9BBF3A, 0xFFD9C7A5, 0xFF8A97A8,
         ).map { it.toInt() }
     }
 }

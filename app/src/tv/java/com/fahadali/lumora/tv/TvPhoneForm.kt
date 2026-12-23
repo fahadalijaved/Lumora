@@ -35,6 +35,8 @@ import java.util.Locale
 object TvPhoneForm {
     const val MAX_HEAD = 8 * 1024
     const val MAX_BODY = 16 * 1024
+    /** With a photo in it (512 px square, as the page makes it). */
+    const val MAX_PHOTO_BODY = 700 * 1024
     const val MAX_WRONG = 5
     const val CODE_LENGTH = 6
 
@@ -60,6 +62,8 @@ object TvPhoneForm {
     const val KIND_M3U = "m3u"
     /** One link and nothing else: an addon, a plugin repository ([Copy.linkOnly]). */
     const val KIND_LINK = "link"
+    /** A picture out of the phone's photos ([Copy.photo]): sent as the page shrank it, a data: address. */
+    const val KIND_PHOTO = "photo"
 
     private const val HTML = "text/html; charset=utf-8"
     private const val JSON = "application/json; charset=utf-8"
@@ -280,6 +284,7 @@ object TvPhoneForm {
             KIND_XTREAM -> xtream(fields, name, force)
             KIND_M3U -> m3u(fields, name, force)
             KIND_LINK -> link(fields, force)
+            KIND_PHOTO -> fields[FIELD_URL].orEmpty().let { if (it.startsWith("data:image/jpeg;base64,")) Parsed.Ok(Link("", it), force) else Parsed.Invalid(Problem.URL_MISSING) }
             else -> Parsed.Invalid(Problem.KIND)
         }
     }
@@ -415,6 +420,8 @@ object TvPhoneForm {
         val problem: (Problem) -> String,
         /** The page has one field, for a link. */
         val linkOnly: Boolean = false,
+        /** With [linkOnly]: a photo is picked instead of a link typed. */
+        val photo: Boolean = false,
         /** The app's language, for the browser (and which side its lines start on). */
         val lang: String = "en",
     )
@@ -487,7 +494,13 @@ object TvPhoneForm {
         if (needsCode) {
             field(copy.code, FIELD_CODE, "text", "t code", " autocapitalize=\"characters\" maxlength=\"12\" spellcheck=\"false\" autocorrect=\"off\"")
         }
-        if (copy.linkOnly) {
+        if (copy.photo) {
+            append("<input type=\"hidden\" name=\"").append(FIELD_KIND).append("\" value=\"").append(KIND_PHOTO).append("\">")
+            append("<input type=\"hidden\" name=\"").append(FIELD_URL).append("\" id=\"data\">")
+            append("<canvas id=\"face\" width=\"512\" height=\"512\" style=\"display:none;width:200px;height:200px;border-radius:50%;margin:18px auto\"></canvas>")
+            append("<label class=\"go\" style=\"display:block;text-align:center;background:#23252e;color:#fff\">").append(esc(copy.url))
+            append("<input type=\"file\" id=\"pick\" accept=\"image/*\" style=\"position:absolute;opacity:0;width:1px;height:1px\"></label>")
+        } else if (copy.linkOnly) {
             append("<input type=\"hidden\" name=\"").append(FIELD_KIND).append("\" value=\"").append(KIND_LINK).append("\">")
             field(copy.url, FIELD_URL, "url", "t", "$PLAIN placeholder=\"https://\"")
         } else {
@@ -607,6 +620,11 @@ object TvPhoneForm {
         "function say(t,c){m.textContent=t||'';m.className=c||''}" +
         "function mark(n){var e=f.querySelectorAll('.bad');for(var i=0;i<e.length;i++)e[i].classList.remove('bad');" +
         "var el=n&&f.elements[n];if(el&&el.focus){el.classList.add('bad');el.focus()}}" +
+        // A photo: its middle, 512 px square, as a JPEG. The picture itself never leaves the phone.
+        "var pk=document.getElementById('pick');if(pk){b.disabled=true;pk.addEventListener('change',function(){var x=pk.files&&pk.files[0];if(!x)return;" +
+        "createImageBitmap(x).then(function(i){var c=document.getElementById('face'),n=Math.min(i.width,i.height);" +
+        "c.getContext('2d').drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,512,512);c.style.display='block';" +
+        "document.getElementById('data').value=c.toDataURL('image/jpeg',0.86);b.disabled=false;say('')}).catch(function(){say(T.gone,'err')})})}" +
         "f.addEventListener('input',function(){if(force){force=false;b.textContent=T.send}});" +
         "f.addEventListener('change',function(e){if(e.target&&e.target.name==='kind'){say('');mark(null)}});" +
         "f.addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;var d=[];" +

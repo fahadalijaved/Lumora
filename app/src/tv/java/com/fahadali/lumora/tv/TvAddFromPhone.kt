@@ -81,7 +81,7 @@ object TvAddFromPhone {
      * TV's words, [pageTitle], [pageLead] and [field] the phone's. [take] tries it: the name of what was added, or why not
      * (said on the phone, which can send another). [onTyped]: typed after all.
      */
-    class LinkAsk(val title: String, val steps: String, val pageTitle: String, val pageLead: String, val field: String, val take: suspend (String) -> Result<String>)
+    class LinkAsk(val title: String, val steps: String, val pageTitle: String, val pageLead: String, val field: String, val photo: Boolean = false, val take: suspend (String) -> Result<String>)
 
     fun link(activity: ComponentActivity, ask: LinkAsk, onAdded: () -> Unit, onTyped: () -> Unit) {
         PhonePage(activity, { onAdded() }, { onTyped() }, ask).open()
@@ -497,13 +497,14 @@ private class PhonePage(
         }
         // No page to open: no empty square where its code would be.
         qrCard.isVisible = next != State.NO_NETWORK
-        typed.isVisible = ready || next == State.CLOSED || ask != null && next == State.NO_NETWORK
+        // (Nobody types a photo.)
+        typed.isVisible = ask?.photo != true && (ready || next == State.CLOSED || ask != null && next == State.NO_NETWORK)
         xtream.isVisible = next == State.NO_NETWORK && ask == null
         m3u.isVisible = next == State.NO_NETWORK && ask == null
         again.isVisible = next == State.CLOSED
         cancel.isVisible = next != State.ADDED
         val home = when (next) {
-            State.NO_NETWORK -> if (ask != null) typed else xtream
+            State.NO_NETWORK -> if (ask?.photo == true) cancel else if (ask != null) typed else xtream
             State.CLOSED -> again
             State.ADDED -> null
             else -> typed
@@ -628,7 +629,7 @@ private class PhoneServer(
             client.use { s ->
                 s.soTimeout = READ_TIMEOUT_MS
                 s.tcpNoDelay = true
-                val (bytes, last) = answer(TvPhoneForm.read(BufferedInputStream(s.getInputStream())))
+                val (bytes, last) = answer(TvPhoneForm.read(BufferedInputStream(s.getInputStream()), maxBody = if (copy.photo) TvPhoneForm.MAX_PHOTO_BODY else TvPhoneForm.MAX_BODY))
                 stopAfter = last
                 s.getOutputStream().apply {
                     write(bytes)
@@ -721,6 +722,7 @@ private fun pageCopy(ctx: Context, ask: TvAddFromPhone.LinkAsk?) = TvPhoneForm.C
     unreachable = ctx.getString(R.string.tv_r3_shell_page_unreachable),
     foot = ctx.getString(if (ask != null) R.string.tv_link_page_foot else R.string.tv_r3_shell_page_foot),
     linkOnly = ask != null,
+    photo = ask?.photo == true,
     tooMany = ctx.getString(R.string.tv_r3_shell_page_too_many),
     busy = ctx.getString(R.string.tv_r3_shell_page_busy),
     tooLarge = ctx.getString(R.string.tv_r3_shell_page_too_large),

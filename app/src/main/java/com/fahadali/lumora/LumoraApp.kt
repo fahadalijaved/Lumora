@@ -270,6 +270,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        com.fahadali.lumora.ui.main.AvatarDrawable.roundFace = { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.google_sans_rounded_bold) }
         // Light / dark choice before the first screen is created.
         com.fahadali.lumora.data.ThemePrefs.apply(this)
         // Where each TMDB-keyed title's logo lives, so it is known before its meta loads.

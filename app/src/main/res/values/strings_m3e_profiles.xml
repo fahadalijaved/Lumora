@@ -2,6 +2,8 @@
 <resources>
     <!-- M3E round 3: "Who's watching?", its editor and the start question (Compose). -->
     <string name="m3p_editor_character">Character</string>
+    <!-- What stands on a profile's picture: a flame, a rocket, its first letter. -->
+    <string name="avatar_symbol">Symbol</string>
     <string name="m3p_editor_colour">Colour</string>
     <string name="m3p_editor_character_n">Character %1$d</string>
     <string name="m3p_editor_colour_hex">Colour %1$s</string>

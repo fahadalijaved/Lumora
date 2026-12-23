@@ -192,6 +192,8 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
 object TvHalo {
     private class Halo(val radius: Float, val reach: Float) {
         var level = 0f
+        /** Its own colour; null: the page's light. */
+        var colour: Int? = null
     }
 
     private val paint = Paint()
@@ -199,11 +201,12 @@ object TvHalo {
 
     fun attach(v: View, radiusPx: Float, reachPx: Float) = v.setTag(R.id.tv_halo, Halo(radiusPx, reachPx))
 
-    /** 0: dark, 1: lit in full. */
-    fun light(v: View, level: Float) {
+    /** 0: dark, 1: lit in full. [colour]: another light than the page's (a profile's own). */
+    fun light(v: View, level: Float, colour: Int? = null) {
         val h = v.getTag(R.id.tv_halo) as? Halo ?: return
-        if (h.level == level) return
+        if (h.level == level && h.colour == colour) return
         h.level = level
+        h.colour = colour
         if (LumoraPrefs.glow(v.context)) (v.parent as? View)?.invalidate()
     }
 
@@ -216,7 +219,7 @@ object TvHalo {
         val t = v.height * v.scaleY
         val save = canvas.save()
         canvas.translate(v.left + v.translationX + (v.width - w) / 2f, v.top + v.translationY + (v.height - t) / 2f)
-        drawLumoraHalo(canvas, w, t, h.radius, h.reach, TvLight.glow, h.level, paint, dst)
+        drawLumoraHalo(canvas, w, t, h.radius, h.reach, h.colour ?: TvLight.glow, h.level, paint, dst)
         canvas.restoreToCount(save)
     }
 }

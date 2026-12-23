@@ -75,6 +75,7 @@ class TvPlaylistPanels(private val activity: TvMainActivity, private val pickFil
         val locked = a.app.profileLock.isLocked(playlist.id)
         TvMenu.show(a, playlist.name, if (locked) a.getString(R.string.tv_r3_shell_locked_line, status) else status, buildList {
             add(TvMenu.Item(a.getString(R.string.tv_open), R.drawable.tv_ic_play) { a.unlockThen(playlist) { onOpen() } })
+            add(TvMenu.Item(a.getString(R.string.tv_avatar), R.drawable.tv_ic_palette) { a.editPicture(playlist) })
             add(TvMenu.Item(a.getString(R.string.tv_r1_shell_refresh_now), R.drawable.tv_ic_refresh) { refresh(playlist) })
             add(TvMenu.Item(a.getString(if (playlist.isXtream) R.string.tv_r1_shell_edit_login else R.string.edit_playlist), R.drawable.tv_ic_edit) {
                 a.unlockThen(playlist) { forms.showEdit(playlist) }

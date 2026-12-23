@@ -128,7 +128,7 @@ class SettingsEnv(
             ?: table?.firstOrNull { it.id == id && it.isStremio == stremio }
         // Nothing to show at all: the table has no row of this kind (IPTV with none added yet).
         val empty = table != null && table.none { it.isStremio == stremio }
-        val look = if (stremio) (profile?.id ?: id).takeIf { it >= 0 }?.let { app.stremioProfiles.look(it) } else null
+        val look = if (stremio) (profile?.id ?: id).takeIf { it >= 0 }?.let { app.stremioProfiles.look(it, profile?.name) } else null
         val nothing = profile == null && empty && !stremio
         val key = listOf(
             profile?.id ?: id, profile?.name, stremio, nothing, look,
@@ -181,7 +181,7 @@ class SettingsEnv(
         look.photo?.let { path ->
             BitmapFactory.decodeFile(path)?.let { return Bitmap.createScaledBitmap(it, size, size, true).asImageBitmap() }
         }
-        return draw(AvatarDrawable(look.avatar, look.gradient[0], look.gradient[1], size, circle = true))
+        return draw(AvatarDrawable.of(look, size, circle = true))
     }
 
     /**

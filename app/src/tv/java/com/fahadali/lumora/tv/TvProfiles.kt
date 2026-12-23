@@ -33,8 +33,24 @@ internal class TvProfiles(private val act: TvMainActivity) {
         gravity = Gravity.CENTER
         clipChildren = false
         clipToPadding = false
-        setPadding(dp(60), dp(30), dp(60), dp(30))
+        setPadding(dp(60), 0, dp(60), 0)
     }
+    private val question = act.tvText(40f, bold = true).apply { setText(R.string.tv_whos_watching); typeface = TV_TITLE }
+    private val manage = act.tvPill(act.getString(R.string.tv_profiles_edit), R.drawable.tv_ic_edit)
+
+    /** OK on a tile changes it instead of opening it. */
+    private var managing = false
+
+    private fun setManaging(on: Boolean) {
+        managing = on
+        question.setText(if (on) R.string.tv_profiles_editing else R.string.tv_whos_watching)
+        manage.setText(if (on) R.string.done else R.string.tv_profiles_edit)
+        pencils.forEach { it.isVisible = on }
+        if (on) (row.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus()
+    }
+
+    private val pencils = ArrayList<View>()
+
     var isShowing = false
         private set
     private var job: kotlinx.coroutines.Job? = null
@@ -46,9 +62,8 @@ internal class TvProfiles(private val act: TvMainActivity) {
             clipChildren = false
             clipToPadding = false
         }
-        col.addView(ImageView(act).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(act.dp(64), act.dp(64)))
-        col.addView(act.tvText(40f, bold = true).apply { text = act.getString(R.string.tv_whos_watching); typeface = TV_TITLE },
-            LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(22) })
+        // The question and the people, nothing over them (the app's icon sat on top of the pictures).
+        col.addView(question, LinearLayout.LayoutParams(-2, -2))
         val scroller = HorizontalScrollView(act).apply {
             isHorizontalScrollBarEnabled = false
             clipChildren = false
@@ -56,14 +71,16 @@ internal class TvProfiles(private val act: TvMainActivity) {
             isFillViewport = true
             addView(row, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }
-        col.addView(scroller, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(36) })
-        col.addView(act.tvText(14f, TvColors.TEXT3).apply { text = act.getString(R.string.tv_profiles_hint) },
-            LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(20) })
+        col.addView(scroller, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(14) })
+        // In sight, not behind a held button: OK on it, then on whoever is to be changed.
+        manage.setOnClickListener { setManaging(!managing) }
+        col.addView(act.tvButtonRow(manage), LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(10) })
         view.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
     }
 
     fun show(first: Boolean) {
         isShowing = true
+        setManaging(false)
         // A hide still running would finish by hiding the picker again.
         view.animate().cancel()
         view.scaleX = 1f; view.scaleY = 1f
@@ -101,9 +118,10 @@ internal class TvProfiles(private val act: TvMainActivity) {
         val focusedIndex = (0 until row.childCount).firstOrNull { row.getChildAt(it).findFocus() != null }
         val firstBuild = row.childCount == 0
         row.removeAllViews()
+        pencils.clear()
         // Stremio profiles first (Netflix-style people), then IPTV playlists.
         val ordered = list.filter { it.isStremio } + list.filterNot { it.isStremio }
-        ordered.forEach { p -> row.addView(tile(p.name, act.getString(if (p.isStremio) R.string.tv_stremio else R.string.tv_iptv), p, { act.choose(p) }, { edit(p) })) }
+        ordered.forEach { p -> row.addView(tile(p.name, act.getString(if (p.isStremio) R.string.tv_stremio else R.string.tv_iptv), p, { if (managing) edit(p) else act.choose(p) }, { edit(p) })) }
         row.addView(tile(act.getString(R.string.tv_add), null, null, { add() }, null))
         if (firstBuild) {
             for (i in 0 until row.childCount) row.getChildAt(i).apply {
@@ -135,43 +153,52 @@ internal class TvProfiles(private val act: TvMainActivity) {
     }
 
     private fun tile(name: String, kind: String?, p: PlaylistEntity?, onClick: () -> Unit, onLong: (() -> Unit)?): View {
-        val size = act.dp(150)
+        val size = act.dp(TILE_DP)
         val pic = ImageView(act).apply {
             clipToOutline = true
             outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, v.width * 0.28f)
+                override fun getOutline(v: View, o: android.graphics.Outline) = o.setOval(0, 0, v.width, v.height)
             }
         }
         // The picture and, on a PIN-locked profile, a lock in its corner: they grow together on focus.
         val frame = FrameLayout(act).apply {
             clipChildren = false
             clipToPadding = false
+            isFocusable = true
             tag = p?.id
             addView(pic, FrameLayout.LayoutParams(size, size))
         }
         if (p != null && act.app.profileLock.isLocked(p.id)) {
-            frame.addView(lockBadge(), FrameLayout.LayoutParams(act.dp(40), act.dp(40), Gravity.BOTTOM or Gravity.END).apply {
-                setMargins(0, 0, act.dp(10), act.dp(10))
-            })
+            frame.addView(lockBadge(), FrameLayout.LayoutParams(act.dp(40), act.dp(40), Gravity.BOTTOM or Gravity.END))
         }
+        if (p != null) frame.addView(ImageView(act).apply {
+            setImageResource(R.drawable.tv_ic_edit)
+            imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xE60E0E0F.toInt()) }
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            isVisible = managing
+            pencils += this
+        }, FrameLayout.LayoutParams(act.dp(40), act.dp(40), Gravity.TOP or Gravity.END))
         if (p == null) {
             pic.background = GradientDrawable().apply { setColor(0x1FFFFFFF) }
             pic.setImageDrawable(act.insetIcon(R.drawable.tv_ic_add, size / 3))
             pic.scaleType = ImageView.ScaleType.FIT_XY
-        } else if (p.isStremio) {
-            act.avatarFor(p, pic)
-            pic.scaleType = ImageView.ScaleType.FIT_XY
         } else {
-            pic.setImageDrawable(act.insetIcon(R.drawable.ic_source_iptv, size / 4))
-            pic.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AVATAR_TOP, AVATAR_BOTTOM))
-            pic.scaleType = ImageView.ScaleType.FIT_XY
+            act.avatarFor(p, pic)
+            pic.scaleType = ImageView.ScaleType.CENTER_CROP
         }
-        val label = act.tvText(18f, TvColors.TEXT2, bold = true).apply { text = name; gravity = Gravity.CENTER; maxWidth = size + dp(30) }
+        val label = act.tvText(19f, TvColors.TEXT2, bold = true).apply { text = name; typeface = TV_TITLE; gravity = Gravity.CENTER; maxWidth = size + dp(30) }
         val sub = act.tvText(13f, TvColors.TEXT3).apply { text = kind.orEmpty(); gravity = Gravity.CENTER; isVisible = kind != null }
-        TvFocus.card(frame, radiusDp = 42f, scale = 1.1f) { has ->
+        // Each in the light it chose.
+        val own = p?.let { act.app.stremioProfiles.look(it.id, it.name).color }?.let { androidx.core.graphics.ColorUtils.blendARGB(it, 0xFFFFFFFF.toInt(), 0.12f) }
+        TvHalo.attach(frame, size / 2f, act.dp(30).toFloat())
+        frame.setOnFocusChangeListener { _, has ->
+            frame.animate().scaleX(if (has) 1.1f else 1f).scaleY(if (has) 1.1f else 1f).setDuration(180).setInterpolator(Motion.EMPHASIZED).start()
+            TvHalo.light(frame, if (has) 1f else 0f, own)
             label.setTextColor(if (has) TvColors.TEXT else TvColors.TEXT2)
         }
         frame.setOnClickListener {
+            if (managing) return@setOnClickListener onClick()
             frame.animate().scaleX(1.18f).scaleY(1.18f).setDuration(200).setInterpolator(Motion.DECELERATE).start()
             frame.postDelayed({ onClick() }, 160)
         }
@@ -181,9 +208,9 @@ internal class TvProfiles(private val act: TvMainActivity) {
             gravity = Gravity.CENTER_HORIZONTAL
             clipChildren = false
             clipToPadding = false
-            setPadding(dp(20), 0, dp(20), 0)
+            setPadding(dp(22), dp(34), dp(22), dp(10))
             addView(frame, LinearLayout.LayoutParams(size, size))
-            addView(label, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(20) })
+            addView(label, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(24) })
             addView(sub, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(4) })
         }
     }
@@ -216,6 +243,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
         val kind = act.getString(R.string.tv_stremio)
         TvMenu.show(act, p.name, if (locked) act.getString(R.string.tv_r3_shell_locked_line, kind) else kind, buildList {
             add(TvMenu.Item(act.getString(R.string.tv_open), R.drawable.tv_ic_play) { act.choose(p) })
+            add(TvMenu.Item(act.getString(R.string.tv_avatar), R.drawable.tv_ic_palette) { picture(p) })
             add(TvMenu.Item(act.getString(R.string.tv_rename), R.drawable.tv_ic_edit) {
                 act.unlockThen(p) {
                     TvPrompt.show(act, act.getString(R.string.tv_r1_shell_rename_title), p.name, act.getString(R.string.tv_r1_shell_rename_hint)) { name ->
@@ -227,6 +255,12 @@ internal class TvProfiles(private val act: TvMainActivity) {
             add(TvMenu.Item(act.getString(R.string.tv_delete_profile), R.drawable.tv_ic_delete) { act.unlockThen(p) { confirmDelete(p) } })
         })
     }
+
+    /** [p]'s picture: its light, sign or photo. */
+    fun picture(p: PlaylistEntity) = TvLookEditor(act, p) {
+        refresh()
+        act.lookChanged(p)
+    }.open()
 
     /** The lock on a locked profile's tile: a dark round badge, readable on any avatar. */
     private fun lockBadge(): View = ImageView(act).apply {
@@ -256,5 +290,9 @@ internal class TvProfiles(private val act: TvMainActivity) {
                 if (act.settings.activePlaylistId == p.id) act.repo.getPlaylists().firstOrNull()?.let { next -> act.useProfile(next) }
             }
         }
+    }
+
+    private companion object {
+        const val TILE_DP = 148
     }
 }
