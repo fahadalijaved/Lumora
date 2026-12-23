@@ -241,7 +241,6 @@ open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.
             typeface = TV_BOLD
             color = TvColors.TEXT
             textAlign = Paint.Align.CENTER
-            setShadowLayer(context.dp(6).toFloat(), 0f, context.dp(1).toFloat(), 0xB3000000.toInt())
         }
     }
 
@@ -254,8 +253,16 @@ open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.
         TvHalo.draw(canvas, child)
         val more = super.drawChild(canvas, child, drawingTime)
         if (says && child is android.widget.ImageView && child.isFocused) child.contentDescription?.let { name ->
-            ink.alpha = (255 * TvHalo.level(child)).toInt().coerceIn(0, 255)
-            canvas.drawText(name.toString(), child.left + child.width / 2f, child.bottom + context.dp(18).toFloat(), ink)
+            val x = child.left + child.width / 2f
+            val y = child.bottom + context.dp(18).toFloat()
+            val level = TvHalo.level(child).coerceIn(0f, 1f)
+            // A dark copy under it, for a bright picture (a blurred shadow is slow on a TV's GPU).
+            ink.color = android.graphics.Color.BLACK
+            ink.alpha = (190 * level).toInt()
+            canvas.drawText(name.toString(), x + context.dp(1), y + context.dp(1), ink)
+            ink.color = TvColors.TEXT
+            ink.alpha = (255 * level).toInt()
+            canvas.drawText(name.toString(), x, y, ink)
         }
         return more
     }
