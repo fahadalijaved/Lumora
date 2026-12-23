@@ -489,4 +489,5 @@
     <string name="tv_voice_languages">语音语言</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">听不到你的声音：这台电视的麦克风开关已关闭</string>
 </resources>

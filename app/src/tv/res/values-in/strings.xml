@@ -489,4 +489,5 @@
     <string name="tv_voice_languages">Bahasa suara</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">Suaramu tidak terdengar: sakelar mikrofon di TV ini mati</string>
 </resources>

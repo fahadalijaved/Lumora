@@ -507,4 +507,5 @@
     <string name="tv_voice_languages">بولنے کی زبانیں</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">آواز نہیں آ رہی: اس ٹی وی کے مائیک کا سوئچ بند ہے</string>
 </resources>

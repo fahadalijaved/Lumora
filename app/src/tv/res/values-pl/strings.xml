@@ -543,4 +543,5 @@
     <string name="tv_voice_languages">Języki mowy</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">Nie słyszę cię: przełącznik mikrofonu w tym telewizorze jest wyłączony</string>
 </resources>

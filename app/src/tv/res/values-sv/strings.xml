@@ -507,4 +507,5 @@
     <string name="tv_voice_languages">Språk du talar</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">Jag hör dig inte: mikrofonreglaget på den här tv:n är av</string>
 </resources>

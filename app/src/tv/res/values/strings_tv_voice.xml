@@ -43,4 +43,6 @@
         <item>ta|பாகுபலி</item>
         <item>te|బాహుబలి</item>
     </string-array>
+    <!-- The switch is on the TV's own frame. -->
+    <string name="tv_voice_mic_off">I can\'t hear you: the microphone switch on this TV is off</string>
 </resources>

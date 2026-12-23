@@ -579,4 +579,5 @@
     <string name="tv_voice_languages">لغات التحدث</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">لا أسمعك: مفتاح الميكروفون في هذا التلفزيون مغلق</string>
 </resources>

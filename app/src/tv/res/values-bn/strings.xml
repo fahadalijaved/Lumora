@@ -507,4 +507,5 @@
     <string name="tv_voice_languages">বলার ভাষা</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">শুনতে পাচ্ছি না: এই টিভির মাইক্রোফোনের সুইচ বন্ধ</string>
 </resources>

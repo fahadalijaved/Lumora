@@ -525,4 +525,5 @@
     <string name="tv_voice_languages">Lingue per la voce</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">Non ti sento: l’interruttore del microfono di questa TV è spento</string>
 </resources>

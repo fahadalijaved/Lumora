@@ -507,4 +507,5 @@
     <string name="tv_voice_languages">Gesprochene Sprachen</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">Ich höre dich nicht: Der Mikrofonschalter an diesem Fernseher ist aus</string>
 </resources>

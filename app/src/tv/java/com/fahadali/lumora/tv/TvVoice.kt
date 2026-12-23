@@ -2,6 +2,7 @@ package com.fahadali.lumora.tv
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -12,6 +13,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
+import android.speech.RecognitionService
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.view.Gravity
@@ -97,6 +99,35 @@ internal object TvVoice {
     else java.io.File(context.cacheDir, "voice-demo.txt").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
 
     fun open(act: ComponentActivity) = Listening(act).open()
+
+    // ── Who listens ──
+
+    /**
+     * A TV can have several recognisers, and the default one may be deaf: on a TCL it listens to the TV's own microphones, which
+     * a switch on its frame turns off, and never to the remote (2026-12-23). Google's TV service is the one that knows the
+     * remote: first, then its own window, then the default.
+     */
+    enum class Ear { TV, WINDOW, DEFAULT }
+
+    private const val KEY_EAR = "voice_ear"
+    const val GOOGLE_TV = "com.google.android.katniss"
+
+    /** Google's TV service, if this TV has it. */
+    fun tvService(context: Context): ComponentName? = context.packageManager
+        .queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
+        .firstOrNull { it.serviceInfo.packageName == GOOGLE_TV }?.serviceInfo?.let { ComponentName(it.packageName, it.name) }
+
+    /** Those this TV has, the one that heard something last time first. */
+    fun ears(context: Context): List<Ear> {
+        val all = buildList {
+            if (tvService(context) != null) { add(Ear.TV); add(Ear.WINDOW) }
+            if (SpeechRecognizer.isRecognitionAvailable(context)) add(Ear.DEFAULT)
+        }
+        val best = context.app.settings.prefs.getString(KEY_EAR, null)
+        return all.sortedByDescending { it.name == best }
+    }
+
+    fun hears(context: Context, ear: Ear) = context.app.settings.prefs.edit { putString(KEY_EAR, ear.name) }
 }
 
 private class Listening(private val act: ComponentActivity) : RecognitionListener {
@@ -106,6 +137,11 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
     private val mine = TvVoice.mine(act)
     private var one = TvVoice.one(act)
     private var recognizer: SpeechRecognizer? = null
+    private val ears = TvVoice.ears(act)
+    private var ear = 0
+    /** The quietest and the loudest it reported: the same all along is a microphone that is off, or somebody else's. */
+    private var low = Float.MAX_VALUE
+    private var high = -Float.MAX_VALUE
     /** How much is asked of the recogniser about languages: 2 the newer way, 1 the older, 0 only the first one. */
     private var asks = 2
     private var detected: String? = null
@@ -157,7 +193,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
         when {
             !TvVoice.available(act) -> missed(R.string.tv_voice_none)
             TvVoice.demo(act) != null && !SpeechRecognizer.isRecognitionAvailable(act) -> demo(TvVoice.demo(act).orEmpty())
-            !SpeechRecognizer.isRecognitionAvailable(act) -> askSystem()
+            ears.isEmpty() -> askSystem()
             ContextCompat.checkSelfPermission(act, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> listen()
             else -> permission?.launch(Manifest.permission.RECORD_AUDIO)
         }
@@ -181,6 +217,9 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
 
     private fun listen() {
         stopEar()
+        if (ears.getOrNull(ear) == TvVoice.Ear.WINDOW) return askSystem()
+        low = Float.MAX_VALUE
+        high = -Float.MAX_VALUE
         state = State.LISTENING
         said = ""
         orb.alive = true
@@ -188,7 +227,8 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
         words.setTextColor(TvColors.TEXT2)
         showExamples()
         startedAt = android.os.SystemClock.uptimeMillis()
-        recognizer = SpeechRecognizer.createSpeechRecognizer(act).also {
+        val tv = if (ears.getOrNull(ear) == TvVoice.Ear.TV) TvVoice.tvService(act) else null
+        recognizer = (if (tv != null) SpeechRecognizer.createSpeechRecognizer(act, tv) else SpeechRecognizer.createSpeechRecognizer(act)).also {
             it.setRecognitionListener(this)
             it.startListening(request())
         }
@@ -221,6 +261,8 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
         orb.alive = false
         val i = TvVoice.system().putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_PROMPT, act.getString(R.string.tv_voice_prompt))
         languages(i)
+        // Google's TV one, not a list to choose from.
+        if (TvVoice.Ear.TV in ears) i.setPackage(TvVoice.GOOGLE_TV)
         try {
             system?.launch(i)
         } catch (e: ActivityNotFoundException) {
@@ -230,7 +272,24 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
 
     override fun onReadyForSpeech(params: Bundle?) = Unit
     override fun onBeginningOfSpeech() = Unit
-    override fun onRmsChanged(rmsdB: Float) = orb.hear(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+    override fun onRmsChanged(rmsdB: Float) {
+        low = minOf(low, rmsdB)
+        high = maxOf(high, rmsdB)
+        orb.hear(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+    }
+
+    /** Nothing came in at all: not a quiet room, a microphone that isn't there. */
+    private val deaf: Boolean get() = said.isBlank() && high - low < DEAF_DB
+
+    /** The next one that could listen; false: there is none. */
+    private fun nextEar(why: String): Boolean {
+        android.util.Log.i("Lumora", "voice: ${ears.getOrNull(ear)} $why, ${ears.size - ear - 1} left")
+        if (ear >= ears.lastIndex) return false
+        ear++
+        asks = 2
+        root.post { if (overlay.isOpen) listen() }
+        return true
+    }
     override fun onBufferReceived(buffer: ByteArray?) = Unit
     override fun onEvent(eventType: Int, params: Bundle?) = Unit
 
@@ -269,11 +328,14 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
                 asks--
                 root.post { if (overlay.isOpen) listen() }
             }
+            quick && nextEar("won't listen ($error)") -> Unit
             error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> askSystem()
             // What came in before it gave up is still what was said.
             said.isNotBlank() -> heard(listOf(said))
             error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> missed(R.string.tv_voice_offline)
             error == 12 || error == 13 -> missed(R.string.tv_voice_no_language)
+            deaf && nextEar("heard nothing ($error)") -> Unit
+            deaf && act.getSystemService(android.media.AudioManager::class.java)?.isMicrophoneMute == true -> missed(R.string.tv_voice_mic_off)
             else -> missed(R.string.tv_voice_missed)
         }
     }
@@ -292,6 +354,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
     private fun heard(all: List<String>) {
         if (state == State.WORKING || !overlay.isOpen) return
         state = State.WORKING
+        ears.getOrNull(ear)?.let { TvVoice.hears(act, it) }
         write(all.first())
         orb.alive = false
         orb.working = true
@@ -375,7 +438,12 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
         if (e.action != KeyEvent.ACTION_DOWN || e.repeatCount > 0) return true
         when {
             ok && state == State.LISTENING -> recognizer?.stopListening()
-            ok && state == State.MISSED -> if (SpeechRecognizer.isRecognitionAvailable(act)) listen() else askSystem()
+            ok && state == State.MISSED -> {
+                // From the first one again: it may only have been too quiet.
+                ear = 0
+                asks = 2
+                if (ears.isEmpty()) askSystem() else listen()
+            }
             state != State.WORKING && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) && mine.size > 1 -> {
                 val all = listOf("") + mine.map { it.tag }
                 val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -384,7 +452,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
                 TvVoice.setOne(act, one)
                 dressChips()
                 asks = 2
-                if (TvVoice.demo(act) == null && SpeechRecognizer.isRecognitionAvailable(act)) listen() else showExamples()
+                if (TvVoice.demo(act) == null && ears.isNotEmpty()) listen() else showExamples()
             }
         }
         return true
@@ -442,6 +510,8 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
 
     private companion object {
         const val ORB_DP = 170
+        /** Less than this between the quietest and the loudest: no sound came in. */
+        const val DEAF_DB = 1.5f
         const val QUICK_MS = 700L
         const val EXAMPLE_MS = 3_200L
     }

@@ -525,4 +525,5 @@
     <string name="tv_voice_languages">Limbi pentru voce</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">Nu te aud: comutatorul microfonului de pe acest televizor este oprit</string>
 </resources>

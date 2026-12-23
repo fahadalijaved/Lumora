@@ -489,4 +489,5 @@
     <string name="tv_voice_languages">음성 언어</string>
     <string name="tv_switch_iptv">IPTV</string>
     <string name="tv_switch_stremio">Stremio</string>
+    <string name="tv_voice_mic_off">소리가 들리지 않아요: 이 TV의 마이크 스위치가 꺼져 있어요</string>
 </resources>
