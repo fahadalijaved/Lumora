@@ -175,9 +175,15 @@ class TvRowsView(
         }
     }
 
-    fun submit(list: List<TvRow>, then: (() -> Unit)? = null) = rows.submitList(list) {
-        if (list.isNotEmpty()) prewarmSoon()
-        then?.invoke()
+    fun submit(list: List<TvRow>, then: (() -> Unit)? = null) {
+        // At its top and not being walked through: a row that comes in above the first one (new episodes) is the first one
+        // now. The list would keep the old one in place, and Down from the hero passed the new one by.
+        val top = !hasFocus() && !canScrollVertically(-1)
+        rows.submitList(list) {
+            if (top && !hasFocus()) scrollToPosition(0)
+            if (list.isNotEmpty()) prewarmSoon()
+            then?.invoke()
+        }
     }
 
     val currentRows: List<TvRow> get() = rows.currentList

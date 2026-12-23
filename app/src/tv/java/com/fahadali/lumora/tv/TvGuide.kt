@@ -162,7 +162,8 @@ internal object TvGuide {
                 KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> row = (row - PAGE).coerceAtLeast(0)
                 KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> row = (row + PAGE).coerceAtMost(channels.lastIndex)
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    val on = (code == KeyEvent.KEYCODE_DPAD_RIGHT) != (layoutDirection == LAYOUT_DIRECTION_RTL)
+                    // Time runs left to right in every language, as on a film's timeline.
+                    val on = code == KeyEvent.KEYCODE_DPAD_RIGHT
                     hour = TvGuideRules.step(of(row), hour, on, System.currentTimeMillis().coerceAtLeast(start), end)
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
@@ -229,7 +230,6 @@ internal object TvGuide {
             frameAt = now
             val moving = x.step(dt) or y.step(dt)
             if (channels.isEmpty()) return
-            if (layoutDirection == LAYOUT_DIRECTION_RTL) canvas.scale(1f, 1f)
             val clockMs = System.currentTimeMillis()
             val first = (y.at / rowH).toInt().coerceAtLeast(0)
             val last = ((y.at + height - top) / rowH).toInt().coerceAtMost(channels.lastIndex)
