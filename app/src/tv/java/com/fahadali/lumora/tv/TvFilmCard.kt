@@ -41,7 +41,8 @@ import kotlinx.coroutines.withContext
  * from Play to the film nothing jumps.
  */
 class TvFilmCard(context: Context) : FrameLayout(context) {
-    private val field = BreathingField(context).apply { still = true }
+    /** Pure black: nothing behind the card but its own glow. */
+    private val field = BreathingField(context).apply { still = true; isVisible = !com.fahadali.lumora.data.ThemePrefs.pureBlack }
     private val art = FrameLayout(context)
     private val backdrop by lazy { TvBackdrop(art, card = true) }
     private val logo = ImageView(context).apply {

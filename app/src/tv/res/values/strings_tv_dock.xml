@@ -7,6 +7,10 @@
     <string name="tv_dock_look">Look</string>
     <!-- A subtitle track that is part of the film's own file. -->
     <string name="tv_dock_in_film">In the film</string>
+    <!-- A subtitle file the viewer added from the TV or a USB stick. -->
+    <string name="tv_dock_your_file">Your file</string>
+    <!-- What is drawn around the letters: an outline, a shadow, nothing. -->
+    <string name="tv_dock_edge">Edge</string>
     <!-- Timing: the subtitles are shown a little later / earlier. -->
     <string name="tv_dock_later">Show later</string>
     <string name="tv_dock_earlier">Show earlier</string>

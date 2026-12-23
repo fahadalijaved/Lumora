@@ -317,7 +317,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private fun episodes(): TvEpisodesPanel = episodesPanel ?: TvEpisodesPanel(this, root).also { episodesPanel = it }
     private fun tracks(): TvTracksPanel = tracksPanel ?: TvTracksPanel(this, root).also { p ->
         tracksPanel = p
-        p.onLift = { px -> subtitles.liftForControls(px > 0, px) }
+        p.onLift = { px -> subtitles.liftForDock(px) }
         p.onSample = { on -> subtitles.aside(on) }
     }
     private fun still(): TvStillWatching = stillCard ?: TvStillWatching(this, root).also { stillCard = it }
@@ -3616,7 +3616,13 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     getString(R.string.tv_r3pl_sdh).takeIf { type == C.TRACK_TYPE_TEXT && f.roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND != 0 },
                     getString(R.string.tv_r3pl_forced).takeIf { type == C.TRACK_TYPE_TEXT && f.selectionFlags and C.SELECTION_FLAG_FORCED != 0 },
                 ).joinToString(" · ").takeIf { it.isNotEmpty() }
-                out += TvTracksPanel.Item(key, name, detail, selected = !disabled && g.isTrackSelected(i))
+                // A file of ours (added, or the addons' pick that came with the stream): it is that file, not the film's.
+                val file = if (type == C.TRACK_TYPE_TEXT) subtitles.sourceOf(f.id) else null
+                val from = file?.let { url ->
+                    addonSubList.firstOrNull { it.url == url }?.source?.takeIf { it.isNotBlank() }
+                        ?: getString(if (url.startsWith("http")) R.string.r2t_person_from_addons else R.string.tv_dock_your_file)
+                }
+                out += TvTracksPanel.Item(key, name, from ?: detail, selected = !disabled && g.isTrackSelected(i), file = file)
             }
         }
         return out

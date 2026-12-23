@@ -12,6 +12,9 @@ internal object TvDockRules {
     /** One way to have a language: a track in the film, or a [file] from an addon. */
     class Version(val id: String, val label: String, val detail: String?, val file: Boolean, val item: TvTracksPanel.Item)
 
+    /** What a track is called here: a file added to the film is that file, wherever its track stands. */
+    fun idOf(track: TvTracksPanel.Item): String = track.file?.let { FILE + it } ?: (FILM + track.key)
+
     class Language(val key: String, val name: String, val versions: List<Version>)
 
     /**
@@ -26,7 +29,20 @@ internal object TvDockRules {
             names.putIfAbsent(key, name.trim())
             return all.getOrPut(key) { ArrayList() }
         }
-        film.forEach { of(it.label.toString()) += Version(FILM + it.key, inFilm, it.detail?.toString(), false, it) }
+        // Tracks that would read the same are told apart by a number.
+        val same = film.filter { it.file == null }.groupBy { it.label.toString().lowercase() to it.detail?.toString() }
+        val listed = addons.orEmpty().flatMapTo(HashSet()) { g -> g.items.map { it.key } }
+        film.forEach { t ->
+            when {
+                t.file == null -> {
+                    val twins = same.getValue(t.label.toString().lowercase() to t.detail?.toString())
+                    of(t.label.toString()) += Version(idOf(t), if (twins.size > 1) "$inFilm  ${twins.indexOf(t) + 1}" else inFilm, t.detail?.toString(), false, t)
+                }
+                // Its addon lists it already: that row stands for it.
+                t.file in listed -> Unit
+                else -> of(t.label.toString()) += Version(idOf(t), t.detail?.toString() ?: inFilm, null, true, t)
+            }
+        }
         addons.orEmpty().forEach { g ->
             // Several files of one addon are told apart by a number; one alone needs none.
             val many = g.items.groupingBy { it.detail?.toString().orEmpty() }.eachCount()

@@ -10,6 +10,9 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.Tracks
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.ui.SubtitleView
@@ -121,7 +124,16 @@ class TvSubtitleController(
     var auto: MediaItem.SubtitleConfiguration? = null
         private set
 
-    fun setAuto(config: MediaItem.SubtitleConfiguration) { auto = config }
+    fun setAuto(config: MediaItem.SubtitleConfiguration) {
+        auto = config
+        config.id?.let { origins[it] = config.uri.toString() }
+    }
+
+    /** Where each file of ours came from (its track plays a copy), by config id. */
+    private val origins = HashMap<String, String>()
+
+    /** The address of the file behind a track (its Format.id); null: a track of the film's own. */
+    fun sourceOf(formatId: String?): String? = configOf(formatId)?.id?.let { origins[it] }
 
     /**
      * The files added stay while it's the same title (another source, the HLS fallback: they
@@ -132,6 +144,9 @@ class TvSubtitleController(
         attached.clear()
         auto = null
         originals.clear()
+        origins.clear()
+        chooser?.let(player::removeListener)
+        chooser = null
         offsets.clear()
         applied.clear()
         syncId = null
@@ -179,24 +194,51 @@ class TvSubtitleController(
             if (attachedFor != forTitle) return@launch
             val id = "$SIDELOADED${attached.size}"
             if (copy != null) originals[id] = copy.text
+            origins[id] = uri.toString()
             attached += configFor(copy?.uri ?: uri, language, id, default = true, mime = copy?.mime ?: mime)
             lastAttached = id
-            reload(language)
+            reload(language, id)
             PerfLog.log("tv subtitles: attached ${if (copy != null) "a UTF-8 copy" else "the file as it is"}, +${PerfLog.now() - t}ms")
             if (!quiet) toast(R.string.subs_loaded)
         }
     }
 
-    /** The stream again with [configs] at the same place; [language] becomes the one to show. */
-    private fun reload(language: String?) {
+    private var chooser: Player.Listener? = null
+
+    /**
+     * The file [id] is the one to show, whatever else there is in its language: with a second file added, or after a pick
+     * among the film's own, the player's own choice was the earlier one. Told as soon as its track is in.
+     */
+    private fun choose(id: String) {
+        chooser?.let(player::removeListener)
+        chooser = object : Player.Listener {
+            override fun onTracksChanged(tracks: Tracks) {
+                for (g in tracks.groups) {
+                    if (g.type != C.TRACK_TYPE_TEXT) continue
+                    for (i in 0 until g.length) if (configOf(g.getTrackFormat(i).id)?.id == id) {
+                        player.removeListener(this)
+                        if (chooser === this) chooser = null
+                        if (!g.isTrackSelected(i)) player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                            .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i)).build()
+                        return
+                    }
+                }
+            }
+        }.also(player::addListener)
+    }
+
+    /** The stream again with [configs] at the same place; [id]'s file, in [language], becomes the one to show. */
+    private fun reload(language: String?, id: String) {
         val source = rebuild(configs()) ?: return
         val pos = player.currentPosition
         val playing = player.playWhenReady
+        choose(id)
         player.setMediaSource(source, pos)
         player.prepare()
         player.playWhenReady = playing
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
             .apply { if (language != null) setPreferredTextLanguage(language) }
             .build()
     }
@@ -385,7 +427,7 @@ class TvSubtitleController(
             }
             applied[id] = offset
             syncId = id
-            reload(cfg.language)
+            reload(cfg.language, id)
             PerfLog.log("tv subtitles: synced ${TvPanelRules.delayLabel(offset)}, +${PerfLog.now() - t}ms")
         }
     }
@@ -418,7 +460,7 @@ class TvSubtitleController(
                 row("background", R.string.subs_background, names(R.array.subs_backgrounds).getOrNull(style.background)) {
                     update(style.copy(background = next(style.background, names(R.array.subs_backgrounds).size)))
                 },
-                row("edge", R.string.subs_edge, names(R.array.subs_edges).getOrNull(style.edge)) {
+                row("edge", R.string.tv_dock_edge, names(R.array.subs_edges).getOrNull(style.edge)) {
                     update(style.copy(edge = next(style.edge, names(R.array.subs_edges).size)))
                 },
                 row("bold", R.string.subs_bold, activity.getString(if (style.bold) R.string.tv_on else R.string.tv_off)) { update(style.copy(bold = !style.bold)) },
@@ -439,10 +481,24 @@ class TvSubtitleController(
      * (Only raising the bottom padding fraction left the text over the buttons on the TCL.)
      */
     fun liftForControls(visible: Boolean, liftPx: Int = 0) {
+        overControls = if (visible) liftPx else 0
+        lift()
+    }
+
+    /** The dock is up, [px] of it (0: gone): the subtitles stand above it, whatever the controls do meanwhile. */
+    fun liftForDock(px: Int) {
+        overDock = px
+        lift()
+    }
+
+    private var overControls = 0
+    private var overDock = 0
+
+    private fun lift() {
         val sv = subtitleView ?: return
         sv.setBottomPaddingFraction(style.bottom)
         sv.animate().cancel()
-        sv.animate().translationY(if (visible) -liftPx.toFloat() else 0f).setDuration(LIFT_MS).start()
+        sv.animate().translationY(-maxOf(overControls, overDock).toFloat()).setDuration(LIFT_MS).start()
     }
 
     private fun update(s: SubtitleStyle) {

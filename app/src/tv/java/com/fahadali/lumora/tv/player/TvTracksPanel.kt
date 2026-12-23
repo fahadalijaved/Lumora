@@ -52,7 +52,11 @@ import java.util.Locale
 class TvTracksPanel(private val activity: ComponentActivity, private val host: FrameLayout) {
 
     /** One choice. [key] must be unique within its list (a track id, a file's url). */
-    data class Item(val key: String, val label: CharSequence, val detail: CharSequence? = null, val selected: Boolean = false)
+    data class Item(
+        val key: String, val label: CharSequence, val detail: CharSequence? = null, val selected: Boolean = false,
+        /** A track that is a file added to the film: the file's address. */
+        val file: String? = null,
+    )
 
     /** One language of addon subtitles. [addonGroups] builds these from the addons' answer. */
     data class Group(val key: String, val label: CharSequence, val items: List<Item>)
@@ -149,7 +153,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         audioItems = audio.distinctBy { it.key }
         filmSubs = subtitles.distinctBy { it.key }
         audioChoice = audioItems.firstOrNull { it.selected }?.key
-        val track = filmSubs.firstOrNull { it.selected }?.let { TvDockRules.FILM + it.key }
+        val track = filmSubs.firstOrNull { it.selected }?.let(TvDockRules::idOf)
         // A file just picked from the addons stays ticked while it is being attached.
         choice = track ?: choice.takeIf { opened && it.startsWith(TvDockRules.FILE) } ?: TvDockRules.OFF
         lay()
@@ -185,6 +189,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
 
     /** Timing for the subtitles showing: [delayMs] null when they can't move. */
     fun setSync(delayMs: Long?, onDelay: (Long) -> Unit, onReset: () -> Unit) {
+        // Timing came or went at the column's top: that is where it starts now.
+        if ((delayMs == null) != (syncMs == null) && at != LOOK) columns[LOOK].last = null
         syncMs = delayMs
         this.onDelay = onDelay
         this.onReset = onReset
@@ -250,7 +256,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
 
     private fun layVersions() {
         val l: TvDockRules.Language? = languages.firstOrNull { it.key == shown }
-        columns[VERSIONS].title(l?.name ?: ctx.getString(R.string.tv_dock_versions))
+        columns[VERSIONS].title(l?.name)
         columns[VERSIONS].submit(l?.versions.orEmpty().map { v -> Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) } })
     }
 
@@ -287,7 +293,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         lay()
         when {
             v == null -> onSubtitle?.invoke(null)
-            v.file -> onAddon?.invoke(v.item)
+            // Added before: its track is there already.
+            v.file -> filmSubs.firstOrNull { it.file == v.id.removePrefix(TvDockRules.FILE) }?.let { onSubtitle?.invoke(it) } ?: onAddon?.invoke(v.item)
             else -> onSubtitle?.invoke(v.item)
         }
     }
@@ -383,21 +390,30 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
             setPadding(ctx.dp(10), ctx.dp(6), ctx.dp(10), ctx.dp(18))
             addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, -ctx.dp(6), r - l, b - t) }
         }
+        private val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(ctx.dp(20), 0, ctx.dp(10), ctx.dp(8))
+            addView(ImageView(ctx).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2) }, LinearLayout.LayoutParams(ctx.dp(20), ctx.dp(20)))
+            addView(head, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ctx.dp(10) })
+        }
         val view: View = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
-            addView(LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(ctx.dp(20), 0, ctx.dp(10), ctx.dp(8))
-                addView(ImageView(ctx).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2) }, LinearLayout.LayoutParams(ctx.dp(20), ctx.dp(20)))
-                addView(head, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ctx.dp(10) })
-            })
+            addView(bar)
             addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         }
 
-        fun title(text: String) { head.text = text }
-        fun submit(rows: List<Row>?) = adapter.submitList(rows)
+        fun title(text: String?) {
+            head.text = text.orEmpty()
+            bar.alpha = if (text == null) 0f else 1f
+        }
+
+        fun submit(rows: List<Row>?) = adapter.submitList(rows) {
+            // Rows that came in above pushed the column down a little: with the focus elsewhere it shows what is on, or its top.
+            if (!list.hasFocus()) (list.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(rows.orEmpty().indexOfFirst { it.ticked }.let { if (it < 4) 0 else it - 1 }, 0)
+        }
+
         fun any(): Boolean = adapter.currentList.any { it.onOk != null }
         fun focusedId(): String? = list.focusedChild?.let { list.getChildAdapterPosition(it) }?.takeIf { it >= 0 }?.let { adapter.currentList.getOrNull(it)?.id }
 
@@ -494,7 +510,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         private const val SUBS = 1
         private const val VERSIONS = 2
         private const val LOOK = 3
-        private val WEIGHTS = floatArrayOf(0.95f, 0.95f, 1.15f, 0.95f)
+        private val WEIGHTS = floatArrayOf(1.06f, 0.92f, 1.1f, 0.95f)
         private const val DOCK_H_DP = 318
         private const val EDGE_DP = 16
         private const val FOLLOW_MS = 120L
