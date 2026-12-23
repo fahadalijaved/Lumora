@@ -424,7 +424,11 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             group != null && page is TvLivePage -> page.openGroup(group)
             voice && page is TvSearchPage -> page.startVoice()
             top -> reselect()
-            else -> focusPage()
+            else -> {
+                focusPage()
+                // A page that was away is laid out only now: once more when it is.
+                if (wantsPageFocus) page?.view?.post { if (currentPage === page && wantsPageFocus && page.focusDefault()) wantsPageFocus = false }
+            }
         }
     }
 
@@ -433,6 +437,11 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         val page = currentPage ?: return
         if (profiles.isShowing) return
         wantsPageFocus = !page.focusDefault()
+        // Nothing on it to land on (an empty library, rows still coming): its own tab, lit, never whatever had it before.
+        if (wantsPageFocus) {
+            rail.holdClosed = false
+            rail.itemFor(currentId)?.requestFocus()
+        }
     }
 
     /** The light is the app's: a title page or the player over this one had its own. */
