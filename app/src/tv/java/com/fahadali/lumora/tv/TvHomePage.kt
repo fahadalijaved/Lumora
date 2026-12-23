@@ -511,9 +511,6 @@ class TvHomePage(
         loadKey = "${p.id}:${p.updatedAt}:mood:${m.key}", owner = p.id,
     )
 
-    private class Suggestion(val ch: ChannelEntity, val why: String)
-
-    /** One title and why, with Play; "Something else" is the next one. */
     /** Pick for me, asked for in words. */
     fun surprise(): Boolean {
         pickForMe(profile ?: return false)
@@ -527,8 +524,8 @@ class TvHomePage(
                 if (p.isStremio) {
                     val found = ForYouEngine(act.app, p.id).picks(act.app.isMetered()).picks
                     val cards = source.cards(p.id, found.map { it.preview }).filterIsInstance<TvCard.Title>()
-                    cards.zip(found) { c, f -> Suggestion(c.ch, why(f.reason)) }
-                } else PlaylistForYou.picks(act.app, p.id).map { Suggestion(it, act.getString(R.string.pick_why_popular)) }
+                    cards.zip(found) { c, f -> TvPickCard.Pick(c.ch, why(f.reason)) }
+                } else PlaylistForYou.picks(act.app, p.id).map { TvPickCard.Pick(it, act.getString(R.string.pick_why_popular)) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -538,22 +535,12 @@ class TvHomePage(
             if (picks.isEmpty()) {
                 // Too little watched to know: something from the top of the page.
                 val any = hero.random() ?: return@launch
-                offer(listOf(Suggestion(any, act.getString(R.string.pick_why_popular))), 0)
-            } else offer(picks.shuffled(), 0)
+                offer(listOf(TvPickCard.Pick(any, act.getString(R.string.pick_why_popular))))
+            } else offer(picks.shuffled())
         }
     }
 
-    private fun offer(picks: List<Suggestion>, at: Int) {
-        val s = picks[at % picks.size]
-        val items = buildList {
-            add(TvMenu.Item(act.getString(if (s.ch.kind == Kind.SERIES) R.string.cine_grids_quick_episodes else R.string.play), R.drawable.tv_ic_play) {
-                if (s.ch.kind == Kind.SERIES) TvNav.open(act, s.ch) else TvPeek.play(act, s.ch, resume = false)
-            })
-            if (picks.size > 1) add(TvMenu.Item(act.getString(R.string.pick_another), R.drawable.tv_ic_dice) { offer(picks, at + 1) })
-            add(TvMenu.Item(act.getString(R.string.action_details), R.drawable.tv_ic_info) { TvNav.open(act, s.ch) })
-        }
-        TvMenu.peek(act, Titles.clean(s.ch.name), s.why, items) { box, isOpen -> TvPeek.fill(act, s.ch, box, isOpen) }
-    }
+    private fun offer(picks: List<TvPickCard.Pick>) = TvPickCard(act, picks) { if (!down) hero.shine() }.open()
 
     private fun why(r: Reason?): String = when (r) {
         is Reason.Seed -> act.getString(R.string.r1_home_because, r.name)
