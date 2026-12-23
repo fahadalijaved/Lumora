@@ -59,8 +59,10 @@ class AvatarDrawable(
     private var baseAlpha = 255
 
     // The light, made once per size (all on a 100 x 100 grid): dark inside, lit from its edge, like a hero card in focus.
-    private val deep = tone(-4f, 0.10f, 0.62f)
-    private val edge = tone(0f, 0.58f, 1.05f)
+    // The app's own roles for this colour (a page's deep, its accent, its glow), not the raw colour: that was louder than any accent beside it.
+    private val roles by lazy { ProfileLight.roles(color) }
+    private val deep get() = ColorUtils.blendARGB(roles.deep, 0xFF000000.toInt(), 0.34f)
+    private val edge get() = roles.accent
     private val glows: List<Shader> by lazy {
         fun at(a: Int) = ColorUtils.setAlphaComponent(edge, a)
         listOf(
@@ -73,27 +75,16 @@ class AvatarDrawable(
     }
     /** The ring: brightest at the same two sides. */
     private val rim: Shader by lazy {
-        val lit = tone(0f, 0.70f, 1.05f)
+        val lit = roles.accent
+        val bright = roles.glow
         fun at(c: Int, a: Int) = ColorUtils.setAlphaComponent(c, a)
         android.graphics.SweepGradient(
             50f, 50f,
-            intArrayOf(at(lit, 235), at(lit, 105), at(lit, 110), at(tone(0f, 0.82f, 1f), 255), at(lit, 110), at(lit, 90), at(tone(0f, 0.80f, 1f), 245), at(lit, 235)),
+            intArrayOf(at(lit, 235), at(lit, 105), at(lit, 110), at(bright, 255), at(lit, 110), at(lit, 90), at(bright, 240), at(lit, 235)),
             floatArrayOf(0f, 0.12f, 0.27f, 0.39f, 0.52f, 0.72f, 0.90f, 1f),
         )
     }
-    private val white: Shader by lazy { LinearGradient(0f, 24f, 0f, 78f, tone(0f, 0.985f, 1f), tone(0f, 0.86f, 0.9f), Shader.TileMode.CLAMP) }
-
-    private val hue: Float get() = FloatArray(3).also { ColorUtils.colorToHSL(color, it) }[0]
-
-    /** The colour [turn] degrees on, at [light], its strength times [strong]. */
-    private fun tone(turn: Float, light: Float, strong: Float): Int {
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(color, hsl)
-        hsl[0] = (hsl[0] + turn).mod(360f)
-        hsl[1] = (hsl[1] * strong).coerceIn(0f, 1f)
-        hsl[2] = light
-        return ColorUtils.HSLToColor(hsl)
-    }
+    private val white: Shader by lazy { LinearGradient(0f, 24f, 0f, 78f, 0xFFFFFFFF.toInt(), ColorUtils.blendARGB(0xFFFFFFFF.toInt(), roles.glow, 0.42f), Shader.TileMode.CLAMP) }
 
     private fun glow(x: Float, y: Float, radius: Float, c: Int, alpha: Int, middle: Float) = RadialGradient(
         x, y, radius,
@@ -118,7 +109,7 @@ class AvatarDrawable(
             // A colour to choose: the colour itself, in its ring.
             p.reset()
             p.isAntiAlias = true
-            p.color = tone(0f, 0.60f, 1.05f)
+            p.color = roles.accent
             p.alpha = baseAlpha
             c.drawCircle(50f, 50f, 27f, p)
             c.restore()

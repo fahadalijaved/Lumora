@@ -116,6 +116,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
+        if (com.fahadali.lumora.BuildConfig.DEBUG) { TvNits.watch(application); TvNits.look(this) }
         pageColour()
         // Lumora's header face for the TV's bold text, before any view is built.
         TvFonts.init(this)

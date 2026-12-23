@@ -210,6 +210,9 @@ object TvHalo {
         if (LumoraPrefs.glow(v.context)) (v.parent as? View)?.invalidate()
     }
 
+    /** How far [v]'s light goes out from it, in px. */
+    fun reach(v: View): Float = (v.getTag(R.id.tv_halo) as? Halo)?.reach ?: 0f
+
     fun level(v: View): Float = (v.getTag(R.id.tv_halo) as? Halo)?.level ?: 0f
 
     fun draw(canvas: Canvas, v: View) {

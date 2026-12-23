@@ -180,7 +180,8 @@ private class PhonePage(
 
     fun open() {
         root.addView(body, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        body.addView(row)
+        // As wide as it is, never as wide as the buttons under it: with Cancel alone there the code was pushed off the screen.
+        body.addView(row, LinearLayout.LayoutParams(-2, -2))
         val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
         column.addView(ctx.tvText(36f, bold = true, lines = 2).apply { text = ask?.title ?: act.getString(R.string.tv_r3_shell_phone_title); typeface = TV_HEAVY })
         column.addView(steps, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(18) })
@@ -303,12 +304,26 @@ private class PhonePage(
                 addresses = ni.inetAddresses?.toList().orEmpty(),
             )
         }
-        TvPhoneForm.lanAddress(list)
+        TvPhoneForm.lanAddress(list) ?: outward() ?: demo()
     } catch (e: SocketException) {
         null
     } catch (e: SecurityException) {
         null
     }
+
+    /** The address this TV would go out by, on one that doesn't list its networks to apps. Nothing is sent: a UDP socket only looks up the way. */
+    private fun outward(): String? = try {
+        java.net.DatagramSocket().use { s ->
+            s.connect(java.net.InetSocketAddress("192.0.2.1", 9))
+            (s.localAddress as? java.net.Inet4Address)?.takeIf { it.isSiteLocalAddress }?.hostAddress
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    /** A test's address, where there is no home network (debug builds, `cache/lan-demo.txt`). */
+    private fun demo(): String? = if (!com.fahadali.lumora.BuildConfig.DEBUG) null
+    else java.io.File(ctx.cacheDir, "lan-demo.txt").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
 
     /** Black modules on white, a whole number of pixels each (drawn unfiltered: sharp edges). */
     private fun qrBitmap(text: String, maxPx: Int): Bitmap {
@@ -470,11 +485,12 @@ private class PhonePage(
     private fun show(next: State, line: String? = null) {
         state = next
         val ready = next == State.STARTING || next == State.READY
-        steps.text = if (next == State.NO_NETWORK) ctx.getString(if (ask != null) R.string.tv_link_no_network else R.string.tv_r3_shell_phone_no_network) else ask?.steps ?: ctx.getString(R.string.tv_r3_shell_phone_steps)
+        steps.text = if (next == State.NO_NETWORK) ctx.getString(if (ask?.photo == true) R.string.tv_photo_no_network else if (ask != null) R.string.tv_link_no_network else R.string.tv_r3_shell_phone_no_network) else ask?.steps ?: ctx.getString(R.string.tv_r3_shell_phone_steps)
         orLine.isVisible = ready
         addressPill.isVisible = ready
         codeRow.isVisible = ready
-        wifiLine.isVisible = next != State.ADDED
+        // (Without a network the line above says it.)
+        wifiLine.isVisible = next != State.ADDED && next != State.NO_NETWORK
         status.text = line ?: when (next) {
             State.STARTING -> ctx.getString(R.string.tv_r3_shell_phone_starting)
             State.READY -> ctx.getString(R.string.tv_r3_shell_phone_waiting)

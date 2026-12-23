@@ -13,6 +13,7 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.tv.TV_TITLE
 import com.fahadali.lumora.tv.TvColors
 import com.fahadali.lumora.tv.TvHalo
+import com.fahadali.lumora.tv.TvKeycap
 import com.fahadali.lumora.tv.TvLight
 import com.fahadali.lumora.tv.TvLit
 import com.fahadali.lumora.tv.TvMapRules
@@ -95,20 +96,12 @@ internal class TvPlayerMap(private val act: ComponentActivity, private val place
     }
 
     private fun card(spot: Spot, place: Place): View {
-        val sign = when (spot) { Spot.UP -> "▲"; Spot.DOWN -> "▼"; Spot.LEFT -> "◀"; Spot.RIGHT -> "▶"; Spot.MIDDLE -> "OK" } + if (spot == Spot.MIDDLE) "" else "︎"
-        val key = act.tvText(if (spot == Spot.MIDDLE) 14f else 17f).apply {
-            text = sign
-            typeface = TV_TITLE
-            gravity = Gravity.CENTER
-            setTextColor(TvLight.onAccent)
-            background = TvLit(TvLight::accent).apply { cornerRadius = act.dp(14).toFloat() }
-        }
         val v = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(act.dp(16), 0, act.dp(26), 0)
             background = TvLit(TvLight::sheet).apply { cornerRadius = act.dp(CARD_H_DP) / 2f; setStroke(act.dp(1), 0x24FFFFFF) }
-            addView(key, LinearLayout.LayoutParams(act.dp(42), act.dp(30)))
+            addView(TvKeycap(act, spot), LinearLayout.LayoutParams(act.dp(if (spot == Spot.MIDDLE) 44 else 32), act.dp(32)))
             addView(ImageView(act).apply { setImageResource(place.icon); imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT) },
                 LinearLayout.LayoutParams(act.dp(26), act.dp(26)).apply { marginStart = act.dp(16) })
             addView(act.tvText(19f).apply { typeface = TV_TITLE; text = place.label; maxWidth = act.dp(230) }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(12) })

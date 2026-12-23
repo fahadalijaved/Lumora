@@ -1,7 +1,6 @@
 package com.fahadali.lumora.ui.main
 
 import android.graphics.BitmapFactory
-import androidx.core.graphics.ColorUtils
 import com.fahadali.lumora.data.stremio.StremioProfiles
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.lumen.Oklch
@@ -20,10 +19,15 @@ object ProfileLight {
     private val palettes = ConcurrentHashMap<Int, ArtPalette>()
 
     /** Reads a photo the first time (a thumbnail of it: a few ms). */
-    fun palette(look: StremioProfiles.Look): ArtPalette = colour(look).let { c -> palettes.getOrPut(c) { ArtPalette.fromSeed("profile:" + Integer.toHexString(c), c) } }
+    fun palette(look: StremioProfiles.Look): ArtPalette = of(colour(look))
 
-    /** What its halo is drawn in. */
-    fun halo(look: StremioProfiles.Look): Int = if (look.photo == null) ColorUtils.blendARGB(look.color, 0xFFFFFFFF.toInt(), 0.12f) else palette(look).page(true).glow
+    private fun of(c: Int): ArtPalette = palettes.getOrPut(c) { ArtPalette.fromSeed("profile:" + Integer.toHexString(c), c) }
+
+    /** What its halo is drawn in: the glow a card of this colour has. */
+    fun halo(look: StremioProfiles.Look): Int = palette(look).page(true).glow
+
+    /** The app's roles for a profile's plain colour. */
+    fun roles(colour: Int) = of(colour).page(true)
 
     private fun colour(look: StremioProfiles.Look): Int {
         val file = look.photo?.let(::File)?.takeIf { it.isFile } ?: return look.color

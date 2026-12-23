@@ -177,6 +177,7 @@
     <string name="tv_avatar_line">Warna, simbol, gambar filem atau foto anda sendiri</string>
     <string name="tv_avatar_film">Daripada filem atau siri</string>
     <string name="tv_avatar_phone">Foto dari telefon anda</string>
+    <string name="tv_photo_no_network">TV ini tidak bersambung ke rangkaian rumah sekarang. Sambungkan ke Wi-Fi yang sama dengan telefon anda.</string>
     <string name="tv_photo_steps">1. Imbas kod QR dengan kamera telefon anda\n2. Pilih foto di situ\n3. Hantar, dan foto itu terus menjadi gambar profil ini</string>
     <string name="tv_photo_page">Hantar foto ke Lumora</string>
     <string name="tv_photo_page_lead">Bahagian tengahnya dipotong menjadi bulatan. Hanya bahagian itu dihantar ke TV anda, bukan ke tempat lain.</string>

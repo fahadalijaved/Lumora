@@ -183,6 +183,7 @@
     <string name="tv_avatar_line">Colore, simbolo, immagine di un film o una tua foto</string>
     <string name="tv_avatar_film">Da un film o una serie</string>
     <string name="tv_avatar_phone">Foto dal telefono</string>
+    <string name="tv_photo_no_network">Al momento questa TV non è su una rete domestica. Collegala allo stesso Wi-Fi del telefono.</string>
     <string name="tv_photo_steps">1. Inquadra il codice QR con la fotocamera del telefono\n2. Scegli lì una foto\n3. Inviala e sarà l\'immagine di questo profilo</string>
     <string name="tv_photo_page">Invia una foto a Lumora</string>
     <string name="tv_photo_page_lead">Il centro viene ritagliato a forma di cerchio. Solo quella parte arriva sulla tua TV, e da nessun\'altra parte.</string>

@@ -180,6 +180,7 @@
     <string name="tv_avatar_line">रंग, निशान, किसी फ़िल्म की तस्वीर या आपकी अपनी फ़ोटो</string>
     <string name="tv_avatar_film">किसी फ़िल्म या सीरीज़ से</string>
     <string name="tv_avatar_phone">अपने फ़ोन से फ़ोटो</string>
+    <string name="tv_photo_no_network">यह टीवी अभी घर के नेटवर्क पर नहीं है। इसे उसी Wi-Fi से जोड़ें जिस पर आपका फ़ोन है।</string>
     <string name="tv_photo_steps">1. अपने फ़ोन के कैमरे से QR कोड स्कैन करें\n2. वहां कोई फ़ोटो चुनें\n3. भेज दें, और वह इस प्रोफ़ाइल की फ़ोटो बन जाएगी</string>
     <string name="tv_photo_page">Lumora को फ़ोटो भेजें</string>
     <string name="tv_photo_page_lead">फ़ोटो का बीच वाला हिस्सा गोल काट लिया जाता है। सिर्फ़ वही हिस्सा आपके टीवी पर जाता है, और कहीं नहीं।</string>

@@ -200,6 +200,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
             addView(LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
                 clipChildren = false
+                clipToPadding = false
                 setPadding(act.dp(30), act.dp(28), act.dp(22), act.dp(30))
                 addView(act.tvText(26f, lines = 2).apply { typeface = TV_TITLE; setText(R.string.tv_avatar_film) })
                 addView(body, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(18) })

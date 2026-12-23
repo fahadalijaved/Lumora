@@ -126,7 +126,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(act.dp(12), 0, act.dp(22), 0)
             background = TvLit(TvLight::sheet).apply { cornerRadius = act.dp(26).toFloat() }
-            addView(keycap("OK"), LinearLayout.LayoutParams(act.dp(40), act.dp(28)))
+            addView(TvKeycap(act, Spot.MIDDLE), LinearLayout.LayoutParams(act.dp(40), act.dp(28)))
             addView(LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(act.tvText(17f).apply { typeface = TV_TITLE; setText(R.string.nav_home) })
@@ -138,17 +138,6 @@ class TvMap private constructor(private val act: ComponentActivity) {
         animate().alpha(1f).setStartDelay(90).setDuration(200).start()
         TvHalo.attach(this, act.dp(28).toFloat(), act.dp(22).toFloat())
         cards[Spot.MIDDLE] = Card(Spot.MIDDLE, this, ImageView(act), View(act), pill, GradientDrawable().apply { cornerRadius = act.dp(28).toFloat() }.also { foreground = it })
-    }
-
-    /** The key of the remote that goes there, as a key. */
-    private fun keycap(sign: String) = act.tvText(if (sign == "OK") 14f else 17f).apply {
-        text = sign
-        typeface = TV_TITLE
-        gravity = Gravity.CENTER
-        setTextColor(TvLight.onAccent)
-        background = TvLit(TvLight::accent).apply { cornerRadius = act.dp(14).toFloat() }
-        TvLight.follow(this) { setTextColor(TvLight.onAccent) }
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     private fun icon(res: Int) = ImageView(act).apply {
@@ -183,8 +172,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
         val words = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            val sign = when (spot) { Spot.UP -> "▲"; Spot.DOWN -> "▼"; Spot.LEFT -> "◀"; else -> "▶" } + "\uFE0E"
-            addView(keycap(sign), LinearLayout.LayoutParams(act.dp(28), act.dp(28)).apply { marginEnd = act.dp(12) })
+            addView(TvKeycap(act, spot), LinearLayout.LayoutParams(act.dp(28), act.dp(28)).apply { marginEnd = act.dp(12) })
             addView(icon(glyph), LinearLayout.LayoutParams(act.dp(28), act.dp(28)))
             addView(LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
