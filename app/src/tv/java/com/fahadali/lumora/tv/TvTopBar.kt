@@ -114,7 +114,6 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
             lights?.onFocusChange(v, has)
             markSettings()
         }
-        profile.background = ring
         TvHalo.attach(profile, act.dp(DISC_DP) / 2f, act.dp(16).toFloat())
         val dress = {
             // In its own light: a second ring round its ring, in the page's colour, was two colours on one button.
