@@ -372,6 +372,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             prefs.edit().putBoolean(LumoraPrefs.KEY_PROFILE_FOLLOWS, !follows).apply()
             relook(R.string.profile_follows)
         }
+        val trailers = LumoraPrefs.trailers(act)
+        row(act.getString(R.string.lumora_pref_trailers), null, R.drawable.tv_ic_video, trailers) {
+            prefs.edit().putString(LumoraPrefs.KEY_TRAILERS, if (trailers) LumoraPrefs.TRAILERS_NEVER else LumoraPrefs.TRAILERS_WIFI).apply()
+            relook(R.string.lumora_pref_trailers)
+        }
         val glow = LumoraPrefs.glow(act)
         row(act.getString(R.string.appearance_glow), null, R.drawable.tv_ic_night, glow) {
             LumoraPrefs.setGlow(act, !glow)

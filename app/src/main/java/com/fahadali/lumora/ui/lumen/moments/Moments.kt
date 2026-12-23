@@ -166,7 +166,7 @@ object Moments {
      * accepted for symmetry with [playWindow] (the card's own art stays its colour).
      */
     @Suppress("UNUSED_PARAMETER")
-    fun playInCard(card: View, artBox: ViewGroup, ytId: String, paletteKey: String? = paletteKeyOf(card)): Boolean {
+    fun playInCard(card: View, artBox: ViewGroup, ytId: String, paletteKey: String? = paletteKeyOf(card), whole: Boolean = false): Boolean {
         val activity = activityOf(card) ?: return false
         val id = ytId.trim()
         if (playingOn(card, id)) return true
@@ -183,6 +183,7 @@ object Moments {
         val clip = clipFor(activity) ?: return false
         val r = begin(Kind.CARD, id, activity, clip, card)
         r.host = artBox
+        r.whole = whole
         attach(clip, artBox)
         watch(r, card, artBox)
         startClip(r)
@@ -390,6 +391,8 @@ object Moments {
         var back: androidx.activity.OnBackPressedCallback? = null
         /** Tapped: big, with sound, until it is closed. */
         var kept = false
+        /** A card that plays all of its trailer, from the start. */
+        var whole = false
         var loud = false
         /** YouTube wouldn't play it here: only its still. */
         var still = false
@@ -427,7 +430,8 @@ object Moments {
         r.clip.onState = { s -> onMomentState(r, s) }
         log(r.ytId, r.kind.label, "start", 0)
         // A window plays on while its menu is open; a card's art comes back after its 6 s.
-        r.clip.play(r.ytId, startS = null, endS = null, fromFraction = FROM_FRACTION, muted = true, lengthS = if (r.kind == Kind.CARD) MOMENT_S else null)
+        // [Run.whole] (the TV's opened card): all of it, from its start.
+        r.clip.play(r.ytId, startS = null, endS = null, fromFraction = if (r.whole) null else FROM_FRACTION, muted = true, lengthS = if (r.kind == Kind.CARD && !r.whole) MOMENT_S else null)
     }
 
     private fun onMomentState(r: Run, s: TrailerClip.State) {
@@ -437,7 +441,7 @@ object Moments {
             TrailerClip.State.PLAYING -> if (!r.playing) {
                 r.playing = true
                 if (r.kept) aloud(r)
-                if (r.kind == Kind.WINDOW) return
+                if (r.kind == Kind.WINDOW || r.whole) return
                 // YouTube reports ENDED at the 6 s mark; this is the safety net (the reveal takes 800 ms of it).
                 val t = Runnable { if (current === r) close(r, "time") }
                 r.endTimer = t

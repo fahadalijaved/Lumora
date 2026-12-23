@@ -556,6 +556,7 @@ class TvRowsView(
         root.addView(art, FrameLayout.LayoutParams(-1, -1))
         val h = CardHolder(root, root, art, placeholder)
         h.expand = Runnable { expand(h) }
+        h.trailer = Runnable { trailer(h) }
         // A logo that takes a while (slow network): the name meanwhile.
         h.showName = Runnable {
             h.caption?.let { c ->
@@ -637,6 +638,7 @@ class TvRowsView(
         slot.addView(poster, FrameLayout.LayoutParams(ctx.dp(POSTER_W_DP), ctx.dp(POSTER_H_DP), Gravity.END or Gravity.TOP))
         val h = CardHolder(slot, poster, art, placeholder, slot)
         h.expand = Runnable { }
+        h.trailer = Runnable { }
         h.showName = Runnable { }
         TvFocus.card(poster, radiusDp = CARD_RADIUS_DP.toFloat(), scale = CARD_FOCUS_SCALE) { has -> cardFocus(h, has) }
         poster.setOnClickListener { v -> h.card?.takeIf { it !is TvCard.Skeleton }?.let { listener.onCardClicked(it, v) } }
@@ -1049,9 +1051,31 @@ class TvRowsView(
         c.box.isVisible = true
         c.box.alpha = 0f
         c.box.animate().alpha(1f).setStartDelay(120).setDuration(220).start()
+        h.root.postDelayed(h.trailer, TRAILER_AFTER_MS)
+    }
+
+    /**
+     * Still resting on the opened card: its trailer plays in it, muted, from the start (2026-12-23, the owner: "if we stay there
+     * again for a few seconds it can start the trailer"). None, or one YouTube won't play in an app: the card stays as it is.
+     * Settings, Look: "Trailers play by themselves".
+     */
+    private fun trailer(h: CardHolder) {
+        val card = h.card as? TvCard.Title ?: return
+        val here = { h.root.isFocused && h.expanded && h.card === card }
+        // Something open over the page, or a TV with hardly any memory: no web player on top of that.
+        if (!here() || !h.root.hasWindowFocus() || context.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true) return
+        val film = h.film ?: FrameLayout(h.root.context).also { h.film = it; h.root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        film.bringToFront()
+        film.post { if (here()) com.fahadali.lumora.ui.common.TileMoments.onLongPress(h.root, card.ch.playlistId, card.ch.url, artBox = film, whole = true, still = here) }
+    }
+
+    private fun endTrailer(h: CardHolder) {
+        h.root.removeCallbacks(h.trailer)
+        if ((h.film?.childCount ?: 0) > 0) com.fahadali.lumora.ui.lumen.moments.Moments.stopAll()
     }
 
     private fun collapse(h: CardHolder) {
+        endTrailer(h)
         h.expanded = false
         h.metaJob?.cancel()
         h.root.removeCallbacks(h.showName)
@@ -1107,6 +1131,7 @@ class TvRowsView(
     }
 
     private fun resetWide(h: CardHolder) {
+        endTrailer(h)
         h.root.removeCallbacks(h.expand)
         h.metaJob?.cancel()
         h.metaJob = null
@@ -1265,6 +1290,9 @@ class TvRowsView(
         var widthAnim: ValueAnimator? = null
         var metaJob: Job? = null
         lateinit var expand: Runnable
+        lateinit var trailer: Runnable
+        /** Over everything in the opened card: the trailer's place (YouTube: nothing of ours over the video). */
+        var film: FrameLayout? = null
         lateinit var showName: Runnable
     }
 
@@ -1641,6 +1669,8 @@ private const val LOG_TAG = "TvRows"
 
 /** Focus rests on a poster this long before it widens (NuvioTV; 1.1 s felt slow). */
 private const val EXPAND_AFTER_MS = 700L
+/** Rested on the opened card this long: its trailer. */
+private const val TRAILER_AFTER_MS = 2_500L
 private const val WIDE_DP = 314
 /** The wide picture's decode size (px): the widened card is 314 x 177 dp. */
 private const val WIDE_W_PX = 640

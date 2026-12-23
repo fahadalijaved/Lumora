@@ -34,7 +34,7 @@ object TileMoments {
      * [card] (showing [url] of [playlistId]) was long-pressed. [still]: whether the card still shows
      * that title once the id is found (a recycled tile shows another one).
      */
-    fun onLongPress(card: View, playlistId: Long, url: String?, artBox: ViewGroup? = null, still: (() -> Boolean)? = null) {
+    fun onLongPress(card: View, playlistId: Long, url: String?, artBox: ViewGroup? = null, whole: Boolean = false, still: (() -> Boolean)? = null) {
         val u = url ?: return
         val ctx = card.context
         MomentPolicy.checkDevice(ctx)?.let { return no(u, "blocked $it") }
@@ -48,7 +48,7 @@ object TileMoments {
             val yt = trailerOf(app, ctx, playlistId, type, showId) ?: return@launch no(u, "has none")
             if (SystemClock.uptimeMillis() - at > FRESH_MS) return@launch no(u, "came too late")
             if (!card.isAttachedToWindow || (still != null && !still())) return@launch no(u, "its menu is gone")
-            if (artBox != null) Moments.playInCard(card, artBox, yt) else Moments.playWindow(card, yt)
+            if (artBox != null) Moments.playInCard(card, artBox, yt, whole = whole) else Moments.playWindow(card, yt)
         }
     }
 
