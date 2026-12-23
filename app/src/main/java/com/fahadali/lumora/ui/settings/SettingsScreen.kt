@@ -59,7 +59,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.BuildConfig
 import com.fahadali.lumora.R
-import com.fahadali.lumora.ui.main.avatarRestShape
 import com.fahadali.lumora.ui.m3e.findActivity
 import com.fahadali.lumora.ui.m3e.settings.IconStyle
 import com.fahadali.lumora.ui.m3e.settings.LocalSettingsHost
@@ -265,8 +264,7 @@ private fun ProfileCard(card: SettingsEnv.Card, onTap: () -> Unit) {
             // shape "Who's watching?", the editor and the top strip give it (a plain circle here was a
             // second avatar shape, round 1 critics); the round art fills the cookie to its scallops.
             Box(
-                Modifier.size(64.dp).clip(avatarRestShape).background(cs.surfaceContainerHighest)
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), avatarRestShape),
+                Modifier.size(64.dp),
             ) {
                 card.avatar?.let {
                     Image(it, contentDescription = null, modifier = Modifier.size(64.dp), contentScale = ContentScale.Crop)

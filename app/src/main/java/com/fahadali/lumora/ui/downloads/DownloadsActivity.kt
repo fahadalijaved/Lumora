@@ -652,20 +652,13 @@ class DownloadsActivity : AppCompatActivity(), M3eNoticeHost {
         val size = (40 * resources.displayMetrics.density).toInt()
         val palette = com.fahadali.lumora.data.stremio.StremioProfiles.PALETTE
         val look = if (p?.isStremio == true) app.stremioProfiles.look(id, p.name) else null
-        val photo = look?.photo?.let { path ->
-            runCatching { android.graphics.BitmapFactory.decodeFile(path) }.getOrNull()?.let { bmp ->
-                androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
-                    .create(resources, android.graphics.Bitmap.createScaledBitmap(bmp, size, size, true))
-                    .apply { isCircular = true }
-            }
-        }
+        val photo = look?.photo?.let { path -> runCatching { android.graphics.BitmapFactory.decodeFile(path) }.getOrNull() }
         when {
-            photo != null -> photo
-            look != null -> com.fahadali.lumora.ui.main.AvatarDrawable.of(look, circle = true)
+            look != null -> com.fahadali.lumora.ui.main.AvatarDrawable.of(look, size, photo)
             else -> {
                 val color = palette[(id.mod(palette.size.toLong())).toInt()]
                 val letter = p?.name?.trim()?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "#"
-                com.fahadali.lumora.ui.main.AvatarDrawable(0, color, com.fahadali.lumora.ui.main.AvatarDrawable.shade(color), circle = true, letter = letter)
+                com.fahadali.lumora.ui.main.AvatarDrawable(0, color, letter = letter)
             }
         }
     }

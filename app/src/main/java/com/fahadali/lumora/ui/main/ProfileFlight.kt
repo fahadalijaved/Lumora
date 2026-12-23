@@ -1,11 +1,8 @@
 package com.fahadali.lumora.ui.main
 
-import android.graphics.Outline
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -27,9 +24,8 @@ class ProfileFlight(private val activity: MainActivity) {
     /** The avatar as it is on the picker: its [bounds] in the window, its picture, and the hand-over. */
     class Start(
         val bounds: Rect,
+        /** It draws its own shape: nothing here cuts it. */
         val drawable: Drawable,
-        /** A photo (cropped to fill), not a drawn character (drawn to the bounds). */
-        val photo: Boolean,
         val onLift: () -> Unit,
     )
 
@@ -44,11 +40,7 @@ class ProfileFlight(private val activity: MainActivity) {
         val size = r.width().coerceAtLeast(1)
         val v = ImageView(activity).apply {
             setImageDrawable(from.drawable)
-            scaleType = if (from.photo) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_XY
-            clipToOutline = true
-            outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) = outline.setOval(0, 0, view.width, view.height)
-            }
+            scaleType = ImageView.ScaleType.FIT_XY
             elevation = 400 * d
             x = (r.left - origin[0]).toFloat()
             y = (r.top - origin[1]).toFloat()

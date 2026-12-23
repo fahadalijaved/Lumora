@@ -179,9 +179,9 @@ class SettingsEnv(
     private fun stremioAvatar(look: StremioProfiles.Look): ImageBitmap {
         val size = renderPx
         look.photo?.let { path ->
-            BitmapFactory.decodeFile(path)?.let { return Bitmap.createScaledBitmap(it, size, size, true).asImageBitmap() }
+            BitmapFactory.decodeFile(path)?.let { return draw(AvatarDrawable.of(look, size, photo = it)) }
         }
-        return draw(AvatarDrawable.of(look, size, circle = true))
+        return draw(AvatarDrawable.of(look, size))
     }
 
     /**
@@ -192,12 +192,12 @@ class SettingsEnv(
         val palette = StremioProfiles.PALETTE
         val color = palette[(p.id % palette.size).toInt().coerceAtLeast(0)]
         val letter = p.name.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "#"
-        return draw(AvatarDrawable(0, color, AvatarDrawable.shade(color), renderPx, circle = true, letter = letter))
+        return draw(AvatarDrawable(0, color, renderPx, letter = letter))
     }
 
     /** No playlist yet: a quiet "+" on grey. */
     private fun addAvatar(): ImageBitmap =
-        draw(AvatarDrawable(0, ADD_GREY, AvatarDrawable.shade(ADD_GREY), renderPx, circle = true, letter = "+"))
+        draw(AvatarDrawable(0, ADD_GREY, renderPx, letter = "+"))
 
     private fun draw(d: AvatarDrawable): ImageBitmap {
         val size = renderPx

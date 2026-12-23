@@ -982,6 +982,8 @@
     <string name="lumora_player_origin">कहां से</string>
     <string name="m3p_editor_character">कैरेक्टर</string>
     <string name="avatar_symbol">निशान</string>
+    <string name="avatar_shape">आकार</string>
+    <string name="avatar_film">किसी फ़िल्म या सीरीज़ से</string>
     <string name="m3p_editor_colour">रंग</string>
     <string name="m3p_editor_character_n">कैरेक्टर %1$d</string>
     <string name="m3p_editor_colour_hex">रंग %1$s</string>

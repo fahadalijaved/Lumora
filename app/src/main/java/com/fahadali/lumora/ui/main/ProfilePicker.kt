@@ -3,7 +3,6 @@ package com.fahadali.lumora.ui.main
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
-import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -18,15 +17,23 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
+import com.fahadali.lumora.data.db.Kind
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.data.stremio.StremioProfiles
+import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.ui.m3e.LumoraTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -453,17 +460,15 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         val r = state.bounds[p.id]?.takeIf { !it.isEmpty } ?: return null
         val look = tile(p.id)?.look ?: looks.look(p.id, p.name)
         val photo: Bitmap? = look.photo?.let { path -> runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
-        val drawable = if (photo != null) BitmapDrawable(activity.resources, photo)
-        else AvatarDrawable.of(look, circle = true)
         val s = state
-        return ProfileFlight.Start(Rect(r), drawable, photo != null) { s.lifted = true }
+        return ProfileFlight.Start(Rect(r), AvatarDrawable.of(look, photo = photo)) { s.lifted = true }
     }
 
     // ── The editor ──
 
     /** New profile: the editor; on Done it pops in where "Add profile" was, then "Set up <name>" (P42). */
     private fun create(typed: String? = null, startLook: StremioProfiles.Look? = null, picking: Boolean = false) {
-        val look = startLook ?: StremioProfiles.Look(ProfileSigns.INITIAL, StremioProfiles.PALETTE.random())
+        val look = startLook ?: StremioProfiles.Look(ProfileSigns.INITIAL, StremioProfiles.PALETTE.random(), shape = (0 until ProfileShapes.COUNT).random())
         openEditor(EditorState(NEW, typed.orEmpty(), look, 0, picking))
     }
 
@@ -554,6 +559,50 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
                     tmp.path
                 }.getOrNull()
             } ?: return@launch
+            if (state.editor !== e) return@launch
+            e.look = e.look.copy(photo = path)
+            e.photoStamp++
+        }
+    }
+
+    /** What a picture can be taken out of: what this phone's profile watches and keeps, then what everybody watches. */
+    internal suspend fun filmFaces(): List<FilmFace> {
+        val e = state.editor ?: return emptyList()
+        val pid = if (e.target != NEW) e.target else state.tiles.let { all -> all.firstOrNull { it.lastUsed } ?: all.firstOrNull() }?.p?.id ?: return emptyList()
+        return try {
+            withContext(Dispatchers.IO) {
+                val watching = repo.observeContinueWatching(pid).first().map { Triple(it.url, it.title, it.poster) }
+                val mine = listOf(Kind.SERIES, Kind.MOVIE).flatMap { k -> repo.observeFavoriteRow(pid, k).first() }.map { Triple(it.url, it.name, it.logo) }
+                val top = repo.heroPicks(pid, null).first().map { Triple(it.url, it.name, it.logo) }
+                (watching + mine + top).mapNotNull { (url, name, poster) ->
+                    (TitleArt.imdbId(url)?.let { "https://images.metahub.space/poster/medium/$it/img" } ?: poster)?.takeIf { it.isNotBlank() }?.let { FilmFace(name.orEmpty(), it) }
+                }.distinctBy { it.poster }.take(40)
+            }
+        } catch (x: CancellationException) {
+            throw x
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /** [f]'s poster, the part people are on, as the picture (a temp file until Done, like a picked photo). */
+    internal fun onFilmFace(f: FilmFace) {
+        val e = state.editor ?: return
+        activity.lifecycleScope.launch {
+            val path = try {
+                val req = ImageRequest.Builder(activity).data(f.poster).size(780, 1170).allowHardware(false).build()
+                val from = (activity.imageLoader.execute(req) as? SuccessResult)?.image?.toBitmap() ?: return@launch
+                withContext(Dispatchers.IO) {
+                    val side = (minOf(from.width, from.height) * 0.84f).toInt()
+                    val sq = Bitmap.createBitmap(from, (from.width - side) / 2, ((from.height - side) * 0.2f).toInt(), side, side)
+                    val out = Bitmap.createScaledBitmap(sq, minOf(AVATAR_PX, side), minOf(AVATAR_PX, side), true)
+                    java.io.File(activity.cacheDir, "profile_pick.jpg").also { t -> t.outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 90, it) } }.path
+                }
+            } catch (x: CancellationException) {
+                throw x
+            } catch (_: Exception) {
+                return@launch
+            }
             if (state.editor !== e) return@launch
             e.look = e.look.copy(photo = path)
             e.photoStamp++
@@ -689,6 +738,7 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         out.putString(S_NAME, e.name)
         out.putInt(S_AVATAR, e.look.avatar)
         out.putInt(S_COLOR, e.look.color)
+        out.putInt(S_SHAPE, e.look.shape)
         out.putString(S_PHOTO, e.look.photo)
         out.putInt(S_COUNT, e.count)
         out.putBoolean(S_PICKING, e.picking)
@@ -702,7 +752,7 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         saved.getString(S_PIN)?.let { state.pin = it }
         if (saved.containsKey(S_CONFIRM)) state.confirmDelete = saved.getLong(S_CONFIRM)
         if (!saved.containsKey(S_TARGET)) return
-        val look = StremioProfiles.Look(saved.getInt(S_AVATAR), saved.getInt(S_COLOR), saved.getString(S_PHOTO))
+        val look = StremioProfiles.Look(saved.getInt(S_AVATAR), saved.getInt(S_COLOR), saved.getString(S_PHOTO), shape = saved.getInt(S_SHAPE))
         val e = EditorState(
             saved.getLong(S_TARGET), saved.getString(S_NAME).orEmpty(), look, saved.getInt(S_COUNT),
             saved.getBoolean(S_PICKING),
@@ -745,6 +795,7 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         private const val AVATAR_PX = 512
 
         private const val S_PHOTO = "profile_edit_photo"
+        private const val S_SHAPE = "profile_edit_shape"
         private const val S_COUNT = "profile_edit_count"
         private const val S_PICKING = "profile_edit_picking"
         private const val S_HSV = "profile_edit_custom_colour"
@@ -813,6 +864,8 @@ internal class EditorState(val target: Long, name: String, look: StremioProfiles
     var picking by mutableStateOf(picking)
     /** Moves with each picked photo (it is always the same temp file). */
     var photoStamp by mutableIntStateOf(0)
+    /** "From a film or series" is up. */
+    var filmPicker by mutableStateOf(false)
     /** "Any colour" is open, from this colour. */
     var colorPicker by mutableStateOf<Int?>(null)
 }

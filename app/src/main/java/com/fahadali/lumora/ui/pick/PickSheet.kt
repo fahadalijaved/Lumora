@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.pick
 
+import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -58,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -67,6 +69,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.size.Precision
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.Facts
@@ -77,6 +83,7 @@ import com.fahadali.lumora.data.stremio.Stremio
 import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.data.taste.Reason
 import com.fahadali.lumora.data.taste.TasteStore
+import com.fahadali.lumora.ui.common.ArtPrefetch
 import com.fahadali.lumora.ui.common.Navigator
 import com.fahadali.lumora.ui.common.Titles
 import com.fahadali.lumora.ui.details.ComposeSheet
@@ -93,10 +100,17 @@ import com.fahadali.lumora.ui.m3e.components.LumoraFilterChip
 import com.fahadali.lumora.ui.m3e.components.LumoraGlowDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraIcons
 import com.fahadali.lumora.ui.m3e.components.LumoraLoading
+import com.fahadali.lumora.ui.m3e.components.coilMemoryArt
 import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 import com.fahadali.lumora.ui.m3e.components.rememberArt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * "Pick for me" (2026-12-22, the owner: "for lazy people like me who don't know what to watch"): one
@@ -107,14 +121,81 @@ import kotlinx.coroutines.launch
 object PickSheet {
     private var showing = false
 
+    /** A title ready to be shown: its picture in Coil's memory, its colours known and their scheme built. */
+    internal class Ready(val playlistId: Long, val queue: PickQueue, val item: PickItem, val palette: ArtPalette?, val at: Long)
+
+    private var ready: Ready? = null
+    private var warming: Job? = null
+
+    /**
+     * The first title, found and dressed while Home is idle (2026-12-23, the owner: "it gets stuck for a sec before showing"): the sheet
+     * then opens complete. It used to work out the picks, fetch the picture, grow by it and take its colours, all while it slid up.
+     * One title and one picture, once per profile until it is used.
+     */
+    fun warm(activity: AppCompatActivity, playlistId: Long, stremio: Boolean) {
+        if (showing || warming?.isActive == true || ready?.let { it.playlistId == playlistId && fresh(it) } == true) return
+        warming = activity.lifecycleScope.launch {
+            val queue = PickQueue(activity.app, playlistId, stremio)
+            val item = withContext(Dispatchers.Default) { queue.next(PickFilter()) } ?: return@launch
+            val palette = dress(activity, item)
+            ready = Ready(playlistId, queue, item, palette, SystemClock.elapsedRealtime())
+        }
+    }
+
+    private fun fresh(r: Ready) = SystemClock.elapsedRealtime() - r.at < READY_MS
+
+    /** [item]'s picture and logo into memory, and its colours (null: none, or Living art is off). Bounded: a slow picture is not waited for. */
+    internal suspend fun dress(activity: AppCompatActivity, item: PickItem): ArtPalette? {
+        val ch = item.ch
+        val backdrop = item.preview?.background ?: TitleArt.backdrop(ch.url)
+        val poster = ch.logo?.takeIf { it.isNotBlank() } ?: item.preview?.poster
+        val w = artWidth(activity)
+        withTimeoutOrNull(DRESS_MS) {
+            coroutineScope {
+                TitleArt.logo(ch.url, item.preview?.logo)?.let { u -> launch { quietly { ArtPrefetch.awaitLogo(activity, u) } } }
+                quietly {
+                    val got = backdrop?.let { activity.imageLoader.execute(ImageRequest.Builder(activity).data(it).size(w, w * 10 / 16).precision(Precision.INEXACT).build()) as? SuccessResult }
+                    if (got == null && poster != null) activity.imageLoader.execute(ImageRequest.Builder(activity).data(poster).size(360, 540).build())
+                }
+            }
+        }
+        if (!LumoraPrefs.livingArt(activity)) return null
+        val palette = quietly { PaletteStore.of(activity, PaletteStore.keyFor(ch.url), backdrop, poster) } ?: return null
+        // The sheet's theme, built here and not in its first frame.
+        val dark = (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        withContext(Dispatchers.Default) { com.fahadali.lumora.ui.m3e.LumoraSchemes.scheme(Color(palette.art.accent), dark) }
+        return palette
+    }
+
+    /** The card's picture is as wide as the sheet (640 dp at most), less its sides. */
+    internal fun artWidth(activity: AppCompatActivity): Int {
+        val m = activity.resources.displayMetrics
+        return minOf(m.widthPixels, (640 * m.density).toInt()) - (40 * m.density).toInt()
+    }
+
+    private suspend fun <T> quietly(block: suspend () -> T?): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    private const val READY_MS = 45 * 60_000L
+    private const val DRESS_MS = 2_500L
+    private const val AGAIN_MS = 1_500L
+
     fun show(activity: AppCompatActivity, playlistId: Long, stremio: Boolean, kind: String? = null) {
         if (showing || activity.isFinishing || activity.isDestroyed) return
         showing = true
-        val tint = mutableStateOf<ArtPalette?>(null)
-        val queue = PickQueue(activity.app, playlistId, stremio)
-        ComposeSheet.show(activity, onClosed = { showing = false }, seed = { tint.value?.let { Color(it.art.accent) } }, ownTitle = true) { close ->
+        warming?.cancel()
+        val first = ready?.takeIf { it.playlistId == playlistId && fresh(it) && PickFilter(kind).allows(it.item.series, null) }
+        ready = null
+        val tint = mutableStateOf(first?.palette)
+        val queue = first?.queue ?: PickQueue(activity.app, playlistId, stremio)
+        ComposeSheet.show(activity, onClosed = { showing = false; if (!activity.isDestroyed) activity.window.decorView.postDelayed({ if (!activity.isDestroyed) warm(activity, playlistId, stremio) }, AGAIN_MS) }, seed = { tint.value?.let { Color(it.art.accent) } }, ownTitle = true) { close ->
             CompositionLocalProvider(LocalLumoraGlow provides (tint.value?.let { Color(it.art.glow) } ?: Color.Unspecified)) {
-                PickContent(activity, playlistId, queue, kind, tint, close)
+                PickContent(activity, playlistId, queue, kind, first?.item, tint, close)
             }
         }
     }
@@ -126,6 +207,7 @@ private fun PickContent(
     playlistId: Long,
     queue: PickQueue,
     kind: String?,
+    first: PickItem?,
     tint: MutableState<ArtPalette?>,
     close: ((() -> Unit)?) -> Unit,
 ) {
@@ -133,16 +215,23 @@ private fun PickContent(
     val motion = MaterialTheme.motionScheme
     var filter by remember { mutableStateOf(PickFilter(kind)) }
     var turn by remember { mutableIntStateOf(0) }
-    var item by remember { mutableStateOf<PickItem?>(null) }
-    var looking by remember { mutableStateOf(true) }
-    var served by remember { mutableIntStateOf(-1) }
+    var item by remember { mutableStateOf(first) }
+    var looking by remember { mutableStateOf(first == null) }
+    var served by remember { mutableIntStateOf(if (first == null) -1 else 0) }
+    val opened = remember { SystemClock.uptimeMillis() }
     LaunchedEffect(turn, filter) {
         // The title on show stays when it still fits a chip just tapped (a length has to be looked up).
         val now = item
         if (now != null && served == turn && !filter.short && filter.allows(now.series, null)) return@LaunchedEffect
         looking = true
         served = turn
-        item = queue.next(filter)
+        // The next one comes dressed: the one on show stays until then, and picture and colours change together, once.
+        val next = withContext(Dispatchers.Default) { queue.next(filter) }
+        val palette = next?.let { PickSheet.dress(activity, it) }
+        // Not into the sheet's own way up: it is still, then its title comes in.
+        if (now == null) delay((SETTLE_MS - (SystemClock.uptimeMillis() - opened)).coerceAtLeast(0))
+        if (palette != null) tint.value = palette
+        item = next
         looking = false
     }
     Column(
@@ -164,14 +253,17 @@ private fun PickContent(
         AnimatedContent(
             item,
             transitionSpec = {
-                (slideInHorizontally(motion.defaultSpatialSpec()) { it / 3 } + fadeIn(motion.defaultEffectsSpec())) togetherWith
+                // The first one comes in where the waiting card is.
+                if (initialState == null) fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())
+                else (slideInHorizontally(motion.defaultSpatialSpec()) { it / 3 } + fadeIn(motion.defaultEffectsSpec())) togetherWith
                     (slideOutHorizontally(motion.defaultSpatialSpec()) { -it / 3 } + fadeOut(motion.fastEffectsSpec()))
             },
             label = "pick",
         ) { shown ->
             if (shown != null) PickCard(activity, playlistId, shown, tint, current = shown === item, close)
+            else if (looking) PickWaiting()
             else Box(Modifier.fillMaxWidth().height(320.dp), contentAlignment = Alignment.Center) {
-                if (looking) LumoraLoading() else LumoraEmptyState(
+                LumoraEmptyState(
                     icon = if (queue.failed) LumoraIcons.offline else Icons.Rounded.Casino,
                     title = stringResource(if (queue.failed) R.string.pick_offline else R.string.pick_none),
                     body = stringResource(if (queue.failed) R.string.pick_offline_hint else R.string.pick_none_hint),
@@ -179,7 +271,8 @@ private fun PickContent(
             }
         }
         val now = item
-        if (now != null) Row(
+        // There from the start: the sheet has its height before it moves.
+        if (now != null || looking) Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -198,8 +291,10 @@ private fun PickContent(
             }
             FilledTonalIconButton(
                 onClick = {
-                    TasteStore.of(activity).dismiss(playlistId, Related.titleKey(now.ch.url) ?: now.ch.url)
-                    turn++
+                    if (now != null) {
+                        TasteStore.of(activity).dismiss(playlistId, Related.titleKey(now.ch.url) ?: now.ch.url)
+                        turn++
+                    }
                 },
                 enabled = !looking,
                 shapes = IconButtonDefaults.shapes(),
@@ -208,6 +303,25 @@ private fun PickContent(
         }
     }
 }
+
+/** The card's place while the first title is looked for: as tall as the card, line for line. */
+@Composable
+private fun PickWaiting() {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(1.45f).clip(RoundedCornerShape(28.dp)).background(cs.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) { LumoraLoading() }
+        Text("", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 14.dp))
+        Text("", style = MaterialTheme.typography.bodyMedium, minLines = STORY_LINES, modifier = Modifier.padding(top = 6.dp))
+        Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(cs.surfaceContainerHigh))
+    }
+}
+
+private const val STORY_LINES = 3
+/** The sheet's way up. */
+private const val SETTLE_MS = 420L
 
 /** The title: its picture with the logo on it, why it was picked, the story, and Play. A tap on the picture opens its page. */
 @Composable
@@ -242,7 +356,8 @@ private fun PickCard(
     val paletteKey = remember(ch.url) { PaletteStore.keyFor(ch.url) }
     /** The sheet's colours are this title's, once its picture is in Coil's cache. */
     fun colour(backdrop: String?) {
-        if (!LumoraPrefs.livingArt(activity)) return
+        // It came dressed ([PickSheet.dress]): the sheet doesn't change colour a second time.
+        if (!LumoraPrefs.livingArt(activity) || tint.value?.key == paletteKey) return
         activity.lifecycleScope.launch {
             val found = try {
                 PaletteStore.of(activity, paletteKey, backdrop, poster)
@@ -258,6 +373,8 @@ private fun PickCard(
         BoxWithConstraints {
             val w = with(LocalDensity.current) { maxWidth.roundToPx() }
             val art = rememberFirstArt(activity, backdrops, w, w * 10 / 16) { colour(it) }
+            // In memory already ([PickSheet.dress]): there in the first frame.
+            val hit = remember(ch.url) { backdrops.firstOrNull()?.let { coilMemoryArt(activity, it, w, w * 10 / 16)?.asImageBitmap() } }
             val wash = rememberArt(poster, 360, 540)
             LaunchedEffect(wash != null) { if (wash != null) colour(null) }
             val logo = rememberFirstLogo(activity, logos)
@@ -271,7 +388,7 @@ private fun PickCard(
                     .background(Color(0xFF16161A))
                     .clickable(onClickLabel = stringResource(R.string.action_details)) { Navigator.open(activity, ch); close(null) },
             ) {
-                Crossfade(art ?: wash, animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(), label = "art", modifier = Modifier.matchParentSize()) { b ->
+                Crossfade(hit ?: art ?: wash, animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(), label = "art", modifier = Modifier.matchParentSize()) { b ->
                     if (b != null) Image(b, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
                 Box(
@@ -308,8 +425,10 @@ private fun PickCard(
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 14.dp),
         )
         val story = QuickLookLine.story(p?.description) ?: QuickLookLine.story(m?.preview?.description)
-        if (story != null) Text(
-            story, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis,
+        // Always as many lines: the sheet keeps its height from title to title.
+        Text(
+            story.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+            minLines = STORY_LINES, maxLines = STORY_LINES, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp),
         )
         val h = 56.dp

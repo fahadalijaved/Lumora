@@ -524,11 +524,11 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             },
         )
         lifecycleScope.launch { topBar.state.collect { renderTop(it) } }
-        // An IPTV initial wears the page's scheme (letterTint): repaint it when the palette changes
+        // The profile button wears the page's light ([profileLight], letterTint): repainted when the palette changes
         // (the target palette only, not the cross-fade's frames).
         lifecycleScope.launch {
             com.fahadali.lumora.ui.lumen.LumenHost.of(this@MainActivity).palette.collect {
-                if (listsReady && activePlaylist.value?.isStremio == false) updateMenu()
+                if (listsReady && activePlaylist.value != null) updateMenu()
             }
         }
         // Top bar buttons saved (the editor survives a fold): the strip is rebuilt.
@@ -1681,8 +1681,8 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
     private fun profileIcon(): ProfileIcon? {
         val p = activePlaylist.value ?: return null
         val look = if (p.isStremio) app.stremioProfiles.look(p.id, p.name) else null
-        // An initial follows the page's scheme (letterTint), so the page's palette is part of its key.
-        val scheme = if (look == null) com.fahadali.lumora.ui.lumen.LumenHost.of(this).palette.value else null
+        // It wears the page's light, whoever's it is, so the page's palette is part of its key.
+        val scheme = com.fahadali.lumora.ui.lumen.LumenHost.of(this).palette.value
         val key = listOf(p.id, p.name, look, look?.photo?.let { java.io.File(it).lastModified() }, scheme)
         if (key == profileIconKey) return profileIconCache
         val drawable = buildProfileIcon(p, look)
@@ -1690,12 +1690,11 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
     }
 
     /**
-     * The profile's own colour (W4-PROFILE): a Stremio profile's tile; none under a photo (it covers
-     * the shape whole). An IPTV playlist's initial is not a colour the user picked, so it takes the
+     * What is painted under the picture: nothing under a Stremio profile's (it draws its whole self). An IPTV playlist's initial is not a colour the user picked, so it takes the
      * page's scheme ([letterTint]), never the profiles' indigo / violet by id.
      */
     private fun profileTint(p: PlaylistEntity, look: com.fahadali.lumora.data.stremio.StremioProfiles.Look?): Pair<Int, Int>? {
-        if (look != null) return if (look.photo != null) null else look.gradient[0] to look.gradient[1]
+        if (look != null) return null
         val c = letterTint().first
         return c to c
     }
@@ -1729,21 +1728,21 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             // tile = false: the strip / FAB paint the page's primaryContainer under it in their own
             // shape (ShellTopBar.profileTint = letterTint), so the cookie's corners are filled too.
             val (c, ink) = letterTint()
-            return AvatarDrawable(0, c, c, size, circle = true, letter = letter, tile = false, ink = ink).apply { setBounds(0, 0, size, size) }
+            return AvatarDrawable(0, c, size, letter = letter, tile = false, ink = ink).apply { setBounds(0, 0, size, size) }
         }
-        return if (look.photo != null) {
-            val bmp = android.graphics.BitmapFactory.decodeFile(look.photo) ?: return null
-            // Rendered at 64dp for the big chip avatar, but reports a 26dp natural size for the toolbar.
-            val big = (64 * resources.displayMetrics.density).toInt()
-            androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(resources, android.graphics.Bitmap.createScaledBitmap(bmp, big, big, true)).apply {
-                setTargetDensity(resources.displayMetrics.densityDpi * 26 / 64)
-                isCircular = true
-                setBounds(0, 0, size, size)
-            }
-        } else {
-            // The strip / FAB have the profile's own colour under it too, in their shape (ShellTopBar.profileTint).
-            AvatarDrawable.of(look, size, circle = true).apply { setBounds(0, 0, size, size) }
-        }
+        val photo = look.photo?.let { android.graphics.BitmapFactory.decodeFile(it) ?: return null }
+        return AvatarDrawable.of(look.copy(color = profileLight(look.color)), size, photo).apply { setBounds(0, 0, size, size) }
+    }
+
+    /**
+     * One light on a screen (2026-12-23, the owner: the picture "doesn't even match the rest of the glow"): on the pages the profile button
+     * takes the page's colour, its shape and sign say whose it is; [own] where the page has none. On "Who's watching?" it is the other way
+     * round: the page takes the profile's.
+     */
+    internal fun profileLight(own: Int): Int {
+        if (!com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this)) return own
+        val p = com.fahadali.lumora.ui.lumen.LumenHost.of(this).palette.value
+        return if (p.neutral) own else p.art.accent
     }
 
     /** The profile button before there is a picture (the top bar shows its Material Symbol, Person). */

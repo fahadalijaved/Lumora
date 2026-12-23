@@ -7,91 +7,66 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
-import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
 
 /**
- * A profile's picture: dark inside, a ring of its light round it ([color]; brighter at two sides) that falls a little way in, as a hero
- * card is lit, with a sign on it ([ProfileSigns]) or the profile's first letter. Drawn in code, crisp at any size, the same on phone and
- * TV. (2026-12-23, the owner, of a circle filled with colour: "it should have been something like hero cards where glow is on the
- * ring's sides".)
+ * A profile's picture: a Material 3 Expressive shape ([ProfileShapes]) in the tones of its colour, as a tonal button is, with a lit rim
+ * and a sign ([ProfileSigns]), the profile's first letter, or a photo on it. It draws its whole self, crisp at any size, the same on
+ * phone and TV: no host cuts it or paints under it. The glow round it is the host's (lumoraGlow / TvHalo).
  *
- * Until 2026-12-23 these were twelve cartoon characters on flat tiles (the owner: "very basic ... copy paste of Netflix").
+ * (2026-12-23, the owner, of a black disc in a thin ring: "should have been M3E like + glow". Before that: twelve cartoon characters.)
  */
 class AvatarDrawable(
-    /** A sign's number, or [ProfileSigns.INITIAL]. */
+    /** A sign's number, [ProfileSigns.INITIAL] or [ProfileSigns.NONE] (the shape alone: a colour to choose). */
     private val style: Int,
     private val color: Int,
-    /** Not drawn any more (the light makes its own second colour); kept for the callers that pass the pair. */
-    private val bottom: Int = color,
     /** Natural size in px (toolbar icons need one to be centred like the other icons); -1 = none. */
     private val intrinsic: Int = -1,
-    /** A round picture (the profile button in toolbars and chips). */
-    private val circle: Boolean = false,
     /** An initial instead of a sign (an IPTV playlist's button). */
     private val letter: String? = null,
-    /**
-     * A shape of its own: a rounded square. False: with [letter], the letter alone, for a host that paints the disc itself
-     * (Settings' profile card takes Lumora's scheme); without, the light to the very edges, for a host that cuts it (the cookie).
-     */
+    /** False, with [letter]: the letter alone in [ink], for a host that paints the shape itself in the page's scheme (MainActivity.letterTint). */
     private val tile: Boolean = true,
-    /**
-     * The initial's colour ([letter] only): white on a profile-style tile; the phone's shell passes
-     * the page scheme's onPrimaryContainer with a primaryContainer disc (MainActivity.letterTint).
-     */
     private val ink: Int = 0xFFFFFFFF.toInt(),
     /** The profile's first letter, drawn when [style] is [ProfileSigns.INITIAL]. */
     private val initial: String? = null,
+    val shape: Int = 0,
+    private val photo: android.graphics.Bitmap? = null,
 ) : Drawable() {
-    /**
-     * An initial (an IPTV playlist's button), not a profile's own picture: its colour is not one
-     * the user picked, so the phone's shell paints it in the page's scheme (MainActivity.letterTint:
-     * primaryContainer under, onPrimaryContainer [ink]), never the palette's indigo / violet by id.
-     */
-    val isLetter: Boolean get() = letter != null
+    /** An initial on the page's scheme, not a profile's own picture ([tile]: its host paints under it). */
+    val isLetter: Boolean get() = letter != null && !tile
 
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val r = RectF()
+    /** A finger on it: 0 its shape, 1 a circle. Read at the next draw. */
+    var press = 0f
+
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val sign = Path()
-    private val ink2 = android.graphics.Rect()
+    private val box = android.graphics.Rect()
     private var baseAlpha = 255
+    private var filter: ColorFilter? = null
+    private val tones by lazy { tones(color) }
+    private val still: Path by lazy { ProfileShapes.path(shape) }
 
-    // The light, made once per size (all on a 100 x 100 grid): dark inside, lit from its edge, like a hero card in focus.
-    // The app's own roles for this colour (a page's deep, its accent, its glow), not the raw colour: that was louder than any accent beside it.
-    private val roles by lazy { ProfileLight.roles(color) }
-    private val deep get() = ColorUtils.blendARGB(roles.deep, 0xFF000000.toInt(), 0.34f)
-    private val edge get() = roles.accent
-    private val glows: List<Shader> by lazy {
-        fun at(a: Int) = ColorUtils.setAlphaComponent(edge, a)
-        listOf(
-            // From the ring inwards, all round and thin; and more of it at two sides, low left and high right.
-            if (circle || !tile) RadialGradient(50f, 50f, 50f, intArrayOf(at(0), at(0), at(46), at(150)), floatArrayOf(0f, 0.62f, 0.86f, 1f), Shader.TileMode.CLAMP)
-            else RadialGradient(50f, 50f, 68f, intArrayOf(at(0), at(0), at(46), at(130)), floatArrayOf(0f, 0.54f, 0.78f, 1f), Shader.TileMode.CLAMP),
-            glow(4f, 82f, 46f, edge, 150, 0.36f),
-            glow(96f, 18f, 46f, edge, 125, 0.36f),
-        )
+    /** On a 100 x 100 grid. */
+    private val fill: Shader by lazy {
+        val b = photo
+        if (b == null) LinearGradient(0f, 0f, 0f, 100f, tones.top, tones.bottom, Shader.TileMode.CLAMP)
+        else android.graphics.BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+            val k = 100f / minOf(b.width, b.height)
+            setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate((100f - b.width * k) / 2f, (100f - b.height * k) / 2f) })
+        }
     }
-    /** The ring: brightest at the same two sides. */
-    private val rim: Shader by lazy {
-        val lit = roles.accent
-        val bright = roles.glow
-        fun at(c: Int, a: Int) = ColorUtils.setAlphaComponent(c, a)
-        android.graphics.SweepGradient(
-            50f, 50f,
-            intArrayOf(at(lit, 235), at(lit, 105), at(lit, 110), at(bright, 255), at(lit, 110), at(lit, 90), at(bright, 240), at(lit, 235)),
-            floatArrayOf(0f, 0.12f, 0.27f, 0.39f, 0.52f, 0.72f, 0.90f, 1f),
-        )
-    }
-    private val white: Shader by lazy { LinearGradient(0f, 24f, 0f, 78f, 0xFFFFFFFF.toInt(), ColorUtils.blendARGB(0xFFFFFFFF.toInt(), roles.glow, 0.42f), Shader.TileMode.CLAMP) }
 
-    private fun glow(x: Float, y: Float, radius: Float, c: Int, alpha: Int, middle: Float) = RadialGradient(
-        x, y, radius,
-        intArrayOf(ColorUtils.setAlphaComponent(c, alpha), ColorUtils.setAlphaComponent(c, (alpha * middle).toInt()), ColorUtils.setAlphaComponent(c, 0)),
-        floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP,
-    )
+    /** Reset before every stroke of it: what the last one left (a shader, an alpha) stays on a paint otherwise. */
+    private fun fresh() {
+        p.reset()
+        p.isAntiAlias = true
+        p.isFilterBitmap = true
+        p.isDither = true
+        p.colorFilter = filter
+    }
 
     override fun draw(c: Canvas) {
         val b = bounds
@@ -104,105 +79,59 @@ class AvatarDrawable(
             return
         }
         c.scale(b.width() / 100f, b.height() / 100f)
-        r.set(0f, 0f, 100f, 100f)
-        light(c)
-        if (letter == null && style == ProfileSigns.NONE) {
-            // A colour to choose: the colour itself, in its ring.
-            p.reset()
-            p.isAntiAlias = true
-            p.color = roles.accent
-            p.alpha = baseAlpha
-            c.drawCircle(50f, 50f, 27f, p)
-            c.restore()
-            return
-        }
-        val said = letter ?: if (style == ProfileSigns.INITIAL) initial ?: "?" else null
-        // Reset the paint before every stroke of it: what the last one left (a shader, an alpha) stays on it otherwise.
-        p.reset()
-        p.isAntiAlias = true
-        p.shader = white
+        val outline = if (press > 0.004f) ProfileShapes.path(shape, press) else still
+        fresh()
+        p.shader = fill
         p.alpha = baseAlpha
-        if (said != null) {
-            p.textAlign = Paint.Align.CENTER
-            p.typeface = face()
-            p.textSize = if (said.length > 1) 38f else 50f
-            // In the middle as it is drawn, not as its font's line is.
-            p.textAlign = Paint.Align.LEFT
-            p.getTextBounds(said, 0, said.length, ink2)
-            c.drawText(said, 50f - ink2.exactCenterX(), 50f - ink2.exactCenterY(), p)
-        } else {
-            c.drawPath(signPath(), p)
+        c.drawPath(outline, p)
+        // The rim, inside the edge: its light is the glow's colour.
+        c.save()
+        c.scale(1f - RIM / 100f, 1f - RIM / 100f, 50f, 50f)
+        fresh()
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = RIM
+        p.color = tones.rim
+        p.alpha = (if (photo == null) 215 else 235) * baseAlpha / 255
+        c.drawPath(outline, p)
+        c.restore()
+        val said = letter ?: if (style == ProfileSigns.INITIAL) initial ?: "?" else null
+        if (photo == null && (said != null || style != ProfileSigns.NONE)) {
+            fresh()
+            p.color = tones.ink
+            p.alpha = baseAlpha
+            if (said != null) {
+                p.typeface = face()
+                p.textSize = if (said.length > 1) 38f else 48f
+                // In the middle as it is drawn, not as its font's line is.
+                p.getTextBounds(said, 0, said.length, box)
+                c.drawText(said, 50f - box.exactCenterX(), 50f - box.exactCenterY(), p)
+            } else c.drawPath(signPath(), p)
         }
         c.restore()
     }
 
-    /** The sign in the middle, half the picture wide. */
+    /** The sign in the middle, not quite half the picture wide. */
     private fun signPath(): Path {
         if (sign.isEmpty) {
             val from = ProfileSigns.path(style)
-            val box = RectF()
-            @Suppress("DEPRECATION") from.computeBounds(box, true)
-            val k = minOf(50f / maxOf(box.width(), box.height()), 2.45f)
-            sign.addPath(from, Matrix().apply { setTranslate(-box.centerX(), -box.centerY()); postScale(k, k); postTranslate(50f, 50f) })
+            val r = RectF()
+            @Suppress("DEPRECATION") from.computeBounds(r, true)
+            val k = minOf(47f / maxOf(r.width(), r.height()), 2.3f)
+            sign.addPath(from, Matrix().apply { setTranslate(-r.centerX(), -r.centerY()); postScale(k, k); postTranslate(50f, 50f) })
             sign.fillType = from.fillType
         }
         return sign
     }
 
-    private fun light(c: Canvas) {
-        fun fill(shader: Shader?, plain: Int = 0xFF000000.toInt()) {
-            p.reset()
-            p.isAntiAlias = true
-            p.color = plain
-            p.shader = shader
-            p.alpha = baseAlpha
-            shape(c)
-        }
-        fill(null, deep)
-        glows.forEach { fill(it) }
-        ringStroke(c)
-    }
-
-    private fun ringOnly(c: Canvas, b: android.graphics.Rect) {
-        if (b.isEmpty) return
-        c.save()
-        c.translate(b.left.toFloat(), b.top.toFloat())
-        c.scale(b.width() / 100f, b.height() / 100f)
-        r.set(0f, 0f, 100f, 100f)
-        ringStroke(c)
-        c.restore()
-    }
-
-    private fun ringStroke(c: Canvas) {
-        p.reset()
-        p.isAntiAlias = true
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 2.2f
-        p.shader = rim
-        p.alpha = baseAlpha
-        r.inset(1.1f, 1.1f)
-        shape(c)
-        r.inset(-1.1f, -1.1f)
-    }
-
-    private fun shape(c: Canvas) = when {
-        circle -> c.drawOval(r, p)
-        tile -> c.drawRoundRect(r, 30f, 30f, p)
-        // To the very edges for the host's own cut; the ring is the circle it cuts.
-        p.style == Paint.Style.STROKE -> c.drawOval(r, p)
-        else -> c.drawRect(r, p)
-    }
-
     private fun letterAlone(c: Canvas, w: Float, h: Float) {
-        p.reset()
-        p.isAntiAlias = true
+        fresh()
         p.color = ink
         p.alpha = android.graphics.Color.alpha(ink) * baseAlpha / 255
-        p.textAlign = Paint.Align.CENTER
         p.textSize = h * 0.5f
         p.typeface = letterFace()
-        val fm = p.fontMetrics
-        c.drawText(letter.orEmpty(), w / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, p)
+        val said = letter.orEmpty()
+        p.getTextBounds(said, 0, said.length, box)
+        c.drawText(said, w / 2f - box.exactCenterX(), h / 2f - box.exactCenterY(), p)
     }
 
     override fun getIntrinsicWidth() = intrinsic
@@ -215,8 +144,8 @@ class AvatarDrawable(
     }
 
     /** A separate instance (own paint / alpha), e.g. for the chip, so the toolbar fading its icon can't dim it. */
-    fun copy() = AvatarDrawable(style, color, bottom, intrinsic, circle, letter, tile, ink, initial).also { it.bounds = bounds }
-    override fun setColorFilter(colorFilter: ColorFilter?) { p.colorFilter = colorFilter }
+    fun copy() = AvatarDrawable(style, color, intrinsic, letter, tile, ink, initial, shape, photo).also { it.bounds = bounds }
+    override fun setColorFilter(colorFilter: ColorFilter?) { filter = colorFilter }
     @Deprecated("Deprecated in Java")
     override fun getOpacity() = PixelFormat.TRANSLUCENT
 
@@ -235,18 +164,20 @@ class AvatarDrawable(
         private val round: android.graphics.Typeface? by lazy { runCatching { roundFace?.invoke() }.getOrNull() }
         private fun face(): android.graphics.Typeface = round ?: letterFace()
 
-        /** [look] as it is drawn everywhere ([circle], [tile]: as the constructor has them); a photo is the host's to show. */
-        fun of(look: com.fahadali.lumora.data.stremio.StremioProfiles.Look, intrinsic: Int = -1, circle: Boolean = false, tile: Boolean = true) =
-            AvatarDrawable(look.avatar, look.color, look.color, intrinsic, circle, null, tile, initial = look.initial)
+        /** [look] as it is drawn everywhere; [photo]: its picture, already read (a look with one and no [photo] yet shows its tones alone). */
+        fun of(look: com.fahadali.lumora.data.stremio.StremioProfiles.Look, intrinsic: Int = -1, photo: android.graphics.Bitmap? = null) =
+            AvatarDrawable(if (look.photo != null && photo == null) ProfileSigns.NONE else look.avatar, look.color, intrinsic, initial = look.initial, shape = look.shape, photo = photo)
 
-        /** The ring alone, over a photo that is a profile's picture ([color]: [ProfileLight.halo]). */
-        fun ring(color: Int): Drawable = object : Drawable() {
-            private val look = AvatarDrawable(ProfileSigns.NONE, color, circle = true)
-            override fun draw(canvas: Canvas) = look.ringOnly(canvas, bounds)
-            override fun setAlpha(alpha: Int) { look.baseAlpha = alpha }
-            override fun setColorFilter(colorFilter: ColorFilter?) = Unit
-            @Deprecated("Deprecated in Java")
-            override fun getOpacity() = PixelFormat.TRANSLUCENT
+        private const val RIM = 2.6f
+
+        /** A colour's tones, as M3's containers have them: [top] to [bottom] under [ink], and the lit [rim]. */
+        class Tones(val top: Int, val bottom: Int, val rim: Int, val ink: Int)
+
+        fun tones(color: Int): Tones {
+            val lch = com.fahadali.lumora.ui.lumen.Oklch.toLch(color)
+            val c = maxOf(lch[1] * 1.6f, 0.05f)
+            fun at(l: Float, most: Float) = com.fahadali.lumora.ui.lumen.Oklch.fromLch(l, minOf(c, most), lch[2])
+            return Tones(at(0.51f, 0.15f), at(0.40f, 0.125f), at(0.82f, 0.17f), at(0.94f, 0.05f))
         }
 
         /** A softer second stop for a single picked colour. */

@@ -982,6 +982,8 @@
     <string name="lumora_player_origin">Från</string>
     <string name="m3p_editor_character">Figur</string>
     <string name="avatar_symbol">Symbol</string>
+    <string name="avatar_shape">Form</string>
+    <string name="avatar_film">Från en film eller serie</string>
     <string name="m3p_editor_colour">Färg</string>
     <string name="m3p_editor_character_n">Figur %1$d</string>
     <string name="m3p_editor_colour_hex">Färg %1$s</string>
