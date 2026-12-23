@@ -61,7 +61,9 @@ class TvSkipPill(private val host: FrameLayout) {
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            addView(label)
+            // Its own width said: a column takes the default (as wide as the column) from its other line, and "Skip intro"
+            // was cut to the width of "Press OK".
+            addView(label, LinearLayout.LayoutParams(-2, -2))
             addView(hint, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(3) })
         }, LinearLayout.LayoutParams(-2, -2))
         addView(icon, LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginStart = ctx.dp(12) })
