@@ -122,11 +122,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">आने वाला</string>
     <string name="tv_map_hint">कहीं भी सीधे जाने के लिए बैक बटन दबाकर रखें</string>
-    <string name="tv_map_again_genres">शैलियों के लिए फिर दबाएं</string>
-    <string name="tv_map_again_categories">कैटगरी के लिए फिर दबाएं</string>
-    <string name="tv_map_again_groups">ग्रुप के लिए फिर दबाएं</string>
-    <string name="tv_map_again_voice">बोलने के लिए फिर दबाएं</string>
-    <string name="tv_map_again_library">लाइब्रेरी के लिए फिर दबाएं</string>
+    <string name="tv_map_again_genres">दो बार: शैलियां</string>
+    <string name="tv_map_again_categories">दो बार: कैटगरी</string>
+    <string name="tv_map_again_groups">दो बार: ग्रुप</string>
+    <string name="tv_map_again_voice">दो बार: बोलें</string>
+    <string name="tv_map_again_library">दो बार: लाइब्रेरी</string>
     <string name="tv_map_close">बंद करने के लिए बैक दबाएं</string>
     <string name="tv_map_said">कहीं जाने के लिए तीर वाला बटन दबाएं। OK: होम। बैक बटन इसे बंद करता है।</string>
     <string name="tv_plugins_summary">सोर्स खोजने की और जगहें</string>
@@ -168,6 +168,10 @@
     <string name="tv_plugins_intro">प्लगइन किसी और का लिखा हुआ स्क्रैपर होता है, जो आपकी जोड़ी हुई रिपॉज़िटरी से आता है। आप जो टाइटल खोलते हैं, यह उसके सोर्स खोजता है और उन्हें आपके ऐड-ऑन के सोर्स के साथ दिखाता है। हर प्लगइन Lumora के अपने सैंडबॉक्स में चलता है: यह सिर्फ़ वेब तक पहुंच सकता है, आपके टीवी की किसी और चीज़ तक नहीं। सिर्फ़ वही रिपॉज़िटरी जोड़ें जिन पर आपको भरोसा हो।</string>
     <string name="tv_set_edit_profile">यह प्रोफ़ाइल एडिट करें</string>
     <string name="tv_set_edit_profile_line">नाम बदलें, PIN लगाएं या मिटाएं</string>
+    <string name="tv_set_seek_step">बाएं और दाएं से कितना आगे-पीछे</string>
+    <string name="tv_set_still_watching">बिना कोई बटन दबाए लगातार तीन एपिसोड (या डेढ़ घंटा) चलने के बाद पॉज़ करें और अगले से पहले पूछें</string>
+    <string name="tv_r3src_add_addon">आपका कोई भी ऐड-ऑन इस टाइटल के सोर्स नहीं देता। सोर्स देने वाला ऐड-ऑन जोड़ने के लिए OK दबाएं।</string>
+    <string name="tv_set_level">हर चैनल की आवाज़ एक जैसी</string>
     <string name="tv_peek_checking">सोर्स देखे जा रहे हैं…</string>
     <string name="tv_peek_ready">तैयार: %1$s</string>
     <string name="tv_peek_none">अभी कोई सोर्स नहीं मिला</string>

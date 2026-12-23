@@ -122,11 +122,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">Yakında</string>
     <string name="tv_map_hint">Hızlı geçiş için Geri tuşunu basılı tutun</string>
-    <string name="tv_map_again_genres">Tekrar basın: türler</string>
-    <string name="tv_map_again_categories">Tekrar basın: kategoriler</string>
-    <string name="tv_map_again_groups">Tekrar basın: gruplar</string>
-    <string name="tv_map_again_voice">Tekrar basın: sesli arama</string>
-    <string name="tv_map_again_library">Tekrar basın: kitaplığınız</string>
+    <string name="tv_map_again_genres">İki kez: türler</string>
+    <string name="tv_map_again_categories">İki kez: kategoriler</string>
+    <string name="tv_map_again_groups">İki kez: gruplar</string>
+    <string name="tv_map_again_voice">İki kez: sesli arama</string>
+    <string name="tv_map_again_library">İki kez: kitaplık</string>
     <string name="tv_map_close">Geri tuşu kapatır</string>
     <string name="tv_map_said">Gitmek için bir ok tuşuna basın. OK: Ana sayfa. Geri tuşu kapatır.</string>
     <string name="tv_plugins_summary">Kaynak aranacak daha fazla yer</string>
@@ -168,6 +168,10 @@
     <string name="tv_plugins_intro">Uzantı, başka birinin yazdığı ve sizin eklediğiniz bir depodan gelen kaynak bulucudur (scraper). Açtığınız içerik için kaynak arar ve bulduklarını eklentilerinizinkilerin yanında gösterir. Her biri Lumora\'nın kendi korumalı alanında çalışır: internete erişebilir, ama TV\'nizdeki başka hiçbir şeye erişemez. Yalnızca güvendiğiniz depoları ekleyin.</string>
     <string name="tv_set_edit_profile">Bu profili düzenle</string>
     <string name="tv_set_edit_profile_line">Ad, PIN veya profili silme</string>
+    <string name="tv_set_seek_step">Sol ve sağ tuşlarıyla atlama</string>
+    <string name="tv_set_still_watching">Hiçbir tuşa basmadan üst üste üç bölüm (veya bir buçuk saat) geçince duraklatır ve sonrakinden önce sorar</string>
+    <string name="tv_r3src_add_addon">Eklentilerinizin hiçbiri bu içerik için kaynak bulmuyor. Bulan bir eklenti eklemek için OK tuşuna basın.</string>
+    <string name="tv_set_level">Her kanal aynı ses düzeyinde</string>
     <string name="tv_peek_checking">Kaynaklar denetleniyor…</string>
     <string name="tv_peek_ready">Hazır: %1$s</string>
     <string name="tv_peek_none">Henüz kaynak bulunamadı</string>

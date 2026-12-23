@@ -120,11 +120,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">공개 예정</string>
     <string name="tv_map_hint">뒤로 버튼 길게: 어디로든 이동</string>
-    <string name="tv_map_again_genres">한 번 더: 장르</string>
-    <string name="tv_map_again_categories">한 번 더: 카테고리</string>
-    <string name="tv_map_again_groups">한 번 더: 그룹</string>
-    <string name="tv_map_again_voice">한 번 더: 음성 검색</string>
-    <string name="tv_map_again_library">한 번 더: 내 보관함</string>
+    <string name="tv_map_again_genres">두 번: 장르</string>
+    <string name="tv_map_again_categories">두 번: 카테고리</string>
+    <string name="tv_map_again_groups">두 번: 그룹</string>
+    <string name="tv_map_again_voice">두 번: 음성 검색</string>
+    <string name="tv_map_again_library">두 번: 내 보관함</string>
     <string name="tv_map_close">뒤로 버튼으로 닫기</string>
     <string name="tv_map_said">방향 버튼을 누르면 해당 화면으로 이동해요. OK: 홈. 뒤로: 닫기.</string>
     <string name="tv_plugins_summary">소스를 찾을 곳을 더 추가해요</string>
@@ -165,6 +165,10 @@
     <string name="tv_plugins_intro">플러그인은 다른 사람이 만든 스크래퍼로, 직접 추가한 저장소에서 가져와요. 작품을 열면 소스를 찾아 애드온의 소스와 함께 보여 줘요. 각 플러그인은 Lumora의 샌드박스 안에서 실행돼요. 웹에만 접속할 수 있고 TV의 다른 정보에는 접근할 수 없어요. 신뢰하는 저장소만 추가하세요.</string>
     <string name="tv_set_edit_profile">이 프로필 수정</string>
     <string name="tv_set_edit_profile_line">이름, PIN 변경 또는 삭제</string>
+    <string name="tv_set_seek_step">왼쪽/오른쪽 버튼 이동 간격</string>
+    <string name="tv_set_still_watching">버튼을 누르지 않고 에피소드 3개(또는 1시간 30분)를 이어서 보면 다음 에피소드 전에 멈추고 물어봐요</string>
+    <string name="tv_r3src_add_addon">이 작품의 소스를 찾아 주는 애드온이 없어요. OK를 눌러 추가하세요.</string>
+    <string name="tv_set_level">모든 채널을 같은 음량으로</string>
     <string name="tv_peek_checking">소스를 확인하는 중…</string>
     <string name="tv_peek_ready">준비됨: %1$s</string>
     <string name="tv_peek_none">아직 찾은 소스가 없어요</string>

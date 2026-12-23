@@ -120,11 +120,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">即将上线</string>
     <string name="tv_map_hint">长按返回键快速跳转</string>
-    <string name="tv_map_again_genres">再按一次：题材</string>
-    <string name="tv_map_again_categories">再按一次：分类</string>
-    <string name="tv_map_again_groups">再按一次：分组</string>
-    <string name="tv_map_again_voice">再按一次：语音搜索</string>
-    <string name="tv_map_again_library">再按一次：你的媒体库</string>
+    <string name="tv_map_again_genres">按两次：题材</string>
+    <string name="tv_map_again_categories">按两次：分类</string>
+    <string name="tv_map_again_groups">按两次：分组</string>
+    <string name="tv_map_again_voice">按两次：语音搜索</string>
+    <string name="tv_map_again_library">按两次：媒体库</string>
     <string name="tv_map_close">按返回键关闭</string>
     <string name="tv_map_said">按方向键前往对应页面。OK：首页。返回：关闭。</string>
     <string name="tv_plugins_summary">从更多地方查找片源</string>
@@ -165,6 +165,10 @@
     <string name="tv_plugins_intro">脚本插件是别人编写的抓取脚本，来自你添加的仓库。它会为你打开的影片查找片源，并与插件的片源一起显示。每个脚本都在 Lumora 自己的沙盒中运行：只能访问网络，接触不到电视上的其他内容。请只添加你信任的仓库。</string>
     <string name="tv_set_edit_profile">编辑此用户</string>
     <string name="tv_set_edit_profile_line">修改名称、PIN，或删除用户</string>
+    <string name="tv_set_seek_step">左右键快进/快退</string>
+    <string name="tv_set_still_watching">连续播放三集（或一个半小时）没有按键操作时，会暂停并在播放下一集前询问</string>
+    <string name="tv_r3src_add_addon">你还没有能为此影片查找片源的插件。按 OK 添加一个。</string>
+    <string name="tv_set_level">所有频道音量一致</string>
     <string name="tv_peek_checking">正在检查片源…</string>
     <string name="tv_peek_ready">已就绪：%1$s</string>
     <string name="tv_peek_none">暂未找到片源</string>

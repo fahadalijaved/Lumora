@@ -122,11 +122,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">آنے والی</string>
     <string name="tv_map_hint">کہیں بھی فوراً جانے کے لیے بیک بٹن دبائے رکھیں</string>
-    <string name="tv_map_again_genres">ژانر کے لیے پھر دبائیں</string>
-    <string name="tv_map_again_categories">کیٹیگریز کے لیے پھر دبائیں</string>
-    <string name="tv_map_again_groups">گروپس کے لیے پھر دبائیں</string>
-    <string name="tv_map_again_voice">بولنے کے لیے پھر دبائیں</string>
-    <string name="tv_map_again_library">لائبریری کے لیے پھر دبائیں</string>
+    <string name="tv_map_again_genres">دو بار: ژانر</string>
+    <string name="tv_map_again_categories">دو بار: کیٹیگریز</string>
+    <string name="tv_map_again_groups">دو بار: گروپس</string>
+    <string name="tv_map_again_voice">دو بار: بولیں</string>
+    <string name="tv_map_again_library">دو بار: لائبریری</string>
     <string name="tv_map_close">بند کرنے کے لیے بیک دبائیں</string>
     <string name="tv_map_said">کہیں جانے کے لیے تیر والا بٹن دبائیں۔ OK: ہوم۔ بیک بٹن اسے بند کرتا ہے۔</string>
     <string name="tv_plugins_summary">سورسز تلاش کرنے کی مزید جگہیں</string>
@@ -168,6 +168,10 @@
     <string name="tv_plugins_intro">پلگ ان ایک اسکریپر ہے جو کسی اور نے لکھا ہے، اور آپ کی شامل کی ہوئی ریپوزٹری سے آتا ہے۔ یہ آپ کے کھولے ہوئے ٹائٹل کے سورسز تلاش کرتا ہے اور انہیں آپ کے ایڈ آنز کے سورسز کے ساتھ دکھاتا ہے۔ ہر پلگ ان Lumora کے اپنے محفوظ سینڈ باکس میں چلتا ہے: یہ صرف انٹرنیٹ تک پہنچ سکتا ہے، آپ کے TV کی کسی اور چیز تک نہیں۔ صرف وہی ریپوزٹریز شامل کریں جن پر آپ کو بھروسا ہو۔</string>
     <string name="tv_set_edit_profile">اس پروفائل میں ترمیم کریں</string>
     <string name="tv_set_edit_profile_line">نام بدلیں، PIN لگائیں یا حذف کریں</string>
+    <string name="tv_set_seek_step">بائیں اور دائیں سے کتنا آگے پیچھے</string>
+    <string name="tv_set_still_watching">بغیر کوئی بٹن دبائے لگاتار تین قسطوں (یا ڈیڑھ گھنٹے) کے بعد رک جائے اور اگلی سے پہلے پوچھے</string>
+    <string name="tv_r3src_add_addon">آپ کا کوئی ایڈ آن اس ٹائٹل کے سورسز نہیں دیتا۔ سورسز دینے والا ایڈ آن شامل کرنے کے لیے OK دبائیں۔</string>
+    <string name="tv_set_level">ہر چینل کی آواز ایک جیسی</string>
     <string name="tv_peek_checking">سورسز چیک ہو رہے ہیں…</string>
     <string name="tv_peek_ready">تیار: %1$s</string>
     <string name="tv_peek_none">ابھی کوئی سورس نہیں ملا</string>

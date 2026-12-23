@@ -122,11 +122,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">Binnenkort</string>
     <string name="tv_map_hint">Houd Terug ingedrukt om overal heen te springen</string>
-    <string name="tv_map_again_genres">Nog eens: genres</string>
-    <string name="tv_map_again_categories">Nog eens: categorieën</string>
-    <string name="tv_map_again_groups">Nog eens: groepen</string>
-    <string name="tv_map_again_voice">Nog eens: spreken</string>
-    <string name="tv_map_again_library">Nog eens: je collectie</string>
+    <string name="tv_map_again_genres">2x: genres</string>
+    <string name="tv_map_again_categories">2x: categorieën</string>
+    <string name="tv_map_again_groups">2x: groepen</string>
+    <string name="tv_map_again_voice">2x: spreken</string>
+    <string name="tv_map_again_library">2x: je collectie</string>
     <string name="tv_map_close">Sluiten met Terug</string>
     <string name="tv_map_said">Druk op een pijl om erheen te gaan. OK: Home. Terug sluit dit.</string>
     <string name="tv_plugins_summary">Meer plekken om bronnen te zoeken</string>
@@ -168,6 +168,10 @@
     <string name="tv_plugins_intro">Een plug-in is een scraper die iemand anders heeft geschreven, uit een repository die jij toevoegt. Hij zoekt bronnen voor de titel die je opent en toont ze naast die van je add-ons. Elke plug-in draait in Lumora\'s eigen sandbox: hij kan het internet op, maar komt nergens anders bij op je tv. Voeg alleen repository\'s toe die je vertrouwt.</string>
     <string name="tv_set_edit_profile">Dit profiel bewerken</string>
     <string name="tv_set_edit_profile_line">Naam, PIN-code of verwijderen</string>
+    <string name="tv_set_seek_step">Links en rechts springen</string>
+    <string name="tv_set_still_watching">Na drie afleveringen op rij zonder toetsdruk (of anderhalf uur) pauzeren en vragen voor de volgende begint</string>
+    <string name="tv_r3src_add_addon">Geen van je add-ons vindt bronnen voor deze titel. Druk op OK om er een toe te voegen die dat wel doet.</string>
+    <string name="tv_set_level">Elke zender op hetzelfde volume</string>
     <string name="tv_peek_checking">Bronnen controleren…</string>
     <string name="tv_peek_ready">Klaar: %1$s</string>
     <string name="tv_peek_none">Nog geen bronnen gevonden</string>

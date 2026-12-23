@@ -124,11 +124,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">În curând</string>
     <string name="tv_map_hint">Ține apăsat Înapoi ca să ajungi oriunde</string>
-    <string name="tv_map_again_genres">Încă o dată: genuri</string>
-    <string name="tv_map_again_categories">Încă o dată: categorii</string>
-    <string name="tv_map_again_groups">Încă o dată: grupuri</string>
-    <string name="tv_map_again_voice">Încă o dată: vorbește</string>
-    <string name="tv_map_again_library">Încă o dată: biblioteca ta</string>
+    <string name="tv_map_again_genres">De 2 ori: genuri</string>
+    <string name="tv_map_again_categories">De 2 ori: categorii</string>
+    <string name="tv_map_again_groups">De 2 ori: grupuri</string>
+    <string name="tv_map_again_voice">De 2 ori: vorbește</string>
+    <string name="tv_map_again_library">De 2 ori: biblioteca ta</string>
     <string name="tv_map_close">Înapoi ca să închizi</string>
     <string name="tv_map_said">Apasă o săgeată ca să mergi acolo. OK: Acasă. Înapoi: închide.</string>
     <string name="tv_plugins_summary">Mai multe locuri în care se caută surse</string>
@@ -171,6 +171,10 @@
     <string name="tv_plugins_intro">Un plugin este un scraper scris de altcineva, dintr-un depozit pe care îl adaugi tu. Caută surse pentru titlul deschis și le arată lângă cele ale addonurilor tale. Fiecare rulează izolat în Lumora: are acces la web și la nimic altceva de pe televizor. Adaugă doar depozite în care ai încredere.</string>
     <string name="tv_set_edit_profile">Editează acest profil</string>
     <string name="tv_set_edit_profile_line">Schimbă numele, pune un PIN sau șterge-l</string>
+    <string name="tv_set_seek_step">Salt cu stânga și dreapta</string>
+    <string name="tv_set_still_watching">După trei episoade la rând fără să apeși vreo tastă (sau o oră și jumătate), pune pauză și întreabă înainte de următorul</string>
+    <string name="tv_r3src_add_addon">Niciunul dintre addonurile tale nu caută surse pentru acest titlu. Apasă OK ca să adaugi unul care caută.</string>
+    <string name="tv_set_level">Toate canalele la același volum</string>
     <string name="tv_peek_checking">Se verifică sursele…</string>
     <string name="tv_peek_ready">Gata: %1$s</string>
     <string name="tv_peek_none">Nicio sursă găsită deocamdată</string>

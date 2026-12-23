@@ -120,11 +120,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">Akan tayang</string>
     <string name="tv_map_hint">Tahan Kembali: lompat ke mana saja</string>
-    <string name="tv_map_again_genres">Tekan lagi: genre</string>
-    <string name="tv_map_again_categories">Tekan lagi: kategori</string>
-    <string name="tv_map_again_groups">Tekan lagi: grup</string>
-    <string name="tv_map_again_voice">Tekan lagi: bicara</string>
-    <string name="tv_map_again_library">Tekan lagi: koleksimu</string>
+    <string name="tv_map_again_genres">2x: genre</string>
+    <string name="tv_map_again_categories">2x: kategori</string>
+    <string name="tv_map_again_groups">2x: grup</string>
+    <string name="tv_map_again_voice">2x: bicara</string>
+    <string name="tv_map_again_library">2x: koleksimu</string>
     <string name="tv_map_close">Kembali untuk menutup</string>
     <string name="tv_map_said">Tekan panah untuk pergi ke sana. OK: Beranda. Kembali: tutup.</string>
     <string name="tv_plugins_summary">Lebih banyak tempat untuk mencari sumber</string>
@@ -165,6 +165,10 @@
     <string name="tv_plugins_intro">Plugin adalah scraper buatan orang lain, dari repositori yang kamu tambahkan. Plugin mencari sumber untuk judul yang kamu buka dan menampilkannya di samping sumber dari addon kamu. Masing-masing berjalan di sandbox milik Lumora: bisa mengakses internet, tetapi tidak bisa mengakses apa pun yang lain di TV kamu. Hanya tambahkan repositori yang kamu percaya.</string>
     <string name="tv_set_edit_profile">Edit profil ini</string>
     <string name="tv_set_edit_profile_line">Nama, PIN, atau hapus profil</string>
+    <string name="tv_set_seek_step">Kiri dan kanan melompat</string>
+    <string name="tv_set_still_watching">Setelah tiga episode berturut-turut tanpa menekan tombol (atau satu setengah jam), jeda dan tanya sebelum episode berikutnya</string>
+    <string name="tv_r3src_add_addon">Tidak ada addon kamu yang mencari sumber untuk judul ini. Tekan OK untuk menambahkan yang bisa.</string>
+    <string name="tv_set_level">Semua channel sama kerasnya</string>
     <string name="tv_peek_checking">Memeriksa sumber…</string>
     <string name="tv_peek_ready">Siap: %1$s</string>
     <string name="tv_peek_none">Belum ada sumber</string>

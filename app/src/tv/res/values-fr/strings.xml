@@ -124,11 +124,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">À venir</string>
     <string name="tv_map_hint">Maintenez Retour pour aller où vous voulez</string>
-    <string name="tv_map_again_genres">Encore : les genres</string>
-    <string name="tv_map_again_categories">Encore : les catégories</string>
-    <string name="tv_map_again_groups">Encore : les groupes</string>
-    <string name="tv_map_again_voice">Encore : parler</string>
-    <string name="tv_map_again_library">Encore : votre bibliothèque</string>
+    <string name="tv_map_again_genres">2 fois : genres</string>
+    <string name="tv_map_again_categories">2 fois : catégories</string>
+    <string name="tv_map_again_groups">2 fois : groupes</string>
+    <string name="tv_map_again_voice">2 fois : parler</string>
+    <string name="tv_map_again_library">2 fois : votre bibliothèque</string>
     <string name="tv_map_close">Retour pour fermer</string>
     <string name="tv_map_said">Appuyez sur une flèche pour y aller. OK : Accueil. Retour pour fermer.</string>
     <string name="tv_plugins_summary">D\'autres endroits où chercher des sources</string>
@@ -171,6 +171,10 @@
     <string name="tv_plugins_intro">Un plugin est un scraper écrit par quelqu\'un d\'autre, venant d\'un dépôt que vous ajoutez. Il cherche des sources pour le titre ouvert et les affiche à côté de celles de vos addons. Chacun tourne dans le bac à sable de Lumora : il a accès au web et à rien d\'autre sur votre TV. N\'ajoutez que des dépôts de confiance.</string>
     <string name="tv_set_edit_profile">Modifier ce profil</string>
     <string name="tv_set_edit_profile_line">Nom, code PIN ou suppression</string>
+    <string name="tv_set_seek_step">Saut avec gauche et droite</string>
+    <string name="tv_set_still_watching">Après trois épisodes d\'affilée sans appuyer sur une touche (ou une heure et demie), met en pause et demande avant le suivant</string>
+    <string name="tv_r3src_add_addon">Aucun de vos addons ne trouve de sources pour ce titre. Appuyez sur OK pour en ajouter un qui en trouve.</string>
+    <string name="tv_set_level">Toutes les chaînes au même volume</string>
     <string name="tv_peek_checking">Vérification des sources…</string>
     <string name="tv_peek_ready">Prêt : %1$s</string>
     <string name="tv_peek_none">Aucune source trouvée pour l\'instant</string>

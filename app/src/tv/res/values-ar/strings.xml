@@ -130,11 +130,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">قادمة</string>
     <string name="tv_map_hint">اضغط مطوّلًا على زر الرجوع للانتقال إلى أي مكان</string>
-    <string name="tv_map_again_genres">اضغط مجددًا للتصنيفات</string>
-    <string name="tv_map_again_categories">اضغط مجددًا للفئات</string>
-    <string name="tv_map_again_groups">اضغط مجددًا للمجموعات</string>
-    <string name="tv_map_again_voice">اضغط مجددًا للتحدث</string>
-    <string name="tv_map_again_library">اضغط مجددًا لمكتبتك</string>
+    <string name="tv_map_again_genres">ضغطتان: التصنيفات</string>
+    <string name="tv_map_again_categories">ضغطتان: الفئات</string>
+    <string name="tv_map_again_groups">ضغطتان: المجموعات</string>
+    <string name="tv_map_again_voice">ضغطتان: التحدث</string>
+    <string name="tv_map_again_library">ضغطتان: مكتبتك</string>
     <string name="tv_map_close">زر الرجوع للإغلاق</string>
     <string name="tv_map_said">اضغط على أحد الأسهم للانتقال إلى وجهته. OK: الرئيسية. زر الرجوع للإغلاق.</string>
     <string name="tv_plugins_summary">أماكن أخرى للبحث عن مصادر</string>
@@ -180,6 +180,10 @@
     <string name="tv_plugins_intro">المكوّن الإضافي أداة استخراج كتبها شخص آخر، من مستودع تضيفه أنت. يبحث عن مصادر للعنوان الذي تفتحه ويعرضها بجانب مصادر إضافاتك. يعمل كل منها في بيئة معزولة خاصة بـ Lumora: يمكنه الوصول إلى الإنترنت، ولا يصل إلى أي شيء آخر على تلفزيونك. أضف فقط المستودعات التي تثق بها.</string>
     <string name="tv_set_edit_profile">تعديل هذا الملف الشخصي</string>
     <string name="tv_set_edit_profile_line">الاسم أو رمز PIN أو الحذف</string>
+    <string name="tv_set_seek_step">مقدار التخطي بزرَّي اليسار واليمين</string>
+    <string name="tv_set_still_watching">بعد ثلاث حلقات متتالية بدون الضغط على أي زر (أو ساعة ونصف)، يتوقف التشغيل مؤقتًا ونسألك قبل الحلقة التالية</string>
+    <string name="tv_r3src_add_addon">لا توفّر أي من إضافاتك مصادر لهذا العنوان. اضغط على OK لتثبيت إضافة توفّرها.</string>
+    <string name="tv_set_level">كل القنوات بمستوى الصوت نفسه</string>
     <string name="tv_peek_checking">جارٍ التحقق من المصادر…</string>
     <string name="tv_peek_ready">جاهز: %1$s</string>
     <string name="tv_peek_none">لم نجد مصادر بعد</string>

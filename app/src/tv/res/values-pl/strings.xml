@@ -126,11 +126,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">Wkrótce</string>
     <string name="tv_map_hint">Przytrzymaj Wstecz: szybka nawigacja</string>
-    <string name="tv_map_again_genres">Jeszcze raz: gatunki</string>
-    <string name="tv_map_again_categories">Jeszcze raz: kategorie</string>
-    <string name="tv_map_again_groups">Jeszcze raz: grupy</string>
-    <string name="tv_map_again_voice">Jeszcze raz: szukaj głosem</string>
-    <string name="tv_map_again_library">Jeszcze raz: biblioteka</string>
+    <string name="tv_map_again_genres">Dwa razy: gatunki</string>
+    <string name="tv_map_again_categories">Dwa razy: kategorie</string>
+    <string name="tv_map_again_groups">Dwa razy: grupy</string>
+    <string name="tv_map_again_voice">Dwa razy: głos</string>
+    <string name="tv_map_again_library">Dwa razy: biblioteka</string>
     <string name="tv_map_close">Wstecz zamyka</string>
     <string name="tv_map_said">Naciśnij strzałkę, aby przejść w wybrane miejsce. OK: Główna. Wstecz zamyka.</string>
     <string name="tv_plugins_summary">Więcej miejsc do szukania źródeł</string>
@@ -174,6 +174,10 @@
     <string name="tv_plugins_intro">Wtyczka to scraper napisany przez kogoś innego, z repozytorium, które dodasz. Szuka źródeł do otwartego tytułu i pokazuje je obok źródeł z twoich dodatków. Każda działa w osobnym, zamkniętym środowisku aplikacji Lumora: ma dostęp do internetu i do niczego więcej na telewizorze. Dodawaj tylko repozytoria, którym ufasz.</string>
     <string name="tv_set_edit_profile">Edytuj ten profil</string>
     <string name="tv_set_edit_profile_line">Nazwa, PIN albo usunięcie profilu</string>
+    <string name="tv_set_seek_step">Krok przewijania w lewo i w prawo</string>
+    <string name="tv_set_still_watching">Po trzech odcinkach z rzędu bez naciśnięcia przycisku (lub po półtorej godziny) wstrzymaj i zapytaj przed następnym</string>
+    <string name="tv_r3src_add_addon">Żaden z twoich dodatków nie znajduje źródeł do tego tytułu. Naciśnij OK, aby dodać taki, który je ma.</string>
+    <string name="tv_set_level">Każdy kanał tak samo głośny</string>
     <string name="tv_peek_checking">Sprawdzanie źródeł…</string>
     <string name="tv_peek_ready">Gotowe: %1$s</string>
     <string name="tv_peek_none">Nie znaleziono jeszcze źródeł</string>

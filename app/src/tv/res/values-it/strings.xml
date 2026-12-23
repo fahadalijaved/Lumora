@@ -124,11 +124,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">In arrivo</string>
     <string name="tv_map_hint">Tieni premuto Indietro per andare dove vuoi</string>
-    <string name="tv_map_again_genres">Di nuovo: generi</string>
-    <string name="tv_map_again_categories">Di nuovo: categorie</string>
-    <string name="tv_map_again_groups">Di nuovo: gruppi</string>
-    <string name="tv_map_again_voice">Di nuovo: parla</string>
-    <string name="tv_map_again_library">Di nuovo: la tua raccolta</string>
+    <string name="tv_map_again_genres">2 volte: generi</string>
+    <string name="tv_map_again_categories">2 volte: categorie</string>
+    <string name="tv_map_again_groups">2 volte: gruppi</string>
+    <string name="tv_map_again_voice">2 volte: parla</string>
+    <string name="tv_map_again_library">2 volte: la tua raccolta</string>
     <string name="tv_map_close">Indietro per chiudere</string>
     <string name="tv_map_said">Premi una freccia per andarci. OK: Home. Indietro: chiudi.</string>
     <string name="tv_plugins_summary">Altri posti in cui cercare fonti</string>
@@ -171,6 +171,10 @@
     <string name="tv_plugins_intro">Un plugin è uno scraper scritto da qualcun altro, da un repository che aggiungi tu. Cerca fonti per il titolo che apri e le mostra accanto a quelle dei tuoi addon. Ognuno gira in un ambiente isolato di Lumora: può accedere al web e a nient\'altro sulla tua TV. Aggiungi solo repository di cui ti fidi.</string>
     <string name="tv_set_edit_profile">Modifica questo profilo</string>
     <string name="tv_set_edit_profile_line">Cambia il nome, imposta un PIN o eliminalo</string>
+    <string name="tv_set_seek_step">Salto con sinistra e destra</string>
+    <string name="tv_set_still_watching">Dopo tre episodi di fila senza premere alcun tasto (o un\'ora e mezza), mette in pausa e chiede prima del successivo</string>
+    <string name="tv_r3src_add_addon">Nessuno dei tuoi addon cerca fonti per questo titolo. Premi OK per aggiungerne uno che lo faccia.</string>
+    <string name="tv_set_level">Tutti i canali allo stesso volume</string>
     <string name="tv_peek_checking">Controllo delle fonti…</string>
     <string name="tv_peek_ready">Pronto: %1$s</string>
     <string name="tv_peek_none">Ancora nessuna fonte trovata</string>

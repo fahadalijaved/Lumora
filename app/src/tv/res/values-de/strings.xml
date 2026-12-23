@@ -122,11 +122,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">Demnächst</string>
     <string name="tv_map_hint">„Zurück“ halten und überallhin springen</string>
-    <string name="tv_map_again_genres">Noch mal: Genres</string>
-    <string name="tv_map_again_categories">Noch mal: Kategorien</string>
-    <string name="tv_map_again_groups">Noch mal: Gruppen</string>
-    <string name="tv_map_again_voice">Noch mal: Sprechen</string>
-    <string name="tv_map_again_library">Noch mal: deine Mediathek</string>
+    <string name="tv_map_again_genres">2x: Genres</string>
+    <string name="tv_map_again_categories">2x: Kategorien</string>
+    <string name="tv_map_again_groups">2x: Gruppen</string>
+    <string name="tv_map_again_voice">2x: Sprechen</string>
+    <string name="tv_map_again_library">2x: deine Mediathek</string>
     <string name="tv_map_close">Schließen mit „Zurück“</string>
     <string name="tv_map_said">Drück eine Pfeiltaste, um dorthin zu springen. OK: Startseite. „Zurück“ schließt.</string>
     <string name="tv_plugins_summary">Weitere Suchorte für Quellen</string>
@@ -168,6 +168,10 @@
     <string name="tv_plugins_intro">Ein Plugin ist ein Scraper, den jemand anderes geschrieben hat, aus einem Repository, das du hinzufügst. Er sucht Quellen für den geöffneten Titel und zeigt sie neben denen deiner Add-ons. Jeder läuft in Lumoras eigener Sandbox: Er kommt ins Internet, aber an nichts anderes auf deinem TV. Füge nur Repositorys hinzu, denen du vertraust.</string>
     <string name="tv_set_edit_profile">Dieses Profil bearbeiten</string>
     <string name="tv_set_edit_profile_line">Name und PIN ändern oder Profil löschen</string>
+    <string name="tv_set_seek_step">Links und rechts springen um</string>
+    <string name="tv_set_still_watching">Nach drei Folgen am Stück ohne Tastendruck (oder anderthalb Stunden) pausieren und vor der nächsten fragen</string>
+    <string name="tv_r3src_add_addon">Keines deiner Add-ons findet Quellen für diesen Titel. Drück OK, um ein passendes hinzuzufügen.</string>
+    <string name="tv_set_level">Alle Sender mit gleicher Lautstärke</string>
     <string name="tv_peek_checking">Quellen werden geprüft…</string>
     <string name="tv_peek_ready">Bereit: %1$s</string>
     <string name="tv_peek_none">Noch keine Quellen gefunden</string>

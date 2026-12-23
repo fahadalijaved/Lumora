@@ -122,11 +122,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">Kommer</string>
     <string name="tv_map_hint">Håll in Tillbaka för att hoppa vart du vill</string>
-    <string name="tv_map_again_genres">Igen för genrer</string>
-    <string name="tv_map_again_categories">Igen för kategorier</string>
-    <string name="tv_map_again_groups">Igen för grupper</string>
-    <string name="tv_map_again_voice">Igen för att tala</string>
-    <string name="tv_map_again_library">Igen för ditt bibliotek</string>
+    <string name="tv_map_again_genres">2x: genrer</string>
+    <string name="tv_map_again_categories">2x: kategorier</string>
+    <string name="tv_map_again_groups">2x: grupper</string>
+    <string name="tv_map_again_voice">2x: tala</string>
+    <string name="tv_map_again_library">2x: ditt bibliotek</string>
     <string name="tv_map_close">Tillbaka stänger</string>
     <string name="tv_map_said">Tryck på en pil för att gå dit. OK: Hem. Tillbaka stänger.</string>
     <string name="tv_plugins_summary">Fler ställen att leta källor på</string>
@@ -168,6 +168,10 @@
     <string name="tv_plugins_intro">En plugin är en scraper som någon annan har skrivit, från ett repo du lägger till. Den letar efter källor för titeln du öppnar och visar dem bredvid dina tilläggs källor. Varje plugin körs i Lumoras egen sandlåda: den når webben men inget annat på tv:n. Lägg bara till repon du litar på.</string>
     <string name="tv_set_edit_profile">Redigera den här profilen</string>
     <string name="tv_set_edit_profile_line">Namn, PIN-kod eller ta bort den</string>
+    <string name="tv_set_seek_step">Vänster och höger hoppar</string>
+    <string name="tv_set_still_watching">Efter tre avsnitt i rad utan en knapptryckning (eller en och en halv timme): pausa och fråga före nästa</string>
+    <string name="tv_r3src_add_addon">Inget av dina tillägg hittar källor för den här titeln. Tryck på OK för att lägga till ett som gör det.</string>
+    <string name="tv_set_level">Alla kanaler med samma volym</string>
     <string name="tv_peek_checking">Kontrollerar källor…</string>
     <string name="tv_peek_ready">Redo: %1$s</string>
     <string name="tv_peek_none">Inga källor hittades än</string>

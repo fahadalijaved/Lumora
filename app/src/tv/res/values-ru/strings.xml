@@ -126,11 +126,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">Скоро</string>
     <string name="tv_map_hint">Удерживайте «Назад» — быстрый переход</string>
-    <string name="tv_map_again_genres">Ещё раз — жанры</string>
-    <string name="tv_map_again_categories">Ещё раз — категории</string>
-    <string name="tv_map_again_groups">Ещё раз — группы</string>
-    <string name="tv_map_again_voice">Ещё раз — голосовой поиск</string>
-    <string name="tv_map_again_library">Ещё раз — медиатека</string>
+    <string name="tv_map_again_genres">Дважды: жанры</string>
+    <string name="tv_map_again_categories">Дважды: категории</string>
+    <string name="tv_map_again_groups">Дважды: группы</string>
+    <string name="tv_map_again_voice">Дважды: голос</string>
+    <string name="tv_map_again_library">Дважды: медиатека</string>
     <string name="tv_map_close">«Назад» — закрыть</string>
     <string name="tv_map_said">Нажмите стрелку, чтобы перейти. OK: Главная. Кнопка «Назад» закрывает.</string>
     <string name="tv_plugins_summary">Больше мест для поиска источников</string>
@@ -174,6 +174,10 @@
     <string name="tv_plugins_intro">Плагин — это скрапер, написанный другим человеком, из репозитория, который добавляете вы. Он ищет источники для открытого фильма или сериала и показывает их рядом с источниками ваших аддонов. Каждый плагин работает в изолированной среде Lumora: ему доступен интернет и больше ничего на телевизоре. Добавляйте только те репозитории, которым доверяете.</string>
     <string name="tv_set_edit_profile">Изменить этот профиль</string>
     <string name="tv_set_edit_profile_line">Имя, PIN или удаление профиля</string>
+    <string name="tv_set_seek_step">Шаг перемотки влево и вправо</string>
+    <string name="tv_set_still_watching">После трёх серий подряд без нажатия кнопок (или полутора часов) ставить на паузу и спрашивать перед следующей</string>
+    <string name="tv_r3src_add_addon">Ни один из ваших аддонов не находит источников для этого видео. Нажмите OK, чтобы добавить подходящий.</string>
+    <string name="tv_set_level">Все каналы звучат одинаково громко</string>
     <string name="tv_peek_checking">Проверяем источники…</string>
     <string name="tv_peek_ready">Готово: %1$s</string>
     <string name="tv_peek_none">Источников пока не нашлось</string>

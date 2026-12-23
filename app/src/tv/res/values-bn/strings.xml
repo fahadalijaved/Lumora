@@ -122,11 +122,11 @@
     <string name="tv_kit_look_tag_p2p">P2P</string>
     <string name="tv_kit_look_tag_upcoming">আসছে</string>
     <string name="tv_map_hint">যেকোনো জায়গায় সরাসরি যেতে ব্যাক বাটন চেপে ধরে রাখুন</string>
-    <string name="tv_map_again_genres">জনরা: আবার চাপুন</string>
-    <string name="tv_map_again_categories">বিভাগ: আবার চাপুন</string>
-    <string name="tv_map_again_groups">গ্রুপ: আবার চাপুন</string>
-    <string name="tv_map_again_voice">কথা বলতে: আবার চাপুন</string>
-    <string name="tv_map_again_library">লাইব্রেরি: আবার চাপুন</string>
+    <string name="tv_map_again_genres">দুবার: জনরা</string>
+    <string name="tv_map_again_categories">দুবার: বিভাগ</string>
+    <string name="tv_map_again_groups">দুবার: গ্রুপ</string>
+    <string name="tv_map_again_voice">দুবার: কথা বলুন</string>
+    <string name="tv_map_again_library">দুবার: লাইব্রেরি</string>
     <string name="tv_map_close">বন্ধ করতে ব্যাক চাপুন</string>
     <string name="tv_map_said">কোথাও যেতে তীর চিহ্নের বাটন চাপুন। OK: হোম। ব্যাক চাপলে এটি বন্ধ হবে।</string>
     <string name="tv_plugins_summary">সোর্স খোঁজার আরও জায়গা</string>
@@ -168,6 +168,10 @@
     <string name="tv_plugins_intro">প্লাগইন হলো অন্য কারো লেখা একটি স্ক্র্যাপার, যা আপনার যোগ করা রিপোজিটরি থেকে আসে। আপনি যে টাইটেল খোলেন, এটি তার সোর্স খুঁজে আপনার অ্যাড-অনের সোর্সের পাশে দেখায়। প্রতিটি প্লাগইন Lumora-র নিজের স্যান্ডবক্সে চলে: এটি শুধু ওয়েবে যেতে পারে, আপনার টিভির আর কিছুতে নয়। শুধু বিশ্বস্ত রিপোজিটরি যোগ করুন।</string>
     <string name="tv_set_edit_profile">এই প্রোফাইল এডিট করুন</string>
     <string name="tv_set_edit_profile_line">নাম বদলান, PIN দিন বা মুছে ফেলুন</string>
+    <string name="tv_set_seek_step">বাঁয়ে ও ডানে চাপলে কতটা এগোবে-পিছোবে</string>
+    <string name="tv_set_still_watching">কোনো বাটন না চেপে পরপর তিনটি এপিসোড (বা দেড় ঘণ্টা) চললে পজ করবে এবং পরেরটির আগে জিজ্ঞাসা করবে</string>
+    <string name="tv_r3src_add_addon">আপনার কোনো অ্যাড-অন এই টাইটেলের সোর্স দেয় না। সোর্স দেয় এমন একটি যোগ করতে OK চাপুন।</string>
+    <string name="tv_set_level">সব চ্যানেলের ভলিউম সমান</string>
     <string name="tv_peek_checking">সোর্স দেখা হচ্ছে…</string>
     <string name="tv_peek_ready">তৈরি: %1$s</string>
     <string name="tv_peek_none">এখনও কোনো সোর্স পাওয়া যায়নি</string>
