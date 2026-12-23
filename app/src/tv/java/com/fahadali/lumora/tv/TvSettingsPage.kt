@@ -23,6 +23,7 @@ import com.fahadali.lumora.ui.settings.Notices
 import com.fahadali.lumora.work.RefreshScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -52,11 +53,16 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         addView(scroll, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT) })
     }
     private val prefs get() = act.app.settings.prefs
+    private var update: com.fahadali.lumora.ui.settings.UpdateUi = com.fahadali.lumora.ui.settings.UpdateUi.Idle
 
     init {
         act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(act.active, act.playlistsFlow, act.refreshing) { a, list, busy -> Triple(a, list, busy) }.collect { (a, list, busy) -> build(a, list, busy) }
+                combine(act.active, act.playlistsFlow, act.refreshing, TvUpdates.state(act)) { a, list, busy, up ->
+                    // A download tells how far it is many times a second: the row only says that it is on its way.
+                    update = up
+                    listOf(a, list, busy, TvUpdates.line(act, up))
+                }.distinctUntilChanged().collect { refresh() }
             }
         }
     }
@@ -206,6 +212,9 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.tv_hide_adult), act.getString(if (hide) R.string.tv_on else R.string.tv_off), R.drawable.tv_ic_info) {
             prefs.edit().putBoolean(Settings.KEY_HIDE_ADULT, !hide).apply()
             refresh()
+        }
+        row(act.getString(R.string.update_check), TvUpdates.line(act, update), R.drawable.tv_ic_refresh) {
+            if (TvUpdates.waiting(update)) TvUpdates.open(act) else TvUpdates.check(act, show = true)
         }
         val version = com.fahadali.lumora.BuildConfig.VERSION_NAME
         row(act.getString(R.string.tv_about), act.getString(R.string.tv_r1_pages_about_value, version), R.drawable.tv_ic_info) {

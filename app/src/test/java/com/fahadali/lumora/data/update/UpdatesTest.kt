@@ -152,4 +152,36 @@ class UpdatesTest {
             Updates.dialogNotes(md),
         )
     }
+
+    // ── The TV app's own releases ──
+
+    private fun release(tag: String, vararg files: String, draft: Boolean = false) = JSONObject()
+        .put("tag_name", tag).put("draft", draft).put("prerelease", tag.startsWith("tv-"))
+        .put("assets", org.json.JSONArray(files.map { JSONObject().put("name", it).put("browser_download_url", "https://example.com/$it") }))
+
+    @Test
+    fun theTvTakesTheNewestOfItsOwnReleases() {
+        val all = org.json.JSONArray(listOf(
+            release("v0.2.0", "Lumora-0.2.0-arm64-v8a.apk"),
+            release("tv-v0.1.9", "Lumora-TV-0.1.9-arm64-v8a.apk"),
+            release("tv-v0.1.10", "Lumora-TV-0.1.10-arm64-v8a.apk"),
+            release("tv-v0.3.0", "Lumora-TV-0.3.0-arm64-v8a.apk", draft = true),
+            release("nightly", "Lumora-debug-0.2.0.300-arm64-v8a.apk"),
+        ))
+        val r = Updates.newestTv(all)!!
+        assertEquals("tv-v0.1.10", r.tag)
+        assertEquals("0.1.10", r.version)
+        assertNull(Updates.newestTv(org.json.JSONArray(listOf(release("v0.2.0", "Lumora-0.2.0.apk")))))
+    }
+
+    @Test
+    fun aPhoneNeverTakesATvRelease() {
+        // They are pre-releases, which the phone's own channel refuses whatever GitHub answers.
+        assertNull(Updates.parse(release("tv-v0.1.9", "Lumora-TV-0.1.9-arm64-v8a.apk")))
+    }
+
+    @Test
+    fun theTvNightlySaysItsVersionInItsFiles() {
+        assertEquals("0.1.2.25", Updates.versionOf("tv-nightly", listOf(Updates.Asset("Lumora-TV-debug-0.1.2.25-arm64-v8a.apk", "u", 1))))
+    }
 }

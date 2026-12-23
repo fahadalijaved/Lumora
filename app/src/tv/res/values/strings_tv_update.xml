@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone's own update words where they say "phone": the TV's (the flavour's text wins over main's). -->
+<resources>
+    <string name="update_check_summary">Download and install the newest Lumora for TV</string>
+    <string name="update_check_summary_nightly">Debug channel: the newest TV test build</string>
+    <string name="update_ready">Downloaded and checked. Your TV will ask you to install it.</string>
+    <string name="update_installing_permission">Your TV needs to allow Lumora to install apps. Switch it on in the screen that opens, then come back: the update carries on by itself.</string>
+    <string name="update_installing_confirm">Installing. Your TV is asking you to confirm the update.</string>
+    <string name="update_install_not_allowed">Lumora needs permission to install apps. Allow it in the TV\'s settings and try again.</string>
+    <!-- A chip on Home when a newer version is out. %1$s: "0.1.5". -->
+    <string name="tv_update_chip">Update to %1$s</string>
+</resources>

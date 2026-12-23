@@ -133,6 +133,17 @@ class TvHomePage(
                 }.collect { (p, list, busy) -> show(p, list, busy) }
             }
         }
+        if (!library && kind == null) act.lifecycleScope.launch {
+            act.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                TvUpdates.checkDaily(act)
+                TvUpdates.state(act).map { s -> if (TvUpdates.waiting(s)) com.fahadali.lumora.ui.settings.updateVersion(s) else null }.distinctUntilChanged().collect { v ->
+                    if (v == newer) return@collect
+                    newer = v
+                    // Never under the finger: with the focus among them they are dressed again the next time.
+                    if (!chips.hasFocus()) profile?.let(::dressChips)
+                }
+            }
+        }
         if (!library) act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id }.flatMapLatest { p -> heroOf(p).map { p.id to it } }.collect { (id, items) ->
@@ -399,8 +410,13 @@ class TvHomePage(
 
     // ── Pick for me and the moods ──
 
+    /** A newer version that is out (Home only). */
+    private var newer: String? = null
+
     private fun dressChips(p: PlaylistEntity) {
         chips.removeAllViews()
+        // A newer Lumora comes first, until it is in.
+        newer?.let { v -> chip(act.getString(R.string.tv_update_chip, v), R.drawable.tv_ic_refresh, null) { TvUpdates.open(act) } }
         chip(act.getString(R.string.pick_for_me), R.drawable.tv_ic_dice, null) { pickForMe(p) }
         // These rows exist (nobody found them in the phone's Settings either): gone once one service is on.
         if (p.isStremio && !TvServices.any(act, p.id)) chip(act.getString(R.string.tv_services_chip), R.drawable.tv_ic_add, null) {

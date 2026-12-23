@@ -97,3 +97,44 @@ jobs:
           path: app/build/test-results/testTvDebugUnitTest/**
           if-no-files-found: ignore
           retention-days: 7
+
+  # The TV debug build's own channel (data/update/Updates: tv-nightly), so it can update itself. OFF until the repository
+  # variable TV_NIGHTLY is "on": publishing the TV app at all is the owner's decision.
+  nightly:
+    name: TV nightly channel
+    needs: [apk, tests]
+    if: vars.TV_NIGHTLY == 'on' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      V: 0.1.2.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 40
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: lumora-tv-debug-${{ github.run_number }}
+          path: apks
+
+      - name: Publish
+        run: |
+          mkdir out
+          for f in apks/*.apk; do
+            abi=$(basename "$f" | sed -E 's/^app-tv-(.*)-debug\.apk$/\1/')
+            case "$abi" in
+              universal) cp "$f" "out/Lumora-TV-debug-$V.apk" ;;
+              *) cp "$f" "out/Lumora-TV-debug-$V-$abi.apk" ;;
+            esac
+          done
+          (cd out && sha256sum *.apk > SHA256SUMS)
+          LOG=$(git log --no-merges --reverse --pretty=format:'- %s' "${{ github.event.before }}..$GITHUB_SHA" 2>/dev/null | head -40)
+          [ -z "$LOG" ] && LOG=$(git log --no-merges -1 --pretty=format:'- %s')
+          printf 'Lumora TV debug %s, a test build. Not for phones.\n\n## What'"'"'s new\n\n%s\n' "$V" "$LOG" > notes.md
+          gh release delete tv-nightly --yes --cleanup-tag 2>/dev/null || true
+          gh release create tv-nightly out/* --prerelease --target "$GITHUB_SHA" --title "Lumora TV debug $V" --notes-file notes.md
+

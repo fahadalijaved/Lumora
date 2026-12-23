@@ -56,6 +56,17 @@ object Updates {
     private const val NIGHTLY_TAG = "nightly"
     private const val API_NIGHTLY = "https://api.github.com/repos/$REPO/releases/tags/$NIGHTLY_TAG"
 
+    /**
+     * The TV app has releases of its own: `tv-v0.1.4`, and [TV_NIGHTLY_TAG] for its debug build. Never in one release with
+     * the phone's files: a phone takes the first APK for its processor, and those already out would take the TV's. They are
+     * pre-releases always, so GitHub's "latest", which every phone asks for, never is one.
+     */
+    private const val TV_TAG = "tv-v"
+    private const val TV_NIGHTLY_TAG = "tv-nightly"
+    private const val API_TV = "https://api.github.com/repos/$REPO/releases?per_page=30"
+    private const val API_TV_NIGHTLY = "https://api.github.com/repos/$REPO/releases/tags/$TV_NIGHTLY_TAG"
+    private val tv: Boolean get() = BuildConfig.FLAVOR == "tv"
+
     /** Settings › About › Check automatically (on unless turned off). Exported with the settings. */
     const val KEY_AUTO = "updates_auto"
 
@@ -90,7 +101,13 @@ object Updates {
     suspend fun latest(context: Context): Release? = withContext(Dispatchers.IO) {
         try {
             val request = Request.Builder()
-                .url(if (nightly(context)) API_NIGHTLY else API_LATEST)
+                .url(
+                    when {
+                        tv -> if (nightly(context)) API_TV_NIGHTLY else API_TV
+                        nightly(context) -> API_NIGHTLY
+                        else -> API_LATEST
+                    }
+                )
                 .header("Accept", "application/vnd.github+json")
                 // The app's own name and version. Nothing identifies the phone or the person.
                 .header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME}")
@@ -101,7 +118,8 @@ object Updates {
                     return@withContext null
                 }
                 val body = response.body?.string() ?: return@withContext null
-                parse(JSONObject(body), allowPrerelease = nightly(context))
+                if (tv && !nightly(context)) newestTv(org.json.JSONArray(body))
+                else parse(JSONObject(body), allowPrerelease = nightly(context))
             }
         } catch (e: CancellationException) {
             throw e
@@ -110,6 +128,13 @@ object Updates {
             null
         }
     }
+
+    /** The newest of the TV app's own releases among all of the repo's; null: it has none. */
+    internal fun newestTv(all: org.json.JSONArray): Release? = (0 until all.length())
+        .mapNotNull { all.optJSONObject(it) }
+        .filter { it.optString("tag_name").startsWith(TV_TAG) }
+        .mapNotNull { parse(it, allowPrerelease = true) }
+        .maxWithOrNull { a, b -> compare(a.version, b.version) }
 
     internal fun parse(json: JSONObject, allowPrerelease: Boolean = false): Release? {
         if (json.optBoolean("draft")) return null
@@ -143,7 +168,7 @@ object Updates {
      * `Lumora[-debug]-<version>[-<abi>].apk`: the newest one the release carries.
      */
     internal fun versionOf(tag: String, assets: List<Asset>): String {
-        val fromTag = tag.removePrefix("v")
+        val fromTag = tag.removePrefix("tv-").removePrefix("v")
         if (fromTag.firstOrNull()?.isDigit() == true) return fromTag
         return assets.asSequence()
             .filter { it.name.endsWith(".apk", ignoreCase = true) }
