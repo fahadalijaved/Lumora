@@ -255,10 +255,15 @@ class TvHomePage(
 
     // ── Focus ──
 
-    private fun takeFocusIfWanted() {
+    /** Content came. On a slow TV it may not be laid out yet when this asks: again, a few times ([tries]), until it lands. */
+    private fun takeFocusIfWanted(tries: Int = FOCUS_TRIES) {
         if (act.currentPage !== this || act.overlayOpen) return
         val waiting = act.wantsPageFocus || (!act.railHasFocus() && root.findFocus() == null)
-        if (waiting) root.post { if (act.currentPage === this && focusDefault()) act.wantsPageFocus = false }
+        if (waiting) root.post {
+            if (act.currentPage !== this) return@post
+            if (focusDefault()) act.wantsPageFocus = false
+            else if (tries > 0 && act.wantsPageFocus) root.postDelayed({ takeFocusIfWanted(tries - 1) }, FOCUS_AGAIN_MS)
+        }
     }
 
     override fun focusDefault(): Boolean = when {
@@ -517,6 +522,8 @@ class TvHomePage(
         const val CHIPS_H_DP = 54
         const val HERO_MAX = 9
         const val SLIDE_MS = 360L
+        const val FOCUS_TRIES = 10
+        const val FOCUS_AGAIN_MS = 150L
         const val LIGHT_AFTER_MS = 240L
         const val MOOD_DOWN_MS = 60L
     }
