@@ -323,6 +323,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
 
     private fun profile() {
         row(act.getString(R.string.tv_switch_profile), act.active.value?.name, R.drawable.tv_ic_profile) { act.showProfiles() }
+        act.active.value?.let { p -> row(act.getString(R.string.tv_set_edit_profile), act.getString(R.string.tv_set_edit_profile_line), R.drawable.tv_ic_edit) { act.editProfile(p) } }
         val ask = prefs.getBoolean(KEY_TV_ASK_PROFILE, true)
         row(act.getString(R.string.tv_r1_pages_ask_profile), act.getString(if (ask) R.string.tv_r1_pages_ask_profile_on else R.string.tv_r1_pages_ask_profile_off), R.drawable.tv_ic_profiles) {
             prefs.edit().putBoolean(KEY_TV_ASK_PROFILE, !ask).apply()
@@ -414,7 +415,14 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.tv_addons), act.getString(R.string.tv_addons_count, addons.size), R.drawable.tv_ic_addons) {
             TvMenu.show(act, act.getString(R.string.tv_addons), null, addons.map { a ->
                 TvMenu.Item(a.manifest.name, null) {
-                    TvMenu.show(act, a.manifest.name, a.manifestUrl.substringAfter("://").substringBefore('/'), listOf(
+                    val name = a.manifest.name
+                    val first = com.fahadali.lumora.data.stremio.SourcePrefs.mainAddon(prefs, active.id) == name
+                    TvMenu.show(act, name, a.manifestUrl.substringAfter("://").substringBefore('/'), listOfNotNull(
+                        // The same as holding OK on its tab among the sources.
+                        if (a.manifest.resources.none { it.name == "stream" }) null
+                        else TvMenu.Item(act.getString(if (first) R.string.tv_main_addon_clear else R.string.tv_main_addon_make), R.drawable.tv_ic_check) {
+                            com.fahadali.lumora.data.stremio.SourcePrefs.setMainAddon(prefs, active.id, if (first) null else name)
+                        },
                         TvMenu.Item(act.getString(R.string.tv_remove_addon), R.drawable.tv_ic_close) { st.remove(a); refresh() },
                     ))
                 }

@@ -577,6 +577,9 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     fun showProfiles() = profiles.show(first = false)
 
+    /** Its name, PIN and Delete (Settings; also held on its tile). */
+    fun editProfile(p: PlaylistEntity) = profiles.edit(p)
+
     // ── Profile PINs (R3-16, T18: the phone's per-profile lock, asked on the TV too) ──
 
     /** OK on [p] in Who's watching: its PIN first when it is locked. */

@@ -178,6 +178,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         strip.invalidate()
     }
 
+    /** The title in the middle is still this one (its row may have been written again meanwhile, with newer facts). */
+    private fun still(item: Item) = current?.key == item.key
+
     fun submit(list: List<Item>) {
         if (list.map { it.key } == items.map { it.key }) {
             // The same titles, newer facts (a resume point moved on).
@@ -189,6 +192,11 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         items = list
         at = list.indexOfFirst { it.key == was }.coerceAtLeast(0)
         if (list.isNotEmpty()) show(slides = false)
+        else {
+            showJob?.cancel()
+            printJob?.cancel()
+            rest()
+        }
         strip.invalidate()
     }
 
@@ -285,18 +293,20 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         showJob = act.lifecycleScope.launch {
             // Its picture from the address every title has, then its facts, then the ones beside it.
             var art = artOf(item, TvMeta.cached(item.ch))
-            if (art != null && current === item) up(item, art)
+            if (art != null && still(item)) up(item, art)
             val info = TvMeta.of(act, item.ch)
-            if (current !== item) return@launch
+            if (!still(item)) return@launch
             w.fill(item, info)
             if (art == null) {
                 art = artOf(item, info)
-                if (current !== item) return@launch
+                if (!still(item)) return@launch
                 if (art != null) up(item, art) else tell(null, null, item.ch.logo)
             }
             // The ones beside it, and the ones that come in at the edge as those move up: ready before they are asked for,
             // words, logo and all.
             for (d in intArrayOf(1, -1, 2, -2)) {
+                // Another profile meanwhile: the list may be empty by now.
+                if (!still(item)) return@launch
                 val other = items.getOrNull((at + d).mod(items.size)) ?: continue
                 if (artOf(other, TvMeta.cached(other.ch)) != null) strip.invalidate()
                 if (abs(d) == 1) logoOf(other, TvMeta.of(act, other.ch))

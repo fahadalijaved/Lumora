@@ -31,6 +31,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
@@ -264,7 +266,9 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
                     combine(
                         act.app.repository.observeGroups(p.id, Kind.LIVE, act.app.settings.hideAdult),
                         act.app.repository.observeFavoriteCount(p.id, Kind.LIVE),
-                    ) { gs, fav ->
+                        // The guide comes in after its channels: its row does too.
+                        act.playlistsFlow.map { list -> list.firstOrNull { it.id == p.id }?.epgUpdatedAt }.distinctUntilChanged(),
+                    ) { gs, fav, _ ->
                         buildList {
                             if (act.app.epg.range(p.id) != null) add(Group(null, act.getString(R.string.tv_guide), 0, guide = true))
                             if (fav > 0) add(Group(null, act.getString(R.string.tv_favourite_channels), fav, favorites = true))

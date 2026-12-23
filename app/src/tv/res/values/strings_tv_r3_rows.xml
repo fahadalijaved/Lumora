@@ -68,5 +68,5 @@
     <!-- No installed addon lists this genre in any order. -->
     <string name="tv_r3_rows_genre_none">No addon lists %1$s titles</string>
     <string name="tv_r3_rows_genre_none_all">No addon lists these titles</string>
-    <string name="tv_r3_rows_genre_none_hint">Add an addon with genre lists, like Cinemeta, on your phone.</string>
+    <string name="tv_r3_rows_genre_none_hint">Add an addon with genre lists, like Cinemeta, in Settings › Stremio.</string>
 </resources>

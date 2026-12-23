@@ -2,7 +2,7 @@
 <resources>
     <string name="loading">Loading…</string>
     <string name="tv_whos_watching">Who\'s watching?</string>
-    <string name="tv_profiles_hint">Hold OK on a profile to edit it</string>
+    <string name="tv_profiles_hint">Hold OK on a profile to edit it, or open Settings</string>
     <string name="tv_add">Add</string>
     <string name="tv_add_what">Add a profile</string>
     <string name="tv_add_iptv">IPTV playlist</string>

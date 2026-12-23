@@ -203,11 +203,11 @@ internal class TvProfiles(private val act: TvMainActivity) {
     }
 
     /**
-     * Hold OK on a profile. A locked one asks its PIN before anything that opens or changes it
+     * Hold OK on a profile, or Settings › Profile. A locked one asks its PIN before anything that opens or changes it
      * (Open, Rename, Delete; Change / Remove PIN ask for the current one). IPTV playlists:
      * [TvPlaylistPanels.showActions], with the same PIN rows.
      */
-    private fun edit(p: PlaylistEntity) {
+    fun edit(p: PlaylistEntity) {
         if (!p.isStremio) {
             act.dialogs.showActions(p) { act.enter(p) }
             return

@@ -25,7 +25,7 @@
     <!-- Empty and error states (where the grid would be). -->
     <string name="tv_r1_grid_empty">Nothing here</string>
     <string name="tv_r1_grid_empty_hint">This category has no titles right now.</string>
-    <string name="tv_r1_grid_empty_favorites">Hold OK on a poster or channel and choose Add to favorites to keep it here.</string>
+    <string name="tv_r1_grid_empty_favorites">Press the bookmark on a title\'s page, or Favourite while a channel plays, to keep it here.</string>
     <string name="tv_r1_grid_error">Couldn\'t load these titles</string>
     <string name="tv_r1_grid_error_hint">Something went wrong while reading them. Try again in a moment.</string>
     <!-- At the end of the grid when the next page failed. -->

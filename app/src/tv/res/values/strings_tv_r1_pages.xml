@@ -32,5 +32,5 @@
 
     <!-- Library with nothing in it -->
     <string name="tv_r1_pages_library_empty">Your library is empty</string>
-    <string name="tv_r1_pages_library_empty_hint">Hold OK on a film or series and choose My List. What you start watching shows up here too.</string>
+    <string name="tv_r1_pages_library_empty_hint">Press the bookmark on a film\'s or series\' page to keep it here. What you start watching shows up too.</string>
 </resources>
