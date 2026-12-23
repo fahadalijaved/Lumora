@@ -199,7 +199,12 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         super.onNewIntent(intent)
         // From the map over a title or a grid.
         if (intent.hasExtra(TvMap.EXTRA_GO)) {
-            return go(intent.getIntExtra(TvMap.EXTRA_GO, NAV_HOME), intent.getStringExtra(TvMap.EXTRA_GO_GROUP), intent.getBooleanExtra(TvMap.EXTRA_GO_VOICE, false))
+            go(intent.getIntExtra(TvMap.EXTRA_GO, NAV_HOME), intent.getStringExtra(TvMap.EXTRA_GO_GROUP), intent.getBooleanExtra(TvMap.EXTRA_GO_VOICE, false))
+            // A genre's grid, over its tab. Ours only: this activity can be started from outside.
+            androidx.core.content.IntentCompat.getParcelableExtra(intent, TvMap.EXTRA_GO_GRID, Intent::class.java)
+                ?.takeIf { it.component == android.content.ComponentName(this, TvGridActivity::class.java) }
+                ?.let(::startActivity)
+            return
         }
         handleLink(intent)
         lifecycleScope.launch { resumeFromHome(intent) }

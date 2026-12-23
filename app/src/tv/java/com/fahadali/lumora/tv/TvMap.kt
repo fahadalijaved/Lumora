@@ -341,8 +341,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
         if (main == null) {
             val to = To(null)
             step(to)
-            val intents = listOfNotNull(mainIntent(act, to.nav, to.group, to.voice), grid)
-            act.startActivities(intents.toTypedArray())
+            act.startActivity(mainIntent(act, to.nav, to.group, to.voice, grid))
             @Suppress("DEPRECATION") act.overridePendingTransition(0, 0)
             // Under the new screen, unseen.
             root.postDelayed({ if (overlay.isOpen) overlay.close { done -> restore(); done() } }, UNSEEN_MS)
@@ -484,6 +483,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
         private fun aside(on: Boolean) {
             val by = if (on) act.dp(120).toFloat() * if (atRight) -1 else 1 else 0f
             page.animate().translationX(by).setDuration(260).setInterpolator(Motion.EMPHASIZED).start()
+            if (on) light(null)
             cards.values.forEach { c ->
                 val under = c.spot == (if (atRight) Spot.RIGHT else Spot.LEFT)
                 c.view.animate().translationX(by).alpha(if (on && under) 0f else 1f).setStartDelay(0).setDuration(260).setInterpolator(Motion.EMPHASIZED).start()
@@ -556,6 +556,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
         const val EXTRA_GO = "go_nav"
         const val EXTRA_GO_GROUP = "go_group"
         const val EXTRA_GO_VOICE = "go_voice"
+        const val EXTRA_GO_GRID = "go_grid"
         private const val KEY_KNOWN = "tv_map_known"
 
         /** What the profile in use has: films, series, channels (the main screen says). */
@@ -576,9 +577,10 @@ class TvMap private constructor(private val act: ComponentActivity) {
             return true
         }
 
-        fun mainIntent(act: Activity, nav: Int, group: String?, voice: Boolean): Intent = Intent(act, TvMainActivity::class.java)
+        /** [grid]: the genre's own screen, which the main one opens over [nav]. */
+        fun mainIntent(act: Activity, nav: Int, group: String?, voice: Boolean, grid: Intent?): Intent = Intent(act, TvMainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-            .putExtra(EXTRA_GO, nav).putExtra(EXTRA_GO_GROUP, group).putExtra(EXTRA_GO_VOICE, voice)
+            .putExtra(EXTRA_GO, nav).putExtra(EXTRA_GO_GROUP, group).putExtra(EXTRA_GO_VOICE, voice).putExtra(EXTRA_GO_GRID, grid)
 
         // ── The hint ──
 
