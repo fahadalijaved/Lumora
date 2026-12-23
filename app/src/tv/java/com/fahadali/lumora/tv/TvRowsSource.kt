@@ -108,7 +108,19 @@ class TvRowsSource(private val context: Context) {
     }.let { own -> if (!p.isStremio) own else combine(own, newEpisodes(p), comingUp(p)) { rows, fresh, next ->
         val at = rows.indexOfFirst { it.key == "resume" } + 1
         rows.take(at) + listOfNotNull(fresh, next) + rows.drop(at)
-    } }
+    } }.let { own -> combine(own, watched(p)) { rows, seen -> rows + listOfNotNull(seen) } }
+
+    /** What was watched to its end, newest first (the phone's own history: ticks set by hand aren't in it). */
+    private fun watched(p: PlaylistEntity): Flow<TvRow?> = repo.history(p.id).entries.mapLatest { list ->
+        val cards = list.take(WATCHED).mapNotNull { e ->
+            val row = repo.channelByUrl(p.id, e.key) ?: if (!p.isStremio) null else ChannelEntity(
+                id = -1, playlistId = p.id, position = 0, name = e.name, groupTitle = "", logo = e.poster, url = e.key,
+                kind = if (e.kind == Kind.SERIES) Kind.SERIES else Kind.MOVIE,
+            )
+            row?.let { TvCard.Title(it) }
+        }
+        if (cards.isEmpty()) null else TvRow("watched", s(R.string.r2l_watched), TvStyle.POSTER, cards, owner = p.id)
+    }
 
     // ── IPTV ──
 
@@ -755,6 +767,7 @@ class TvRowsSource(private val context: Context) {
 
         /** Before a line a wide card says under its title, carried where a playlist's title has its group. */
         const val SAID = '\u0001'
+        private const val WATCHED = 40
         private const val SOURCE_TAG = "TvRowsSource"
         /** PlaylistRepository's HOME_ROW_LIMIT: a row shows at most this many titles. */
         private const val ROW_LIMIT = 24

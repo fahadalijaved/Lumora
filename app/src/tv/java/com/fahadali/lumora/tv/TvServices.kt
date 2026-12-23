@@ -102,7 +102,7 @@ object TvServices {
             clipToOutline = true
             addView(column)
         }
-        root.addView(scroll, FrameLayout.LayoutParams(act.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, act.dp(16), act.dp(16), act.dp(16)) })
+        root.addView(scroll, FrameLayout.LayoutParams(act.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, act.dp(16), 0, act.dp(16)); marginEnd = act.dp(16) })
         column.addView(act.tvText(26f, lines = 2).apply { typeface = TV_TITLE; setText(R.string.services) })
         fun note(text: Int, top: Int, ink: Int) = column.addView(act.tvText(14f, ink, lines = 8).apply { setText(text); setLineSpacing(act.dp(3).toFloat(), 1f) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(top) })
@@ -142,12 +142,12 @@ object TvServices {
         overlay.onBack = {
             job.cancel()
             overlay.close { done ->
-                scroll.animate().translationX(act.dp(PANEL_DP).toFloat()).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
+                scroll.animate().translationX(act.toEnd(PANEL_DP)).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
                 root.animate().alpha(0f).setDuration(220).withEndAction { done(); onClosed() }.start()
             }
         }
         overlay.open()
-        scroll.translationX = act.dp(PANEL_DP).toFloat()
+        scroll.translationX = act.toEnd(PANEL_DP)
         root.animate().alpha(1f).setDuration(180).start()
         scroll.animate().translationX(0f).setDuration(340).setInterpolator(Motion.EMPHASIZED).start()
         switches.first().row.requestFocus()

@@ -1078,7 +1078,7 @@ object TvSources {
         again.setOnKeyListener { _, code, e -> e.action == KeyEvent.ACTION_DOWN && (leave(code) || code == KeyEvent.KEYCODE_DPAD_RIGHT && back()) }
         search.setOnKeyListener { _, code, e -> e.action == KeyEvent.ACTION_DOWN && leave(code) }
         toSearch = { search.requestFocus() }
-        panel.translationX = ctx.dp(48).toFloat()
+        panel.translationX = ctx.toEnd(48)
         panel.animate().translationX(0f).setDuration(300).setInterpolator(Motion.DECELERATE).start()
         // The tabs first (load builds them), then the focus on All: it used to start in the search
         // field, before the tabs even existed (T35).

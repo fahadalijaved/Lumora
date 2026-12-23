@@ -208,7 +208,7 @@ object TvPersonPanel {
             clipToOutline = true
             addView(column)
         }
-        root.addView(scroll, FrameLayout.LayoutParams(act.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, act.dp(16), act.dp(16), act.dp(16)) })
+        root.addView(scroll, FrameLayout.LayoutParams(act.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, act.dp(16), 0, act.dp(16)); marginEnd = act.dp(16) })
         val role = act.getString(
             when (p.role) {
                 PersonRole.DIRECTOR -> R.string.r2t_person_director
@@ -285,12 +285,12 @@ object TvPersonPanel {
         val overlay = TvOverlay(act, root)
         overlay.onBack = {
             overlay.close { done ->
-                scroll.animate().translationX(act.dp(PANEL_DP).toFloat()).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
+                scroll.animate().translationX(act.toEnd(PANEL_DP)).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
                 root.animate().alpha(0f).setDuration(220).withEndAction { done() }.start()
             }
         }
         overlay.open()
-        scroll.translationX = act.dp(PANEL_DP).toFloat()
+        scroll.translationX = act.toEnd(PANEL_DP)
         root.animate().alpha(1f).setDuration(180).start()
         scroll.animate().translationX(0f).setDuration(340).setInterpolator(Motion.EMPHASIZED).start()
         load()

@@ -299,7 +299,7 @@ class TvChannelDrawer(
         addView(head, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(16); marginEnd = ctx.dp(8) })
         val body = FrameLayout(ctx).apply {
             addView(channelList, FrameLayout.LayoutParams(-1, -1))
-            addView(emptyNote, FrameLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(24); leftMargin = ctx.dp(16) })
+            addView(emptyNote, FrameLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(24); marginStart = ctx.dp(16) })
         }
         addView(body, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = ctx.dp(14) })
         addView(holdHint, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(16); topMargin = ctx.dp(10) })

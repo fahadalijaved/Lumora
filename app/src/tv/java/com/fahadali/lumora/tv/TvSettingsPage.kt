@@ -621,12 +621,12 @@ private object TvAbout {
         }
         val overlay = TvOverlay(act, root)
         fun close() = overlay.close { done ->
-            scroll.animate().translationX(act.dp(PANEL_DP).toFloat()).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
+            scroll.animate().translationX(act.toEnd(PANEL_DP)).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
             root.animate().alpha(0f).setDuration(220).withEndAction { done() }.start()
         }
         overlay.onBack = { close() }
         overlay.open()
-        scroll.translationX = act.dp(PANEL_DP).toFloat()
+        scroll.translationX = act.toEnd(PANEL_DP)
         root.animate().alpha(1f).setDuration(180).start()
         scroll.animate().translationX(0f).setDuration(340).setInterpolator(Motion.EMPHASIZED).start()
         first.requestFocus()

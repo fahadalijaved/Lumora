@@ -42,6 +42,9 @@ object TvColors {
 fun Context.dp(v: Number): Int = (v.toFloat() * resources.displayMetrics.density).toInt()
 fun View.dp(v: Number): Int = context.dp(v)
 
+/** [v] dp towards where lines end: to the right, and to the left in Arabic and Urdu (a panel slides in from its own side). */
+fun Context.toEnd(v: Number): Float = dp(v).toFloat() * if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
+
 /**
  * The TV's faces: [bold] / [heavy] in Roboto Flex for small and dense text, [title] in Lumora's rounded header face (the
  * phone's) for headings, tabs and buttons, which are big enough here to stay crisp. The system sans until [init] has

@@ -83,7 +83,7 @@ object TvMenu {
             clipToOutline = true
             addView(panel)
         }
-        root.addView(scroll, FrameLayout.LayoutParams(ctx.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, ctx.dp(16), ctx.dp(16), ctx.dp(16)) })
+        root.addView(scroll, FrameLayout.LayoutParams(ctx.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, ctx.dp(16), 0, ctx.dp(16)); marginEnd = ctx.dp(16) })
         panel.addView(ctx.tvText(26f, bold = true, lines = 2).apply { text = title; typeface = TV_TITLE })
         if (!subtitle.isNullOrBlank()) panel.addView(ctx.tvText(15f, TvColors.TEXT2, lines = 2).apply { text = subtitle },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(8) })
@@ -95,7 +95,7 @@ object TvMenu {
         }
         fun close(then: () -> Unit = {}) = overlay.close { done ->
             peekJob?.cancel()
-            scroll.animate().translationX(ctx.dp(PANEL_DP).toFloat()).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
+            scroll.animate().translationX(ctx.toEnd(PANEL_DP)).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
             root.animate().alpha(0f).setDuration(220).withEndAction { done(); then() }.start()
         }
         val firstItem = panel.childCount
@@ -116,7 +116,7 @@ object TvMenu {
         }
         overlay.onBack = { close() }
         overlay.open()
-        scroll.translationX = ctx.dp(PANEL_DP).toFloat()
+        scroll.translationX = ctx.toEnd(PANEL_DP)
         root.animate().alpha(1f).setDuration(180).start()
         scroll.animate().translationX(0f).setDuration(340).setInterpolator(Motion.EMPHASIZED).start()
         panel.getChildAt(firstItem + focus.coerceIn(0, (items.size - 1).coerceAtLeast(0)))?.requestFocus()
@@ -199,7 +199,7 @@ object TvPrompt {
         val overlay = TvOverlay(activity as ComponentActivity, root)
         fun close(then: () -> Unit = {}) = overlay.close { done ->
             imm?.hideSoftInputFromWindow(field.windowToken, 0)
-            panel.animate().translationX(ctx.dp(TvMenu.PANEL_DP).toFloat()).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
+            panel.animate().translationX(ctx.toEnd(TvMenu.PANEL_DP)).setDuration(200).setInterpolator(Motion.ACCELERATE).start()
             root.animate().alpha(0f).setDuration(220).withEndAction { done(); then() }.start()
         }
         fun submit() {
@@ -219,7 +219,7 @@ object TvPrompt {
         cancel.setOnClickListener { close() }
         overlay.onBack = { close() }
         overlay.open()
-        panel.translationX = ctx.dp(TvMenu.PANEL_DP).toFloat()
+        panel.translationX = ctx.toEnd(TvMenu.PANEL_DP)
         root.animate().alpha(1f).setDuration(180).start()
         panel.animate().translationX(0f).setDuration(340).setInterpolator(Motion.EMPHASIZED).start()
         field.requestFocus()

@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 class TvLivePage(private val act: TvMainActivity) : TvPage {
     private val root = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL
-        setPadding(act.dp(TvMainActivity.CONTENT_START - 16), act.dp(34), act.dp(40), 0)
+        setPaddingRelative(act.dp(TvMainActivity.CONTENT_START - 16), act.dp(34), act.dp(40), 0)
         clipChildren = false
         clipToPadding = false
     }
@@ -69,7 +69,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         isFocusable = false
         clipChildren = false
         clipToPadding = false
-        setPadding(act.dp(16), act.dp(10), act.dp(12), act.dp(40))
+        setPaddingRelative(act.dp(16), act.dp(10), act.dp(12), act.dp(40))
         clipRows()
     }
     private val channelList = TvHaloList(act).apply {
@@ -232,7 +232,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
             clipToPadding = false
-            addView(act.tvText(30f, bold = true).apply { text = act.getString(R.string.tv_live_title); typeface = TV_TITLE; setPadding(act.dp(20), 0, 0, 0) },
+            addView(act.tvText(30f, bold = true).apply { text = act.getString(R.string.tv_live_title); typeface = TV_TITLE; setPaddingRelative(act.dp(20), 0, 0, 0) },
                 LinearLayout.LayoutParams(-1, act.dp(HEAD_DP)))
             addView(groupList, LinearLayout.LayoutParams(-1, 0, 1f))
         }
@@ -246,7 +246,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             addView(groupCount, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(10); bottomMargin = act.dp(2) })
         }, FrameLayout.LayoutParams(-1, act.dp(HEAD_DP)))
         right.addView(channelList, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(HEAD_DP) })
-        right.addView(emptyNote, FrameLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(64); leftMargin = act.dp(24) })
+        right.addView(emptyNote, FrameLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(64); marginStart = act.dp(24) })
         root.addView(right, LinearLayout.LayoutParams(0, -1, 1f))
         root.addView(onNow.view, LinearLayout.LayoutParams(act.dp(INFO_DP), -1).apply { marginStart = act.dp(8); topMargin = act.dp(10) })
         groupList.adapter = groupAdapter
@@ -308,7 +308,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         }
         channelList.scrollToPosition(0)
         channelList.alpha = 0f
-        channelList.translationX = act.dp(24).toFloat()
+        channelList.translationX = act.toEnd(24)
         channelList.animate().alpha(1f).translationX(0f).setDuration(260).setInterpolator(Motion.DECELERATE).start()
     }
 

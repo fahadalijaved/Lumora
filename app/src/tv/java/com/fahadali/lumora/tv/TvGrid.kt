@@ -372,7 +372,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             addView(pillBar, LinearLayout.LayoutParams(-2, dp(PILL_H)))
         }
         root.addView(header, FrameLayout.LayoutParams(paneW, dp(HEADER_H)).apply {
-            leftMargin = paneStart
+            marginStart = paneStart
             topMargin = dp(HEADER_TOP)
         })
 
@@ -381,7 +381,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
                 setShadowLayer(dp(8).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt())
             }
             root.addView(line, FrameLayout.LayoutParams(paneW, -2).apply {
-                leftMargin = paneStart
+                marginStart = paneStart
                 topMargin = dp(HEADER_TOP + HEADER_H + 8)
             })
             infoLine = line
@@ -393,7 +393,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             h.description.maxLines = 2
             h.showsCallouts = false
             root.addView(h, FrameLayout.LayoutParams(paneW, dp(HERO_H)).apply {
-                leftMargin = paneStart
+                marginStart = paneStart
                 topMargin = dp(HERO_TOP)
             })
             hero = h
@@ -429,12 +429,12 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         }
         // The grid reaches half a gap past the content edges, so the cards line up with the text.
         root.addView(grid, FrameLayout.LayoutParams(paneW + gapPx, -1).apply {
-            leftMargin = paneStart - gapPx / 2
+            marginStart = paneStart - gapPx / 2
             topMargin = gridTop - dp(GLOW_ROOM)
         })
         skeleton = SkeletonGrid(this, columns, ratio, gapPx, rowGap)
         root.addView(skeleton, FrameLayout.LayoutParams(paneW + gapPx, -1).apply {
-            leftMargin = paneStart - gapPx / 2
+            marginStart = paneStart - gapPx / 2
             topMargin = gridTop
         })
 
@@ -463,7 +463,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             addView(tryOther, LinearLayout.LayoutParams(-2, dp(52)).apply { topMargin = dp(24) })
         }
         root.addView(stateBox, FrameLayout.LayoutParams(-2, -2).apply {
-            leftMargin = paneStart
+            marginStart = paneStart
             topMargin = gridTop + dp(24)
         })
 
@@ -483,7 +483,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             // Room for a focused row to grow into the padding...
             clipChildren = false
             clipToPadding = false
-            setPadding(dp(4), dp(8), dp(12), dp(40))
+            setPaddingRelative(dp(4), dp(8), dp(12), dp(40))
         }
         val pane = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -492,16 +492,16 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             addView(tvText(28f, bold = true).apply {
                 typeface = TV_TITLE
                 text = getString(kindTitle())
-                setPadding(dp(14), 0, 0, 0)
+                setPaddingRelative(dp(14), 0, 0, 0)
             })
             addView(tvText(14f, TvColors.TEXT3, bold = true).apply {
                 text = getString(R.string.tv_r1_grid_categories)
-                setPadding(dp(14), 0, 0, 0)
+                setPaddingRelative(dp(14), 0, 0, 0)
             }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
             addView(list, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(18) })
         }
         root.addView(pane, FrameLayout.LayoutParams(dp(GROUPS_W), -1).apply {
-            leftMargin = dp(BROWSE_SIDE)
+            marginStart = dp(BROWSE_SIDE)
             topMargin = dp(HEADER_TOP)
         })
         groupList = list

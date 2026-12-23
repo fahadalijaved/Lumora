@@ -684,7 +684,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         if (!animate) return
         // The row slides in fresh for the new season.
         episodes.alpha = 0f
-        episodes.translationX = dp(40).toFloat()
+        episodes.translationX = toEnd(40)
         episodes.animate().alpha(1f).translationX(0f).setDuration(320).setInterpolator(Motion.DECELERATE).start()
     }
 
