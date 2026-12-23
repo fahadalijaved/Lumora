@@ -80,4 +80,11 @@ class TvSpeechTest {
         assertTrue(TvSpeech.alike("john wick", "John Wick: Chapter 4") in 0.7f..0.95f)
         assertTrue(TvSpeech.alike("john wick", "John Carter") < 0.6f)
     }
+
+    @Test
+    fun oneLanguageForAllOfThem() {
+        assertEquals("en-IN", TvVoice.main(listOf("en-US", "hi-IN", "ur-PK")))
+        assertEquals("en-US", TvVoice.main(listOf("en-US", "de-DE")))
+        assertEquals("ur-PK", TvVoice.main(listOf("ur-PK", "en-US")))
+    }
 }

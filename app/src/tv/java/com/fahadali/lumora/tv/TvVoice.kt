@@ -85,6 +85,17 @@ internal object TvVoice {
 
     fun choose(context: Context, tags: List<String>) = context.app.settings.prefs.edit { putString(KEY_LANGUAGES, tags.joinToString(",")) }
 
+    /**
+     * The one language asked for when any may be spoken: some services take only one, whatever else is asked (Google's own on
+     * a TCL does). Beside a language of South Asia, English is India's: it knows Sholay and Jawan when it hears them.
+     */
+    internal fun main(tags: List<String>): String {
+        val first = tags.firstOrNull() ?: return "en-US"
+        return if (first.startsWith("en") && tags.any { it.substringBefore('-') in SOUTH_ASIA }) "en-IN" else first
+    }
+
+    private val SOUTH_ASIA = setOf("hi", "ur", "pa", "bn", "ta", "te", "ml", "kn", "mr", "gu")
+
     fun one(context: Context): String = context.app.settings.prefs.getString(KEY_ONE, "").orEmpty().takeIf { t -> mine(context).any { it.tag == t } }.orEmpty()
     fun setOne(context: Context, tag: String) = context.app.settings.prefs.edit { putString(KEY_ONE, tag) }
 
@@ -250,7 +261,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
     }
 
     private fun languages(i: Intent) {
-        val first = one.ifEmpty { mine.first().tag }
+        val first = one.ifEmpty { TvVoice.main(mine.map { it.tag }) }
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, first).putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, first)
         if (one.isNotEmpty() || mine.size < 2) return
         val tags = ArrayList(mine.map { it.tag })
@@ -369,6 +380,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
         write(all.first())
         orb.alive = false
         orb.working = true
+        line.setText(R.string.tv_searching)
         stopEar()
         val spoken = detected ?: one.ifEmpty { null }
         val main = act as? TvMainActivity
