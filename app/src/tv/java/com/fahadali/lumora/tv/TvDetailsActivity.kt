@@ -825,7 +825,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
                 setOnClickListener { lifecycleScope.launch { repo.saveProgress(channel.playlistId, channel.url, 0, 0); movieProgress = null; playMovie() } }
             })
         }
-        add(tvIconButton(if (favorite) R.drawable.tv_ic_check else R.drawable.tv_ic_add, getString(if (favorite) R.string.in_my_list else R.string.my_list)).apply {
+        add(tvIconButton(if (favorite) R.drawable.tv_ic_in_my_list else R.drawable.tv_ic_my_list, getString(if (favorite) R.string.in_my_list else R.string.my_list)).apply {
             setOnClickListener {
                 favorite = !favorite
                 lifecycleScope.launch { repo.setFavorite(channel.playlistId, channel.url, favorite, channel) }

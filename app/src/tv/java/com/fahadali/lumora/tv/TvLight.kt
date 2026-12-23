@@ -233,6 +233,18 @@ class TvLit(private val role: () -> Int) : android.graphics.drawable.GradientDra
 
 /** A row (or column) of buttons whose focused one glows. */
 open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.util.AttributeSet? = null) : LinearLayout(context, attrs) {
+    /** The focused round button's name under it: an icon alone is a guess, and there is no hovering on a TV. */
+    var says = false
+    private val ink by lazy {
+        android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 13f * resources.displayMetrics.scaledDensity
+            typeface = TV_BOLD
+            color = TvColors.TEXT
+            textAlign = Paint.Align.CENTER
+            setShadowLayer(context.dp(6).toFloat(), 0f, context.dp(1).toFloat(), 0xB3000000.toInt())
+        }
+    }
+
     init {
         clipChildren = false
         clipToPadding = false
@@ -240,7 +252,12 @@ open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.
 
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
         TvHalo.draw(canvas, child)
-        return super.drawChild(canvas, child, drawingTime)
+        val more = super.drawChild(canvas, child, drawingTime)
+        if (says && child is android.widget.ImageView && child.isFocused) child.contentDescription?.let { name ->
+            ink.alpha = (255 * TvHalo.level(child)).toInt().coerceIn(0, 255)
+            canvas.drawText(name.toString(), child.left + child.width / 2f, child.bottom + context.dp(18).toFloat(), ink)
+        }
+        return more
     }
 }
 

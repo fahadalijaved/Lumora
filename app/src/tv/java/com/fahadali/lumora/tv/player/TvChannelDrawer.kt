@@ -634,8 +634,9 @@ class TvChannelDrawer(
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupHolder {
             val label = ctx.tvText(16f, TvColors.TEXT2)
             val count = ctx.tvText(14f, TvColors.TEXT2)
-            val lit = TvPanelKit.litRow(ctx, 12, ctx.dp(2))
-            val mark = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(12).toFloat() }
+            val lit = TvPanelKit.litRow(ctx, 24, ctx.dp(2))
+            // The group shown, marked in the light as on the Live TV page.
+            val mark = com.fahadali.lumora.tv.TvLit { androidx.core.graphics.ColorUtils.blendARGB(com.fahadali.lumora.tv.TvLight.deep, com.fahadali.lumora.tv.TvLight.accent, 0.32f) }.apply { cornerRadius = ctx.dp(24).toFloat() }
             val root = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -744,7 +745,7 @@ class TvChannelDrawer(
                 setImageResource(R.drawable.tv_ic_favourite)
                 contentDescription = ctx.getString(R.string.tv_r3pnl_favourite)
             }
-            val lit = TvPanelKit.litRow(ctx, 14, ctx.dp(2))
+            val lit = TvPanelKit.litRow(ctx, 20, ctx.dp(2))
             val root = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL

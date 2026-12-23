@@ -81,7 +81,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     }
 
     /** A row scrolled up ends at its list's top, under the heading (it ran through it). */
-    private fun RecyclerView.clipRows() = addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, 0, r - l, b - t) }
+    private fun RecyclerView.clipRows() = addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, -act.dp(8), r - l, b - t) }
 
     private val groupName = act.tvText(22f, bold = true).apply { typeface = TV_TITLE }
     private val groupCount = act.tvText(14f, TvColors.TEXT3, bold = true)
@@ -155,7 +155,8 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             val logo = ImageView(act).apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setPadding(act.dp(8), act.dp(6), act.dp(8), act.dp(6))
-                background = GradientDrawable().apply { cornerRadius = act.dp(10).toFloat(); setColor(0x14FFFFFF) }
+                // Its own plate, also on a lit row: an orange logo would be gone on an orange one.
+                background = TvLit(TvLight::bone).apply { cornerRadius = act.dp(12).toFloat() }
                 setTag(R.id.tv_no_tint, true)
             }
             val number = act.tvText(14f, TvColors.TEXT3, bold = true).apply { gravity = Gravity.END }

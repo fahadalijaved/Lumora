@@ -546,7 +546,7 @@ object TvSources {
             // Drawing outside the list (for the focused row's highlight) let rows scrolled up show on
             // top of the addon tabs (seen on the Mi TV): clipped to the panel.
             addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
-                v.clipBounds = android.graphics.Rect(0, 0, r - l, b - t)
+                v.clipBounds = android.graphics.Rect(0, -ctx.dp(8), r - l, b - t)
             }
         }
         panel.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -738,6 +738,7 @@ object TvSources {
                         words(h.addon, if (filter == null) (if (st.addonName in favorites) "★ ${st.addonName}" else st.addonName) else null, TvColors.TEXT2)
                         // In the debrid cache: seeders say nothing about it any more.
                         words(h.quiet, if (info.cached == true) ctx.getString(R.string.sources_instant)
+                            else if (info.cached == false) ctx.getString(R.string.tv_source_slow)
                             else info.seeds?.let { ctx.resources.getQuantityString(R.plurals.tv_seeds, it, it) }, TvColors.TEXT3)
                         h.side.isVisible = h.addon.isVisible || h.quiet.isVisible
                         row.alpha = if (torrentOnly) 0.55f else 1f

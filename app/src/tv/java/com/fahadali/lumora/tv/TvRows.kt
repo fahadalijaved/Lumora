@@ -714,6 +714,12 @@ class TvRowsView(
             w.setImageDrawable(null)
             w.isVisible = false
         }
+        if (card !is TvCard.Live && h.placeholder.gravity != Gravity.CENTER) {
+            // It was a channel's: its name stood under the logo.
+            h.placeholder.gravity = Gravity.CENTER
+            h.placeholder.maxLines = 3
+            h.root.context.dp(10).let { h.placeholder.setPadding(it, 0, it, 0) }
+        }
         when (card) {
             is TvCard.Skeleton -> clearArt(h)
             is TvCard.Title -> {
@@ -722,9 +728,14 @@ class TvRowsView(
             }
             is TvCard.Live -> {
                 h.art.scaleType = ImageView.ScaleType.FIT_CENTER
-                val pad = h.root.context.dp(16)
-                h.art.setPadding(pad, pad, pad, pad)
+                val ctx = h.root.context
+                val logo = !card.ch.logo.isNullOrBlank()
+                h.art.setPadding(ctx.dp(16), ctx.dp(12), ctx.dp(16), ctx.dp(34))
                 art(h, card.ch.logo, card.ch.name)
+                // Its name stays, under the logo: a logo alone (missing, wrong, unknown) says little.
+                h.placeholder.gravity = Gravity.CENTER_HORIZONTAL or if (logo) Gravity.BOTTOM else Gravity.CENTER_VERTICAL
+                h.placeholder.maxLines = if (logo) 1 else 3
+                h.placeholder.setPadding(ctx.dp(10), 0, ctx.dp(10), if (logo) ctx.dp(11) else 0)
             }
             is TvCard.Resume -> bindResume(h, card.p)
         }
@@ -759,8 +770,8 @@ class TvRowsView(
         h.art.load(u) {
             crossfade(true)
             listener(
-                // A channel's logo is see-through: its name would show behind it.
-                onSuccess = { _, _ -> if (h.card === card) h.placeholder.visibility = View.INVISIBLE },
+                // (A channel keeps its name: it stands under the logo.)
+                onSuccess = { _, _ -> if (h.card === card && card !is TvCard.Live) h.placeholder.visibility = View.INVISIBLE },
                 onError = { _, _ -> if (h.card === card) h.art.setImageDrawable(null) },
             )
         }
@@ -1451,7 +1462,9 @@ class TvRowsView(
 
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
             super.onSizeChanged(w, h, oldw, oldh)
-            clipBounds = Rect(clipStart, 0, w, h)
+            // Room for the glow above and below its card (it ended in a straight line).
+            val room = context.dp(16)
+            clipBounds = Rect(clipStart, -room, w, h + room)
         }
 
         /**

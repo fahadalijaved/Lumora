@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -118,7 +117,8 @@ object TvFocus {
             cornerRadius = v.dp(radiusDp).toFloat() - stroke / 2f
             setStroke(stroke, TvColors.FOCUS_RIM)
         }
-        val fg = InsetDrawable(ring, stroke / 2).apply { alpha = 0 }
+        // It draws its stroke inside its own bounds already: on the picture's edge, no sliver of it outside.
+        val fg = ring.apply { alpha = 0 }
         v.foreground = fg
         TvHalo.attach(v, v.dp(radiusDp).toFloat(), v.dp(reachDp).toFloat())
         var anim: ValueAnimator? = null
@@ -231,9 +231,8 @@ object TvFocus {
         v.setOnFocusChangeListener { _, has ->
             bg.setColor(if (has) TvColors.FOCUS_FILL else atRest())
             tint(v, if (has) TvColors.ON_FOCUS else null)
+            // The fill and the glow say it; growing too moved a wide row's words sideways on every press.
             glow(v, has)
-            v.animate().scaleX(if (has) 1.02f else 1f).scaleY(if (has) 1.02f else 1f)
-                .setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
             onFocus?.invoke(has)
         }
     }
@@ -302,6 +301,7 @@ fun Context.tvIconButton(icon: Int, label: CharSequence, keepIconColour: Boolean
 
 /** A horizontal bar of pills with even gaps. */
 fun Context.tvButtonRow(vararg buttons: View): LinearLayout = TvHaloRow(this).apply {
+    says = true
     orientation = LinearLayout.HORIZONTAL
     buttons.forEachIndexed { i, b ->
         addView(b, LinearLayout.LayoutParams(-2, dp(52)).apply { if (i > 0) marginStart = dp(14) })

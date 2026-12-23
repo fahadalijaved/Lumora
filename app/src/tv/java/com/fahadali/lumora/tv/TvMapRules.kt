@@ -34,14 +34,17 @@ internal object TvMapRules {
 
     /**
      * What lies where for a profile with these kinds. Movies and Series keep their sides whatever else there is, so the
-     * thumb can learn them; below is Live TV where there are channels, else the Library (then two OKs away).
+     * thumb can learn them; below is Live TV where there are channels, else the Library. With Live TV below, the Library
+     * takes a side that is empty, or is two OKs away when neither is.
      */
     fun places(movies: Boolean, series: Boolean, live: Boolean): Map<Spot, Place> = buildMap {
         put(Spot.UP, Place(TvMainActivity.NAV_SEARCH, Deeper.VOICE))
         if (movies) put(Spot.LEFT, Place(TvMainActivity.NAV_MOVIES, Deeper.GENRES))
         if (series) put(Spot.RIGHT, Place(TvMainActivity.NAV_SERIES, Deeper.GENRES))
         put(Spot.DOWN, if (live) Place(TvMainActivity.NAV_LIVE, Deeper.GROUPS) else Place(TvMainActivity.NAV_LIBRARY))
-        put(Spot.MIDDLE, Place(TvMainActivity.NAV_HOME, if (live) Deeper.LIBRARY else null))
+        val free = if (!live) null else if (!movies) Spot.LEFT else if (!series) Spot.RIGHT else null
+        if (free != null) put(free, Place(TvMainActivity.NAV_LIBRARY))
+        put(Spot.MIDDLE, Place(TvMainActivity.NAV_HOME, if (live && free == null) Deeper.LIBRARY else null))
     }
 
     /** The place a key is, or null. [rtl]: the sides are where they are drawn, so they stay with their arrows. */

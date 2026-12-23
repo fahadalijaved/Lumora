@@ -91,6 +91,11 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         itemFor(TvMainActivity.NAV_LIVE)?.isVisible = false
         profile.setOnClickListener { onPick(TvMainActivity.NAV_PROFILE) }
         settings.setOnClickListener { onPick(TvMainActivity.NAV_SETTINGS) }
+        val lights = settings.onFocusChangeListener
+        settings.setOnFocusChangeListener { v, has ->
+            lights?.onFocusChange(v, has)
+            markSettings()
+        }
         val ring = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         profile.background = ring
         TvHalo.attach(profile, act.dp(DISC_DP) / 2f, act.dp(16).toFloat())
@@ -178,7 +183,15 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
             t.label.setTextColor(ink)
         }
         pill.show(at?.cell, lit)
+        markSettings()
         if (settings.isFocused || selected != TvMainActivity.NAV_SETTINGS) settings.alpha = 1f
+    }
+
+    /** Its page is up: Settings wears the tint a chosen tab does. */
+    private fun markSettings() {
+        if (settings.isFocused) return
+        val here = selected == TvMainActivity.NAV_SETTINGS
+        (settings.background as? GradientDrawable)?.setColor(if (here) ColorUtils.setAlphaComponent(TvLight.accent, 0x73) else TvColors.CHIP)
     }
 
     fun bindProfile(p: PlaylistEntity?) {

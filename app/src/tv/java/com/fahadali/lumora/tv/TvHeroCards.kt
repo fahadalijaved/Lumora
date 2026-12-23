@@ -162,11 +162,13 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
 
     /** The title's halo around its card: brighter while focus is in it. */
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
-        if (child === card && LumoraPrefs.glow(context)) {
+        // The glow says where you are: with the focus elsewhere (the bar, the chips) only a faint edge is left.
+        if (child === card) rim.alpha = if (hasFocus()) 255 else 80
+        if (child === card && hasFocus() && LumoraPrefs.glow(context)) {
             canvas.save()
             canvas.translate(card.left.toFloat(), card.top.toFloat())
             drawLumoraHalo(canvas, card.width.toFloat(), card.height.toFloat(), dp(RADIUS_DP).toFloat(), dp(REACH_DP).toFloat(),
-                TvLight.glow, if (hasFocus()) 1f else 0.6f, haloPaint, haloDst)
+                TvLight.glow, 1f, haloPaint, haloDst)
             canvas.restore()
         }
         return super.drawChild(canvas, child, drawingTime)

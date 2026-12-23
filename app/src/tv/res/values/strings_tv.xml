@@ -73,7 +73,9 @@
     <string name="tv_choose_source">Choose source</string>
     <string name="tv_best">Best</string>
     <string name="tv_last_used">Last used</string>
-    <string name="tv_sources_keys">◀ ▶ switch addon  ·  hold OK on an addon to make it your main one</string>
+    <string name="tv_sources_keys">◀ ▶ change addon  ·  hold OK on one to always show it first</string>
+    <!-- A source the debrid service has to fetch before it plays (beside "Instant"). -->
+    <string name="tv_source_slow">Starts slower</string>
     <string name="tv_sources_none">No sources yet. Press OK to ask every addon again.</string>
     <string name="tv_instant_play">Play the best source instantly</string>
     <string name="tv_instant_play_on">On · Play starts the top source; you can still choose</string>

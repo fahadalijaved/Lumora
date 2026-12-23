@@ -102,8 +102,17 @@ class TvMap private constructor(private val act: ComponentActivity) {
         page.animate().scaleX(SCALE).scaleY(SCALE).setDuration(OPEN_MS).setInterpolator(Motion.EMPHASIZED).start()
         root.addView(middle(), FrameLayout.LayoutParams((w * SCALE).toInt(), (h * SCALE).toInt(), Gravity.CENTER))
         places.forEach { (spot, place) -> if (spot != Spot.MIDDLE) card(spot, place) }
+        root.addView(foot, FrameLayout.LayoutParams(-2, act.dp(28), Gravity.BOTTOM or Gravity.LEFT).apply { leftMargin = act.dp(EDGE_DP + 8); bottomMargin = act.dp(EDGE_DP + 4) })
+        foot.alpha = 0f
+        foot.animate().alpha(1f).setStartDelay(160).setDuration(200).start()
         root.requestFocus()
         dress()
+    }
+
+    /** How to leave it. */
+    private val foot = act.tvText(14f, TvColors.TEXT2).apply {
+        setText(R.string.tv_map_close)
+        gravity = Gravity.CENTER_VERTICAL
     }
 
     // ── What is on it ──
@@ -111,16 +120,16 @@ class TvMap private constructor(private val act: ComponentActivity) {
     /** Over the page in the middle: a little darker, and what OK does. */
     private fun middle(): View = FrameLayout(act).apply {
         val place = places.getValue(Spot.MIDDLE)
-        background = GradientDrawable().apply { cornerRadius = act.dp(28).toFloat(); setColor(0x66000000) }
+        background = GradientDrawable().apply { cornerRadius = act.dp(28).toFloat(); setColor(0x8C000000.toInt()) }
         val pill = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(act.dp(18), 0, act.dp(22), 0)
+            setPadding(act.dp(12), 0, act.dp(22), 0)
             background = TvLit(TvLight::sheet).apply { cornerRadius = act.dp(26).toFloat() }
-            addView(icon(R.drawable.ic_lumora_tab_home_filled), LinearLayout.LayoutParams(act.dp(24), act.dp(24)))
+            addView(keycap("OK"), LinearLayout.LayoutParams(act.dp(40), act.dp(28)))
             addView(LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(act.tvText(16f).apply { typeface = TV_TITLE; setText(R.string.tv_map_ok_home) })
+                addView(act.tvText(17f).apply { typeface = TV_TITLE; setText(R.string.nav_home) })
                 deeperLine(place.deeper)?.let { addView(it) }
             }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(12) })
         }
@@ -131,6 +140,17 @@ class TvMap private constructor(private val act: ComponentActivity) {
         cards[Spot.MIDDLE] = Card(Spot.MIDDLE, this, ImageView(act), View(act), pill, GradientDrawable().apply { cornerRadius = act.dp(28).toFloat() }.also { foreground = it })
     }
 
+    /** The key of the remote that goes there, as a key. */
+    private fun keycap(sign: String) = act.tvText(14f).apply {
+        text = sign
+        typeface = TV_TITLE
+        gravity = Gravity.CENTER
+        setTextColor(TvLight.onAccent)
+        background = TvLit(TvLight::accent).apply { cornerRadius = act.dp(14).toFloat() }
+        TvLight.follow(this) { setTextColor(TvLight.onAccent) }
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
     private fun icon(res: Int) = ImageView(act).apply {
         setImageResource(res)
         imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
@@ -138,12 +158,12 @@ class TvMap private constructor(private val act: ComponentActivity) {
 
     private fun deeperLine(d: Deeper?): TextView? {
         val what = when (d ?: return null) {
-            Deeper.VOICE -> R.string.tv_map_voice
-            Deeper.GENRES -> if (kinds.third) R.string.tv_map_categories else R.string.tv_map_genres
-            Deeper.GROUPS -> R.string.tv_map_groups
-            Deeper.LIBRARY -> R.string.library
+            Deeper.VOICE -> R.string.tv_map_again_voice
+            Deeper.GENRES -> if (kinds.third) R.string.tv_map_again_categories else R.string.tv_map_again_genres
+            Deeper.GROUPS -> R.string.tv_map_again_groups
+            Deeper.LIBRARY -> R.string.tv_map_again_library
         }
-        return act.tvText(12.5f, TvColors.TEXT2).apply { text = act.getString(R.string.tv_map_twice, act.getString(what)) }
+        return act.tvText(13f, TvColors.TEXT2).apply { setText(what) }
     }
 
     private fun card(spot: Spot, place: Place) {
@@ -163,12 +183,14 @@ class TvMap private constructor(private val act: ComponentActivity) {
         val words = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(icon(glyph), LinearLayout.LayoutParams(act.dp(30), act.dp(30)))
+            val sign = when (spot) { Spot.UP -> "▲"; Spot.DOWN -> "▼"; Spot.LEFT -> "◀"; else -> "▶" } + "\uFE0E"
+            addView(keycap(sign), LinearLayout.LayoutParams(act.dp(28), act.dp(28)).apply { marginEnd = act.dp(12) })
+            addView(icon(glyph), LinearLayout.LayoutParams(act.dp(28), act.dp(28)))
             addView(LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(act.tvText(20f).apply { typeface = TV_TITLE; setText(name) })
                 deeperLine(place.deeper)?.let { addView(it, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(3) }) }
-            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(14) })
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(12) })
         }
         val rim = GradientDrawable().apply { cornerRadius = radius }
         val v = FrameLayout(act).apply {
@@ -209,8 +231,8 @@ class TvMap private constructor(private val act: ComponentActivity) {
             try {
                 val p = profile() ?: return@launch
                 val repo = act.app.repository
-                cards[Spot.LEFT]?.let { picture(it, TvArt.backdropSmall(repo.heroPicks(p.id, Kind.MOVIE).first().firstOrNull()?.url)) }
-                cards[Spot.RIGHT]?.let { picture(it, TvArt.backdropSmall(repo.heroPicks(p.id, Kind.SERIES).first().firstOrNull()?.url)) }
+                if (places[Spot.LEFT]?.nav == TvMainActivity.NAV_MOVIES) cards[Spot.LEFT]?.let { picture(it, TvArt.backdropSmall(repo.heroPicks(p.id, Kind.MOVIE).first().firstOrNull()?.url)) }
+                if (places[Spot.RIGHT]?.nav == TvMainActivity.NAV_SERIES) cards[Spot.RIGHT]?.let { picture(it, TvArt.backdropSmall(repo.heroPicks(p.id, Kind.SERIES).first().firstOrNull()?.url)) }
                 if (places[Spot.DOWN]?.nav == TvMainActivity.NAV_LIBRARY) cards[Spot.DOWN]?.let { picture(it, TvArt.backdropSmall(repo.observeContinueWatching(p.id).first().firstOrNull()?.url)) }
             } catch (e: CancellationException) {
                 throw e
@@ -281,6 +303,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
         overlay.close { done ->
             cards.values.forEach { c ->
                 val (dx, dy) = away(c.spot)
+                foot.animate().alpha(0f).setStartDelay(0).setDuration(120).start()
                 c.view.animate().alpha(0f).translationX(dx * act.dp(90)).translationY(dy * act.dp(90)).setStartDelay(0).setDuration(200).start()
             }
             page.animate().scaleX(1f).scaleY(1f).setDuration(CLOSE_MS).setInterpolator(Motion.EMPHASIZED).withEndAction {
@@ -458,7 +481,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
             isFocusable = false
             clipToPadding = false
             setPadding(act.dp(16), act.dp(8), act.dp(16), act.dp(24))
-            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, 0, r - l, b - t) }
+            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, -act.dp(8), r - l, b - t) }
         }
         val view = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
@@ -484,9 +507,12 @@ class TvMap private constructor(private val act: ComponentActivity) {
             val by = if (on) act.dp(120).toFloat() * if (atRight) -1 else 1 else 0f
             page.animate().translationX(by).setDuration(260).setInterpolator(Motion.EMPHASIZED).start()
             if (on) light(null)
+            foot.animate().alpha(if (on) 0f else 1f).setStartDelay(0).setDuration(160).start()
             cards.values.forEach { c ->
                 val under = c.spot == (if (atRight) Spot.RIGHT else Spot.LEFT)
-                c.view.animate().translationX(by).alpha(if (on && under) 0f else 1f).setStartDelay(0).setDuration(260).setInterpolator(Motion.EMPHASIZED).start()
+                // The list has the keys now: what the others say isn't true meanwhile.
+                c.words.animate().alpha(if (on) 0f else 1f).setDuration(160).start()
+                c.view.animate().translationX(by).alpha(if (!on) 1f else if (under) 0f else if (c.spot == Spot.MIDDLE) 1f else 0.4f).setStartDelay(0).setDuration(260).setInterpolator(Motion.EMPHASIZED).start()
             }
         }
 

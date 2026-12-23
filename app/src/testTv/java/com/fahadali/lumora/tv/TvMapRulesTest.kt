@@ -53,7 +53,9 @@ class TvMapRulesTest {
 
     @Test
     fun nothingLiesWhereTheProfileHasNothing() {
-        assertEquals(Press.Nothing, TvMapRules.press(channels, null, Spot.LEFT))
+        assertEquals("an empty side is the library's", TvMainActivity.NAV_LIBRARY, channels[Spot.LEFT]!!.nav)
+        assertEquals("which is then not behind OK too", null, channels[Spot.MIDDLE]!!.deeper)
+        assertEquals(Press.Nothing, TvMapRules.press(channels, null, Spot.RIGHT))
         assertEquals(Press.Head(Spot.DOWN), TvMapRules.press(channels, null, Spot.DOWN))
     }
 
