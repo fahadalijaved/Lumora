@@ -59,6 +59,17 @@ internal object TvDockRules {
         return all.map { (k, v) -> Language("g:$k", names.getValue(k), v) }.sortedBy { if (it.name.lowercase() == mine) 0 else 1 }
     }
 
-    /** What OK on a language turns on: its first version that isn't only the forced lines ([forced]: how a track says so). */
-    fun best(l: Language, forced: String): Version = l.versions.firstOrNull { it.detail?.contains(forced, ignoreCase = true) != true } ?: l.versions.first()
+    /**
+     * What OK on a language turns on: its first version that isn't only the forced lines ([forced]: how a track says so), the
+     * film's own text before its pictures.
+     */
+    fun best(l: Language, forced: String): Version {
+        val whole = l.versions.filter { it.detail?.contains(forced, ignoreCase = true) != true }
+        return whole.firstOrNull { !it.file && !it.item.picture } ?: whole.firstOrNull() ?: l.versions.first()
+    }
+
+    /** Subtitles that are drawn, not written: a Blu-ray's, a DVD's, a broadcast's. Extracted ones say what they were in [codecs]. */
+    fun isPicture(mime: String?, codecs: String?): Boolean = listOfNotNull(mime, codecs).any { m -> PICTURES.any { it in m } }
+
+    private val PICTURES = listOf("application/pgs", "application/vobsub", "application/dvbsubs")
 }

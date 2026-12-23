@@ -116,6 +116,8 @@
     <string name="tv_dock_later">Ritarda</string>
     <string name="tv_dock_earlier">Anticipa</string>
     <string name="tv_dock_sample">Ecco come appaiono i sottotitoli</string>
+    <string name="tv_dock_picture">Immagine</string>
+    <string name="tv_dock_sample_picture">Questi sottotitoli sono immagini: si può cambiare l’aspetto solo di quelli di testo</string>
     <string name="tv_kit_look_loading">Caricamento</string>
     <string name="tv_kit_look_imdb_rating">Voto IMDb %1$s</string>
     <string name="tv_kit_look_tag_playing">In riproduzione</string>

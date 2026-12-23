@@ -114,6 +114,8 @@
     <string name="tv_dock_later">بعد میں دکھائیں</string>
     <string name="tv_dock_earlier">پہلے دکھائیں</string>
     <string name="tv_dock_sample">آپ کے سب ٹائٹلز ایسے نظر آتے ہیں</string>
+    <string name="tv_dock_picture">تصویر</string>
+    <string name="tv_dock_sample_picture">یہ سب ٹائٹل تصویریں ہیں: صرف لکھے ہوئے سب ٹائٹل کی شکل بدلی جا سکتی ہے</string>
     <string name="tv_kit_look_loading">لوڈ ہو رہا ہے</string>
     <string name="tv_kit_look_imdb_rating">IMDb ریٹنگ %1$s</string>
     <string name="tv_kit_look_tag_playing">چل رہا ہے</string>

@@ -114,6 +114,8 @@
     <string name="tv_dock_later">बाद में दिखाएं</string>
     <string name="tv_dock_earlier">पहले दिखाएं</string>
     <string name="tv_dock_sample">आपके सबटाइटल ऐसे दिखते हैं</string>
+    <string name="tv_dock_picture">तस्वीर</string>
+    <string name="tv_dock_sample_picture">ये सबटाइटल तस्वीरें हैं: सिर्फ़ टेक्स्ट वाले सबटाइटल का लुक बदल सकता है</string>
     <string name="tv_kit_look_loading">लोड हो रहा है</string>
     <string name="tv_kit_look_imdb_rating">IMDb रेटिंग %1$s</string>
     <string name="tv_kit_look_tag_playing">चल रहा है</string>

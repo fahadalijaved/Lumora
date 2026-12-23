@@ -114,6 +114,8 @@
     <string name="tv_dock_later">Später zeigen</string>
     <string name="tv_dock_earlier">Früher zeigen</string>
     <string name="tv_dock_sample">So sehen deine Untertitel aus</string>
+    <string name="tv_dock_picture">Bild</string>
+    <string name="tv_dock_sample_picture">Diese Untertitel sind Bilder: Nur bei Text lässt sich das Aussehen ändern</string>
     <string name="tv_kit_look_loading">Wird geladen</string>
     <string name="tv_kit_look_imdb_rating">IMDb-Bewertung %1$s</string>
     <string name="tv_kit_look_tag_playing">Läuft gerade</string>

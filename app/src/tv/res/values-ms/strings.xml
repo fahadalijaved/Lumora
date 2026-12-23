@@ -112,6 +112,8 @@
     <string name="tv_dock_later">Lebih lewat</string>
     <string name="tv_dock_earlier">Lebih awal</string>
     <string name="tv_dock_sample">Beginilah rupa sari kata anda</string>
+    <string name="tv_dock_picture">Gambar</string>
+    <string name="tv_dock_sample_picture">Sari kata ini ialah gambar: hanya sari kata teks boleh diubah rupanya</string>
     <string name="tv_kit_look_loading">Memuatkan</string>
     <string name="tv_kit_look_imdb_rating">Penilaian IMDb %1$s</string>
     <string name="tv_kit_look_tag_playing">Dimainkan</string>

@@ -114,6 +114,8 @@
     <string name="tv_dock_later">Later tonen</string>
     <string name="tv_dock_earlier">Eerder tonen</string>
     <string name="tv_dock_sample">Zo ziet je ondertiteling eruit</string>
+    <string name="tv_dock_picture">Beeld</string>
+    <string name="tv_dock_sample_picture">Deze ondertitels zijn afbeeldingen: alleen van tekst kun je de stijl aanpassen</string>
     <string name="tv_kit_look_loading">Laden</string>
     <string name="tv_kit_look_imdb_rating">IMDb-score %1$s</string>
     <string name="tv_kit_look_tag_playing">Speelt nu</string>

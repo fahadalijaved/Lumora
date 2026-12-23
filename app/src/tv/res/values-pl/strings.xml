@@ -118,6 +118,8 @@
     <string name="tv_dock_later">Pokaż później</string>
     <string name="tv_dock_earlier">Pokaż wcześniej</string>
     <string name="tv_dock_sample">Tak wyglądają twoje napisy</string>
+    <string name="tv_dock_picture">Obraz</string>
+    <string name="tv_dock_sample_picture">Te napisy to obrazy: wygląd można zmienić tylko w tekstowych</string>
     <string name="tv_kit_look_loading">Wczytywanie</string>
     <string name="tv_kit_look_imdb_rating">Ocena IMDb: %1$s</string>
     <string name="tv_kit_look_tag_playing">Odtwarzanie</string>

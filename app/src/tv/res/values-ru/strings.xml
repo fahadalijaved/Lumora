@@ -118,6 +118,8 @@
     <string name="tv_dock_later">Показывать позже</string>
     <string name="tv_dock_earlier">Показывать раньше</string>
     <string name="tv_dock_sample">Так выглядят ваши субтитры</string>
+    <string name="tv_dock_picture">Изображение</string>
+    <string name="tv_dock_sample_picture">Эти субтитры — изображения: вид можно менять только у текстовых</string>
     <string name="tv_kit_look_loading">Загрузка</string>
     <string name="tv_kit_look_imdb_rating">Рейтинг IMDb: %1$s</string>
     <string name="tv_kit_look_tag_playing">Сейчас идёт</string>

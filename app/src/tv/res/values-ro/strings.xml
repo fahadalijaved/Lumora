@@ -116,6 +116,8 @@
     <string name="tv_dock_later">Mai târziu</string>
     <string name="tv_dock_earlier">Mai devreme</string>
     <string name="tv_dock_sample">Așa arată subtitrările tale</string>
+    <string name="tv_dock_picture">Imagine</string>
+    <string name="tv_dock_sample_picture">Aceste subtitrări sunt imagini: doar la cele text se poate schimba aspectul</string>
     <string name="tv_kit_look_loading">Se încarcă</string>
     <string name="tv_kit_look_imdb_rating">Nota pe IMDb: %1$s</string>
     <string name="tv_kit_look_tag_playing">Se redă</string>

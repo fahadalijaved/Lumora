@@ -116,6 +116,8 @@
     <string name="tv_dock_later">Retrasar</string>
     <string name="tv_dock_earlier">Adelantar</string>
     <string name="tv_dock_sample">Así se ven tus subtítulos</string>
+    <string name="tv_dock_picture">Imagen</string>
+    <string name="tv_dock_sample_picture">Estos subtítulos son imágenes: solo se puede cambiar el aspecto de los de texto</string>
     <string name="tv_kit_look_loading">Cargando</string>
     <string name="tv_kit_look_imdb_rating">Puntuación en IMDb: %1$s</string>
     <string name="tv_kit_look_tag_playing">Reproduciendo</string>

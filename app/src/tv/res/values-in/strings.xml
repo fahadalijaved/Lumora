@@ -112,6 +112,8 @@
     <string name="tv_dock_later">Lebih lambat</string>
     <string name="tv_dock_earlier">Lebih awal</string>
     <string name="tv_dock_sample">Beginilah tampilan subtitle kamu</string>
+    <string name="tv_dock_picture">Gambar</string>
+    <string name="tv_dock_sample_picture">Subtitle ini berupa gambar: hanya subtitle teks yang tampilannya bisa diubah</string>
     <string name="tv_kit_look_loading">Memuat</string>
     <string name="tv_kit_look_imdb_rating">Rating IMDb %1$s</string>
     <string name="tv_kit_look_tag_playing">Diputar</string>

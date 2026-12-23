@@ -56,6 +56,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         val key: String, val label: CharSequence, val detail: CharSequence? = null, val selected: Boolean = false,
         /** A track that is a file added to the film: the file's address. */
         val file: String? = null,
+        /** Its lines are pictures (a Blu-ray's own): nothing about their look can be changed. */
+        val picture: Boolean = false,
     )
 
     /** One language of addon subtitles. [addonGroups] builds these from the addons' answer. */
@@ -357,7 +359,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         if (!on) return
         look?.applyTo(sample)
         sample.translationY = -ctx.dp(DOCK_H_DP + EDGE_DP).toFloat()
-        sample.setCues(listOf(Cue.Builder().setText(ctx.getString(R.string.tv_dock_sample)).build()))
+        val pictures = languages.flatMap { it.versions }.firstOrNull { it.id == choice }?.item?.picture == true
+        sample.setCues(listOf(Cue.Builder().setText(ctx.getString(if (pictures) R.string.tv_dock_sample_picture else R.string.tv_dock_sample)).build()))
     }
 
     /** A language in focus: its versions beside it, once the focus rests. */

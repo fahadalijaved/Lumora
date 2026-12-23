@@ -122,6 +122,8 @@
     <string name="tv_dock_later">تأخير الظهور</string>
     <string name="tv_dock_earlier">تقديم الظهور</string>
     <string name="tv_dock_sample">هكذا تظهر الترجمة</string>
+    <string name="tv_dock_picture">صور</string>
+    <string name="tv_dock_sample_picture">هذه الترجمة صور: لا يمكن تغيير الشكل إلا للترجمة النصية</string>
     <string name="tv_kit_look_loading">جارٍ التحميل</string>
     <string name="tv_kit_look_imdb_rating">تقييم IMDb %1$s</string>
     <string name="tv_kit_look_tag_playing">تعمل الآن</string>

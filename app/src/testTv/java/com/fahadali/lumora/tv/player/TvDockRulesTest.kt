@@ -60,4 +60,14 @@ class TvDockRulesTest {
 
     @Test
     fun whileTheAddonsAreAskedTheFilmsAreThere() = assertEquals(2, languages(files = null).size)
+
+    @Test
+    fun aBluRaysOwnSubtitlesArePictures() {
+        assertTrue(TvDockRules.isPicture("application/pgs", null))
+        // Extracted while the file is read: what they were is in the codecs.
+        assertTrue(TvDockRules.isPicture("application/x-media3-cues", "application/pgs"))
+        assertTrue(TvDockRules.isPicture("application/x-media3-cues", "application/vobsub"))
+        assertFalse(TvDockRules.isPicture("application/x-media3-cues", "application/x-subrip"))
+        assertFalse(TvDockRules.isPicture("text/x-ssa", null))
+    }
 }

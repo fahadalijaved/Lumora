@@ -116,6 +116,8 @@
     <string name="tv_dock_later">Atrasar</string>
     <string name="tv_dock_earlier">Adiantar</string>
     <string name="tv_dock_sample">É assim que suas legendas aparecem</string>
+    <string name="tv_dock_picture">Imagem</string>
+    <string name="tv_dock_sample_picture">Estas legendas são imagens: só dá para mudar a aparência das de texto</string>
     <string name="tv_kit_look_loading">Carregando</string>
     <string name="tv_kit_look_imdb_rating">Nota no IMDb: %1$s</string>
     <string name="tv_kit_look_tag_playing">Reproduzindo</string>

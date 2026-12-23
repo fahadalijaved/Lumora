@@ -18,4 +18,8 @@
     <string name="tv_dock_earlier">Show earlier</string>
     <!-- The sample line over the film while the look is changed. -->
     <string name="tv_dock_sample">This is how your subtitles look</string>
+    <!-- Beside a subtitle track whose lines are pictures (from a Blu-ray), not text. -->
+    <string name="tv_dock_picture">Picture</string>
+    <!-- The sample line, when such a track is on. -->
+    <string name="tv_dock_sample_picture">These subtitles are pictures: only text ones can change their look</string>
 </resources>

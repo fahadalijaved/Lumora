@@ -3645,6 +3645,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     if (type == C.TRACK_TYPE_AUDIO) audioDetail(f, label) else null,
                     getString(R.string.tv_r3pl_sdh).takeIf { type == C.TRACK_TYPE_TEXT && f.roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND != 0 },
                     getString(R.string.tv_r3pl_forced).takeIf { type == C.TRACK_TYPE_TEXT && f.selectionFlags and C.SELECTION_FLAG_FORCED != 0 },
+                    getString(R.string.tv_dock_picture).takeIf { type == C.TRACK_TYPE_TEXT && TvDockRules.isPicture(f.sampleMimeType, f.codecs) },
                 ).joinToString(" · ").takeIf { it.isNotEmpty() }
                 // A file of ours (added, or the addons' pick that came with the stream): it is that file, not the film's.
                 val file = if (type == C.TRACK_TYPE_TEXT) subtitles.sourceOf(f.id) else null
@@ -3652,7 +3653,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     addonSubList.firstOrNull { it.url == url }?.source?.takeIf { it.isNotBlank() }
                         ?: getString(if (url.startsWith("http")) R.string.r2t_person_from_addons else R.string.tv_dock_your_file)
                 }
-                out += TvTracksPanel.Item(key, name, from ?: detail, selected = !disabled && g.isTrackSelected(i), file = file)
+                out += TvTracksPanel.Item(key, name, from ?: detail, selected = !disabled && g.isTrackSelected(i), file = file, picture = type == C.TRACK_TYPE_TEXT && TvDockRules.isPicture(f.sampleMimeType, f.codecs))
             }
         }
         return out

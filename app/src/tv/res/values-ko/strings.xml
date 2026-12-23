@@ -112,6 +112,8 @@
     <string name="tv_dock_later">더 늦게</string>
     <string name="tv_dock_earlier">더 빠르게</string>
     <string name="tv_dock_sample">자막이 이렇게 표시돼요</string>
+    <string name="tv_dock_picture">이미지</string>
+    <string name="tv_dock_sample_picture">이 자막은 이미지예요. 텍스트 자막만 모양을 바꿀 수 있어요</string>
     <string name="tv_kit_look_loading">불러오는 중</string>
     <string name="tv_kit_look_imdb_rating">IMDb 평점 %1$s</string>
     <string name="tv_kit_look_tag_playing">재생 중</string>

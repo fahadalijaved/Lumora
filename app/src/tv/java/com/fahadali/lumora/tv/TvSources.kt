@@ -454,6 +454,8 @@ object TvSources {
         var frozen: Map<String, Int>? = null
         var frozenFilter: String? = null
         var frozenQuery = ""
+        /** The next list is a new one, asked for (another main addon): shown and stood on from its top. */
+        var fromTop = false
         /** The tabs you can land on, in order (All first): Left / Right in the list walks them. */
         var landing: List<String?> = listOf(null)
 
@@ -763,6 +765,10 @@ object TvSources {
                         SourcePrefs.setMainAddon(prefs, repo.profileId, main)
                         if (main != null) favorites.add(key)
                         SourcePrefs.setPins(prefs, repo.profileId, favorites.toSet())
+                        // Its own list, from the top.
+                        if (main != null) filter = key
+                        fromTop = true
+                        frozen = null
                         tabsKey = ""
                         render()
                     },
@@ -770,6 +776,8 @@ object TvSources {
                         if (pinned) favorites.remove(key) else favorites.add(key)
                         if (pinned && key == main) { main = null; SourcePrefs.setMainAddon(prefs, repo.profileId, null) }
                         SourcePrefs.setPins(prefs, repo.profileId, favorites.toSet())
+                        fromTop = true
+                        frozen = null
                         tabsKey = ""
                         render()
                     },
@@ -905,7 +913,7 @@ object TvSources {
                     val (pool, hidden) = SourcePrefs.visible(prefs, all, metered)
                     leftOut = hidden
                     val shown = pool.filter { (s, i) -> matches(s, i) }
-                        .sortedWith(SourcePrefs.comparator(prefs, SourcePrefs.pinned(prefs, repo.profileId), metered))
+                        .sortedWith(SourcePrefs.comparator(prefs, SourcePrefs.pinned(prefs, repo.profileId), metered, main))
                     fun same(a: StreamItem, b: StreamItem?) = b != null && a.addonName == b.addonName &&
                         ((a.url != null && a.url == b.url) || (a.infoHash != null && a.infoHash == b.infoHash && a.fileIdx == b.fileIdx))
                     // The source used last time leads (marked), then the rest best first.
@@ -975,6 +983,16 @@ object TvSources {
                 // (its row went) gets a home again.
                 list.post {
                     if (!overlay.isOpen) return@post
+                    if (fromTop) {
+                        // What it showed kept its place by its key, down in the new order, and took the reader along.
+                        fromTop = false
+                        lastRow = null
+                        navigated = false
+                        list.scrollToPosition(0)
+                        tabs.scrollTo(0, 0)
+                        focusTab()
+                        return@post
+                    }
                     val lost = !root.hasFocus()
                     if (TvSourcesRules.autoFocusFirst(keyPressed, out.firstOrNull() is Item.Source, lost)) {
                         list.scrollToPosition(0)

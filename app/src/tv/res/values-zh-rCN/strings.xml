@@ -112,6 +112,8 @@
     <string name="tv_dock_later">延后显示</string>
     <string name="tv_dock_earlier">提前显示</string>
     <string name="tv_dock_sample">你的字幕就是这个样子</string>
+    <string name="tv_dock_picture">图片</string>
+    <string name="tv_dock_sample_picture">这些字幕是图片：只有文字字幕才能更改外观</string>
     <string name="tv_kit_look_loading">正在加载</string>
     <string name="tv_kit_look_imdb_rating">IMDb 评分 %1$s</string>
     <string name="tv_kit_look_tag_playing">播放中</string>
