@@ -553,6 +553,8 @@ object TvSources {
         }
         panel.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
 
+        /** The tab the rows on screen were drawn for. */
+        var saidFor: String? = null
         lateinit var render: () -> Unit
         lateinit var cycle: (Int) -> Boolean
         lateinit var focusTab: () -> Unit
@@ -960,6 +962,11 @@ object TvSources {
                 ) { showTorrents = true; render() }
             }
             adapter.submitList(out) {
+                // Whose a source is is said on All only: another tab, and every row says it anew (in place).
+                if (saidFor != filter) {
+                    saidFor = filter
+                    adapter.notifyItemRangeChanged(0, adapter.itemCount, Unit)
+                }
                 // The answers arrive while the user is still looking: until they press a key, the best
                 // source keeps the focus. After that, answers never move it; only focus that was lost
                 // (its row went) gets a home again.
