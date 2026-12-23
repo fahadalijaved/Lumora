@@ -314,7 +314,11 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private var postCard: TvPostPlayCard? = null
 
     private fun episodes(): TvEpisodesPanel = episodesPanel ?: TvEpisodesPanel(this, root).also { episodesPanel = it }
-    private fun tracks(): TvTracksPanel = tracksPanel ?: TvTracksPanel(this, root).also { tracksPanel = it }
+    private fun tracks(): TvTracksPanel = tracksPanel ?: TvTracksPanel(this, root).also { p ->
+        tracksPanel = p
+        p.onLift = { px -> subtitles.liftForControls(px > 0, px) }
+        p.onSample = { on -> subtitles.aside(on) }
+    }
     private fun still(): TvStillWatching = stillCard ?: TvStillWatching(this, root).also { stillCard = it }
     private fun post(): TvPostPlayCard = postCard ?: TvPostPlayCard(this, root).also { postCard = it }
     private fun stillShown() = stillCard?.isShown == true
@@ -3562,7 +3566,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private fun showTracks() {
         trackKeys.clear()
         tracks().open(
-            trackItems(C.TRACK_TYPE_AUDIO), trackItems(C.TRACK_TYPE_TEXT),
+            trackItems(C.TRACK_TYPE_AUDIO), trackItems(C.TRACK_TYPE_TEXT), textLanguage()?.let(TvTracksPanel::languageName),
             onAudio = { item -> pickTrack(C.TRACK_TYPE_AUDIO, item) },
             onSubtitle = { item -> pickTrack(C.TRACK_TYPE_TEXT, item) },
             onClose = {
@@ -3570,11 +3574,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 afterPanel()
             },
         )
-        tracks().setStyle {
-            // The style sheet comes back to the pill the panel was opened from (none: the video).
-            sheetHandOff = tracksFrom
-            subtitles.showStyle()
-        }
+        tracks().setLook(subtitles.look)
         showSync()
     }
 

@@ -390,36 +390,46 @@ class TvSubtitleController(
         }
     }
 
-    fun showStyle() {
-        val ctx = activity
-        val options = arrayOf(
-            ctx.getString(R.string.subs_size),
-            ctx.getString(R.string.subs_color),
-            ctx.getString(R.string.subs_background),
-            ctx.getString(R.string.subs_edge),
-            ctx.getString(R.string.subs_position),
-            ctx.getString(if (style.bold) R.string.subs_bold_off else R.string.subs_bold_on),
-            ctx.getString(R.string.subs_reset),
-        )
-        sheet.list(ctx.getString(R.string.subs_style), options.toList()) { i ->
-                when (i) {
-                    0 -> pick(R.string.subs_size, R.array.subs_sizes, SubtitleStyle.SIZES.indexOfClosest(style.size)) {
-                        update(style.copy(size = SubtitleStyle.SIZES[it]))
-                    }
-                    1 -> pick(R.string.subs_color, R.array.subs_colors, SubtitleStyle.COLORS.indexOf(style.textColor)) {
-                        update(style.copy(textColor = SubtitleStyle.COLORS[it]))
-                    }
-                    2 -> pick(R.string.subs_background, R.array.subs_backgrounds, style.background) {
-                        update(style.copy(background = it))
-                    }
-                    3 -> pick(R.string.subs_edge, R.array.subs_edges, style.edge) { update(style.copy(edge = it)) }
-                    4 -> pick(R.string.subs_position, R.array.subs_positions, SubtitleStyle.POSITIONS.indexOfClosest(style.bottom)) {
-                        update(style.copy(bottom = SubtitleStyle.POSITIONS[it]))
-                    }
-                    5 -> update(style.copy(bold = !style.bold))
-                    6 -> update(SubtitleStyle())
-                }
-            }
+    /**
+     * How subtitles look, as the dock's rows: OK on one goes to its next value, round and round. Each reads the look as it
+     * is when pressed.
+     */
+    val look = object : TvTracksPanel.Look {
+        private fun names(res: Int) = activity.resources.getStringArray(res)
+        private fun next(i: Int, n: Int) = (i.coerceAtLeast(0) + 1) % n
+
+        override fun applyTo(view: SubtitleView) = style.applyTo(view)
+
+        override fun rows(): List<TvTracksPanel.LookRow> {
+            fun row(id: String, title: Int, value: String?, swatch: Int? = null, next: () -> Unit) = TvTracksPanel.LookRow(id, activity.getString(title), value, swatch, next)
+            val size = SubtitleStyle.SIZES.indexOfClosest(style.size)
+            val colour = SubtitleStyle.COLORS.indexOf(style.textColor).coerceAtLeast(0)
+            val place = SubtitleStyle.POSITIONS.indexOfClosest(style.bottom)
+            return listOf(
+                row("size", R.string.subs_size, names(R.array.subs_sizes)[size]) {
+                    update(style.copy(size = SubtitleStyle.SIZES[next(SubtitleStyle.SIZES.indexOfClosest(style.size), SubtitleStyle.SIZES.size)]))
+                },
+                row("colour", R.string.subs_color, names(R.array.subs_colors)[colour], swatch = SubtitleStyle.COLORS[colour]) {
+                    update(style.copy(textColor = SubtitleStyle.COLORS[next(SubtitleStyle.COLORS.indexOf(style.textColor), SubtitleStyle.COLORS.size)]))
+                },
+                row("position", R.string.subs_position, names(R.array.subs_positions)[place]) {
+                    update(style.copy(bottom = SubtitleStyle.POSITIONS[next(SubtitleStyle.POSITIONS.indexOfClosest(style.bottom), SubtitleStyle.POSITIONS.size)]))
+                },
+                row("background", R.string.subs_background, names(R.array.subs_backgrounds).getOrNull(style.background)) {
+                    update(style.copy(background = next(style.background, names(R.array.subs_backgrounds).size)))
+                },
+                row("edge", R.string.subs_edge, names(R.array.subs_edges).getOrNull(style.edge)) {
+                    update(style.copy(edge = next(style.edge, names(R.array.subs_edges).size)))
+                },
+                row("bold", R.string.subs_bold, activity.getString(if (style.bold) R.string.tv_on else R.string.tv_off)) { update(style.copy(bold = !style.bold)) },
+                row("reset", R.string.subs_reset, null) { update(SubtitleStyle()) },
+            )
+        }
+    }
+
+    /** The sample line in the dock stands for them: the real ones step aside. */
+    fun aside(on: Boolean) {
+        subtitleView?.alpha = if (on) 0f else 1f
     }
 
     /** While the controls are up, lift subtitles above the seek bar and buttons. */
@@ -433,10 +443,6 @@ class TvSubtitleController(
         sv.setBottomPaddingFraction(style.bottom)
         sv.animate().cancel()
         sv.animate().translationY(if (visible) -liftPx.toFloat() else 0f).setDuration(LIFT_MS).start()
-    }
-
-    private fun pick(title: Int, items: Int, checked: Int, onPick: (Int) -> Unit) {
-        sheet.list(activity.getString(title), activity.resources.getStringArray(items).toList(), checked.coerceAtLeast(0), onPick = onPick)
     }
 
     private fun update(s: SubtitleStyle) {

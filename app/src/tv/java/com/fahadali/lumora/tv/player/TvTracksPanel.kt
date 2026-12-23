@@ -1,10 +1,7 @@
 package com.fahadali.lumora.tv.player
 
-import com.fahadali.lumora.tv.accent
 import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.Typeface
-import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -12,85 +9,89 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import androidx.media3.common.text.Cue
+import androidx.media3.ui.SubtitleView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.PerfLog
 import com.fahadali.lumora.data.stremio.SubtitleItem
 import com.fahadali.lumora.tv.RemoteFocus
 import com.fahadali.lumora.tv.TV_BOLD
+import com.fahadali.lumora.tv.TV_TITLE
 import com.fahadali.lumora.tv.TvColors
+import com.fahadali.lumora.tv.TvFocus
+import com.fahadali.lumora.tv.TvHaloList
+import com.fahadali.lumora.tv.TvLight
+import com.fahadali.lumora.tv.TvLit
 import com.fahadali.lumora.tv.dp
-import com.fahadali.lumora.tv.tvPill
 import com.fahadali.lumora.tv.tvText
-import com.fahadali.lumora.ui.common.accentColor
+import com.fahadali.lumora.ui.common.Motion
 import java.util.Locale
 
 /**
- * The TV player's one "Audio & subtitles" panel (R3-10, T45; Netflix TV's merged overlay). R3-11
- * opens it from the Audio & subtitles pill and the remote's MENU key; the video keeps playing.
+ * The TV player's "Audio & subtitles" (2026-12-23, the owner: "our in player dialogs need a lot of love"): a dock along the
+ * bottom, so the film stays in view, with four columns side by side:
  *
- * LOOK: an OPAQUE [TvColors.SURFACE] panel on the right, [PANEL_W_DP] dp wide (at most 82% of the
- * screen), full height, rounded on its inner side, no scrim, no shadow, no fading edges. It slides
- * in from the end edge by translation (220 ms, Motion.DECELERATE) and out the same way. "Audio &
- * subtitles" in 22sp, then two columns, AUDIO | SUBTITLES, each a list of 16sp rows (a 14sp TEXT2
- * detail line when there is one) with a tick on the current track; the focused row is white with
- * dark text. Subtitles: Off, the stream's and the attached tracks, then "From your addons": one row
- * per language ("English · 12", your subtitle language first, the addons in its detail line) that
- * opens in place on OK (its files indented under it), then "Subtitle style". With [setSync] given a
- * value, a strip at the panel's foot: "Sync subtitles" with its hint, −0.25 s, the value
- * ("+1.25 s"), +0.25 s and Reset. There is no Load file / Search online (dead ends on a TV).
+ *   Audio | Subtitles (one row per language) | that language's versions | Look (size, colour ... and timing)
  *
- * FOCUS: opens on the subtitles column's ticked row. Up / Down move within a column (held: paced),
- * Left / Right between the columns (each column remembers its row; the first time, its ticked
- * one); Down from a column's last row goes to the sync strip, Up from the strip back to the column
- * it came from, Left / Right along the strip. Nothing leaves the panel: it is trapped
- * ([RemoteFocus.trap]) and every arrow is handled here, so none reaches the player behind it.
- * OK on a track applies it at once and keeps focus (the tick moves; picking the ticked one does
- * nothing); OK on a language opens or closes it, focus staying on it; OK on a file ticks it and
- * calls onPick; held OK on −0.25 s / +0.25 s repeats (1 s whole-second steps once held for a
- * second, [TvPanelRules.nudge]). Subtitle style closes the panel first, then runs onStyle (it
- * opens the style sheet). Back closes it ([close]): focus goes back to what had it when it opened,
- * then onClose().
+ * Left / Right go between the columns, Up / Down within one; nothing leaves the dock ([RemoteFocus.trap]). It opens on the
+ * subtitles that are on. OK on a language turns it on with its best version (the film's own before a file from an addon),
+ * so the versions are only for who wants another; the versions shown follow the language in focus. In Look, OK goes to the
+ * next value, and a sample line over the film wears it; the real subtitles rise above the dock meanwhile ([onLift]).
+ * Timing is offered for a file of ours only (the film's own tracks can't move): held OK repeats, faster after a second.
  *
- * LISTS: never focusable themselves; rows keyed (stable ids); every change (a pick, a language
- * opened, the addons answering, [open] again) is a diff that rebinds in place, so the focused row
- * keeps focus. Safe in any order: set* before or after [open], [open] while open (rows replaced in
- * place, focus kept), [close] twice. The optional parts (addons, style, sync) are forgotten on close.
+ * Safe in any order: set* before or after [open], [open] while open (rows replaced in place, focus kept), [close] twice.
+ * What is a language, what its versions are and which one OK takes: [TvDockRules], tested.
  */
 class TvTracksPanel(private val activity: ComponentActivity, private val host: FrameLayout) {
 
     /** One choice. [key] must be unique within its list (a track id, a file's url). */
     data class Item(val key: String, val label: CharSequence, val detail: CharSequence? = null, val selected: Boolean = false)
 
-    /**
-     * One language of addon subtitles. [label] is the language's name: the panel adds the count
-     * ("English · 12"). [addonGroups] builds these from the addons' answer.
-     */
+    /** One language of addon subtitles. [addonGroups] builds these from the addons' answer. */
     data class Group(val key: String, val label: CharSequence, val items: List<Item>)
 
+    /** One thing about how subtitles look: its [value] now, and [next] for OK. */
+    class LookRow(val id: String, val title: String, val value: String?, val swatch: Int? = null, val next: () -> Unit)
+
+    /** The look's rows as they are now, and a line drawn in it. */
+    interface Look {
+        fun rows(): List<LookRow>
+        fun applyTo(view: SubtitleView)
+    }
+
     private val ctx = host.context
-    private val accent = ctx.accent()
     private var opened = false
     val isOpen: Boolean get() = opened
 
+    /** The subtitles have to clear this much at the bottom (px; 0: the dock is gone). */
+    var onLift: ((Int) -> Unit)? = null
+
+    /** A sample line is up: the real ones step aside. */
+    var onSample: ((Boolean) -> Unit)? = null
+
     private var audioItems: List<Item> = emptyList()
-    private var subtitleItems: List<Item> = emptyList()
+    private var filmSubs: List<Item> = emptyList()
     private var addonOffered = false
     private var addons: List<Group>? = null
-    private val expanded = HashSet<String>()
+    private var want: String? = null
+    private var languages: List<TvDockRules.Language> = emptyList()
+    /** The language whose versions are shown (its key). */
+    private var shown: String? = null
     private var audioChoice: String? = null
-    /** The ticked subtitles row's id ([OFF], "t:<key>" or an addon file's id). */
-    private var subtitleChoice = OFF
+    /** What is on: [TvDockRules.OFF], or a version's id. */
+    private var choice = TvDockRules.OFF
     private var onAudio: ((Item) -> Unit)? = null
     private var onSubtitle: ((Item?) -> Unit)? = null
     private var onAddon: ((Item) -> Unit)? = null
     private var onClose: (() -> Unit)? = null
-    private var onStyle: (() -> Unit)? = null
+    private var look: Look? = null
     private var syncMs: Long? = null
     private var onDelay: ((Long) -> Unit)? = null
     private var onReset: (() -> Unit)? = null
@@ -99,163 +100,100 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     private val pace = TvPanelKit.Pace()
     private val press = TvPanelRules.SyncPress()
     private val back = TvPanelKit.BackKey(activity) { close() }
-    /** The column focus was last in, and each column's last focused row (by id). */
-    private var lastColumn = COL_SUBS
-    private val lastRow = arrayOfNulls<String>(2)
+    private var at = SUBS
 
-    private val title = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.tv_r3pnl_audio_subs); typeface = com.fahadali.lumora.tv.TV_TITLE }
-    private val audioAdapter = RowsAdapter(COL_AUDIO)
-    private val subsAdapter = RowsAdapter(COL_SUBS)
-    private val audioList = TvPanelKit.list(ctx, audioAdapter)
-    private val subsList = TvPanelKit.list(ctx, subsAdapter)
+    private val columns = listOf(
+        Column(R.string.tv_r3pnl_audio, R.drawable.tv_ic_volume),
+        Column(R.string.tv_r3pnl_subtitles, R.drawable.tv_ic_subtitles),
+        Column(R.string.tv_dock_versions, R.drawable.tv_ic_list),
+        Column(R.string.tv_dock_look, R.drawable.tv_ic_text),
+    )
 
-    private val minus = ctx.tvPill(ctx.getString(R.string.tv_r3pnl_sync_minus))
-    private val plus = ctx.tvPill(ctx.getString(R.string.tv_r3pnl_sync_plus))
-    private val reset = ctx.tvPill(ctx.getString(R.string.tv_r3pnl_sync_reset)).apply {
-        setOnClickListener {
-            if (syncMs == null) return@setOnClickListener
-            syncMs = 0L
-            showSync()
-            onReset?.invoke()
-        }
-    }
-    private val syncValue = ctx.tvText(20f, TvColors.TEXT, bold = true).apply {
-        gravity = Gravity.CENTER
-        minWidth = ctx.dp(104)
-        // Tabular figures: the value doesn't jiggle as it changes.
-        fontFeatureSettings = "tnum"
-    }
-    private val syncStrip = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        visibility = View.GONE
-        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(16).toFloat() }
-        setPadding(ctx.dp(18), ctx.dp(12), ctx.dp(14), ctx.dp(12))
-        clipChildren = false
-        clipToPadding = false
-        val label = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(ctx.tvText(16f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.subs_sync) })
-            addView(ctx.tvText(14f, TvColors.TEXT2).apply { text = ctx.getString(R.string.subs_sync_hint) },
-                LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(4) })
-        }
-        addView(label, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(minus, LinearLayout.LayoutParams(-2, ctx.dp(52)).apply { marginStart = ctx.dp(10) })
-        addView(syncValue, LinearLayout.LayoutParams(-2, -2))
-        addView(plus, LinearLayout.LayoutParams(-2, ctx.dp(52)))
-        addView(reset, LinearLayout.LayoutParams(-2, ctx.dp(52)).apply { marginStart = ctx.dp(14) })
-    }
-
-    private val columns = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL
-        clipChildren = false
-        addView(column(R.string.tv_r3pnl_audio, audioList), LinearLayout.LayoutParams(0, -1, 0.42f))
-        addView(column(R.string.tv_r3pnl_subtitles, subsList), LinearLayout.LayoutParams(0, -1, 0.58f).apply { marginStart = ctx.dp(18) })
-    }
-
-    private val panel = object : LinearLayout(ctx) {
+    private val dock = object : LinearLayout(ctx) {
         override fun dispatchKeyEvent(event: KeyEvent): Boolean = handleKey(event) || super.dispatchKeyEvent(event)
     }.apply {
-        orientation = LinearLayout.VERTICAL
-        val r = ctx.dp(24).toFloat()
-        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
-            cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
-        }
+        orientation = LinearLayout.HORIZONTAL
+        background = TvLit(TvLight::sheet).apply { cornerRadius = ctx.dp(32).toFloat() }
         // Swallows touches (they would reach the video), never a focus stop of its own.
         isClickable = true
         isFocusable = false
         visibility = View.GONE
         descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-        // The TV crops its outer edge: the far side keeps 48dp.
-        setPadding(ctx.dp(30), ctx.dp(36), ctx.dp(48), ctx.dp(28))
-        addView(title, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(16) })
-        addView(columns, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = ctx.dp(20) })
-        addView(syncStrip, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(14) })
+        clipChildren = false
+        // The lists run off its foot: its round corners are theirs too.
+        clipToOutline = true
+        setPadding(ctx.dp(14), ctx.dp(18), ctx.dp(14), 0)
+        columns.forEachIndexed { i, c -> addView(c.view, LinearLayout.LayoutParams(0, -1, WEIGHTS[i])) }
+    }
+
+    /** A line in the look being changed, as high over the dock as it will be over the film's foot. */
+    private val sample = SubtitleView(ctx).apply {
+        isVisible = false
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     init {
-        host.addView(panel, FrameLayout.LayoutParams(ctx.dp(PANEL_W_DP), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END))
+        host.addView(sample, FrameLayout.LayoutParams(-1, -1))
+        host.addView(dock, FrameLayout.LayoutParams(-1, ctx.dp(DOCK_H_DP), Gravity.BOTTOM).apply { setMargins(ctx.dp(EDGE_DP), 0, ctx.dp(EDGE_DP), ctx.dp(EDGE_DP)) })
     }
 
-    private fun column(titleRes: Int, list: RecyclerView): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(ctx.tvText(15f, TvColors.TEXT2, bold = true).apply { text = ctx.getString(titleRes) },
-            LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(16); bottomMargin = ctx.dp(8) })
-        addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-    }
+    // ── From the player ──
 
-    /**
-     * Opens with [audio] and [subtitles] (the stream's and the attached tracks; the panel adds Off
-     * itself: [onSubtitle] gets null for it). Already open: the rows are replaced in place (call it
-     * again from onTracksChanged), focus stays where it is.
-     */
-    fun open(audio: List<Item>, subtitles: List<Item>, onAudio: (Item) -> Unit, onSubtitle: (Item?) -> Unit, onClose: () -> Unit) {
+    /** Up with the film's own tracks ([want]: the user's subtitle language, listed first). Again while open: replaced in place. */
+    fun open(audio: List<Item>, subtitles: List<Item>, want: String?, onAudio: (Item) -> Unit, onSubtitle: (Item?) -> Unit, onClose: () -> Unit) {
         val t = PerfLog.now()
+        this.want = want
         this.onAudio = onAudio
         this.onSubtitle = onSubtitle
         this.onClose = onClose
         audioItems = audio.distinctBy { it.key }
-        subtitleItems = subtitles.distinctBy { it.key }
+        filmSubs = subtitles.distinctBy { it.key }
         audioChoice = audioItems.firstOrNull { it.selected }?.key
-        val track = subtitleItems.firstOrNull { it.selected }?.let { TRACK + it.key }
+        val track = filmSubs.firstOrNull { it.selected }?.let { TvDockRules.FILM + it.key }
         // A file just picked from the addons stays ticked while it is being attached.
-        subtitleChoice = track ?: subtitleChoice.takeIf { opened && it.startsWith(ADDON) } ?: selectedAddon() ?: OFF
-        audioAdapter.submit(audioRows())
-        subsAdapter.submit(subtitleRows())
+        choice = track ?: choice.takeIf { opened && it.startsWith(TvDockRules.FILE) } ?: TvDockRules.OFF
+        lay()
         if (opened) return
         opened = true
-        opener = host.findFocus()?.takeIf { !TvPanelKit.inside(it, panel) }
+        opener = host.findFocus()?.takeIf { !TvPanelKit.inside(it, dock) }
         releaseTrap?.invoke()
-        releaseTrap = RemoteFocus.trap(host, panel)
+        releaseTrap = RemoteFocus.trap(host, dock)
         back.arm()
-        val screen = host.width.takeIf { it > 0 } ?: ctx.resources.displayMetrics.widthPixels
-        val w = minOf(ctx.dp(PANEL_W_DP), (screen * 0.82f).toInt())
-        val lp = panel.layoutParams as FrameLayout.LayoutParams
-        if (lp.width != w) {
-            lp.width = w
-            panel.layoutParams = lp
-        }
-        panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-        TvPanelKit.slideIn(panel, fromStart = false, fallbackWidth = w)
-        lastColumn = COL_SUBS
-        lastRow.fill(null)
-        val at = subsAdapter.indexOf(subtitleChoice).takeIf { it >= 0 } ?: subsAdapter.firstFocusable()
-        (subsList.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(at.coerceAtLeast(0), ctx.dp(64))
-        TvPanelKit.focusAt(subsList, at)
-        PerfLog.log("tv tracks panel: ${audioItems.size} audio, ${subtitleItems.size} subtitles, +${PerfLog.now() - t}ms")
+        dock.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        dock.animate().cancel()
+        dock.isVisible = true
+        dock.translationY = ctx.dp(DOCK_H_DP + EDGE_DP).toFloat()
+        dock.animate().translationY(0f).setDuration(280).setInterpolator(Motion.EMPHASIZED).start()
+        onLift?.invoke(ctx.dp(DOCK_H_DP + EDGE_DP))
+        columns.forEach { it.last = null }
+        shown = (languages.firstOrNull { l -> l.versions.any { it.id == choice } } ?: languages.firstOrNull())?.key
+        lay()
+        enter(SUBS)
+        PerfLog.log("tv tracks dock: ${audioItems.size} audio, ${filmSubs.size} subtitles, +${PerfLog.now() - t}ms")
     }
 
-    /**
-     * The addons' subtitles: null shows "Searching your addons…" (a plain line, no animation),
-     * an empty list "None from your addons"; groups replace it in place. [onPick] gets the file
-     * picked (attach it: TvSubtitleController.attach). Never called: no addon section.
-     */
+    /** The addons' subtitles: null while they are being asked, empty for none. OK on a file calls [onPick]. */
     fun setAddonSubtitles(groups: List<Group>?, onPick: (Item) -> Unit) {
         addonOffered = true
         addons = groups?.filter { it.items.isNotEmpty() }?.distinctBy { it.key }
         onAddon = onPick
-        if (subtitleChoice == OFF && subtitleItems.none { it.selected }) selectedAddon()?.let { subtitleChoice = it }
-        subsAdapter.submit(subtitleRows())
+        if (choice == TvDockRules.OFF && filmSubs.none { it.selected }) {
+            addons?.firstNotNullOfOrNull { g -> g.items.firstOrNull { it.selected } }?.let { choice = TvDockRules.FILE + it.key }
+        }
+        lay()
     }
 
-    /**
-     * The sync strip at the panel's foot: [delayMs] is the attached file's offset now (null hides
-     * the strip: embedded tracks can't move). [onDelay] gets every new value at once (the
-     * controller applies it 400 ms after the last one), [onReset] the Reset pill.
-     */
+    /** Timing for the subtitles showing: [delayMs] null when they can't move. */
     fun setSync(delayMs: Long?, onDelay: (Long) -> Unit, onReset: () -> Unit) {
-        val hadFocus = panel.findFocus()?.let { TvPanelKit.inside(it, syncStrip) } == true
         syncMs = delayMs
         this.onDelay = onDelay
         this.onReset = onReset
-        showSync()
-        if (hadFocus && delayMs == null && opened) focusColumn(lastColumn)
+        lay()
     }
 
-    /** Adds "Subtitle style" at the end of the subtitles column ([onStyle] runs after the panel closed). */
-    fun setStyle(onStyle: () -> Unit) {
-        this.onStyle = onStyle
-        subsAdapter.submit(subtitleRows())
+    fun setLook(look: Look) {
+        this.look = look
+        lay()
     }
 
     fun close() {
@@ -264,19 +202,21 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         back.disarm()
         releaseTrap?.invoke()
         releaseTrap = null
+        showSample(false)
+        onLift?.invoke(0)
         val o = opener
         opener = null
-        val had = panel.findFocus() != null
-        panel.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-        // Focus goes home before the panel slides away (a focused view that hides drops focus anywhere).
-        if (had && !(o != null && o.isShown && o.requestFocus())) panel.findFocus()?.clearFocus()
-        TvPanelKit.slideOut(panel, toStart = false, stillWanted = { opened })
+        val had = dock.findFocus() != null
+        dock.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        // Focus goes home before the dock slides away (a focused view that hides drops focus anywhere).
+        if (had && !(o != null && o.isShown && o.requestFocus())) dock.findFocus()?.clearFocus()
+        dock.animate().cancel()
+        dock.animate().translationY(ctx.dp(DOCK_H_DP + EDGE_DP).toFloat()).setDuration(200).setInterpolator(Motion.ACCELERATE)
+            .withEndAction { if (!opened) dock.isVisible = false }.start()
         addonOffered = false
         addons = null
-        expanded.clear()
-        onStyle = null
+        look = null
         syncMs = null
-        syncStrip.isVisible = false
         val done = onClose
         onClose = null
         onAudio = null
@@ -287,97 +227,69 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         done?.invoke()
     }
 
-    // ── Rows ──
+    // ── What the columns say ──
 
-    private fun selectedAddon(): String? =
-        addons?.firstNotNullOfOrNull { g -> g.items.firstOrNull { it.selected }?.let { addonId(g, it) } }
-
-    private fun addonId(g: Group, item: Item) = ADDON + g.key + "\u0000" + item.key
-
-    private fun audioRows(): List<Row> =
-        if (audioItems.isEmpty()) listOf(Row("n:audio", NOTE, ctx.getString(R.string.tv_r3pnl_no_audio)))
-        else audioItems.map { Row(TRACK + it.key, PICK, it.label, it.detail, ticked = it.key == audioChoice, item = it) }
-
-    private fun subtitleRows(): List<Row> = buildList {
-        add(Row(OFF, PICK, ctx.getString(R.string.off), ticked = subtitleChoice == OFF))
-        subtitleItems.forEach { add(Row(TRACK + it.key, PICK, it.label, it.detail, ticked = subtitleChoice == TRACK + it.key, item = it)) }
-        if (addonOffered) {
-            add(Row("h:addons", HEADER, ctx.getString(R.string.tv_r3pnl_from_addons)))
-            val groups = addons
-            when {
-                groups == null -> add(Row("n:addons", NOTE, ctx.getString(R.string.tv_r3pnl_searching_addons)))
-                groups.isEmpty() -> add(Row("n:addons", NOTE, ctx.getString(R.string.tv_r3pnl_none_from_addons)))
-                else -> groups.forEach { g ->
-                    val open = g.key in expanded
-                    val inside = g.items.any { subtitleChoice == addonId(g, it) }
-                    add(Row(GROUP_ID + g.key, GROUP, groupLabel(g), sourcesOf(g), ticked = inside && !open, open = open, group = g.key))
-                    if (open) g.items.forEach { item ->
-                        val id = addonId(g, item)
-                        add(Row(id, PICK, item.label, item.detail, ticked = subtitleChoice == id, indent = true, item = item, group = g.key))
-                    }
-                }
+    private fun lay() {
+        languages = TvDockRules.languages(filmSubs, addons, want, ctx.getString(R.string.tv_dock_in_film))
+        columns[AUDIO].submit(
+            if (audioItems.isEmpty()) listOf(Row("n:audio", ctx.getString(R.string.tv_r3pnl_no_audio)))
+            else audioItems.map { a -> Row(a.key, a.label.toString(), a.detail?.toString(), ticked = a.key == audioChoice) { pickAudio(a) } },
+        )
+        columns[SUBS].submit(buildList {
+            add(Row(TvDockRules.OFF, ctx.getString(R.string.off), ticked = choice == TvDockRules.OFF) { pick(null) })
+            languages.forEach { l ->
+                val on = l.versions.any { it.id == choice }
+                add(Row(l.key, l.name, value = l.versions.size.takeIf { it > 1 }?.toString(), ticked = on) { if (!on) pick(TvDockRules.best(l, ctx.getString(R.string.tv_r3pl_forced))) })
             }
+            if (addonOffered && addons == null) add(Row("n:asking", ctx.getString(R.string.tv_r3pnl_searching_addons)))
+            else if (addonOffered && addons.isNullOrEmpty() && filmSubs.isEmpty()) add(Row("n:none", ctx.getString(R.string.tv_r3pnl_none_from_addons)))
+        })
+        layVersions()
+        layLook()
+    }
+
+    private fun layVersions() {
+        val l = languages.firstOrNull { it.key == shown }
+        columns[VERSIONS].title(l?.name ?: ctx.getString(R.string.tv_dock_versions))
+        columns[VERSIONS].submit(l?.versions.orEmpty().map { v -> Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) } })
+    }
+
+    private fun layLook() = columns[LOOK].submit(buildList {
+        syncMs?.let { ms ->
+            add(Row(LATER, ctx.getString(R.string.tv_dock_later), value = TvPanelRules.delayLabel(ms)) { })
+            add(Row(EARLIER, ctx.getString(R.string.tv_dock_earlier)) { })
+            if (ms != 0L) add(Row(RESET, ctx.getString(R.string.subs_sync_reset)) {
+                syncMs = 0L
+                enter(LOOK, LATER)
+                layLook()
+                onReset?.invoke()
+            })
         }
-        if (onStyle != null) add(Row(STYLE, ACTION, ctx.getString(R.string.subs_style)))
-    }
-
-    private fun groupLabel(g: Group): CharSequence {
-        val n = g.items.size
-        return if (g.label.toString().endsWith(" $n")) g.label else ctx.getString(R.string.tv_r3pnl_group, g.label, n)
-    }
-
-    /** The addons a language's files came from ("OpenSubtitles v3 · SubDL", "+2" after two). */
-    private fun sourcesOf(g: Group): CharSequence? {
-        val names = g.items.mapNotNull { it.detail?.toString()?.takeIf(String::isNotBlank) }.distinct()
-        if (names.isEmpty()) return null
-        return if (names.size <= 2) names.joinToString(" · ") else names.take(2).joinToString(" · ") + " · +${names.size - 2}"
-    }
-
-    private fun onRow(column: Int, row: Row) {
-        when (row.type) {
-            PICK -> {
-                if (row.ticked) return
-                if (column == COL_AUDIO) {
-                    val item = row.item ?: return
-                    audioChoice = item.key
-                    audioAdapter.submit(audioRows())
-                    onAudio?.invoke(item)
-                    return
-                }
-                subtitleChoice = row.id
-                subsAdapter.submit(subtitleRows())
-                when {
-                    row.id == OFF -> onSubtitle?.invoke(null)
-                    row.group != null -> row.item?.let { onAddon?.invoke(it) }
-                    else -> onSubtitle?.invoke(row.item)
-                }
-            }
-            GROUP -> {
-                val key = row.group ?: return
-                if (!expanded.remove(key)) expanded += key
-                subsAdapter.submit(subtitleRows())
-            }
-            ACTION -> if (row.id == STYLE) {
-                val style = onStyle
-                close()
-                style?.invoke()
-            }
+        look?.rows().orEmpty().forEach { r ->
+            add(Row("l:" + r.id, r.title, value = r.value, swatch = r.swatch) {
+                r.next()
+                look?.applyTo(sample)
+                layLook()
+            })
         }
+    })
+
+    private fun pickAudio(a: Item) {
+        if (a.key == audioChoice) return
+        audioChoice = a.key
+        lay()
+        onAudio?.invoke(a)
     }
 
-    private fun showSync() {
-        val v = syncMs
-        syncStrip.isVisible = v != null
-        if (v != null) syncValue.text = TvPanelRules.delayLabel(v)
-    }
-
-    private fun nudge(direction: Int, heldMs: Long) {
-        val v = syncMs ?: return
-        val next = TvPanelRules.nudge(v, direction, heldMs)
-        if (next == v) return
-        syncMs = next
-        showSync()
-        onDelay?.invoke(next)
+    /** [v] on (null: off). */
+    private fun pick(v: TvDockRules.Version?) {
+        choice = v?.id ?: TvDockRules.OFF
+        lay()
+        when {
+            v == null -> onSubtitle?.invoke(null)
+            v.file -> onAddon?.invoke(v.item)
+            else -> onSubtitle?.invoke(v.item)
+        }
     }
 
     // ── Keys ──
@@ -385,234 +297,210 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     private fun handleKey(e: KeyEvent): Boolean {
         if (!opened) return false
         val code = e.keyCode
-        val f = panel.findFocus()
-        // −0.25 s / +0.25 s: OK nudges, held OK repeats (whole seconds after a second).
-        if (TvPanelKit.isOk(code) && (f === minus || f === plus)) {
-            if (e.action == KeyEvent.ACTION_DOWN) {
-                press.accept(e.downTime, e.eventTime, e.repeatCount)?.let { held -> nudge(if (f === plus) 1 else -1, held) }
-            }
+        val id = columns[at].focusedId()
+        // Earlier / later: OK nudges, held OK repeats (whole seconds after a second).
+        if (TvPanelKit.isOk(code) && (id == LATER || id == EARLIER)) {
+            if (e.action == KeyEvent.ACTION_DOWN) press.accept(e.downTime, e.eventTime, e.repeatCount)?.let { held -> nudge(if (id == LATER) 1 else -1, held) }
             return true
         }
         if (!TvPanelKit.isArrow(code)) return false
-        if (e.action != KeyEvent.ACTION_DOWN) return true
-        if (pace.tooSoon(e)) return true
-        move(code, f)
+        if (e.action != KeyEvent.ACTION_DOWN || pace.tooSoon(e)) return true
+        when (code) {
+            KeyEvent.KEYCODE_DPAD_UP -> columns[at].move(-1)
+            KeyEvent.KEYCODE_DPAD_DOWN -> columns[at].move(1)
+            else -> {
+                if (at == SUBS) {
+                    dock.removeCallbacks(follow)
+                    follow.run()
+                }
+                val rtl = dock.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val step = if ((code == KeyEvent.KEYCODE_DPAD_RIGHT) != rtl) 1 else -1
+                // A column with nothing in it (Off has no versions) is stepped over.
+                generateSequence(at + step) { it + step }.takeWhile { it in columns.indices }.firstOrNull { columns[it].any() }?.let { enter(it) }
+            }
+        }
         return true
     }
 
-    private fun move(code: Int, f: View?) {
-        val zone = when {
-            f == null -> -1
-            TvPanelKit.inside(f, audioList) -> COL_AUDIO
-            TvPanelKit.inside(f, subsList) -> COL_SUBS
-            TvPanelKit.inside(f, syncStrip) -> SYNC
-            else -> -1
-        }
-        when (zone) {
-            COL_AUDIO, COL_SUBS -> {
-                val list = listFor(zone)
-                val a = adapterOf(zone)
-                val pos = list.findContainingViewHolder(f!!)?.bindingAdapterPosition ?: RecyclerView.NO_POSITION
-                if (pos == RecyclerView.NO_POSITION) { focusColumn(zone); return }
-                when (code) {
-                    KeyEvent.KEYCODE_DPAD_UP -> a.nextFocusable(pos, -1).takeIf { it >= 0 }?.let { TvPanelKit.focusAt(list, it) }
-                    KeyEvent.KEYCODE_DPAD_DOWN -> {
-                        val next = a.nextFocusable(pos, 1)
-                        if (next >= 0) TvPanelKit.focusAt(list, next)
-                        else if (syncStrip.isVisible) { lastColumn = zone; minus.requestFocus() }
-                    }
-                    KeyEvent.KEYCODE_DPAD_LEFT -> if (zone == COL_SUBS) focusColumn(COL_AUDIO)
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> if (zone == COL_AUDIO) focusColumn(COL_SUBS)
-                }
-            }
-            SYNC -> {
-                val pills = listOf(minus, plus, reset)
-                val i = pills.indexOfFirst { TvPanelKit.inside(f, it) }
-                when (code) {
-                    KeyEvent.KEYCODE_DPAD_LEFT -> pills.getOrNull(i - 1)?.requestFocus()
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> pills.getOrNull(i + 1)?.requestFocus()
-                    KeyEvent.KEYCODE_DPAD_UP -> focusColumn(lastColumn)
-                }
-            }
-            // Focus fell off its row (rows changed under it): back onto the subtitles column.
-            else -> focusColumn(COL_SUBS)
-        }
+    private fun nudge(direction: Int, heldMs: Long) {
+        val v = syncMs ?: return
+        val next = TvPanelRules.nudge(v, direction, heldMs)
+        if (next == v) return
+        syncMs = next
+        layLook()
+        onDelay?.invoke(next)
     }
 
-    private fun listFor(column: Int) = if (column == COL_AUDIO) audioList else subsList
-    private fun adapterOf(column: Int) = if (column == COL_AUDIO) audioAdapter else subsAdapter
-
-    /** The column's last focused row, else its ticked one, else its first; a column with none stays put. */
-    private fun focusColumn(column: Int) {
-        val a = adapterOf(column)
-        val at = a.indexOf(lastRow[column]).takeIf { it >= 0 && a.focusableAt(it) }
-            ?: a.tickedIndex().takeIf { it >= 0 }
-            ?: a.firstFocusable()
-        if (at < 0) return
-        TvPanelKit.focusAt(listFor(column), at)
+    /** Into a column: [id], where you were in it, what is ticked, or its first row. */
+    private fun enter(column: Int, id: String? = null) {
+        at = column
+        columns[column].enter(id)
+        showSample(column == LOOK && look != null)
     }
 
-    // ── Adapter ──
+    private fun showSample(on: Boolean) {
+        if (sample.isVisible == on) return
+        sample.isVisible = on
+        onSample?.invoke(on)
+        if (!on) return
+        look?.applyTo(sample)
+        sample.translationY = -ctx.dp(DOCK_H_DP + EDGE_DP).toFloat()
+        sample.setCues(listOf(Cue.Builder().setText(ctx.getString(R.string.tv_dock_sample)).build()))
+    }
+
+    /** A language in focus: its versions beside it, once the focus rests. */
+    private val follow = Runnable {
+        val id = columns[SUBS].focusedId() ?: return@Runnable
+        val now = id.takeIf { it != TvDockRules.OFF }
+        if (now == shown) return@Runnable
+        shown = now
+        columns[VERSIONS].last = null
+        // Another language's: put in at once (from empty), so Right right after it lands among the new ones.
+        columns[VERSIONS].submit(null)
+        layVersions()
+    }
+
+    // ── A column ──
 
     private data class Row(
-        val id: String,
-        val type: Int,
-        val label: CharSequence,
-        val detail: CharSequence? = null,
-        val ticked: Boolean = false,
-        val indent: Boolean = false,
-        val open: Boolean = false,
-        val item: Item? = null,
-        val group: String? = null,
+        val id: String, val label: String, val detail: String? = null, val value: String? = null,
+        val swatch: Int? = null, val ticked: Boolean = false, val onOk: (() -> Unit)? = null,
     ) {
-        val focusable: Boolean get() = type == PICK || type == GROUP || type == ACTION
-        fun sameContent(o: Row) = type == o.type && ticked == o.ticked && open == o.open && indent == o.indent &&
-            label.toString() == o.label.toString() && detail?.toString() == o.detail?.toString()
+        fun same(o: Row) = label == o.label && detail == o.detail && value == o.value && swatch == o.swatch && ticked == o.ticked && (onOk == null) == (o.onOk == null)
     }
 
-    private inner class Holder(
-        val root: LinearLayout,
-        val label: TextView,
-        val detail: TextView,
-        val tick: ImageView,
-        val chevron: ImageView,
-    ) : RecyclerView.ViewHolder(root) {
-        var row: Row? = null
-        /** Its own white highlight (a drawable shared by views loses its callback to the last one). */
-        val lit = TvPanelKit.litRow(ctx, 18, ctx.dp(1))
-    }
-
-    private inner class RowsAdapter(private val column: Int) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        var rows: List<Row> = emptyList()
-            private set
-        private val ids = HashMap<String, Long>()
-
-        init { setHasStableIds(true) }
-
-        fun submit(next: List<Row>) {
-            val old = rows
-            rows = next
-            DiffUtil.calculateDiff(object : DiffUtil.Callback() {
-                override fun getOldListSize() = old.size
-                override fun getNewListSize() = next.size
-                override fun areItemsTheSame(o: Int, n: Int) = old[o].id == next[n].id
-                override fun areContentsTheSame(o: Int, n: Int) = old[o].sameContent(next[n])
-                override fun getChangePayload(o: Int, n: Int): Any = PAYLOAD
-            }).dispatchUpdatesTo(this)
+    private inner class Column(titleRes: Int, icon: Int) {
+        /** The row the focus was last on here. */
+        var last: String? = null
+        private val head = ctx.tvText(17f).apply { typeface = TV_TITLE; setText(titleRes) }
+        private val adapter = Rows()
+        private val list = TvHaloList(ctx).apply {
+            layoutManager = LinearLayoutManager(ctx)
+            this.adapter = this@Column.adapter
+            itemAnimator = null
+            isFocusable = false
+            clipToPadding = false
+            setPadding(ctx.dp(10), ctx.dp(6), ctx.dp(10), ctx.dp(18))
+            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, -ctx.dp(6), r - l, b - t) }
         }
-
-        fun indexOf(id: String?): Int = if (id == null) -1 else rows.indexOfFirst { it.id == id }
-        fun focusableAt(i: Int) = rows.getOrNull(i)?.focusable == true
-        fun firstFocusable() = rows.indexOfFirst { it.focusable }
-        fun tickedIndex() = rows.indexOfFirst { it.ticked && it.focusable }
-        fun nextFocusable(from: Int, step: Int): Int {
-            var i = from + step
-            while (i in rows.indices) {
-                if (rows[i].focusable) return i
-                i += step
-            }
-            return -1
-        }
-
-        override fun getItemCount() = rows.size
-        override fun getItemId(position: Int): Long = ids.getOrPut(rows[position].id) { ids.size + 1L }
-        override fun getItemViewType(position: Int) = rows[position].type.let { if (it == HEADER || it == NOTE) it else PICK }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            if (viewType == HEADER || viewType == NOTE) {
-                val text = if (viewType == HEADER) ctx.tvText(14f, TvColors.TEXT2, bold = true) else ctx.tvText(15f, TvColors.TEXT3, lines = 2)
-                text.setPadding(ctx.dp(16), ctx.dp(if (viewType == HEADER) 18 else 12), ctx.dp(16), ctx.dp(if (viewType == HEADER) 6 else 12))
-                text.layoutParams = RecyclerView.LayoutParams(-1, -2)
-                text.isFocusable = false
-                return object : RecyclerView.ViewHolder(text) {}
-            }
-            val label = ctx.tvText(16f, TvColors.TEXT, lines = 2)
-            val detail = ctx.tvText(14f, TvColors.TEXT2)
-            val texts = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(label)
-                addView(detail, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(3) })
-            }
-            val tick = ImageView(ctx).apply { setImageResource(R.drawable.ic_check) }
-            val chevron = ImageView(ctx)
-            val root = LinearLayout(ctx).apply {
+        val view: View = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+            addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = ctx.dp(56)
-                layoutParams = RecyclerView.LayoutParams(-1, -2).apply { bottomMargin = ctx.dp(2) }
-                addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-                addView(tick, LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginStart = ctx.dp(10) })
-                addView(chevron, LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginStart = ctx.dp(6) })
-                isFocusable = true
-                isClickable = true
-                defaultFocusHighlightEnabled = false
-            }
-            val h = Holder(root, label, detail, tick, chevron)
-            root.setOnFocusChangeListener { _, has ->
-                paint(h, has)
-                // State only: focus is never moved from here.
-                if (has) h.row?.let { lastColumn = column; lastRow[column] = it.id }
-            }
-            root.setOnClickListener { h.row?.let { onRow(column, it) } }
-            return h
+                setPadding(ctx.dp(20), 0, ctx.dp(10), ctx.dp(8))
+                addView(ImageView(ctx).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2) }, LinearLayout.LayoutParams(ctx.dp(20), ctx.dp(20)))
+                addView(head, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ctx.dp(10) })
+            })
+            addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         }
 
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val row = rows[position]
-            if (holder !is Holder) {
-                (holder.itemView as TextView).text = row.label
-                return
-            }
-            holder.row = row
-            holder.label.text = row.label
-            holder.detail.text = row.detail
-            holder.detail.isVisible = !row.detail.isNullOrBlank()
-            holder.tick.isVisible = row.ticked
-            holder.chevron.isVisible = row.type == GROUP || row.type == ACTION
-            holder.chevron.setImageResource(
-                when {
-                    row.type == ACTION -> R.drawable.tv_ic_open
-                    row.open -> R.drawable.tv_ic_collapse
-                    else -> R.drawable.tv_ic_expand
-                }
-            )
-            val start = ctx.dp(if (row.indent) 36 else 16)
-            holder.root.setPadding(start, ctx.dp(10), ctx.dp(14), ctx.dp(10))
-            holder.root.contentDescription = listOfNotNull(row.label, row.detail).joinToString(", ")
-            paint(holder, holder.root.isFocused)
+        fun title(text: String) { head.text = text }
+        fun submit(rows: List<Row>?) = adapter.submitList(rows)
+        fun any(): Boolean = adapter.currentList.any { it.onOk != null }
+        fun focusedId(): String? = list.focusedChild?.let { list.getChildAdapterPosition(it) }?.takeIf { it >= 0 }?.let { adapter.currentList.getOrNull(it)?.id }
+
+        fun enter(id: String?) {
+            val rows = adapter.currentList
+            val pos = sequenceOf(id, last).filterNotNull().map { want -> rows.indexOfFirst { it.id == want && it.onOk != null } }.firstOrNull { it >= 0 }
+                ?: rows.indexOfFirst { it.ticked && it.onOk != null }.takeIf { it >= 0 } ?: rows.indexOfFirst { it.onOk != null }
+            // The list may be on its way in still (the first open): asked again until the row is there.
+            if (pos >= 0) TvPanelKit.focusAt(list, pos) else list.post { if (opened && list.findFocus() == null && any()) enter(id) }
         }
+
+        fun move(step: Int) {
+            val rows = adapter.currentList
+            val from = list.focusedChild?.let { list.getChildAdapterPosition(it) } ?: return enter(null)
+            generateSequence(from + step) { it + step }.takeWhile { it in rows.indices }.firstOrNull { rows[it].onOk != null }?.let { TvPanelKit.focusAt(list, it) }
+        }
+
+        private inner class Rows : ListAdapter<Row, Holder>(object : DiffUtil.ItemCallback<Row>() {
+            override fun areItemsTheSame(a: Row, b: Row) = a.id == b.id
+            override fun areContentsTheSame(a: Row, b: Row) = a.same(b)
+            // Rebound in place: the row in focus keeps it.
+            override fun getChangePayload(a: Row, b: Row): Any = Unit
+        }) {
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+                val swatch = View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL } }
+                val label = ctx.tvText(16f, TvColors.TEXT)
+                val detail = ctx.tvText(12.5f, TvColors.TEXT2)
+                val value = ctx.tvText(14f, TvColors.TEXT2)
+                val tick = ImageView(ctx).apply { setImageResource(R.drawable.tv_ic_check); imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT) }
+                val row = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(ctx.dp(14), 0, ctx.dp(12), 0)
+                    addView(swatch, LinearLayout.LayoutParams(ctx.dp(18), ctx.dp(18)).apply { marginEnd = ctx.dp(10) })
+                    addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(label)
+                        addView(detail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(2) })
+                    }, LinearLayout.LayoutParams(0, -2, 1f))
+                    addView(value, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(8) })
+                    addView(tick, LinearLayout.LayoutParams(ctx.dp(20), ctx.dp(20)).apply { marginStart = ctx.dp(8) })
+                    layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(48)).apply { bottomMargin = ctx.dp(4) }
+                }
+                val h = Holder(row, swatch, label, detail, value, tick)
+                TvFocus.row(row, 18f, { restOf(h.row) }) { has ->
+                    if (!has) return@row
+                    last = h.row?.id
+                    if (this@Column === columns[SUBS]) {
+                        dock.removeCallbacks(follow)
+                        dock.postDelayed(follow, FOLLOW_MS)
+                    }
+                }
+                // The row as it is now, not as it was when it was last drawn.
+                row.setOnClickListener { this@Column.adapter.currentList.getOrNull(h.bindingAdapterPosition)?.onOk?.invoke() }
+                return h
+            }
+
+            override fun onBindViewHolder(h: Holder, position: Int) {
+                val r = getItem(position)
+                h.row = r
+                val note = r.onOk == null
+                val v = h.itemView
+                v.isFocusable = !note
+                v.isClickable = !note
+                fun words(t: android.widget.TextView, text: String?, ink: Int) {
+                    t.text = text.orEmpty()
+                    t.isVisible = !text.isNullOrBlank()
+                    t.setTextColor(ink)
+                    t.setTag(R.id.tv_saved_color, null)
+                }
+                words(h.label, r.label, if (note) TvColors.TEXT3 else TvColors.TEXT)
+                h.label.typeface = if (r.ticked) TV_BOLD else android.graphics.Typeface.DEFAULT
+                h.label.maxLines = if (note) 2 else 1
+                words(h.detail, r.detail, TvColors.TEXT2)
+                words(h.value, r.value, TvColors.TEXT2)
+                h.tick.isVisible = r.ticked
+                h.swatch.isVisible = r.swatch != null
+                r.swatch?.let { c -> (h.swatch.background as GradientDrawable).setColor(c) }
+                androidx.core.view.ViewCompat.setStateDescription(v, if (r.ticked) ctx.getString(R.string.tv_on) else null)
+                if (v.isFocused) v.onFocusChangeListener?.onFocusChange(v, true)
+                else (v.background as? GradientDrawable)?.setColor(restOf(r))
+            }
+        }
+
+        private fun restOf(r: Row?): Int = if (r?.ticked == true) ColorUtils.blendARGB(TvLight.sheet, TvLight.accent, 0.26f) else 0
     }
 
-    /** The row's colours for [focused] (white with dark text) or at rest; set on every change. */
-    private fun paint(h: Holder, focused: Boolean) {
-        val row = h.row ?: return
-        TvPanelKit.setBackgroundKeepPadding(h.root, if (focused) h.lit else null)
-        h.label.setTextColor(if (focused) TvPanelKit.DARK else TvColors.TEXT)
-        h.label.typeface = if (row.ticked || row.type == GROUP) TV_BOLD else Typeface.DEFAULT
-        h.detail.setTextColor(if (focused) TvPanelKit.DARK_2 else TvColors.TEXT2)
-        h.tick.imageTintList = ColorStateList.valueOf(if (focused) TvPanelKit.DARK else accent)
-        h.chevron.imageTintList = ColorStateList.valueOf(if (focused) TvPanelKit.DARK else TvColors.TEXT2)
+    private class Holder(root: View, val swatch: View, val label: android.widget.TextView, val detail: android.widget.TextView, val value: android.widget.TextView, val tick: View) : RecyclerView.ViewHolder(root) {
+        var row: Row? = null
     }
 
     companion object {
-        const val PANEL_W_DP = 760
-
-        private const val COL_AUDIO = 0
-        private const val COL_SUBS = 1
-        private const val SYNC = 2
-
-        private const val PICK = 0
-        private const val GROUP = 1
-        private const val HEADER = 2
-        private const val NOTE = 3
-        private const val ACTION = 4
-
-        private const val OFF = "off"
-        private const val STYLE = "x:style"
-        private const val TRACK = "t:"
-        private const val ADDON = "a:"
-        private const val GROUP_ID = "g:"
-        private val PAYLOAD = Any()
+        private const val AUDIO = 0
+        private const val SUBS = 1
+        private const val VERSIONS = 2
+        private const val LOOK = 3
+        private val WEIGHTS = floatArrayOf(0.95f, 0.95f, 1.15f, 0.95f)
+        private const val DOCK_H_DP = 318
+        private const val EDGE_DP = 16
+        private const val FOLLOW_MS = 120L
+        private const val LATER = "s:later"
+        private const val EARLIER = "s:earlier"
+        private const val RESET = "s:reset"
 
         /**
          * The addons' subtitles as [setAddonSubtitles] takes them: one group per language, [want]

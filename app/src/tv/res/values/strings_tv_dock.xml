@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The player's audio & subtitles dock (TvTracksPanel, 2026-12-23): short column names, read from the sofa. -->
+<resources>
+    <!-- Over a language's list of subtitle versions, until a language is in focus (then its name). -->
+    <string name="tv_dock_versions">Versions</string>
+    <!-- How subtitles look: size, colour, position. -->
+    <string name="tv_dock_look">Look</string>
+    <!-- A subtitle track that is part of the film's own file. -->
+    <string name="tv_dock_in_film">In the film</string>
+    <!-- Timing: the subtitles are shown a little later / earlier. -->
+    <string name="tv_dock_later">Show later</string>
+    <string name="tv_dock_earlier">Show earlier</string>
+    <!-- The sample line over the film while the look is changed. -->
+    <string name="tv_dock_sample">This is how your subtitles look</string>
+</resources>
