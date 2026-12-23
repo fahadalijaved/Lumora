@@ -33,8 +33,7 @@ class AgeRating(private val ask: suspend (url: String, read: (java.io.Reader) ->
         }
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
-        android.util.Log.w("Lumora", "age rating: no answer", e)
+    } catch (_: Exception) {
         null
     }
 

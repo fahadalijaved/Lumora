@@ -273,6 +273,7 @@ fun Context.tvPill(label: CharSequence, icon: Int? = null, primary: Boolean = fa
         typeface = TV_TITLE
         gravity = Gravity.CENTER
         includeFontPadding = false
+        maxLines = 1
         setPadding(dp(26), 0, dp(28), 0)
         minHeight = dp(52)
         minWidth = dp(52)

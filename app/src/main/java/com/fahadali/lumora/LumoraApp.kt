@@ -198,9 +198,14 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     private suspend fun askWikidata(url: String, read: (java.io.Reader) -> Unit) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val request = okhttp3.Request.Builder().url(url).header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME} (Android)").build()
-        http.newCall(request).execute().use { r ->
-            if (!r.isSuccessful) throw java.io.IOException("Wikidata answered ${r.code}")
-            read((r.body ?: throw java.io.IOException("empty")).charStream())
+        try {
+            http.newCall(request).execute().use { r ->
+                if (!r.isSuccessful) throw java.io.IOException("Wikidata answered ${r.code}")
+                read((r.body ?: throw java.io.IOException("empty")).charStream())
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("Lumora", "Wikidata: no answer", e)
+            throw e
         }
     }
 

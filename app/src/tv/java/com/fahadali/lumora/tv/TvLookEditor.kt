@@ -105,8 +105,8 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
             put(colours, 8)
             put(head(R.string.avatar_symbol, 0), 16)
             put(signs, 8)
-            put(act.tvButtonRow(film, phone), 20)
-            put(act.tvButtonRow(done), 14)
+            put(act.tvButtonRow(film, phone), 18)
+            put(act.tvButtonRow(done), 12)
         }, FrameLayout.LayoutParams(act.dp(RIGHT_DP), -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { marginEnd = act.dp(40) })
         StremioProfiles.PALETTE.forEach { c ->
             disc(colours, kept.color == c, show = { AvatarDrawable(ProfileSigns.NONE, c, circle = true) }, on = { kept.copy(color = c, photo = null) }, name = null)
@@ -235,16 +235,17 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
 
     /** The part of a poster people are on: its width, from a little under its top. */
     private fun face(w: Int, h: Int, to: Int) = android.graphics.Matrix().apply {
-        val k = to / w.toFloat()
+        // A little closer than the whole width: the title's letters at the foot stay out.
+        val k = to / (w * FACE_W)
         setScale(k, k)
-        postTranslate(0f, -(h * k - to).coerceAtLeast(0f) * FACE_AT)
+        postTranslate(-(w * k - to) / 2f, -(h * k - to).coerceAtLeast(0f) * FACE_AT)
     }
 
     private suspend fun wear(url: String): Boolean {
         val r = SingletonImageLoader.get(act).execute(ImageRequest.Builder(act).data(url).size(780, 1170).allowHardware(false).build()) as? SuccessResult ?: return false
         val from = r.image.toBitmap()
         return photo(withContext(Dispatchers.Default) {
-            val side = minOf(from.width, from.height)
+            val side = (minOf(from.width, from.height) * FACE_W).toInt()
             Bitmap.createBitmap(from, (from.width - side) / 2, ((from.height - side) * FACE_AT).toInt(), side, side)
         })
     }
@@ -295,9 +296,9 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
 
     private companion object {
         const val BIG_DP = 220
-        const val RIGHT_DP = 500
+        const val RIGHT_DP = 560
         const val DISC_DP = 46
-        const val GAP_DP = 12
+        const val GAP_DP = 11
         const val COLOUR_COLUMNS = 8
         const val SIGN_COLUMNS = 8
         const val FILM_COLUMNS = 4
@@ -306,6 +307,8 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         const val PANEL_DP = 520
         const val PHOTO_PX = 512
         /** How far down a poster the circle sits: 0 its top, 1 its foot. */
-        const val FACE_AT = 0.22f
+        const val FACE_AT = 0.2f
+        /** How much of its width the circle shows. */
+        const val FACE_W = 0.84f
     }
 }

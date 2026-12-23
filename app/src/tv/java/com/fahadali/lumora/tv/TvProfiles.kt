@@ -45,6 +45,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
         managing = on
         question.setText(if (on) R.string.tv_profiles_editing else R.string.tv_whos_watching)
         manage.setText(if (on) R.string.done else R.string.tv_profiles_edit)
+        manage.setCompoundDrawablesRelative(androidx.core.content.ContextCompat.getDrawable(act, if (on) R.drawable.tv_ic_check else R.drawable.tv_ic_edit)?.mutate()?.apply { setBounds(0, 0, dp(22), dp(22)) }, null, null, null)
         pencils.forEach { it.isVisible = on }
         if (on) (row.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus()
     }
@@ -188,7 +189,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
             pic.scaleType = ImageView.ScaleType.CENTER_CROP
         }
         val label = act.tvText(19f, TvColors.TEXT2, bold = true).apply { text = name; typeface = TV_TITLE; gravity = Gravity.CENTER; maxWidth = size + dp(30) }
-        val sub = act.tvText(13f, TvColors.TEXT3).apply { text = kind.orEmpty(); gravity = Gravity.CENTER; isVisible = kind != null }
+        val sub = act.tvText(13f, TvColors.TEXT3).apply { text = kind.orEmpty(); gravity = Gravity.CENTER; visibility = if (kind != null) View.VISIBLE else View.INVISIBLE }
         // Each in the light it chose.
         val own = p?.let { act.app.stremioProfiles.look(it.id, it.name).color }?.let { androidx.core.graphics.ColorUtils.blendARGB(it, 0xFFFFFFFF.toInt(), 0.12f) }
         TvHalo.attach(frame, size / 2f, act.dp(30).toFloat())

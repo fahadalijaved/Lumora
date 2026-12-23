@@ -51,6 +51,16 @@ class TvPhoneFormTest {
         tooLarge = "Too large", bad = "Bad", wrongCode = { left -> "Wrong code, $left left" }, problem = { p -> "Problem $p" },
     )
 
+    private val photoCopy = TvPhoneForm.Copy(
+        title = "Add a playlist", lead = "Lead", code = "Code", codeMissing = "Enter the code",
+        tabXtream = "Xtream login", tabM3u = "M3U link", server = "Server", username = "Username", password = "Password",
+        show = "Show", hide = "Hide", url = "Link", name = "Name", send = "Send", sendAnyway = "Send anyway",
+        sending = "Sending", sent = "Sent: check your TV", sentMore = "Close this page", closed = "This page has closed",
+        unreachable = "Couldn't reach the TV", foot = "Once only", tooMany = "Too many", busy = "Busy",
+        tooLarge = "Too large", bad = "Bad", wrongCode = { left -> "Wrong code, $left left" }, problem = { p -> "Problem $p" },
+        linkOnly = true, photo = true,
+    )
+
     // ── Reading requests ──
 
     @Test
@@ -312,6 +322,19 @@ class TvPhoneFormTest {
     }
 
     // ── The page and the replies ──
+
+    /** The photo's page: its script is on that page alone, and the picture is drawn, never fetched or linked. */
+    @Test
+    fun aPhotoIsPickedOnItsOwnPageOnly() {
+        assertFalse(TvPhoneForm.page(copy, "/$token", false).contains("createImageBitmap"))
+        val html = TvPhoneForm.page(photoCopy, "/$token", false)
+        assertTrue(html.contains("type=\"file\"") && html.contains("createImageBitmap") && html.contains("value=\"photo\""))
+        val lower = html.lowercase().replace("todataurl(", "")
+        for (bad in listOf("src=", "href=", "url(", "@import", "<link", "<img", "<iframe", "http://", "https://", "/*photo*/")) {
+            assertFalse("page has $bad", bad in lower)
+        }
+        assertEquals(1, Regex("</script>").findAll(html).count())
+    }
 
     @Test
     fun thePageHasNoExternalReferences() {

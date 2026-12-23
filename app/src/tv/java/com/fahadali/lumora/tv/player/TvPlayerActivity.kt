@@ -2313,7 +2313,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
         override fun onRenderedFirstFrame() {
             firstFrameShown = true
-            sayAge()
+            if (coverFor == null) sayAge()
             binding.buffering.isVisible = false
             audioCard.hide()
         }
@@ -3427,6 +3427,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         coverMedia = false
         handler.removeCallbacks(coverTick)
         cover.hide(fade)
+        if (fade) sayAge()
         // Still loading underneath (no card): the plain spinner takes over.
         val state = player.playbackState
         if (!fade) setSpinner(state == Player.STATE_BUFFERING || (state == Player.STATE_IDLE && !firstFrameShown))

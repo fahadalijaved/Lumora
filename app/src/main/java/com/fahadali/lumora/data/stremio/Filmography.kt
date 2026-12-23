@@ -23,8 +23,7 @@ class Filmography(private val ask: suspend (url: String, read: (Reader) -> Unit)
         if (ids.isEmpty()) null else read(who, ids)
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
-        android.util.Log.w("Lumora", "filmography: no answer", e)
+    } catch (_: Exception) {
         null
     }
 

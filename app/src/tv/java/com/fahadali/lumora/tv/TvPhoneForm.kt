@@ -528,7 +528,7 @@ object TvPhoneForm {
         append("<p class=\"foot\">").append(esc(copy.foot)).append("</p>")
         append("</main><script>var T=")
         append(jsonObject(linkedMapOf("send" to copy.send, "anyway" to copy.sendAnyway, "sending" to copy.sending, "gone" to copy.unreachable, "show" to copy.show, "hide" to copy.hide)))
-        append(";").append(SCRIPT).append("</script></body></html>")
+        append(";").append(if (copy.photo) SCRIPT.replace(PHOTO_AT, PHOTO_SCRIPT) else SCRIPT.replace(PHOTO_AT, "")).append("</script></body></html>")
     }
 
     /** The answer to a POST sent without the script: the message on its own. */
@@ -611,6 +611,15 @@ object TvPhoneForm {
         ".foot{margin:28px 0 0;font-size:16px;color:rgba(255,255,255,.7)}"
 
     /** Sends the form in place and shows the TV's answer (falls back to a plain POST without fetch). */
+    /** Where [PHOTO_SCRIPT] goes, in the photo page alone. */
+    private const val PHOTO_AT = "/*photo*/"
+
+    /** A photo: its middle, 512 px square, as a JPEG. The picture itself never leaves the phone. */
+    private const val PHOTO_SCRIPT = "var pk=document.getElementById('pick');if(pk){b.disabled=true;pk.addEventListener('change',function(){var x=pk.files&&pk.files[0];if(!x)return;" +
+        "createImageBitmap(x).then(function(i){var c=document.getElementById('face'),n=Math.min(i.width,i.height);" +
+        "c.getContext('2d').drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,512,512);c.style.display='block';" +
+        "document.getElementById('data').value=c.toDataURL('image/jpeg',0.86);b.disabled=false;say('')}).catch(function(){say(T.gone,'err')})})}"
+
     private const val SCRIPT = "(function(){" +
         "var f=document.getElementById('f'),b=document.getElementById('go'),m=document.getElementById('msg'),force=false;" +
         "var s=document.getElementById('show');" +
@@ -620,11 +629,7 @@ object TvPhoneForm {
         "function say(t,c){m.textContent=t||'';m.className=c||''}" +
         "function mark(n){var e=f.querySelectorAll('.bad');for(var i=0;i<e.length;i++)e[i].classList.remove('bad');" +
         "var el=n&&f.elements[n];if(el&&el.focus){el.classList.add('bad');el.focus()}}" +
-        // A photo: its middle, 512 px square, as a JPEG. The picture itself never leaves the phone.
-        "var pk=document.getElementById('pick');if(pk){b.disabled=true;pk.addEventListener('change',function(){var x=pk.files&&pk.files[0];if(!x)return;" +
-        "createImageBitmap(x).then(function(i){var c=document.getElementById('face'),n=Math.min(i.width,i.height);" +
-        "c.getContext('2d').drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,512,512);c.style.display='block';" +
-        "document.getElementById('data').value=c.toDataURL('image/jpeg',0.86);b.disabled=false;say('')}).catch(function(){say(T.gone,'err')})})}" +
+        PHOTO_AT +
         "f.addEventListener('input',function(){if(force){force=false;b.textContent=T.send}});" +
         "f.addEventListener('change',function(e){if(e.target&&e.target.name==='kind'){say('');mark(null)}});" +
         "f.addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;var d=[];" +

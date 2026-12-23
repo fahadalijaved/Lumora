@@ -926,6 +926,11 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     internal fun avatarFor(p: PlaylistEntity?, iv: ImageView) {
         iv.imageTintList = null
         iv.setPadding(0, 0, 0, 0)
+        // Round by itself: a photo has no circle of its own, and the background that would give one goes.
+        iv.outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) = outline.setOval(0, 0, view.width, view.height)
+        }
+        iv.clipToOutline = true
         when {
             p == null -> iv.setImageDrawable(null)
             // A playlist has a picture of its own too: its light, its first letter until something else is chosen.
