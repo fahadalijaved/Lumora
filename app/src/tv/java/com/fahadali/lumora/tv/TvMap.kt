@@ -141,7 +141,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
     }
 
     /** The key of the remote that goes there, as a key. */
-    private fun keycap(sign: String) = act.tvText(14f).apply {
+    private fun keycap(sign: String) = act.tvText(if (sign == "OK") 14f else 17f).apply {
         text = sign
         typeface = TV_TITLE
         gravity = Gravity.CENTER

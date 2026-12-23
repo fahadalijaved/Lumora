@@ -479,7 +479,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     ) : RecyclerView.ViewHolder(root) {
         var row: Row? = null
         /** Its own white highlight (a drawable shared by views loses its callback to the last one). */
-        val lit = TvPanelKit.litRow(ctx, 12, ctx.dp(1))
+        val lit = TvPanelKit.litRow(ctx, 18, ctx.dp(1))
     }
 
     private inner class RowsAdapter(private val column: Int) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

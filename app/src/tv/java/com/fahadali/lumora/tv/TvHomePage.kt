@@ -120,7 +120,9 @@ class TvHomePage(
         empty.addView(emptyHint, LinearLayout.LayoutParams(act.dp(560), -2).apply { topMargin = act.dp(12) })
         root.addView(empty, FrameLayout.LayoutParams(-1, -1))
 
-        root.viewTreeObserver.addOnGlobalFocusChangeListener(ViewTreeObserver.OnGlobalFocusChangeListener { _, new ->
+        root.viewTreeObserver.addOnGlobalFocusChangeListener(ViewTreeObserver.OnGlobalFocusChangeListener { old, new ->
+            // Into the hero or out of it, also to the bar: its glow comes and goes.
+            if ((old != null && isIn(old, hero)) || (new != null && isIn(new, hero))) hero.invalidate()
             if (new != null && act.currentPage === this) follow(new)
         })
 
