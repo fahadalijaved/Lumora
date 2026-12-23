@@ -135,6 +135,8 @@ object TvSources {
     private const val TYPE_SKELETON = 1
 
     fun autoplayEnabled(context: android.content.Context) = context.app.settings.prefs.getBoolean(KEY_AUTOPLAY, false)
+    private const val LIGHT_TRIES = 30
+
     fun setAutoplay(context: android.content.Context, on: Boolean) = context.app.settings.prefs.edit().putBoolean(KEY_AUTOPLAY, on).apply()
 
     /** The page's look: artwork, logo / name and the lines under it. */
@@ -1092,8 +1094,27 @@ object TvSources {
         }
 
         overlay.onBack = { close() }
-        overlay.open()
-        // Opened before the title's colour was found (asked for by voice): the page takes it when it comes.
+        // Over a page about something else (asked for by voice, gone on with from Home) it brings its title's light itself, and hands
+        // the page its own back. A title page and the player are in it already.
+        val home = act as? TvMainActivity
+        var lightJob: Job? = null
+        overlay.open {
+            lightJob?.cancel()
+            home?.wearLight()
+        }
+        if (home != null && com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(act)) lightJob = act.lifecycleScope.launch {
+            val key = com.fahadali.lumora.ui.lumen.PaletteStore.keyFor(Stremio.key(type, id))
+            repeat(LIGHT_TRIES) {
+                val p = com.fahadali.lumora.ui.lumen.PaletteStore.cached(key) ?: com.fahadali.lumora.ui.lumen.PaletteStore.of(act, key, look.backdrop, look.poster)
+                if (p != null) {
+                    TvLight.set(TvLight.field(p))
+                    TvFocus.relight()
+                    return@launch
+                }
+                kotlinx.coroutines.delay(400)
+            }
+        }
+        // Opened before the title's colour was found: the page takes it when it comes.
         var inLight = TvLight.sheet
         TvLight.follow(panel) {
             if (TvLight.sheet != inLight) {
