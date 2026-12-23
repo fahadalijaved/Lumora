@@ -113,6 +113,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -527,28 +528,43 @@ private class SourcesSession(
         if (answered == 1 || answered >= total) render() else handler.postDelayed(batch, SourcesSheet.BATCH_MS)
     }
 
+    /** Counts the times the list was put in a new order on purpose: each one is read from its top. */
+    var anew by mutableIntStateOf(0)
+        private set
+    var pinsMoved by mutableIntStateOf(0)
+        private set
+
+    /**
+     * A new list, ranked from scratch and shown from its top. By their keys the rows on screen stayed on screen, wherever the
+     * new order had put them: a pinned addon's links went to the top and the reader to the bottom.
+     */
+    private fun anew() {
+        heldByUser = false
+        anew++
+    }
+
     fun filterBy(key: String?) {
         filter = key
-        heldByUser = false
+        anew()
         render()
     }
 
     fun toggleQuality(res: Int) {
         quality = if (quality == res) null else res
-        heldByUser = false
+        anew()
         render()
     }
 
     /** A new search is a new list: ranked from scratch. */
     fun search(q: String) {
         query = q
-        heldByUser = false
+        anew()
         render()
     }
 
     /** A new order (sort, filters): from the top, ranked afresh. */
     fun resort() {
-        heldByUser = false
+        anew()
         render()
     }
 
@@ -557,6 +573,8 @@ private class SourcesSession(
         val pinned = if (name in favorites) { favorites.remove(name); false } else { favorites.add(name); true }
         SourcePrefs.setPins(prefs, repo.profileId, favorites)
         prefs.edit().putBoolean(SourcesSheet.KEY_FAV_HINT_SEEN, true).apply()
+        anew()
+        pinsMoved++
         render()
         return pinned
     }
@@ -779,6 +797,7 @@ private fun SourcesContent(session: SourcesSession, title: String, state: SheetS
     LaunchedEffect(list) {
         snapshotFlow { list.isScrollInProgress }.collect { if (it) session.heldByUser = true }
     }
+    LaunchedEffect(session.anew) { if (session.anew > 0) list.requestScrollToItem(0) }
     // The first time there are real rows: those on screen rise in, the rest won't.
     val hasSources = ui.rows.any { it is SRow.Source }
     LaunchedEffect(hasSources) {
@@ -1031,10 +1050,13 @@ private fun SortButton(session: SourcesSession) {
 private fun ChipRow(session: SourcesSession, chips: List<SChip>) {
     val view = LocalView.current
     val activity = session.activity
+    val along = rememberScrollState()
+    // The pinned one's chip has moved to the front: so does the row.
+    LaunchedEffect(session.pinsMoved) { if (session.pinsMoved > 0) along.animateScrollTo(0) }
     Row(
         Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .horizontalScroll(along)
             .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
