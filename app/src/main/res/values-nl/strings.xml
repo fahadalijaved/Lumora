@@ -982,6 +982,8 @@
     <string name="lumora_player_origin">Van</string>
     <string name="m3p_editor_character">Personage</string>
     <string name="avatar_symbol">Symbool</string>
+    <string name="avatar_shape">Vorm</string>
+    <string name="avatar_film">Uit een film of serie</string>
     <string name="m3p_editor_colour">Kleur</string>
     <string name="m3p_editor_character_n">Personage %1$d</string>
     <string name="m3p_editor_colour_hex">Kleur %1$s</string>

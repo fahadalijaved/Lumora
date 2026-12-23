@@ -196,7 +196,7 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
  * [RowList][TvRowsView], [TvHaloRow] and the hero call [draw] from drawChild.
  */
 object TvHalo {
-    private class Halo(val radius: Float, val reach: Float) {
+    private class Halo(val radius: Float, val reach: Float, val inset: Float) {
         var level = 0f
         /** Its own colour; null: the page's light. */
         var colour: Int? = null
@@ -205,7 +205,8 @@ object TvHalo {
     private val paint = Paint()
     private val dst = RectF()
 
-    fun attach(v: View, radiusPx: Float, reachPx: Float) = v.setTag(R.id.tv_halo, Halo(radiusPx, reachPx))
+    /** [insetPx]: the light starts this far inside [v] (a shape with valleys covers its inner edge). */
+    fun attach(v: View, radiusPx: Float, reachPx: Float, insetPx: Float = 0f) = v.setTag(R.id.tv_halo, Halo(radiusPx, reachPx, insetPx))
 
     /** 0: dark, 1: lit in full. [colour]: another light than the page's (a profile's own). */
     fun light(v: View, level: Float, colour: Int? = null) {
@@ -224,8 +225,8 @@ object TvHalo {
     fun draw(canvas: Canvas, v: View) {
         val h = v.getTag(R.id.tv_halo) as? Halo ?: return
         if (h.level <= 0.01f || v.visibility != View.VISIBLE || !LumoraPrefs.glow(v.context)) return
-        val w = v.width * v.scaleX
-        val t = v.height * v.scaleY
+        val w = (v.width - 2 * h.inset) * v.scaleX
+        val t = (v.height - 2 * h.inset) * v.scaleY
         val save = canvas.save()
         canvas.translate(v.left + v.translationX + (v.width - w) / 2f, v.top + v.translationY + (v.height - t) / 2f)
         drawLumoraHalo(canvas, w, t, h.radius, h.reach, h.colour ?: TvLight.glow, h.level, paint, dst)

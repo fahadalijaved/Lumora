@@ -104,6 +104,7 @@ import com.fahadali.lumora.ui.m3e.components.LumoraDownloadIndicatorDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraDownloadProfileRing
 import com.fahadali.lumora.ui.m3e.components.MorphShape
 import com.fahadali.lumora.ui.m3e.components.ProfileFace
+import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 import com.fahadali.lumora.ui.m3e.components.profileFaceFill
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -502,7 +503,9 @@ private val ItemHeight = 56.dp
 @Composable
 private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle: (Boolean) -> Unit, onLongPress: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
+    // From the face's shape to Close's circle: the profile's own, the cookie under an IPTV initial.
+    val own = remember(ui.face) { com.fahadali.lumora.ui.m3e.components.ownPicture(ui.face) }
+    val morph = remember(own?.shape) { Morph(own?.let { ProfileShapes.ALL[it.shape] } ?: MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
     // The profile's own, untoned colour, exactly the face's over it (ProfileFace) and everywhere else.
     val closedFill = profileFaceFill(ui.tint)?.first ?: if (ui.face != null) Color.Transparent else cs.surfaceContainerHighest
     // Checked (open): M3E's toggle goes from primaryContainer to primary, its icon to onPrimary, so
@@ -554,6 +557,11 @@ private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle
             modifier = Modifier.requiredSize(RingSize),
         )
         var shapeAt by remember { mutableFloatStateOf(0f) }
+        // The page's light behind the face, gone with it when the menu opens.
+        if (own != null) Box(
+            Modifier.matchParentSize().padding(6.dp).graphicsLayer { alpha = 1f - shapeAt }
+                .lumoraGlow(CircleShape, rest = 0.8f, halo = 14.dp, rim = false),
+        )
         ToggleFloatingActionButton(
             checked = expanded,
             onCheckedChange = onToggle,
@@ -601,7 +609,7 @@ private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle
 @Composable
 private fun MiniFace(ui: FabUi) {
     val face = ui.face
-    val shape = MaterialShapes.Circle.toShape()
+    val shape = MaterialShapes.Cookie9Sided.toShape()
     when {
         face == null -> Icon(Icons.Rounded.Person, contentDescription = null)
         ShellProfileTint.isLetter(face) -> {

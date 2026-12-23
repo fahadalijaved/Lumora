@@ -17,7 +17,6 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.fahadali.lumora.R
-import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.ui.common.Motion
 
@@ -36,10 +35,6 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
     private val tabs = ArrayList<Tab>()
     private val pill = Pill()
     private val avatar = ImageView(act).apply {
-        clipToOutline = true
-        outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(TvColors.SURFACE) }
-        scaleType = ImageView.ScaleType.CENTER_CROP
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val profile = FrameLayout(act).apply {
@@ -115,10 +110,12 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
             lights?.onFocusChange(v, has)
             markSettings()
         }
-        TvHalo.attach(profile, act.dp(DISC_DP) / 2f, act.dp(16).toFloat())
+        val inset = act.dp(8).toFloat()
+        TvHalo.attach(profile, act.dp(DISC_DP) / 2f - inset, act.dp(18).toFloat(), inset)
         val dress = {
-            // In its own light: a second ring round its ring, in the page's colour, was two colours on one button.
-            TvHalo.light(profile, if (profile.isFocused) 1f else 0f, own)
+            // In the page's light, as everything on it; a little of it always, all of it with the remote on it.
+            TvHalo.light(profile, if (profile.isFocused) 1f else 0.4f)
+            act.avatarFor(who, avatar, TvLight.accent)
         }
         profile.setOnFocusChangeListener { _, has ->
             dress()
@@ -222,13 +219,13 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         (settings.background as? GradientDrawable)?.setColor(if (here) ColorUtils.setAlphaComponent(TvLight.accent, 0x73) else TvColors.CHIP)
     }
 
-    /** The light of the profile in use. */
-    private var own: Int? = null
+    /** Whose picture it is. */
+    private var who: PlaylistEntity? = null
 
     fun bindProfile(p: PlaylistEntity?) {
         profile.contentDescription = p?.name
-        own = p?.let { com.fahadali.lumora.ui.main.ProfileLight.halo(act.app.stremioProfiles.look(it.id, it.name)) }
-        act.avatarFor(p, avatar)
+        who = p
+        act.avatarFor(p, avatar, TvLight.accent)
     }
 
     /** The way over to the other kind; null: only one kind is set up, no switch. */
@@ -351,7 +348,7 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         private const val PILL_H_DP = 66
         private const val TAB_W_DP = 74
         private const val DISC_DP = 48
-        private const val AVATAR_DP = 40
+        private const val AVATAR_DP = 44
         private const val EDGE_DP = 44
     }
 }

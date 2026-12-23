@@ -119,11 +119,11 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 internal fun PickerPage(picker: ProfilePicker, state: PickerState) {
-    // Lumora's own light (round 4: the picker was a flat grey system screen next to the cinematic
-    // Home), as the chooser before it and the curtain after it: always Lumora's amber, never the
-    // title left in the LumenHost behind it (round 2 critics, 2026-11-02: a navy title's indigo page,
-    // blue Add cookie and light-blue Manage profiles).
-    LumoraStartTheme { start -> PickerPageThemed(picker, state, start) }
+    // In the light of who is opening, else of who was here last (2026-12-23); never the title left in the LumenHost behind it (round 2
+    // critics, 2026-11-02: a navy title's indigo page, blue Add cookie and light-blue Manage profiles). Nobody yet: Lumora's own.
+    val lit = state.tiles.let { all -> all.firstOrNull { it.lastUsed } ?: all.firstOrNull() }
+    val own = remember(lit?.look, lit?.photoStamp) { lit?.let { ProfileLight.palette(it.look) } }
+    LumoraStartTheme(own) { start -> PickerPageThemed(picker, state, start) }
 }
 
 @Composable
@@ -224,36 +224,8 @@ private fun PickerPageThemed(picker: ProfilePicker, state: PickerState, start: S
     }
 }
 
-/**
- * The rest shape of an avatar and its two morphs: a circle, as the light on it is round (2026-12-23; it was a cookie, and its
- * scallops cut into the picture), squished to the 12-sided cookie under the finger, a circle when picked (it flies to the chip).
- */
-private val pressMorph by lazy { Morph(MaterialShapes.Circle, MaterialShapes.Cookie12Sided) }
-private val pickMorph by lazy { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
-
-/** An avatar's shape now: the pick (a circle) wins over the press. */
-private fun avatarShape(press: Float, pick: Float): Shape =
-    if (pick > 0.001f) MorphShape(pickMorph, pick.coerceIn(0f, 1f)) else MorphShape(pressMorph, press.coerceIn(0f, 1f))
-
-/**
- * The outline Lumora light draws its rim and halo for (lumoraGlow reads a corner radius: a morph's
- * path came back as a fixed quarter-size corner, so a picked avatar was a circle inside a squircle
- * rim, its dark corners showing). At rest and pressed: the cookie's circle; picked: the corner
- * grows with the pick until it is the circle the avatar has become (and flies to the chip as).
- */
-private fun glowShape(pick: Float): Shape =
-    // CornerSize(Int) is a PERCENT; CornerSize(Float) is pixels: the old 25f made a ~9dp corner, a
-    // near-square rim and halo around the rounded avatar with dark corners between them (round 3).
-    RoundedCornerShape(CornerSize((GLOW_REST_PERCENT + (50f - GLOW_REST_PERCENT) * pick.coerceIn(0f, 1f)).roundToInt()))
-
 /** Under an avatar's ring: the tile's name and its padding (the loading row is a tile row's height). */
 private val TILE_NAME_ROOM = 48.dp
-
-/** The cookie's glow outline: a circle (the cookie's scallops sit on it). */
-private const val GLOW_REST_PERCENT = 50f
-
-/** The cookie at rest (the editor's preview, "Set up <name>"). */
-internal val avatarRestShape: Shape by lazy { MorphShape(pressMorph, 0f) }
 
 @Composable
 private fun ProfileTile(picker: ProfilePicker, state: PickerState, t: PickerTile, index: Int, avatar: Dp) {
@@ -270,7 +242,6 @@ private fun ProfileTile(picker: ProfilePicker, state: PickerState, t: PickerTile
     val press by animateFloatAsState(if (pressed && opening == null) 1f else 0f, motion.fastSpatialSpec(), label = "press")
     val fade by animateFloatAsState(if (others || removing) 0f else 1f, motion.defaultEffectsSpec(), label = "fade")
     val shrink by animateFloatAsState(if (removing) 0.5f else if (others) 0.9f else 1f, motion.defaultSpatialSpec(), label = "shrink")
-    val pick by animateFloatAsState(if (picked) 1f else 0f, motion.defaultSpatialSpec(), label = "pick")
     val squeeze by animateFloatAsState(if (pressed && opening == null) 0.94f else 1f, motion.fastSpatialSpec(), label = "squeeze")
     val veil by animateFloatAsState(if (state.managing && opening == null) 1f else 0f, motion.defaultEffectsSpec(), label = "veil")
     // The name makes way for the circle that flies to the chip.
@@ -284,7 +255,6 @@ private fun ProfileTile(picker: ProfilePicker, state: PickerState, t: PickerTile
             nod.animateTo(1f, motion.defaultSpatialSpec())
         }
     }
-    val shape = avatarShape(press, pick)
     val name = t.p.name
     val description = when {
         t.locked && t.lastUsed -> stringResource(R.string.shell_profile_last_used_locked, name)
@@ -320,35 +290,29 @@ private fun ProfileTile(picker: ProfilePicker, state: PickerState, t: PickerTile
             .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Lumora light in the page's glow (the title's colour, warm white with none), not the
-        // profile's own: a purple avatar threw a violet halo onto a title-red page (round 1). The
-        // last-used profile and the one opening glow at full strength, a press lights it.
-        //
-        // The halo is drawn by a circle BEHIND the avatar, as big as the cookie's valleys: the
-        // scallops cover its inner edge, so the art reaches the light everywhere. A halo around the
-        // cookie's outer circle left a dark ring of page in the valleys between the scallops and the
-        // light (the "square on a circle" pitfall). As the avatar becomes the circle it flies as,
-        // the glow's circle grows to it (and the rim comes in once it is that circle).
+        // Its own light behind it, always there and full for who was here last, who is opening and under a finger. A circle a little
+        // inside the shape: its scallops cover the light's inner edge, so no dark ring shows between them.
         Box(Modifier.size(avatar + RING_ROOM * 2), contentAlignment = Alignment.Center) {
             Box(
                 Modifier
                     .size(avatar)
                     .graphicsLayer { alpha = if (picked && state.lifted) 0f else 1f }
-                    .padding(avatar * (COOKIE_VALLEY_INSET * (1f - pick.coerceIn(0f, 1f))))
+                    .padding(avatar * SHAPE_INSET)
                     .fillMaxSize()
                     .lumoraGlow(
-                        glowShape(pick),
+                        androidx.compose.foundation.shape.CircleShape,
                         interaction,
-                        // In its own light, as its ring is.
                         color = Color(remember(t.look, t.photoStamp) { ProfileLight.halo(t.look) }),
                         selected = picked || (t.lastUsed && opening == null),
-                        rim = pick > 0.99f,
+                        rest = 0.6f,
+                        halo = 26.dp,
+                        rim = false,
                     ),
             )
             ProfileAvatar(
                 t.look,
                 t.photoStamp,
-                shape,
+                press = press,
                 modifier = Modifier
                     .size(avatar)
                     .graphicsLayer { alpha = if (picked && state.lifted) 0f else 1f }
@@ -443,7 +407,7 @@ private fun AddTile(picker: ProfilePicker, state: PickerState, index: Int, avata
             Box(
                 Modifier
                     .size(avatar)
-                    .clip(avatarShape(press, 0f))
+                    .clip(ProfileShapes.shape(0, press))
                     .background(cs.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -580,58 +544,32 @@ private fun DeleteQuestion(picker: ProfilePicker, state: PickerState, id: Long) 
 }
 
 /**
- * A profile's picture in [shape]: its own photo (cropped to fill), else its character on its
- * colour (AvatarDrawable, drawn over the same gradient so the shape's corners are filled too).
- * [stamp] moves when the photo file changed (it keeps its name). [overlay] goes on top, clipped.
+ * A profile's picture, drawn whole by [AvatarDrawable] (its shape, tones, rim, sign or photo). [stamp] moves when the photo file changed
+ * (it keeps its name). [press]: a finger on it, its shape on the way to a circle. [overlay] goes on top, cut to the shape.
  */
 @Composable
 internal fun ProfileAvatar(
     look: StremioProfiles.Look,
     stamp: Long,
-    shape: Shape,
     modifier: Modifier = Modifier,
-    overlay: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
+    press: Float = 0f,
+    overlay: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
 ) {
     val path = look.photo
-    val photo by produceState<ImageBitmap?>(null, path, stamp) {
-        value = if (path == null) null else withContext(Dispatchers.IO) {
-            runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
-        }
+    val photo by produceState<android.graphics.Bitmap?>(null, path, stamp) {
+        value = if (path == null) null else withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
     }
-    // Always the profile's own colour (W4-PROFILE): every profile looks like itself, here, in the
-    // strip / FAB, in Settings and in the flight. The character is drawn without its tile over the
-    // same gradient, so the shape's corners are filled too.
-    val drawable = remember(look.avatar, look.color, look.initial) { AvatarDrawable.of(look, tile = false) }
-    // Under a photo on its way: its colour alone.
-    val brush = remember(look.color) {
-        Brush.linearGradient(listOf(Color(look.gradient[0]), Color(look.gradient[1])))
-    }
-    val shown = photo
+    val drawable = remember(look, photo) { AvatarDrawable.of(look, photo = photo) }
     Box(
-        modifier
-            .clip(shape)
-            .background(brush)
-            .then(
-                // A photo on its way: only the colour (never the character first, then the photo).
-                if (path == null) Modifier.drawBehind {
-                    drawIntoCanvas { c ->
-                        drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                        drawable.draw(c.nativeCanvas)
-                    }
-                } else Modifier,
-            ),
+        modifier.drawBehind {
+            drawIntoCanvas { c ->
+                drawable.press = press
+                drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+                drawable.draw(c.nativeCanvas)
+            }
+        },
     ) {
-        if (shown != null) {
-            Image(shown, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-            val ring = remember(look, stamp) { AvatarDrawable.ring(ProfileLight.halo(look)) }
-            Box(Modifier.matchParentSize().drawBehind {
-                drawIntoCanvas { c ->
-                    ring.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                    ring.draw(c.nativeCanvas)
-                }
-            })
-        }
-        overlay()
+        if (overlay != null) Box(Modifier.matchParentSize().clip(ProfileShapes.shape(look.shape, press)), content = overlay)
     }
 }
 
@@ -681,11 +619,8 @@ private fun Modifier.animatePlacement(): Modifier = composed {
 
 private val RING_ROOM = 7.dp
 
-/**
- * How far in (per side, as a share of the avatar) the 9-sided cookie's valleys lie from its outer
- * circle, a little deeper so the glow's circle always sits under the scallops.
- */
-private const val COOKIE_VALLEY_INSET = 0.07f
+/** How far inside a shape's box its light's circle is, per side (the deepest valleys are about there). */
+private const val SHAPE_INSET = 0.1f
 private const val ENTER_DELAY_MS = 90L
 private const val STAGGER_MS = 55L
 private const val FRESH_DELAY_MS = 60L

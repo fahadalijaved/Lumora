@@ -19,7 +19,6 @@ import coil3.load
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
-import coil3.request.crossfade
 import coil3.toBitmap
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
@@ -31,6 +30,7 @@ import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.Titles
 import com.fahadali.lumora.ui.main.AvatarDrawable
 import com.fahadali.lumora.ui.main.ProfileLight
+import com.fahadali.lumora.ui.main.ProfileShapes
 import com.fahadali.lumora.ui.main.ProfileSigns
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +48,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
     private val store get() = act.app.stremioProfiles
     private var kept: StremioProfiles.Look = store.look(p.id, p.name)
 
-    private val big = ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; round() }
+    private val big = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_XY }
     private val stage = object : FrameLayout(act) {
         override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
             TvHalo.draw(canvas, child)
@@ -60,6 +60,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         addView(big, FrameLayout.LayoutParams(act.dp(BIG_DP), act.dp(BIG_DP), Gravity.CENTER))
     }
     private val colours = grid(COLOUR_COLUMNS)
+    private val shapes = grid(COLOUR_COLUMNS)
     private val signs = grid(SIGN_COLUMNS)
     private val film = act.tvPill(act.getString(R.string.tv_avatar_film), R.drawable.tv_ic_movies)
     private val phone = act.tvPill(act.getString(R.string.tv_avatar_phone), R.drawable.tv_ic_phone)
@@ -81,15 +82,8 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         }
     }.apply { columnCount = columns; clipChildren = false; clipToPadding = false }
 
-    private fun ImageView.round() {
-        clipToOutline = true
-        outlineProvider = object : android.view.ViewOutlineProvider() {
-            override fun getOutline(v: View, o: android.graphics.Outline) = o.setOval(0, 0, v.width, v.height)
-        }
-    }
-
     fun open() {
-        TvHalo.attach(big, act.dp(BIG_DP) / 2f, act.dp(44).toFloat())
+        TvHalo.attach(big, act.dp(BIG_DP) * 0.4f, act.dp(60).toFloat(), act.dp(BIG_DP) * 0.1f)
         root.addView(page, FrameLayout.LayoutParams(-1, -1))
         root.addView(LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
@@ -106,16 +100,21 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
             fun put(v: View, top: Int) = addView(v, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(top) })
             put(head(R.string.m3p_editor_colour, 0), 0)
             put(colours, 8)
-            put(head(R.string.avatar_symbol, 0), 16)
+            put(head(R.string.avatar_shape, 0), 14)
+            put(shapes, 8)
+            put(head(R.string.avatar_symbol, 0), 14)
             put(signs, 8)
             put(act.tvButtonRow(film, phone), 18)
             put(act.tvButtonRow(done), 12)
         }, FrameLayout.LayoutParams(act.dp(RIGHT_DP), -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { marginEnd = act.dp(40) })
         StremioProfiles.PALETTE.forEach { c ->
-            disc(colours, kept.color == c, show = { AvatarDrawable(ProfileSigns.NONE, c, circle = true) }, on = { kept.copy(color = c, photo = null) }, name = null)
+            disc(colours, chosen = { kept.color == c }, show = { AvatarDrawable(ProfileSigns.NONE, c, shape = ProfileShapes.CIRCLE) }, on = { kept.copy(color = c) })
+        }
+        (0 until ProfileShapes.COUNT).forEach { i ->
+            disc(shapes, chosen = { kept.shape == i }, show = { AvatarDrawable(ProfileSigns.NONE, kept.color, shape = i) }, on = { kept.copy(shape = i) })
         }
         (listOf(ProfileSigns.INITIAL) + (0 until ProfileSigns.COUNT)).forEach { s ->
-            disc(signs, kept.photo == null && kept.avatar == s, show = { AvatarDrawable.of(kept.copy(avatar = s, photo = null), circle = true) }, on = { kept.copy(avatar = s, photo = null) }, name = null)
+            disc(signs, chosen = { kept.photo == null && kept.avatar == s }, show = { AvatarDrawable.of(kept.copy(avatar = s, photo = null)) }, on = { kept.copy(avatar = s, photo = null) })
         }
         film.setOnClickListener { fromFilm() }
         phone.setOnClickListener { fromPhone() }
@@ -137,47 +136,50 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         root.animate().alpha(0f).setDuration(180).withEndAction { then(); act.wearLight(); onDone() }.start()
     }
 
-    /** One thing to choose: [show] draws it, [on] is the look it would make. */
-    private fun disc(into: ViewGroup, chosen: Boolean, show: () -> AvatarDrawable, on: () -> StremioProfiles.Look, name: String?) {
-        val v = ImageView(act).apply {
-            isFocusable = true
-            contentDescription = name
-            setImageDrawable(show())
-            foreground = Ring(act.dp(3).toFloat()).also { it.on = chosen }
-        }
-        TvHalo.attach(v, act.dp(DISC_DP) / 2f, act.dp(14).toFloat())
-        v.setTag(R.id.tv_saved_color, show)
+    /** One thing to choose: [show] draws it, [on] is the look it would make, [chosen]: it is what is kept. */
+    private class Choice(val v: ImageView, val chosen: () -> Boolean, val show: () -> AvatarDrawable)
+
+    private val choices = ArrayList<Choice>()
+
+    private fun disc(into: ViewGroup, chosen: () -> Boolean, show: () -> AvatarDrawable, on: () -> StremioProfiles.Look) {
+        val size = act.dp(DISC_DP)
+        val v = ImageView(act).apply { isFocusable = true; scaleType = ImageView.ScaleType.FIT_XY; fadesWhole() }
+        TvHalo.attach(v, size * 0.4f, act.dp(16).toFloat(), size * 0.1f)
+        val c = Choice(v, chosen, show)
+        choices += c
         v.setOnFocusChangeListener { _, has ->
-            v.animate().scaleX(if (has) 1.16f else 1f).scaleY(if (has) 1.16f else 1f).setDuration(150).setInterpolator(Motion.EMPHASIZED).start()
-            TvHalo.light(v, if (has) 1f else 0f, ProfileLight.halo(on().copy(photo = null)))
+            v.animate().scaleX(if (has) 1.22f else 1f).scaleY(if (has) 1.22f else 1f).setDuration(150).setInterpolator(Motion.EMPHASIZED).start()
+            dress(c)
             if (has) preview(on())
         }
-        v.setOnClickListener {
-            keep(on())
-            (0 until into.childCount).forEach { i -> (into.getChildAt(i).foreground as? Ring)?.let { r -> r.on = into.getChildAt(i) === v; r.invalidateSelf() } }
-        }
-        into.addView(v, GridLayout.LayoutParams().apply { width = act.dp(DISC_DP); height = act.dp(DISC_DP); marginEnd = act.dp(GAP_DP); bottomMargin = act.dp(GAP_DP) })
+        v.setOnClickListener { keep(on()) }
+        into.addView(v, GridLayout.LayoutParams().apply { width = size; height = size; marginEnd = act.dp(GAP_DP); bottomMargin = act.dp(GAP_DP) })
+        v.setImageDrawable(show())
+        dress(c)
+    }
+
+    /** The chosen one is lit, the others stand back; the one the remote is on is whole and in full light. */
+    private fun dress(c: Choice) {
+        val on = c.chosen()
+        c.v.alpha = if (on || c.v.isFocused) 1f else 0.55f
+        TvHalo.light(c.v, if (c.v.isFocused) 1f else if (on) 0.7f else 0f, ProfileLight.halo(kept.copy(photo = null)))
     }
 
     private fun keep(look: StremioProfiles.Look) {
-        val colour = look.color != kept.color
         // A photo no longer worn is no longer kept.
         if (kept.photo != null && look.photo == null) kept.photo?.let { runCatching { File(it).delete() } }
         kept = look
         store.setLook(p.id, look)
         preview(look)
-        // The signs stand on the colour chosen.
-        if (colour) (0 until signs.childCount).forEach { i ->
-            @Suppress("UNCHECKED_CAST") ((signs.getChildAt(i) as ImageView).also { v -> v.setImageDrawable((v.getTag(R.id.tv_saved_color) as () -> AvatarDrawable)()) })
-        }
+        // Shapes and signs stand in the colour and shape chosen.
+        choices.forEach { it.v.setImageDrawable(it.show()); dress(it) }
     }
 
+    /** [look] in the big one at the left, and the page in its light. */
     private fun preview(look: StremioProfiles.Look) {
         val photo = look.photo?.let { BitmapFactory.decodeFile(it) }
-        if (photo != null) big.setImageBitmap(photo) else big.setImageDrawable(AvatarDrawable.of(look, circle = true))
-        val halo = ProfileLight.halo(look)
-        big.foreground = if (photo != null) AvatarDrawable.ring(halo) else null
-        TvHalo.light(big, 1f, halo)
+        big.setImageDrawable(AvatarDrawable.of(look, photo = photo))
+        TvHalo.light(big, 1f, ProfileLight.halo(look))
         stage.invalidate()
         val palette = ProfileLight.palette(look)
         page.wear(palette, act.dp(40 + (BIG_DP + 110) / 2).toFloat())
@@ -223,16 +225,18 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
             val all = (watching + mine + top).mapNotNull { (u, poster) -> (TitleArt.imdbId(u)?.let { "https://images.metahub.space/poster/medium/$it/img" } ?: poster)?.takeIf { it.isNotBlank() } }.distinct().take(FILMS)
             if (!layer.isOpen) return@launch
             all.forEach { url ->
-                val v = ImageView(act).apply { isFocusable = true; scaleType = ImageView.ScaleType.MATRIX; round(); foreground = Ring(act.dp(3).toFloat()) }
-                TvHalo.attach(v, act.dp(FACE_DP) / 2f, act.dp(16).toFloat())
+                val v = ImageView(act).apply { isFocusable = true; scaleType = ImageView.ScaleType.FIT_XY }
+                TvHalo.attach(v, act.dp(FACE_DP) * 0.4f, act.dp(24).toFloat(), act.dp(FACE_DP) * 0.1f)
+                v.setImageDrawable(AvatarDrawable(ProfileSigns.NONE, kept.color, shape = kept.shape))
+                v.alpha = 0.35f
                 v.setOnFocusChangeListener { _, has ->
                     v.animate().scaleX(if (has) 1.1f else 1f).scaleY(if (has) 1.1f else 1f).setDuration(150).setInterpolator(Motion.EMPHASIZED).start()
                     TvHalo.light(v, if (has) 1f else 0f)
-                    (v.foreground as Ring).let { it.on = has; it.invalidateSelf() }
                 }
-                v.load(url) {
-                    crossfade(true)
-                    listener(onSuccess = { _, r -> v.imageMatrix = face(r.image.width, r.image.height, act.dp(FACE_DP)) }, onError = { _, _ -> v.isVisible = false })
+                act.lifecycleScope.launch {
+                    val face = try { face(url, 342, 513) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+                    if (face == null) v.isVisible = false
+                    else { v.setImageDrawable(AvatarDrawable.of(kept, photo = face)); v.animate().alpha(1f).setDuration(200).start() }
                 }
                 v.setOnClickListener { act.lifecycleScope.launch { if (wear(url)) shut() } }
                 body.addView(v, GridLayout.LayoutParams().apply { width = act.dp(FACE_DP); height = act.dp(FACE_DP); marginEnd = act.dp(18); bottomMargin = act.dp(18) })
@@ -241,22 +245,17 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         }
     }
 
-    /** The part of a poster people are on: its width, from a little under its top. */
-    private fun face(w: Int, h: Int, to: Int) = android.graphics.Matrix().apply {
-        // A little closer than the whole width: the title's letters at the foot stay out.
-        val k = to / (w * FACE_W)
-        setScale(k, k)
-        postTranslate(-(w * k - to) / 2f, -(h * k - to).coerceAtLeast(0f) * FACE_AT)
-    }
-
-    private suspend fun wear(url: String): Boolean {
-        val r = SingletonImageLoader.get(act).execute(ImageRequest.Builder(act).data(url).size(780, 1170).allowHardware(false).build()) as? SuccessResult ?: return false
+    /** The part of the poster at [url] people are on: most of its width, from a little under its top (the title's letters stay out). */
+    private suspend fun face(url: String, w: Int, h: Int): Bitmap? {
+        val r = SingletonImageLoader.get(act).execute(ImageRequest.Builder(act).data(url).size(w, h).allowHardware(false).build()) as? SuccessResult ?: return null
         val from = r.image.toBitmap()
-        return photo(withContext(Dispatchers.Default) {
+        return withContext(Dispatchers.Default) {
             val side = (minOf(from.width, from.height) * FACE_W).toInt()
             Bitmap.createBitmap(from, (from.width - side) / 2, ((from.height - side) * FACE_AT).toInt(), side, side)
-        })
+        }
     }
+
+    private suspend fun wear(url: String): Boolean = face(url, 780, 1170)?.let { photo(it) } == true
 
     private suspend fun photo(square: Bitmap): Boolean = try {
         val file = File(act.filesDir, "profile_${p.id}.jpg")
@@ -268,7 +267,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         kept = kept.copy(photo = file.path)
         store.setLook(p.id, kept)
         preview(kept)
-        (0 until signs.childCount).forEach { i -> (signs.getChildAt(i).foreground as? Ring)?.let { it.on = false; it.invalidateSelf() } }
+        choices.forEach(::dress)
         true
     } catch (e: CancellationException) {
         throw e
@@ -290,25 +289,13 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         },
     ), onAdded = {}, onTyped = {})
 
-    /** A ring just inside a disc's edge: what is chosen. */
-    private class Ring(private val thick: Float) : android.graphics.drawable.Drawable() {
-        var on = false
-        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = thick; color = 0xFFFFFFFF.toInt() }
-        override fun draw(canvas: Canvas) {
-            if (on) canvas.drawOval(bounds.left + thick / 2, bounds.top + thick / 2, bounds.right - thick / 2, bounds.bottom - thick / 2, paint)
-        }
-        override fun setAlpha(alpha: Int) { paint.alpha = alpha }
-        override fun setColorFilter(c: android.graphics.ColorFilter?) { paint.colorFilter = c }
-        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
-    }
-
     private companion object {
         const val BIG_DP = 220
         const val RIGHT_DP = 560
-        const val DISC_DP = 46
-        const val GAP_DP = 11
-        const val COLOUR_COLUMNS = 8
-        const val SIGN_COLUMNS = 8
+        const val DISC_DP = 38
+        const val GAP_DP = 8
+        const val COLOUR_COLUMNS = 12
+        const val SIGN_COLUMNS = 12
         const val FILM_COLUMNS = 4
         const val FACE_DP = 96
         const val FILMS = 40

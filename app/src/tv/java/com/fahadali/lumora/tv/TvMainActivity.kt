@@ -927,27 +927,28 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     private data class RailKinds(val movies: Boolean, val series: Boolean, val live: Boolean)
 
-    /** Profile picture: a Stremio profile's avatar, or the IPTV glyph on its colours. */
-    internal fun avatarFor(p: PlaylistEntity?, iv: ImageView) {
+    /** Photos already read, by file and when it was written: the top bar's picture is made again with every colour of the page. */
+    private val faces = HashMap<String, android.graphics.Bitmap>()
+
+    /**
+     * A profile's picture, drawn whole ([AvatarDrawable]: its shape, tones, rim, sign or photo). A playlist has one too: its first letter
+     * until something else is chosen. [light]: in another colour than its own (the page's, in the top bar: one light on a screen).
+     */
+    internal fun avatarFor(p: PlaylistEntity?, iv: ImageView, light: Int? = null) {
         iv.imageTintList = null
         iv.setPadding(0, 0, 0, 0)
-        // Round by itself: a photo has no circle of its own, and the background that would give one goes.
-        iv.outlineProvider = object : android.view.ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: android.graphics.Outline) = outline.setOval(0, 0, view.width, view.height)
+        iv.background = null
+        iv.foreground = null
+        // It draws its own shape: nothing cuts it.
+        iv.clipToOutline = false
+        iv.scaleType = ImageView.ScaleType.FIT_XY
+        if (p == null) return iv.setImageDrawable(null)
+        val look = app.stremioProfiles.look(p.id, p.name)
+        val photo = look.photo?.let { path ->
+            val key = path + "|" + java.io.File(path).lastModified()
+            faces[key] ?: android.graphics.BitmapFactory.decodeFile(path)?.also { faces[key] = it }
         }
-        iv.clipToOutline = true
-        when {
-            p == null -> iv.setImageDrawable(null)
-            // A playlist has a picture of its own too: its light, its first letter until something else is chosen.
-            else -> {
-                val look = app.stremioProfiles.look(p.id, p.name)
-                iv.background = null
-                val photo = look.photo?.let { android.graphics.BitmapFactory.decodeFile(it) }
-                if (photo != null) iv.setImageBitmap(photo) else iv.setImageDrawable(AvatarDrawable.of(look, circle = true))
-                iv.foreground = if (photo != null) AvatarDrawable.ring(com.fahadali.lumora.ui.main.ProfileLight.halo(look)) else null
-                iv.scaleType = ImageView.ScaleType.CENTER_CROP
-            }
-        }
+        iv.setImageDrawable(AvatarDrawable.of(if (light != null) look.copy(color = light) else look, photo = photo))
     }
 
     /**

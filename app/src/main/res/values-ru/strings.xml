@@ -1024,6 +1024,8 @@
     <string name="lumora_player_origin">Откуда</string>
     <string name="m3p_editor_character">Персонаж</string>
     <string name="avatar_symbol">Символ</string>
+    <string name="avatar_shape">Форма</string>
+    <string name="avatar_film">Из фильма или сериала</string>
     <string name="m3p_editor_colour">Цвет</string>
     <string name="m3p_editor_character_n">Персонаж %1$d</string>
     <string name="m3p_editor_colour_hex">Цвет %1$s</string>

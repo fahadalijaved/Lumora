@@ -177,10 +177,6 @@ internal class TvProfiles(private val act: TvMainActivity) {
     private fun tile(name: String, kind: String?, p: PlaylistEntity?, onClick: () -> Unit, onLong: (() -> Unit)?): View {
         val size = act.dp(TILE_DP)
         val pic = ImageView(act).apply {
-            clipToOutline = true
-            outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(v: View, o: android.graphics.Outline) = o.setOval(0, 0, v.width, v.height)
-            }
         }
         // The picture and, on a PIN-locked profile, a lock in its corner: they grow together on focus.
         val frame = FrameLayout(act).apply {
@@ -202,21 +198,22 @@ internal class TvProfiles(private val act: TvMainActivity) {
             pencils += this
         }, FrameLayout.LayoutParams(act.dp(40), act.dp(40), Gravity.TOP or Gravity.END))
         if (p == null) {
-            pic.background = GradientDrawable().apply { setColor(0x1FFFFFFF) }
+            pic.background = android.graphics.drawable.ShapeDrawable(android.graphics.drawable.shapes.PathShape(com.fahadali.lumora.ui.main.ProfileShapes.path(0), 100f, 100f)).apply { paint.color = 0x1FFFFFFF }
             pic.setImageDrawable(act.insetIcon(R.drawable.tv_ic_add, size / 3))
             pic.scaleType = ImageView.ScaleType.FIT_XY
         } else {
             act.avatarFor(p, pic)
-            pic.scaleType = ImageView.ScaleType.CENTER_CROP
         }
         val label = act.tvText(19f, TvColors.TEXT2, bold = true).apply { text = name; typeface = TV_TITLE; gravity = Gravity.CENTER; maxWidth = size + dp(30) }
         val sub = act.tvText(13f, TvColors.TEXT3).apply { text = kind.orEmpty(); gravity = Gravity.CENTER; visibility = if (kind != null) View.VISIBLE else View.INVISIBLE }
         // Each in the light it chose.
         val own = p?.let { ProfileLight.halo(act.app.stremioProfiles.look(it.id, it.name)) }
-        TvHalo.attach(frame, size / 2f, act.dp(30).toFloat())
+        val inset = size * 0.1f
+        TvHalo.attach(frame, size / 2f - inset, act.dp(38).toFloat(), inset)
+        if (p != null) TvHalo.light(frame, 0.35f, own)
         frame.setOnFocusChangeListener { _, has ->
             frame.animate().scaleX(if (has) 1.1f else 1f).scaleY(if (has) 1.1f else 1f).setDuration(180).setInterpolator(Motion.EMPHASIZED).start()
-            TvHalo.light(frame, if (has) 1f else 0f, own)
+            TvHalo.light(frame, if (has) 1f else if (p != null) 0.35f else 0f, own)
             if (has && p != null) wear(p, frame)
             label.setTextColor(if (has) TvColors.TEXT else TvColors.TEXT2)
         }

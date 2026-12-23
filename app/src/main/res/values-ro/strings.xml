@@ -1003,6 +1003,8 @@
     <string name="lumora_player_origin">De la</string>
     <string name="m3p_editor_character">Personaj</string>
     <string name="avatar_symbol">Simbol</string>
+    <string name="avatar_shape">Formă</string>
+    <string name="avatar_film">Dintr-un film sau serial</string>
     <string name="m3p_editor_colour">Culoare</string>
     <string name="m3p_editor_character_n">Personajul %1$d</string>
     <string name="m3p_editor_colour_hex">Culoarea %1$s</string>

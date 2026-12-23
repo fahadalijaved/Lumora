@@ -208,6 +208,16 @@ class HomeFragment : Fragment(), MainActivity.Section {
     private var covered = false
     private var warmPending = false
 
+    /** "Pick for me" made ready once the page has been still a while: it opens complete, instead of building itself on the way up. */
+    private fun warmPick() {
+        val act = activity as? androidx.appcompat.app.AppCompatActivity ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            kotlinx.coroutines.delay(PICK_WARM_MS)
+            val p = shell.activePlaylist.value ?: return@launch
+            if (isAdded && !isHidden && !covered) com.fahadali.lumora.ui.pick.PickSheet.warm(act, p.id, p.isStremio)
+        }
+    }
+
     private var pageSettleJob: Job? = null
 
     /**
@@ -224,6 +234,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
         if (!covered && warmPending && viewReady && !isHidden) {
             warmPending = false
             activity?.let { Moments.warm(it) }
+            warmPick()
         }
     }
 
@@ -463,7 +474,10 @@ class HomeFragment : Fragment(), MainActivity.Section {
         // Moments' one WebView, 3 s after the page is up and idle, when the policy allows (G.6, I).
         if (!warmed && kind == null) {
             warmed = true
-            if (covered) warmPending = true else activity?.let { Moments.warm(it) }
+            if (covered) warmPending = true else {
+                activity?.let { Moments.warm(it) }
+                warmPick()
+            }
         }
     }
 
@@ -2351,7 +2365,11 @@ class HomeFragment : Fragment(), MainActivity.Section {
         override fun pickForMe() {
             val act = activity as? androidx.appcompat.app.AppCompatActivity ?: return
             val p = shell.activePlaylist.value ?: return
-            com.fahadali.lumora.ui.pick.PickSheet.show(act, p.id, p.isStremio, model?.kind)
+            // The page holds still under the sheet: its field, its glows and the bar's frost were all drawn again for every frame of the
+            // sheet's way up (2026-12-23, "it gets stuck for a sec").
+            setCovered(true)
+            val up = com.fahadali.lumora.ui.pick.PickSheet.show(act, p.id, p.isStremio, model?.kind) { setCovered(false) }
+            if (!up) setCovered(false)
         }
 
         override fun tonightPlay() {
@@ -2449,6 +2467,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
     }
 
     companion object {
+        private const val PICK_WARM_MS = 4_500L
         private const val ARG_KIND = "kind"
         private const val STATE_HERO_URL = "hero_item_url"
         private const val STATE_MOOD = "lumora_mood"

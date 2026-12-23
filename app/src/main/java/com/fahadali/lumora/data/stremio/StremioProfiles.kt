@@ -16,11 +16,9 @@ class StremioProfiles(
 
     /**
      * [avatar]: the sign on it (ProfileSigns), or its first letter ([initial], what a profile has until one is chosen);
-     * [color]: its light (any RGB); [photo]: a picture of its own, over both.
+     * [color]: its light (any RGB); [photo]: a picture of its own, over both; [shape]: what it is cut to (ProfileShapes).
      */
-    data class Look(val avatar: Int, val color: Int, val photo: String? = null, val initial: String? = null) {
-        val gradient: IntArray get() = intArrayOf(color, com.fahadali.lumora.ui.main.AvatarDrawable.shade(color))
-    }
+    data class Look(val avatar: Int, val color: Int, val photo: String? = null, val initial: String? = null, val shape: Int = 0)
 
     /** [name]: whose it is, for the letter. */
     fun look(id: Long, name: String?): Look = Look(
@@ -28,11 +26,14 @@ class StremioProfiles(
         prefs.getInt("stremio_profile_rgb_$id", PALETTE[(id % PALETTE.size).toInt()]),
         prefs.getString("stremio_profile_photo_$id", null)?.takeIf { java.io.File(it).exists() },
         com.fahadali.lumora.ui.main.ProfileSigns.initial(name),
+        // Everybody starts with a shape of their own.
+        prefs.getInt("stremio_profile_shape_$id", (id % com.fahadali.lumora.ui.main.ProfileShapes.COUNT).toInt().coerceAtLeast(0)),
     )
 
     fun setLook(id: Long, look: Look) = prefs.edit {
         putInt("stremio_profile_avatar_$id", look.avatar)
         putInt("stremio_profile_rgb_$id", look.color)
+        putInt("stremio_profile_shape_$id", look.shape)
         if (look.photo != null) putString("stremio_profile_photo_$id", look.photo) else remove("stremio_profile_photo_$id")
     }
 

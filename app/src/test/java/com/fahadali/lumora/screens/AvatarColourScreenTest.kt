@@ -47,7 +47,7 @@ class AvatarColourScreenTest {
         val app = Screens.app()
         val me = Screens.seedStremioProfile()
         val others = runBlocking { listOf(app.repository.createStremioProfile("Sara"), app.repository.createStremioProfile("Kids")) }
-        val looks = listOf(me to StremioProfiles.Look(0, ORANGE), others[0].id to StremioProfiles.Look(2, GREEN), others[1].id to StremioProfiles.Look(9, PINK))
+        val looks = listOf(me to StremioProfiles.Look(0, ORANGE, shape = 0), others[0].id to StremioProfiles.Look(2, GREEN, shape = 1), others[1].id to StremioProfiles.Look(9, PINK, shape = 2))
         looks.forEach { (id, look) -> app.stremioProfiles.setLook(id, look) }
         for ((size, q) in SIZES) {
             RuntimeEnvironment.setQualifiers(q)
@@ -96,21 +96,21 @@ class AvatarColourScreenTest {
         }
     }
 
-    /** The strip's avatar (the profile in use, "Me"): its own orange, not the scheme's. */
+    /** The strip's avatar (the profile in use, "Me"): in the page's light, its own orange where the page has none (MainActivity.profileLight). */
     private fun stremioStrip(size: String) {
         val home = launch()
         try {
             Screens.settle(3000)
             val a = home.get()
             fakeBars(a)
-            eventually(a) { b -> a.topStrip.profileBounds()?.let { lit(b, it, ORANGE) > 0.08f } == true }
+            eventually(a) { b -> a.topStrip.profileBounds()?.let { lit(b, it, a.profileLight(ORANGE)) > 0.25f } == true }
             Screens.captureWindows(a, "avatar_colour_strip_stremio_${size}_dark")
             val r = a.topStrip.profileBounds()
             assertNotNull("the strip's avatar", r)
             val shot = draw(a)
-            val s = lit(shot, r!!, ORANGE)
-            System.err.println("AvatarColourScreenTest: $size strip avatar orange share = $s")
-            assertTrue("the strip's avatar is lit in the profile's orange, $size ($s)", s > 0.08f)
+            val s = lit(shot, r!!, a.profileLight(ORANGE))
+            System.err.println("AvatarColourScreenTest: $size strip avatar share of the page's light = $s")
+            assertTrue("the strip's avatar is in the page's light, $size ($s)", s > 0.25f)
             shot.recycle()
         } finally {
             home.pause().stop().destroy()
@@ -192,7 +192,7 @@ class AvatarColourScreenTest {
         return bmp
     }
 
-    /** How much of [r] is lit in [colour]: its hue, bright enough to be the ring or the light just inside it (the middle is dark). */
+    /** How much of [r] is in [colour]'s tones: its hue, strong enough to be the shape or its light. */
     private fun lit(bmp: Bitmap, r: Rect, colour: Int): Float {
         val want = FloatArray(3).also { Color.colorToHSV(colour, it) }[0]
         val box = Rect(r).apply { intersect(0, 0, bmp.width, bmp.height) }
@@ -204,7 +204,7 @@ class AvatarColourScreenTest {
             Color.colorToHSV(bmp.getPixel(x, y), hsv)
             all++
             val d = abs(hsv[0] - want)
-            if (minOf(d, 360f - d) < 14f && hsv[1] > 0.4f && hsv[2] > 0.4f) hit++
+            if (minOf(d, 360f - d) < 14f && hsv[1] > 0.35f && hsv[2] > 0.3f) hit++
         }
         return hit.toFloat() / all
     }

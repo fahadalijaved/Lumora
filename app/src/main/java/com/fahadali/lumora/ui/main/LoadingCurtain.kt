@@ -107,11 +107,14 @@ internal object LumoraBrand {
  * glow under it ([LocalLumoraGlow]: halos, rims) is [LumoraBrand.Light], not the host's art.glow
  * (LumoraTheme with a fixed seed still provides the host's glow). One look from chooser to picker
  * to curtain, whatever was on screen before.
+ *
+ * [own]: somebody is on the page ("Who's watching?"): it is lit in their colour, with their picture (2026-12-23, the owner: a picture in a
+ * colour of its own on a brown page "doesn't even match the rest of the glow").
  */
 @Composable
-internal fun LumoraStartTheme(content: @Composable (StartLight) -> Unit) {
-    LumoraTheme(seed = LumoraBrand.Seed) {
-        val light = StartLight.lumora()
+internal fun LumoraStartTheme(own: com.fahadali.lumora.ui.lumen.ArtPalette? = null, content: @Composable (StartLight) -> Unit) {
+    LumoraTheme(seed = own?.let { Color(it.art.accent) } ?: LumoraBrand.Seed) {
+        val light = own?.let { StartLight.of(it) } ?: StartLight.lumora()
         CompositionLocalProvider(LocalLumoraGlow provides light.glow) { content(light) }
     }
 }
@@ -119,6 +122,13 @@ internal fun LumoraStartTheme(content: @Composable (StartLight) -> Unit) {
 /** A start screen's light: the page's deep base, the glow (halos, the wash) and the low pool. */
 internal class StartLight(val base: Color, val glow: Color, val low: Color) {
     companion object {
+        /** A profile's: the page of its colour, as a title's page is of the title's. */
+        @Composable
+        fun of(p: com.fahadali.lumora.ui.lumen.ArtPalette): StartLight {
+            val page = p.page(com.fahadali.lumora.ui.m3e.isNight())
+            return StartLight(Color(page.deep), Color(page.glow), Color(page.accent))
+        }
+
         /** Lumora's own deep page, warm amber light and ember (no title colour, ever). */
         @Composable
         fun lumora(): StartLight = StartLight(

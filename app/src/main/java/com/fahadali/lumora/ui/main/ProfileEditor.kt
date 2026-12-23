@@ -27,6 +27,8 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Movie
+import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -85,7 +87,11 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ProfileAvatar(look, e.photoStamp.toLong(), avatarRestShape, Modifier.size(96.dp))
+                Box(Modifier.padding(top = 12.dp).size(104.dp), contentAlignment = Alignment.Center) {
+                    val light = remember(look, e.photoStamp) { Color(ProfileLight.halo(look)) }
+                    Box(Modifier.size(84.dp).lumoraGlow(CircleShape, color = light, rest = 1f, halo = 22.dp, rim = false))
+                    ProfileAvatar(look, e.photoStamp.toLong(), Modifier.size(104.dp))
+                }
                 FilledTonalButton(
                     onClick = picker::onPickPhoto,
                     shapes = ButtonDefaults.shapes(),
@@ -95,6 +101,15 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.profile_photo))
                 }
+                FilledTonalButton(
+                    onClick = { e.filmPicker = true },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    Icon(Icons.Rounded.Movie, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.avatar_film))
+                }
                 OutlinedTextField(
                     value = e.name,
                     onValueChange = { e.name = it },
@@ -103,6 +118,18 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 )
+                SectionLabel(stringResource(R.string.avatar_shape))
+                LazyRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                ) {
+                    items(ProfileShapes.COUNT) { i ->
+                        LookChoice(look.copy(shape = i), e.photoStamp.toLong(), selected = look.shape == i, stringResource(R.string.avatar_shape) + " " + (i + 1)) {
+                            e.look = look.copy(shape = i)
+                        }
+                    }
+                }
                 SectionLabel(stringResource(R.string.avatar_symbol))
                 LazyRow(
                     Modifier.fillMaxWidth(),
@@ -110,7 +137,8 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
                 ) {
                     items(listOf(ProfileSigns.INITIAL) + (0 until AvatarDrawable.COUNT)) { i ->
-                        CharacterChoice(i, look, selected = look.photo == null && look.avatar == i) {
+                        val label = if (i == ProfileSigns.INITIAL) look.initial.orEmpty() else stringResource(R.string.avatar_symbol) + " " + (i + 1)
+                        LookChoice(look.copy(avatar = i, photo = null), 0L, selected = look.photo == null && look.avatar == i, label) {
                             e.look = look.copy(avatar = i, photo = null)
                         }
                     }
@@ -176,6 +204,7 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
             }
         },
     )
+    if (e.filmPicker) FilmPictureSheet(look.shape, picker::filmFaces, onPick = { e.filmPicker = false; picker.onFilmFace(it) }, onDismiss = { e.filmPicker = false })
     e.colorPicker?.let { start ->
         HsvColorDialog(
             start = start,
@@ -198,30 +227,23 @@ private fun SectionLabel(text: String) {
     )
 }
 
-/** A character on the profile's colour; the chosen one ringed in primary, the others a little quieter. */
+/** One way the picture could be: the chosen one lit, the others a little back. */
 @Composable
-private fun CharacterChoice(index: Int, look: StremioProfiles.Look, selected: Boolean, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val drawable = remember(index, look.color, look.initial) { AvatarDrawable.of(look.copy(avatar = index), tile = false) }
-    val label = if (index == ProfileSigns.INITIAL) look.initial.orEmpty() else stringResource(R.string.avatar_symbol) + " " + (index + 1)
+private fun LookChoice(look: StremioProfiles.Look, stamp: Long, selected: Boolean, label: String, onClick: () -> Unit) {
+    val light = remember(look.color, look.photo, stamp) { Color(ProfileLight.halo(look)) }
     Box(
         Modifier
-            .size(60.dp)
-            .then(if (selected) Modifier.border(2.dp, cs.primary, avatarRestShape) else Modifier)
-            .padding(4.dp)
-            .clip(avatarRestShape)
-            .clickable(role = Role.RadioButton, onClickLabel = label, onClick = onClick)
+            .size(64.dp)
+            .clickable(interactionSource = null, indication = null, role = Role.RadioButton, onClickLabel = label, onClick = onClick)
             .semantics {
                 contentDescription = label
                 this.selected = selected
-            }
-            .drawBehind {
-                drawIntoCanvas { c ->
-                    drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                    drawable.draw(c.nativeCanvas)
-                }
             },
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Box(Modifier.size(42.dp).lumoraGlow(CircleShape, color = light, rest = 1f, halo = 12.dp, rim = false))
+        ProfileAvatar(look, stamp, Modifier.size(if (selected) 54.dp else 48.dp).graphicsLayer { alpha = if (selected) 1f else 0.62f })
+    }
 }
 
 /** One of the ready-made colours; the chosen one carries a tick. */
@@ -232,7 +254,7 @@ private fun ColourChoice(col: Int, selected: Boolean, onClick: () -> Unit) {
         Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(Brush.linearGradient(listOf(Color(col), Color(AvatarDrawable.shade(col)))))
+            .background(remember(col) { AvatarDrawable.tones(col).let { Brush.verticalGradient(listOf(Color(it.rim), Color(it.top))) } })
             .clickable(role = Role.RadioButton, onClickLabel = label, onClick = onClick)
             .semantics {
                 contentDescription = label

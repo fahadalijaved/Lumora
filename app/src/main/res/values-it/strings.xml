@@ -1003,6 +1003,8 @@
     <string name="lumora_player_origin">Da</string>
     <string name="m3p_editor_character">Personaggio</string>
     <string name="avatar_symbol">Simbolo</string>
+    <string name="avatar_shape">Forma</string>
+    <string name="avatar_film">Da un film o una serie</string>
     <string name="m3p_editor_colour">Colore</string>
     <string name="m3p_editor_character_n">Personaggio %1$d</string>
     <string name="m3p_editor_colour_hex">Colore %1$s</string>

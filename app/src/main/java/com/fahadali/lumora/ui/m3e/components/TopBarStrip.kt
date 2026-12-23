@@ -49,6 +49,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -420,7 +422,8 @@ private fun Avatar(
         MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "avatarPress",
     )
-    val shapes = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
+    // For what doesn't draw a shape of its own (an IPTV initial, no picture yet).
+    val shapes = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
     val progress = (morph - 0.7f * press).coerceIn(0f, 1f)
     val shape = remember(progress) { MorphShape(shapes, progress) }
     val a = state.alphas[item.key] ?: 1f
@@ -491,7 +494,7 @@ private fun Avatar(
                 }
             }
         } else item.drawable?.let { d ->
-            ProfileFace(d, item.tint, shape, Modifier.fillMaxSize().padding(pad))
+            ProfileFace(d, item.tint, shape, Modifier.fillMaxSize().padding(pad), press = press, glow = true)
         }
         Ring(item.key, state, ringBox)
     }
@@ -508,7 +511,36 @@ private fun Avatar(
  * one colour, in the strip, the FAB and Settings alike (W4-PROFILE review).
  */
 @Composable
-fun ProfileFace(drawable: Drawable, tint: Pair<Int, Int>?, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier) {
+fun ProfileFace(
+    drawable: Drawable,
+    tint: Pair<Int, Int>?,
+    shape: androidx.compose.ui.graphics.Shape,
+    modifier: Modifier = Modifier,
+    /** A finger on it (a profile's own picture morphs its own shape). */
+    press: Float = 0f,
+    /** The page's light behind it. */
+    glow: Boolean = false,
+) {
+    val own = remember(drawable) { ownPicture(drawable) }
+    if (own != null) {
+        // A profile's picture draws its whole self: nothing is painted under it, and nothing cuts it.
+        // With its light it stands a little in: a clover fills its whole box, and touched the button beside it.
+        Box(if (glow) modifier.padding(3.dp) else modifier, contentAlignment = Alignment.Center) {
+            if (glow) Box(
+                Modifier.fillMaxSize().padding(5.dp).lumoraGlow(androidx.compose.foundation.shape.CircleShape, rest = 0.8f, halo = 13.dp, rim = false),
+            )
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    drawIntoCanvas { c ->
+                        own.press = press
+                        own.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+                        own.draw(c.nativeCanvas)
+                    }
+                },
+            )
+        }
+        return
+    }
     val painter = remember(drawable) { DrawablePainter(drawable) }
     // A profile's own colour, as it is everywhere else (the picker, Settings' card, the profile
     // flight, the FAB's closed fill): untoned, so one profile never shows two colours and the flight
@@ -526,6 +558,13 @@ fun ProfileFace(drawable: Drawable, tint: Pair<Int, Int>?, shape: androidx.compo
             }
             .border(1.dp, AvatarHairline, shape),
     )
+}
+
+/** [d] as the picture a profile draws for itself (unwrapped first), or null: an initial or a symbol, which its host paints under and cuts. */
+fun ownPicture(d: Drawable?): com.fahadali.lumora.ui.main.AvatarDrawable? {
+    var raw: Drawable? = d
+    while (raw is android.graphics.drawable.DrawableWrapper) raw = raw.drawable
+    return (raw as? com.fahadali.lumora.ui.main.AvatarDrawable)?.takeIf { !it.isLetter }
 }
 
 /**

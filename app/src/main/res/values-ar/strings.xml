@@ -1066,6 +1066,8 @@
     <string name="lumora_player_origin">من</string>
     <string name="m3p_editor_character">الشخصية</string>
     <string name="avatar_symbol">الرمز</string>
+    <string name="avatar_shape">الشكل</string>
+    <string name="avatar_film">من فيلم أو مسلسل</string>
     <string name="m3p_editor_colour">اللون</string>
     <string name="m3p_editor_character_n">الشخصية %1$d</string>
     <string name="m3p_editor_colour_hex">اللون %1$s</string>
