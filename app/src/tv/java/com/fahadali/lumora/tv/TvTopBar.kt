@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.fahadali.lumora.R
+import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.ui.common.Motion
 
