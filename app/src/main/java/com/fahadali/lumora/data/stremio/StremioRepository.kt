@@ -1588,10 +1588,10 @@ class StremioRepository(
         private val YEAR = Regex("^[0-9]{4}$")
         private val SPACES = Regex("\\s+")
         /** Names whose [titlesWith] answer is kept in memory. */
+        private const val PEOPLE_MEMORY = 32
         /** [titlesWith]'s look-ups: titles per type, and how many at once. */
         private const val PEOPLE_LOOK = 16
         private const val PEOPLE_LOOK_AT_ONCE = 6
-        private const val PEOPLE_MEMORY = 32
         /** Cinemeta's popularity catalog ("Popular"), the one ranking [rankedGroup] trusts. */
         private const val RANKED_CATALOG_ID = "top"
 

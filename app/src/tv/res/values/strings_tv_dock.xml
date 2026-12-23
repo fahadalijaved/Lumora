@@ -5,6 +5,8 @@
     <string name="tv_dock_versions">Versions</string>
     <!-- How subtitles look: size, colour, position. -->
     <string name="tv_dock_look">Look</string>
+    <!-- The same column when the subtitles can also be moved in time. -->
+    <string name="tv_dock_timing_look">Timing &amp; look</string>
     <!-- A subtitle track that is part of the film's own file. -->
     <string name="tv_dock_in_film">In the film</string>
     <!-- A subtitle file the viewer added from the TV or a USB stick. -->

@@ -260,7 +260,12 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         columns[VERSIONS].submit(l?.versions.orEmpty().map { v -> Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) } })
     }
 
-    private fun layLook(): Unit = columns[LOOK].submit(buildList {
+    private fun layLook() {
+        columns[LOOK].title(ctx.getString(if (syncMs == null) R.string.tv_dock_look else R.string.tv_dock_timing_look))
+        layLookRows()
+    }
+
+    private fun layLookRows(): Unit = columns[LOOK].submit(buildList {
         syncMs?.let { ms ->
             add(Row(LATER, ctx.getString(R.string.tv_dock_later), value = TvPanelRules.delayLabel(ms)) { })
             add(Row(EARLIER, ctx.getString(R.string.tv_dock_earlier)) { })
@@ -272,7 +277,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
             })
         }
         look?.rows().orEmpty().forEach { r ->
-            add(Row("l:" + r.id, r.title, value = r.value, swatch = r.swatch) {
+            add(Row(LOOKS + r.id, r.title, value = r.value, swatch = r.swatch) {
                 r.next()
                 look?.applyTo(sample)
                 layLook()
@@ -342,7 +347,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     private fun enter(column: Int, id: String? = null) {
         at = column
         columns[column].enter(id)
-        showSample(column == LOOK && look != null)
+        if (column != LOOK) showSample(false)
     }
 
     private fun showSample(on: Boolean) {
@@ -461,6 +466,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
                 TvFocus.row(row, 18f, { restOf(h.row) }) { has ->
                     if (!has) return@row
                     last = h.row?.id
+                    // The sample is for the look; timing is set by the film's own lines.
+                    if (this@Column === columns[LOOK]) showSample(h.row?.id?.startsWith(LOOKS) == true)
                     if (this@Column === columns[SUBS]) {
                         dock.removeCallbacks(follow)
                         dock.postDelayed(follow, FOLLOW_MS)
@@ -517,6 +524,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         private const val LATER = "s:later"
         private const val EARLIER = "s:earlier"
         private const val RESET = "s:reset"
+        private const val LOOKS = "l:"
 
         /**
          * The addons' subtitles as [setAddonSubtitles] takes them: one group per language, [want]
