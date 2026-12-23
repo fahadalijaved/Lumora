@@ -37,7 +37,7 @@ import com.fahadali.lumora.ui.common.ratingLabel
  * ~10 ms per full-screen layer, and that stack made scrolling crawl (61 ms frames on a 4K TV).
  * Changes crossfade with a slow settle from a slight zoom.
  */
-class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, private val beside: Boolean = false) {
+class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, private val beside: Boolean = false, private val card: Boolean = false) {
     private val ctx = host.context
     private val scope = (ctx as androidx.lifecycle.LifecycleOwner).lifecycleScope
     private val layers = List(2) {
@@ -211,6 +211,13 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, pri
             val bg = roomLight(src)
             fun a(alpha: Float) = (bg and 0x00FFFFFF) or ((alpha * 255).toInt() shl 24)
             val p = android.graphics.Paint()
+            if (card) {
+                // A card of its own (TvFilmCard): the picture as it is, dark only under the words at its foot.
+                p.shader = android.graphics.LinearGradient(0f, 0f, 0f, H.toFloat(),
+                    intArrayOf(a(0f), a(0f), a(0.55f), a(0.90f)), floatArrayOf(0f, 0.42f, 0.74f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+                return@withContext outBmp
+            }
             if (beside) {
                 // The words stand at the foot of the picture.
                 p.shader = android.graphics.LinearGradient(0f, 0f, 0f, H.toFloat(),

@@ -126,6 +126,9 @@ object TvSources {
     private const val PANEL_GAP_DP = 16
     private const val PANEL_PAD_DP = 16
 
+    /** How far round the card's edge the light is when a source is found (the player's cover goes on from there). */
+    private const val SEARCH_SHARE = 0.3f
+
     /** How long the Sources page stays behind the starting player before it is removed. */
     private const val HAND_OFF_MS = 900L
 
@@ -153,19 +156,19 @@ object TvSources {
         else show(activity, look, type, id, playlistId, rememberKey, onPick)
     }
 
-    /** The art + logo + title header both screens share. */
-    private fun header(ctx: Activity, look: Look, root: FrameLayout, beside: Boolean): Pair<LinearLayout, TextView> {
+    /** The page's picture, and the logo / name and lines at its foot. */
+    private fun header(ctx: Activity, look: Look, root: FrameLayout): Pair<LinearLayout, TextView> {
         val host = FrameLayout(ctx)
         root.addView(host, FrameLayout.LayoutParams(-1, -1))
-        showArt(host, if (beside) TvBackdrop(host, beside = true) else TvBackdrop(host, dim = 0.35f), look)
+        showArt(host, TvBackdrop(host, beside = true), look)
         // Never clips: a focused pill grows a little past its own bounds (the "Choose source" pill's
         // left edge was cut off).
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = if (beside) Gravity.BOTTOM else Gravity.CENTER_VERTICAL; clipChildren = false; clipToPadding = false }
-        val name = ctx.tvText(if (beside) 28f else 34f, bold = true, lines = 3).apply { text = look.title; typeface = TV_TITLE }
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM; clipChildren = false; clipToPadding = false }
+        val name = ctx.tvText(28f, bold = true, lines = 3).apply { text = look.title; typeface = TV_TITLE }
         val logo = ImageView(ctx).apply {
             adjustViewBounds = true
             scaleType = ImageView.ScaleType.FIT_START
-            maxWidth = ctx.dp(if (beside) 280 else 360)
+            maxWidth = ctx.dp(280)
             maxHeight = ctx.dp(110)
             isVisible = false
         }
@@ -315,21 +318,27 @@ object TvSources {
         val act = activity as ComponentActivity
         val ctx = activity
         val repo = ctx.app.stremioFor(playlistId)
-        val root = FrameLayout(ctx).apply { alpha = 0f; isClickable = true }
-        val (col, status) = header(ctx, look, root, beside = false)
-        status.setText(R.string.tv_finding_best)
-        status.textSize = 17f
-        status.setTextColor(TvColors.TEXT)
-        // How far the search is ("Asking addons… 2 of 5"). Its line is kept from the start, so the
-        // column doesn't move when it fills in.
-        val counter = ctx.tvText(15f, TvColors.TEXT2).apply { visibility = View.INVISIBLE }
-        col.addView(counter, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(8) })
-        val spinner = android.widget.ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT) }
-        col.addView(spinner, LinearLayout.LayoutParams(ctx.dp(36), ctx.dp(36)).apply { topMargin = ctx.dp(18) })
-        val choose = ctx.tvPill(ctx.getString(R.string.tv_choose_source), R.drawable.tv_ic_list)
+        val root = FrameLayout(ctx).apply { alpha = 0f; isClickable = true; clipChildren = false }
+        // The player's loading cover is this same card in the same place: from here to the film nothing jumps.
+        val film = TvFilmCard(ctx).apply {
+            words(look.title, look.subtitle)
+            picture(look.backdrop, look.poster)
+            logo(look.logo)
+            waiting(true)
+        }
+        root.addView(film, FrameLayout.LayoutParams(-1, -1))
+        // What it is doing ("Asking addons… 2 of 5"): one line, there from the start.
+        val status = ctx.tvText(16f, TvColors.TEXT2).apply { setText(R.string.tv_finding_best) }
+        val choose = ctx.tvPill(ctx.getString(R.string.tv_choose_source))
         val cancel = ctx.tvPill(ctx.getString(android.R.string.cancel))
-        col.addView(ctx.tvButtonRow(choose, cancel), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(28) })
-        root.addView(col, FrameLayout.LayoutParams(ctx.dp(560), -2, Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = ctx.dp(80) })
+        root.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
+            addView(status, LinearLayout.LayoutParams(-2, -2))
+            addView(ctx.tvButtonRow(choose, cancel), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(16) })
+        }, FrameLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(TvFilmCard.FOOT_DP) })
 
         val overlay = TvOverlay(act, root)
         var job: Job? = null
@@ -361,16 +370,17 @@ object TvSources {
                 repo.autoPick(type, id, hint) { answered, total ->
                     // Posted, as the player does it: the views are only touched on the main thread,
                     // after the pick's own step.
-                    counter.post {
+                    status.post {
                         if (overlay.isOpen && total > 0) {
-                            counter.text = ctx.getString(R.string.stremio_searching_n, answered, total)
-                            counter.visibility = View.VISIBLE
+                            status.text = ctx.getString(R.string.stremio_searching_n, answered, total)
+                            film.progress(SEARCH_SHARE * answered / total)
                         }
                     }
                 }
             }
             if (best != null) {
                 status.text = StreamInfo.of(best).let { i -> (listOfNotNull(i.quality) + i.tags.take(2) + best.addonName).joinToString("  ·  ") }
+                film.progress(SEARCH_SHARE)
                 kotlinx.coroutines.delay(350)
                 handOff { onPick(best) }
             } else {
@@ -463,7 +473,7 @@ object TvSources {
                 return super.dispatchKeyEvent(event)
             }
         }.apply { alpha = 0f; isClickable = true }
-        val (left, status) = header(ctx, look, root, beside = true)
+        val (left, status) = header(ctx, look, root)
         root.clipChildren = false
         root.addView(left, FrameLayout.LayoutParams(ctx.dp(PANEL_START_DP - 48 - 28), -1, Gravity.START).apply {
             marginStart = ctx.dp(48)

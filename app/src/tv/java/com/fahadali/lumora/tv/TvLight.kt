@@ -82,6 +82,10 @@ object TvLight {
         return (if (d > 180f) 360f - d else d) < 80f
     }
 
+    /** The palette the light is of, whatever it is; [own]: a title's, with a picture of its colour to show behind it. */
+    val now: ArtPalette get() = AppColour.palette ?: palette ?: amber
+    val own: Boolean get() = AppColour.palette == null && palette?.source.let { it == ArtPalette.Source.BACKDROP || it == ArtPalette.Source.POSTER }
+
     /** The light with no title. */
     val resting: ArtPalette get() = AppColour.palette ?: amber
 
