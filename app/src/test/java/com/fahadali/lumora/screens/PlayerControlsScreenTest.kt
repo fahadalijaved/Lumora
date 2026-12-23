@@ -311,6 +311,23 @@ class PlayerControlsScreenTest {
     @Test @Config(qualifiers = Screens.UNFOLDED)
     fun overlaysTabletop() = overlays("tabletop", 802, tabletop = true)
 
+    /** Who the film is for, as it begins: at the top right over the picture, gone while the controls are up. */
+    @Test @Config(qualifiers = Screens.SIDEWAYS)
+    fun ageAsItBegins() {
+        Screens.watchdog("player_age", 200)
+        withHost { activity ->
+            val ui = PlayerControlsState()
+            vodState(ui, 896)
+            ui.shown = false
+            val o = PlayerOverlaysState()
+            stage(activity, ui, Recorder(), o)
+            pump(600)
+            o.age = PlayerOverlaysState.AgeUi("17+", "R", "Action · Sci-Fi")
+            pump(1200)
+            Screens.captureNow(activity, "player_age_sideways_dark")
+        }
+    }
+
     private fun overlays(size: String, widthDp: Int, tabletop: Boolean = false) {
         Screens.watchdog("player_overlays_$size", 400)
         withHost { activity ->
