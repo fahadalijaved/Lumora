@@ -402,6 +402,10 @@ class TvHomePage(
     private fun dressChips(p: PlaylistEntity) {
         chips.removeAllViews()
         chip(act.getString(R.string.pick_for_me), R.drawable.tv_ic_dice, null) { pickForMe(p) }
+        // These rows exist (nobody found them in the phone's Settings either): gone once one service is on.
+        if (p.isStremio && !TvServices.any(act, p.id)) chip(act.getString(R.string.tv_services_chip), R.drawable.tv_ic_add, null) {
+            TvServices.show(act, p.id) { if (TvServices.any(act, p.id)) dressChips(p) }
+        }
         // A playlist has no catalogs to pick a mood from.
         if (p.isStremio) Mood.entries.forEach { m ->
             chip(act.getString(m.label), m.glyph, m) { v ->

@@ -249,6 +249,8 @@ class TvRowsView(
             var deferred = false
             /** Whether it is dressed as a row of pills now ([chrome]); null: not yet dressed. */
             var pills: Boolean? = null
+            /** The streaming service whose mark stands before the title. */
+            var mark: String? = null
         }
 
         /**
@@ -350,6 +352,12 @@ class TvRowsView(
             }
             holder.deferred = false
             if (!TextUtils.equals(holder.title.text, title)) holder.title.text = title
+            if (holder.mark != row.service) {
+                holder.mark = row.service
+                val d = row.service?.let { TvServiceMark.of(holder.root.context, it, 24) }
+                holder.title.setCompoundDrawablesRelative(d, null, null, null)
+                holder.title.compoundDrawablePadding = holder.root.context.dp(10)
+            }
             holder.root.isVisible = shown
             holder.root.layoutParams.height = if (shown) ViewGroup.LayoutParams.WRAP_CONTENT else 0
             // A hidden row builds no cards.

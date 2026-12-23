@@ -81,4 +81,6 @@
     <string name="tv_instant_play_on">On · Play starts the top source; you can still choose</string>
     <string name="tv_instant_play_off">Off · Play shows every source first</string>
     <string name="tv_no_file_picker">This TV has no file picker to load subtitles from</string>
+    <!-- A chip on Home while no streaming service is on: opens the switches for their rows. -->
+    <string name="tv_services_chip">Netflix, Prime and more</string>
 </resources>

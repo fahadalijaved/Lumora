@@ -354,6 +354,11 @@ object TvNav {
                             val on = watched.isWatched(ch.url)
                             add(TvMenu.Item(activity.getString(if (on) R.string.mark_unwatched else R.string.mark_watched), R.drawable.tv_ic_check) { watched.set(ch.url, !on) })
                         }
+                        // The taste remembers: For you and Pick for me leave it out from now on.
+                        if (!live && ch.playlistId > 0) add(TvMenu.Item(activity.getString(R.string.not_for_me), R.drawable.tv_ic_close) {
+                            TvRowsSource.turnDown(activity, ch)
+                            Toast.makeText(activity, activity.getString(R.string.not_for_me_done, Titles.clean(ch.name)), Toast.LENGTH_SHORT).show()
+                        })
                     }
                     if (live) TvMenu.show(activity, ch.name, ch.groupTitle.takeIf { it.isNotBlank() }, items)
                     else TvMenu.peek(activity, Titles.clean(ch.name), null, items) { box, isOpen -> TvPeek.fill(act, ch, box, isOpen) }

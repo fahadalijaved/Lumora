@@ -1,5 +1,9 @@
 package com.fahadali.lumora.tv
 
+import com.fahadali.lumora.data.taste.TasteStore
+import com.fahadali.lumora.data.taste.PlaylistForYou
+import com.fahadali.lumora.data.taste.ForYouEngine
+import com.fahadali.lumora.data.stremio.StreamingServices
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -132,6 +136,7 @@ class TvRowsSource(private val context: Context) {
             }
             listOfNotNull(
                 TvRow("resume", s(R.string.home_continue), TvStyle.WIDE, cw.map { TvCard.Resume(it) }),
+                if (total.first + total.second > 0) forYouRow(p, null) else null,
                 more?.let { moreInRow(p, it) },
                 myListRow(p, my.movies, my.series),
                 TvRow("recent", s(R.string.home_recent_channels), TvStyle.LOGO, my.recent.map { TvCard.Live(it) }),
@@ -180,6 +185,7 @@ class TvRowsSource(private val context: Context) {
                 if (top.size >= TOP_MIN) iptvTop10(p, "top", k, top, total, topTitle)
                 else TvRow("top", s(R.string.home_top_rated), TvStyle.POSTER, titles(top),
                     after = listOfNotNull(seeAll(p, k, total, topTitle, sort = SORT_TOP))),
+                forYouRow(p, k),
                 TvRow("fav", s(R.string.my_list), TvStyle.POSTER, titles(fav.list),
                     after = listOfNotNull(seeAllFavorites(p, k, fav.count, mixed = false))),
             )
@@ -326,8 +332,9 @@ class TvRowsSource(private val context: Context) {
             if (k != null) genreRow(p, k, info.genres)?.let { rows += it }
             if (home) {
                 rows += TvRow("resume", s(R.string.home_continue), TvStyle.WIDE, cw.map { TvCard.Resume(it) })
+                rows += forYouRow(p, null)
                 becauseRow(p, cw, favList)?.let { rows += it }
-            }
+            } else rows += forYouRow(p, k)
             rows += TvRow(
                 "fav", s(R.string.my_list), TvStyle.POSTER, titles(favList),
                 after = kinds.mapIndexedNotNull { i, kk -> seeAllFavorites(p, kk, fav[i].count, mixed = home) },
@@ -347,12 +354,30 @@ class TvRowsSource(private val context: Context) {
                     loadKey = "${p.id}:${p.updatedAt}:$kk:${g.name}",
                     after = listOfNotNull(seeAll(p, kk, g.count, title, group = g.name)),
                     owner = p.id,
+                    service = StreamingServices.codeOf(g.name),
                 )
             }
             rows
         }
-        return combine(pageRows, tonight) { rows, t -> if (t == null) rows else listOf(t) + rows }
+        // Something was turned down (Not for me): For you is made again without it.
+        return combine(pageRows, tonight, turnedDown) { rows, t, _ -> if (t == null) rows else listOf(t) + rows }
     }
+
+    /**
+     * For you (data/taste, the phone's own row): what this profile would like, worked out on the TV from what it watched.
+     * Too little watched yet: no row, and no grey stand-ins while it is looked for ([TvRow.quiet]). A new one each day.
+     */
+    private fun forYouRow(p: PlaylistEntity, k: String?): TvRow = TvRow(
+        key = "forYou", title = s(R.string.for_you), style = TvStyle.POSTER, cards = emptyList(), quiet = true, owner = p.id,
+        loader = {
+            val list = if (p.isStremio) {
+                val r = ForYouEngine(app, p.id).picks(app.isMetered())
+                if (r.failed) null else r.picks.mapIndexed { i, pick -> pick.preview.toTransientRow(p.id, i) }
+            } else PlaylistForYou.picks(app, p.id)
+            list?.filter { k == null || it.kind == k }?.let { if (it.size < MIN_RELATED) emptyList() else titles(it.take(ROW_LIMIT)) }
+        },
+        loadKey = "${p.id}:${p.updatedAt}:foryou:${java.time.LocalDate.now().toEpochDay()}:$k:${TasteStore.of(context).dismissed(p.id).size}",
+    )
 
     /**
      * A Stremio kind's Top 10 (T17): the first ten titles of its ranked catalog ([g], Cinemeta's
@@ -664,30 +689,38 @@ class TvRowsSource(private val context: Context) {
     /** Each kind's ranked catalog group (Top 10), and the page's genres (Movies / Series). */
     private data class AddonInfo(val ranked: Map<String, String>, val genres: List<String>)
 
-    private companion object {
-        const val SOURCE_TAG = "TvRowsSource"
+    companion object {
+        /** Counts what was turned down in this run ("Not for me"), so the rows that suggest are made again. */
+        private val turnedDown = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+        fun turnDown(context: Context, ch: ChannelEntity) {
+            TasteStore.of(context).dismiss(ch.playlistId, Related.titleKey(ch.url) ?: ch.url)
+            turnedDown.value++
+        }
+
+        private const val SOURCE_TAG = "TvRowsSource"
         /** PlaylistRepository's HOME_ROW_LIMIT: a row shows at most this many titles. */
-        const val ROW_LIMIT = 24
+        private const val ROW_LIMIT = 24
         /** A channels-only playlist's Home: this many of its groups. */
-        const val LIVE_GROUPS = 12
+        private const val LIVE_GROUPS = 12
         /** A related row with fewer titles than this isn't worth a row. */
-        const val MIN_RELATED = 6
-        const val MIN_CATEGORIES = 2
-        const val TASTE_TITLES = 6
-        const val TASTE_AFTER_MS = 1_500L
-        const val RELATED_AFTER_MS = 800L
-        const val GENRES_PER_TITLE = 3
-        const val WATCHING_WEIGHT = 1.5
-        const val BROAD_WEIGHT = 0.6
-        val BROAD = listOf("Drama", "Comedy", "Action")
+        private const val MIN_RELATED = 6
+        private const val MIN_CATEGORIES = 2
+        private const val TASTE_TITLES = 6
+        private const val TASTE_AFTER_MS = 1_500L
+        private const val RELATED_AFTER_MS = 800L
+        private const val GENRES_PER_TITLE = 3
+        private const val WATCHING_WEIGHT = 1.5
+        private const val BROAD_WEIGHT = 0.6
+        private val BROAD = listOf("Drama", "Comedy", "Action")
 
         /** A Top 10 row: ten titles; fewer than five isn't a chart (no row). */
-        const val TOP_COUNT = 10
-        const val TOP_MIN = 5
+        private const val TOP_COUNT = 10
+        private const val TOP_MIN = 5
         /** Genre pills after "All genres". */
-        const val GENRE_PILLS = 10
-        const val GENRES_ROW = "genres"
-        const val GENRE_EXTRA = "genre"
-        val YEAR = Regex("""^\d{4}$""")
+        private const val GENRE_PILLS = 10
+        private const val GENRES_ROW = "genres"
+        private const val GENRE_EXTRA = "genre"
+        private val YEAR = Regex("""^\d{4}$""")
     }
 }

@@ -163,6 +163,9 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
                     }
                 })
             }
+            row(act.getString(R.string.services), TvServices.summary(act, active.id), R.drawable.tv_ic_sources) {
+                TvServices.show(act, active.id) { refresh() }
+            }
             row(act.getString(R.string.tv_install_addon), act.getString(R.string.tv_install_addon_hint), R.drawable.tv_ic_add) {
                 com.fahadali.lumora.ui.stremio.AddonsFragment.promptInstall(act, act.lifecycleScope, null)
             }

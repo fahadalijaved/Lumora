@@ -86,6 +86,8 @@ data class TvRow(
      * ([TvRowsView.rankOf]).
      */
     val rankLabel: CharSequence? = null,
+    /** A streaming service's row: its code (StreamingServices), for the mark before the title. */
+    val service: String? = null,
 ) {
     override fun equals(other: Any?) = other is TvRow && other.key == key && other.title == title &&
         other.cards == cards && other.loadKey == loadKey && other.before == before && other.after == after &&
