@@ -141,7 +141,7 @@ private fun PickerPageThemed(picker: ProfilePicker, state: PickerState, start: S
             .fillMaxSize()
             .lumoraStartLight(base, light, low),
     ) {
-        // The avatars glow in the page's light (warm white with no title), never their own colour.
+        // What isn't somebody's picture glows in the page's light (warm white with no title).
         androidx.compose.runtime.CompositionLocalProvider(com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow provides light) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = top, bottom = bottom)) {
             // A full row always fits the screen (the Fold's cover screen is narrow): from the real
@@ -339,6 +339,8 @@ private fun ProfileTile(picker: ProfilePicker, state: PickerState, t: PickerTile
                     .lumoraGlow(
                         glowShape(pick),
                         interaction,
+                        // In its own light, as its ring is.
+                        color = Color(remember(t.look, t.photoStamp) { ProfileLight.halo(t.look) }),
                         selected = picked || (t.lastUsed && opening == null),
                         rim = pick > 0.99f,
                     ),
@@ -621,6 +623,13 @@ internal fun ProfileAvatar(
     ) {
         if (shown != null) {
             Image(shown, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            val ring = remember(look, stamp) { AvatarDrawable.ring(ProfileLight.halo(look)) }
+            Box(Modifier.matchParentSize().drawBehind {
+                drawIntoCanvas { c ->
+                    ring.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+                    ring.draw(c.nativeCanvas)
+                }
+            })
         }
         overlay()
     }

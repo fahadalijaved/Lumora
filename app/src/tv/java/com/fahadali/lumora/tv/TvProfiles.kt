@@ -14,6 +14,7 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.ui.common.Motion
+import com.fahadali.lumora.ui.main.ProfileLight
 import com.fahadali.lumora.work.RefreshScheduler
 import kotlinx.coroutines.launch
 
@@ -24,9 +25,29 @@ import kotlinx.coroutines.launch
  */
 internal class TvProfiles(private val act: TvMainActivity) {
     val view = FrameLayout(act).apply {
-        background = TvLight.restingPage()
         isClickable = true
         isVisible = false
+    }
+    /** The page behind, in the light of the profile the remote is on. */
+    private val page = TvGlowPage(act)
+    private var worn: PlaylistEntity? = null
+
+    /** The page, and what lights up on it, in [p]'s light; [tile]: where it stands. */
+    private fun wear(p: PlaylistEntity, tile: View?) {
+        worn = p
+        val look = act.app.stremioProfiles.look(p.id, p.name)
+        val palette = ProfileLight.palette(look)
+        val r = android.graphics.Rect(0, 0, tile?.width ?: 0, tile?.height ?: 0)
+        if (tile == null || r.isEmpty) r.right = act.resources.displayMetrics.widthPixels else view.offsetDescendantRectToMyCoords(tile, r)
+        page.wear(palette, r.exactCenterX())
+        TvLight.set(palette)
+        TvFocus.relight()
+    }
+
+    /** Something over it had a light of its own: this page's again. */
+    fun wearAgain() {
+        val p = worn ?: return
+        wear(act.playlistsFlow.value.firstOrNull { it.id == p.id } ?: p, tileOf(p.id))
     }
     private val row = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -57,6 +78,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
     private var job: kotlinx.coroutines.Job? = null
 
     init {
+        view.addView(page, FrameLayout.LayoutParams(-1, -1))
         val col = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -82,6 +104,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
     fun show(first: Boolean) {
         isShowing = true
         setManaging(false)
+        act.playlistsFlow.value.let { l -> l.firstOrNull { it.id == act.settings.activePlaylistId } ?: l.firstOrNull() }?.let { wear(it, null) }
         // A hide still running would finish by hiding the picker again.
         view.animate().cancel()
         view.scaleX = 1f; view.scaleY = 1f
@@ -108,6 +131,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
         if (!isShowing) return
         isShowing = false
         job?.cancel()
+        act.wearLight()
         act.setShellBehindDrawn(true)
         act.setShellBlocked(false)
         view.animate().cancel()
@@ -144,14 +168,10 @@ internal class TvProfiles(private val act: TvMainActivity) {
 
     /** Focus on [id]'s tile (back from a pad or a panel opened from it). */
     fun focusTile(id: Long) {
-        for (i in 0 until row.childCount) {
-            val frame = (row.getChildAt(i) as? LinearLayout)?.getChildAt(0) ?: continue
-            if (frame.tag == id) {
-                frame.requestFocus()
-                return
-            }
-        }
+        tileOf(id)?.requestFocus()
     }
+
+    private fun tileOf(id: Long): View? = (0 until row.childCount).firstNotNullOfOrNull { i -> (row.getChildAt(i) as? LinearLayout)?.getChildAt(0)?.takeIf { it.tag == id } }
 
     private fun tile(name: String, kind: String?, p: PlaylistEntity?, onClick: () -> Unit, onLong: (() -> Unit)?): View {
         val size = act.dp(TILE_DP)
@@ -191,11 +211,12 @@ internal class TvProfiles(private val act: TvMainActivity) {
         val label = act.tvText(19f, TvColors.TEXT2, bold = true).apply { text = name; typeface = TV_TITLE; gravity = Gravity.CENTER; maxWidth = size + dp(30) }
         val sub = act.tvText(13f, TvColors.TEXT3).apply { text = kind.orEmpty(); gravity = Gravity.CENTER; visibility = if (kind != null) View.VISIBLE else View.INVISIBLE }
         // Each in the light it chose.
-        val own = p?.let { act.app.stremioProfiles.look(it.id, it.name).color }?.let { androidx.core.graphics.ColorUtils.blendARGB(it, 0xFFFFFFFF.toInt(), 0.12f) }
+        val own = p?.let { ProfileLight.halo(act.app.stremioProfiles.look(it.id, it.name)) }
         TvHalo.attach(frame, size / 2f, act.dp(30).toFloat())
         frame.setOnFocusChangeListener { _, has ->
             frame.animate().scaleX(if (has) 1.1f else 1f).scaleY(if (has) 1.1f else 1f).setDuration(180).setInterpolator(Motion.EMPHASIZED).start()
             TvHalo.light(frame, if (has) 1f else 0f, own)
+            if (has && p != null) wear(p, frame)
             label.setTextColor(if (has) TvColors.TEXT else TvColors.TEXT2)
         }
         frame.setOnClickListener {

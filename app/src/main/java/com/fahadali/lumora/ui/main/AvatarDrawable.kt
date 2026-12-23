@@ -14,8 +14,10 @@ import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
 
 /**
- * A profile's picture: a small light of its own ([color] in the deep, two soft glows over it, the way Home's page breathes) with a
- * sign on it ([ProfileSigns]) or the profile's first letter. Drawn in code, crisp at any size, the same on phone and TV.
+ * A profile's picture: dark inside, a ring of its light round it ([color]; brighter at two sides) that falls a little way in, as a hero
+ * card is lit, with a sign on it ([ProfileSigns]) or the profile's first letter. Drawn in code, crisp at any size, the same on phone and
+ * TV. (2026-12-23, the owner, of a circle filled with colour: "it should have been something like hero cards where glow is on the
+ * ring's sides".)
  *
  * Until 2026-12-23 these were twelve cartoon characters on flat tiles (the owner: "very basic ... copy paste of Netflix").
  */
@@ -56,21 +58,30 @@ class AvatarDrawable(
     private val sign = Path()
     private var baseAlpha = 255
 
-    // The light, made once per size (all on a 100 x 100 grid).
-    private val deep = tone(-8f, 0.17f, 0.8f)
+    // The light, made once per size (all on a 100 x 100 grid): dark inside, lit from its edge, like a hero card in focus.
+    private val deep = tone(-4f, 0.10f, 0.62f)
+    private val edge = tone(0f, 0.58f, 1.05f)
     private val glows: List<Shader> by lazy {
-        val turn = if (hue in 14f..72f) -32f else 34f
+        fun at(a: Int) = ColorUtils.setAlphaComponent(edge, a)
         listOf(
-            glow(18f, 96f, 98f, tone(0f, 0.60f, 1.08f), 255, 0.62f),
-            glow(96f, 4f, 82f, tone(turn, 0.56f, 1f), 225, 0.42f),
-            glow(80f, 100f, 46f, tone(-turn * 0.7f, 0.55f, 1f), 130, 0.4f),
-            // A little dark behind the sign, and a light from above.
-            glow(50f, 52f, 40f, tone(0f, 0.10f, 0.7f), 92, 0.6f),
-            LinearGradient(0f, 0f, 0f, 46f, 0x2EFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP),
+            // From the ring inwards, all round and thin; and more of it at two sides, low left and high right.
+            if (circle || !tile) RadialGradient(50f, 50f, 50f, intArrayOf(at(0), at(0), at(46), at(150)), floatArrayOf(0f, 0.62f, 0.86f, 1f), Shader.TileMode.CLAMP)
+            else RadialGradient(50f, 50f, 68f, intArrayOf(at(0), at(0), at(46), at(130)), floatArrayOf(0f, 0.54f, 0.78f, 1f), Shader.TileMode.CLAMP),
+            glow(4f, 82f, 46f, edge, 150, 0.36f),
+            glow(96f, 18f, 46f, edge, 125, 0.36f),
         )
     }
-    private val rim: Shader by lazy { LinearGradient(0f, 0f, 0f, 100f, 0x60FFFFFF, 0x14FFFFFF, Shader.TileMode.CLAMP) }
-    private val white: Shader by lazy { LinearGradient(0f, 24f, 0f, 78f, 0xFFFFFFFF.toInt(), tone(0f, 0.88f, 0.9f), Shader.TileMode.CLAMP) }
+    /** The ring: brightest at the same two sides. */
+    private val rim: Shader by lazy {
+        val lit = tone(0f, 0.70f, 1.05f)
+        fun at(c: Int, a: Int) = ColorUtils.setAlphaComponent(c, a)
+        android.graphics.SweepGradient(
+            50f, 50f,
+            intArrayOf(at(lit, 235), at(lit, 105), at(lit, 110), at(tone(0f, 0.82f, 1f), 255), at(lit, 110), at(lit, 90), at(tone(0f, 0.80f, 1f), 245), at(lit, 235)),
+            floatArrayOf(0f, 0.12f, 0.27f, 0.39f, 0.52f, 0.72f, 0.90f, 1f),
+        )
+    }
+    private val white: Shader by lazy { LinearGradient(0f, 24f, 0f, 78f, tone(0f, 0.985f, 1f), tone(0f, 0.86f, 0.9f), Shader.TileMode.CLAMP) }
 
     private val hue: Float get() = FloatArray(3).also { ColorUtils.colorToHSL(color, it) }[0]
 
@@ -104,6 +115,12 @@ class AvatarDrawable(
         r.set(0f, 0f, 100f, 100f)
         light(c)
         if (letter == null && style == ProfileSigns.NONE) {
+            // A colour to choose: the colour itself, in its ring.
+            p.reset()
+            p.isAntiAlias = true
+            p.color = tone(0f, 0.60f, 1.05f)
+            p.alpha = baseAlpha
+            c.drawCircle(50f, 50f, 27f, p)
             c.restore()
             return
         }
@@ -113,11 +130,10 @@ class AvatarDrawable(
         p.isAntiAlias = true
         p.shader = white
         p.alpha = baseAlpha
-        p.setShadowLayer(5f, 0f, 0.5f, ColorUtils.setAlphaComponent(tone(0f, 0.72f, 1f), 120 * baseAlpha / 255))
         if (said != null) {
             p.textAlign = Paint.Align.CENTER
             p.typeface = face()
-            p.textSize = if (said.length > 1) 40f else 52f
+            p.textSize = if (said.length > 1) 38f else 50f
             val fm = p.fontMetrics
             c.drawText(said, 50f, 50f - (fm.ascent + fm.descent) / 2f - 1f, p)
         } else {
@@ -150,21 +166,36 @@ class AvatarDrawable(
         }
         fill(null, deep)
         glows.forEach { fill(it) }
-        if (!circle && !tile) return
+        ringStroke(c)
+    }
+
+    private fun ringOnly(c: Canvas, b: android.graphics.Rect) {
+        if (b.isEmpty) return
+        c.save()
+        c.translate(b.left.toFloat(), b.top.toFloat())
+        c.scale(b.width() / 100f, b.height() / 100f)
+        r.set(0f, 0f, 100f, 100f)
+        ringStroke(c)
+        c.restore()
+    }
+
+    private fun ringStroke(c: Canvas) {
         p.reset()
         p.isAntiAlias = true
         p.style = Paint.Style.STROKE
-        p.strokeWidth = 1.6f
+        p.strokeWidth = 2.2f
         p.shader = rim
         p.alpha = baseAlpha
-        r.inset(0.8f, 0.8f)
+        r.inset(1.1f, 1.1f)
         shape(c)
-        r.inset(-0.8f, -0.8f)
+        r.inset(-1.1f, -1.1f)
     }
 
     private fun shape(c: Canvas) = when {
         circle -> c.drawOval(r, p)
         tile -> c.drawRoundRect(r, 30f, 30f, p)
+        // To the very edges for the host's own cut; the ring is the circle it cuts.
+        p.style == Paint.Style.STROKE -> c.drawOval(r, p)
         else -> c.drawRect(r, p)
     }
 
@@ -213,6 +244,16 @@ class AvatarDrawable(
         /** [look] as it is drawn everywhere ([circle], [tile]: as the constructor has them); a photo is the host's to show. */
         fun of(look: com.fahadali.lumora.data.stremio.StremioProfiles.Look, intrinsic: Int = -1, circle: Boolean = false, tile: Boolean = true) =
             AvatarDrawable(look.avatar, look.color, look.color, intrinsic, circle, null, tile, initial = look.initial)
+
+        /** The ring alone, over a photo that is a profile's picture ([color]: [ProfileLight.halo]). */
+        fun ring(color: Int): Drawable = object : Drawable() {
+            private val look = AvatarDrawable(ProfileSigns.NONE, color, circle = true)
+            override fun draw(canvas: Canvas) = look.ringOnly(canvas, bounds)
+            override fun setAlpha(alpha: Int) { look.baseAlpha = alpha }
+            override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity() = PixelFormat.TRANSLUCENT
+        }
 
         /** A softer second stop for a single picked colour. */
         fun shade(color: Int): Int = ColorUtils.blendARGB(color, 0xFF000000.toInt(), 0.28f)

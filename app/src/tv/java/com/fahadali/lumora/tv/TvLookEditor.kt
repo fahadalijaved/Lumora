@@ -30,6 +30,7 @@ import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.Titles
 import com.fahadali.lumora.ui.main.AvatarDrawable
+import com.fahadali.lumora.ui.main.ProfileLight
 import com.fahadali.lumora.ui.main.ProfileSigns
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -65,11 +66,12 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
     private val done = act.tvPill(act.getString(R.string.done), R.drawable.tv_ic_check)
 
     private val root = FrameLayout(act).apply {
-        setBackgroundColor(TvLight.deep)
         isClickable = true
         clipChildren = false
         alpha = 0f
     }
+    /** The page behind, in the light of the picture as it would be. */
+    private val page = TvGlowPage(act)
     private val overlay = TvOverlay(act, root)
 
     private fun grid(columns: Int) = object : GridLayout(act) {
@@ -88,6 +90,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
 
     fun open() {
         TvHalo.attach(big, act.dp(BIG_DP) / 2f, act.dp(44).toFloat())
+        root.addView(page, FrameLayout.LayoutParams(-1, -1))
         root.addView(LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -131,7 +134,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
     }
 
     private fun close() = overlay.close { then ->
-        root.animate().alpha(0f).setDuration(180).withEndAction { then(); onDone() }.start()
+        root.animate().alpha(0f).setDuration(180).withEndAction { then(); act.wearLight(); onDone() }.start()
     }
 
     /** One thing to choose: [show] draws it, [on] is the look it would make. */
@@ -146,7 +149,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
         v.setTag(R.id.tv_saved_color, show)
         v.setOnFocusChangeListener { _, has ->
             v.animate().scaleX(if (has) 1.16f else 1f).scaleY(if (has) 1.16f else 1f).setDuration(150).setInterpolator(Motion.EMPHASIZED).start()
-            TvHalo.light(v, if (has) 1f else 0f, light(on().color))
+            TvHalo.light(v, if (has) 1f else 0f, ProfileLight.halo(on().copy(photo = null)))
             if (has) preview(on())
         }
         v.setOnClickListener {
@@ -172,11 +175,15 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
     private fun preview(look: StremioProfiles.Look) {
         val photo = look.photo?.let { BitmapFactory.decodeFile(it) }
         if (photo != null) big.setImageBitmap(photo) else big.setImageDrawable(AvatarDrawable.of(look, circle = true))
-        TvHalo.light(big, 1f, light(look.color))
+        val halo = ProfileLight.halo(look)
+        big.foreground = if (photo != null) AvatarDrawable.ring(halo) else null
+        TvHalo.light(big, 1f, halo)
         stage.invalidate()
+        val palette = ProfileLight.palette(look)
+        page.wear(palette, act.dp(40 + (BIG_DP + 110) / 2).toFloat())
+        TvLight.set(palette)
+        TvFocus.relight()
     }
-
-    private fun light(c: Int) = androidx.core.graphics.ColorUtils.blendARGB(c, 0xFFFFFFFF.toInt(), 0.12f)
 
     // ── A picture out of a film ──
 

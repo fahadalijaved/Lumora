@@ -498,6 +498,8 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     }
 
     fun wearLight() {
+        // The people's page is up: its light, whatever the page under it wears.
+        if (profiles.isShowing) return profiles.wearAgain()
         TvLight.set(lightShown)
         TvFocus.relight()
     }
@@ -512,8 +514,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             lightShown = p?.takeIf { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this) }?.let(TvLight::field)
         }
         val shown = lightShown
-        TvLight.set(shown)
-        TvFocus.relight()
+        if (!profiles.isShowing) {
+            TvLight.set(shown)
+            TvFocus.relight()
+        }
         // A page in the accent's colour takes no picture: its other colours are what the accent was chosen over.
         val own = shown != null && shown === p
         field.show(shown ?: TvLight.resting, backdrop.takeIf { own }, poster.takeIf { own })
@@ -939,6 +943,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
                 iv.background = null
                 val photo = look.photo?.let { android.graphics.BitmapFactory.decodeFile(it) }
                 if (photo != null) iv.setImageBitmap(photo) else iv.setImageDrawable(AvatarDrawable.of(look, circle = true))
+                iv.foreground = if (photo != null) AvatarDrawable.ring(com.fahadali.lumora.ui.main.ProfileLight.halo(look)) else null
                 iv.scaleType = ImageView.ScaleType.CENTER_CROP
             }
         }
