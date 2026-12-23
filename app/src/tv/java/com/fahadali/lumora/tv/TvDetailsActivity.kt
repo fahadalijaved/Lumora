@@ -863,12 +863,40 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
                 }
             })
         }
+        // Everything a held OK offers on a card is in sight here: a TV's viewer isn't told to hold buttons.
+        if (stremio != null) {
+            if (watchedSome()) add(tvIconButton(R.drawable.tv_ic_close, getString(R.string.action_remove_continue)).apply { setOnClickListener { leaveContinue() } })
+            add(tvIconButton(R.drawable.tv_ic_not_for_me, getString(R.string.not_for_me)).apply {
+                setOnClickListener {
+                    TvRowsSource.turnDown(this@TvDetailsActivity, channel)
+                    com.fahadali.lumora.ui.common.Hud.show(this@TvDetailsActivity, getString(R.string.not_for_me_done, Titles.clean(channel.name)))
+                }
+            })
+        }
         if (!buttons.isVisible) {
             buttons.isVisible = true
             for (i in 0 until buttons.childCount) Motion.riseIn(buttons.getChildAt(i), delay = 40L + i * 50L, distanceDp = 14f)
         }
         focusedIndex?.let { i -> buttons.getChildAt(i.coerceAtMost(buttons.childCount - 1))?.requestFocus() }
         buttons.isFocusable = false
+    }
+
+    /** It is in Continue watching: the film begun, or an episode of the show. */
+    private fun watchedSome(): Boolean = movieProgress != null || progress.values.any { it.positionMs > 0 }
+
+    private fun leaveContinue() {
+        val p = movieProgress ?: progress.values.maxByOrNull { it.updatedAt } ?: return
+        lifecycleScope.launch {
+            try {
+                withContext(kotlinx.coroutines.NonCancellable) { repo.dismissContinueWatching(p) }
+                com.fahadali.lumora.ui.common.Hud.show(this@TvDetailsActivity, R.string.removed_continue)
+                refreshProgress()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                com.fahadali.lumora.ui.common.Hud.show(this@TvDetailsActivity, R.string.tv_r3src_remove_failed)
+            }
+        }
     }
 
     private suspend fun refreshProgress() {

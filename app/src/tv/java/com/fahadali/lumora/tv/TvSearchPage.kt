@@ -1,9 +1,6 @@
 package com.fahadali.lumora.tv
 
-import android.app.Activity
-import android.content.Intent
 import android.graphics.drawable.GradientDrawable
-import android.speech.RecognizerIntent
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -13,8 +10,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -54,8 +49,7 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
     private val recents = RecentSearches(act.app.settings.prefs)
 
     /** A speech recogniser answers here (the TV's own, usually Google's). */
-    private val canListen = voiceIntent().resolveActivity(act.packageManager) != null
-    private var voice: ActivityResultLauncher<Intent>? = null
+    private val canListen = TvVoice.available(act)
 
     private var job: Job? = null
     /** What the rows are for (or being searched). */
@@ -193,44 +187,21 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
         if (lastQuery.length < MIN_QUERY) showStart()
     }
 
-    /**
-     * Voice search: the TV's recogniser; what it hears goes in the field and is searched at once.
-     * False (and the field takes focus) where there is no recogniser.
-     */
+    /** The microphone ([TvVoice]). False (and the field takes focus) where the TV has no recogniser. */
     fun startVoice(): Boolean {
         if (!canListen) {
             field.requestFocus()
             return false
         }
-        // Registered when first needed, by key: the page is built after the screen started.
-        val launcher = voice ?: act.activityResultRegistry.register(VOICE_KEY, ActivityResultContracts.StartActivityForResult()) { r ->
-            heard(r.resultCode, r.data)
-        }.also { voice = it }
         hideKeyboard()
-        return try {
-            launcher.launch(voiceIntent().putExtra(RecognizerIntent.EXTRA_PROMPT, act.getString(R.string.tv_search_hint)))
-            true
-        } catch (e: android.content.ActivityNotFoundException) {
-            field.requestFocus()
-            false
-        }
+        TvVoice.open(act)
+        return true
     }
 
-    private fun voiceIntent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-
-    private fun heard(code: Int, data: Intent?) {
-        val text = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
-            ?.takeIf { code == Activity.RESULT_OK && it.isNotEmpty() }
-        if (text == null) {
-            status(act.getString(R.string.tv_r1_pages_voice_missed))
-            (mic ?: field).let { v -> v.post { v.requestFocus() } }
-            return
-        }
-        field.setText(text)
-        field.setSelection(field.text.length)
-        remember(text)
-        runNow(text)
+    /** Searches [q], as if it had been typed; focus goes to what is found. */
+    fun say(q: String): Boolean {
+        pick(q)
+        return true
     }
 
     private fun startHint(): String =
@@ -572,6 +543,5 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
         const val TYPING_PAUSE_MS = 300L
         const val BACKDROP_AFTER_MS = 320L
         const val MIC_DP = 60
-        const val VOICE_KEY = "tv_search_voice"
     }
 }

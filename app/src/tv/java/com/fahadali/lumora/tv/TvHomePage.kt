@@ -497,6 +497,12 @@ class TvHomePage(
     private class Suggestion(val ch: ChannelEntity, val why: String)
 
     /** One title and why, with Play; "Something else" is the next one. */
+    /** Pick for me, asked for in words. */
+    fun surprise(): Boolean {
+        pickForMe(profile ?: return false)
+        return true
+    }
+
     private fun pickForMe(p: PlaylistEntity) {
         if (pickJob?.isActive == true) return
         pickJob = act.lifecycleScope.launch {

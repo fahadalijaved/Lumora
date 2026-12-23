@@ -22,7 +22,8 @@ import com.fahadali.lumora.ui.common.Motion
 
 /**
  * The TV's bar (2026-12-22): the phone's floating pill at the top of the screen, its own tab icons over their names, one
- * selection in the title's light that slides between them; the profile at its left, Settings and the clock at its right.
+ * selection in the title's light that slides between them; the profile at its left (and, with both kinds set up, the way over to
+ * IPTV or Stremio), the microphone, Settings and the clock at its right.
  *
  * Up from the top of a page comes here, on the page's own tab; Left / Right move along it; Down goes back into the page.
  * With focus on it the selection is filled and glows; without, it is a quiet tint that says where you are.
@@ -45,6 +46,10 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         addView(avatar, FrameLayout.LayoutParams(act.dp(AVATAR_DP), act.dp(AVATAR_DP), Gravity.CENTER))
     }
     private val settings = act.tvIconButton(R.drawable.tv_ic_settings, act.getString(R.string.tv_settings))
+    private val voice = act.tvIconButton(R.drawable.tv_ic_voice, act.getString(R.string.tv_voice))
+
+    /** To the other kind: only there when both are set up ([bindSwitch]). */
+    private val other = act.tvIconButton(R.drawable.ic_source_iptv, act.getString(R.string.tv_switch_iptv)).apply { isVisible = false }
     private var selected = -1
 
     /** Focus was parked here by the app while a page loads, not steered here: the bar doesn't light up. */
@@ -63,7 +68,11 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
     }.apply {
         clipChildren = false
         clipToPadding = false
-        val left = TvHaloRow(act).apply { addView(profile, LinearLayout.LayoutParams(act.dp(DISC_DP), act.dp(DISC_DP))) }
+        val left = TvHaloRow(act).apply {
+            says = true
+            addView(profile, LinearLayout.LayoutParams(act.dp(DISC_DP), act.dp(DISC_DP)))
+            addView(other, LinearLayout.LayoutParams(act.dp(DISC_DP), act.dp(DISC_DP)).apply { marginStart = act.dp(10) })
+        }
         addView(left, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = act.dp(EDGE_DP) })
         addView(pill, FrameLayout.LayoutParams(-2, act.dp(PILL_H_DP), Gravity.CENTER))
         val clock = TextClock(act).apply {
@@ -73,8 +82,10 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
             includeFontPadding = false
         }
         val right = TvHaloRow(act).apply {
+            says = true
             gravity = Gravity.CENTER_VERTICAL
-            addView(settings, LinearLayout.LayoutParams(act.dp(DISC_DP), act.dp(DISC_DP)))
+            addView(voice, LinearLayout.LayoutParams(act.dp(DISC_DP), act.dp(DISC_DP)))
+            addView(settings, LinearLayout.LayoutParams(act.dp(DISC_DP), act.dp(DISC_DP)).apply { marginStart = act.dp(10) })
             addView(clock, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(18) })
         }
         addView(right, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = act.dp(EDGE_DP) })
@@ -91,6 +102,8 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         itemFor(TvMainActivity.NAV_LIVE)?.isVisible = false
         profile.setOnClickListener { onPick(TvMainActivity.NAV_PROFILE) }
         settings.setOnClickListener { onPick(TvMainActivity.NAV_SETTINGS) }
+        voice.setOnClickListener { onPick(TvMainActivity.NAV_VOICE) }
+        other.setOnClickListener { onPick(TvMainActivity.NAV_SWITCH) }
         val lights = settings.onFocusChangeListener
         settings.setOnFocusChangeListener { v, has ->
             lights?.onFocusChange(v, has)
@@ -136,6 +149,8 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
     fun itemFor(id: Int): View? = when (id) {
         TvMainActivity.NAV_PROFILE -> profile
         TvMainActivity.NAV_SETTINGS -> settings
+        TvMainActivity.NAV_VOICE -> voice
+        TvMainActivity.NAV_SWITCH -> other
         else -> tabs.firstOrNull { it.id == id }?.cell
     }
 
@@ -156,9 +171,9 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         return false
     }
 
-    /** Left / Right along the bar ([step] -1 / 1): the profile, the tabs, Settings. At an end: nothing. */
+    /** Left / Right along the bar ([step] -1 / 1): the profile, the switch, the tabs, the mic, Settings. At an end: nothing. */
     fun move(step: Int) {
-        val all = listOf<View>(profile) + tabs.map { it.cell } + settings
+        val all = listOf<View>(profile, other) + tabs.map { it.cell } + voice + settings
         val seen = all.filter { it.isVisible }
         val rtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val at = seen.indexOfFirst { it.isFocused }.takeIf { it >= 0 } ?: return
@@ -197,6 +212,14 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
     fun bindProfile(p: PlaylistEntity?) {
         profile.contentDescription = p?.name
         act.avatarFor(p, avatar)
+    }
+
+    /** The way over to the other kind; null: only one kind is set up, no switch. */
+    fun bindSwitch(toIptv: Boolean?) {
+        other.isVisible = toIptv != null
+        if (toIptv == null) return
+        other.setImageResource(if (toIptv) R.drawable.ic_source_iptv else R.drawable.ic_source_stremio)
+        other.contentDescription = act.getString(if (toIptv) R.string.tv_switch_iptv else R.string.tv_switch_stremio)
     }
 
     fun bindKinds(movies: Boolean, series: Boolean, live: Boolean) {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Talking to Lumora (TvVoice, 2026-12-23). -->
+<resources>
+    <!-- The mic in the bar; its name shows under it when focused. -->
+    <string name="tv_voice">Speak</string>
+    <string name="tv_voice_listening">I\'m listening…</string>
+    <!-- %1$s: something to say, in the viewer's own languages (tv_voice_examples). -->
+    <string name="tv_voice_try">Try “%1$s”</string>
+    <!-- The first of the languages on the listening screen: whichever is spoken. -->
+    <string name="tv_voice_any">Any language</string>
+    <string name="tv_voice_prompt">What do you want to watch?</string>
+    <string name="tv_voice_missed">I didn\'t catch that</string>
+    <string name="tv_voice_offline">No connection. Speaking needs the internet.</string>
+    <string name="tv_voice_no_language">This TV can\'t hear that language. Choose another one with left or right.</string>
+    <string name="tv_voice_again">Press OK to try again</string>
+    <string name="tv_voice_none">This TV has no speech recognition. Update the Google app on it and try again.</string>
+    <!-- Settings. -->
+    <string name="tv_voice_languages">Voice languages</string>
+    <!-- The bar's switch, and what it goes to. -->
+    <string name="tv_switch_iptv">IPTV</string>
+    <string name="tv_switch_stremio">Stremio</string>
+    <!-- language | what to say. Each in its own language: not translated. -->
+    <string-array name="tv_voice_examples" translatable="false">
+        <item>en|Play John Wick</item>
+        <item>en|Funny movies</item>
+        <item>en|Tom Cruise movies</item>
+        <item>en|Surprise me</item>
+        <item>hi|शोले चलाओ</item>
+        <item>hi|कॉमेडी फिल्में दिखाओ</item>
+        <item>hi|शाहरुख खान की फिल्में</item>
+        <item>ur|مولا جٹ لگاؤ</item>
+        <item>ur|کوئی مزاحیہ فلم دکھاؤ</item>
+        <item>ur|شاہ رخ خان کی فلمیں</item>
+        <item>ar|شغل الجوكر</item>
+        <item>ar|افلام كوميدية</item>
+        <item>ar|افلام عادل امام</item>
+        <item>tr|Komedi filmleri göster</item>
+        <item>es|Quiero ver John Wick</item>
+        <item>fr|Je veux regarder Amélie</item>
+        <item>de|Spiele John Wick</item>
+        <item>ru|Включи Джокер</item>
+        <item>bn|পথের পাঁচালী</item>
+        <item>ta|பாகுபலி</item>
+        <item>te|బాహుబలి</item>
+    </string-array>
+</resources>

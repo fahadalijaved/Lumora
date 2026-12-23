@@ -76,11 +76,11 @@ class TvPlayerActionsTest {
     @Test
     fun moreHoldsTheRestWithSpeedOnlyForVodAndCastOnlyWhenTheTvCan() {
         assertEquals(
-            listOf(MoreItem.QUALITY, MoreItem.SPEED, MoreItem.PICTURE_SHAPE, MoreItem.SLEEP_TIMER, MoreItem.STREAM_INFO),
+            listOf(MoreItem.QUALITY, MoreItem.SOUND, MoreItem.SPEED, MoreItem.PICTURE_SHAPE, MoreItem.SLEEP_TIMER, MoreItem.STREAM_INFO),
             TvPlayerActions.more(live = false, cast = false),
         )
         assertEquals(
-            listOf(MoreItem.QUALITY, MoreItem.PICTURE_SHAPE, MoreItem.SLEEP_TIMER, MoreItem.STREAM_INFO, MoreItem.CAST),
+            listOf(MoreItem.QUALITY, MoreItem.SOUND, MoreItem.PICTURE_SHAPE, MoreItem.SLEEP_TIMER, MoreItem.STREAM_INFO, MoreItem.CAST),
             TvPlayerActions.more(live = true, cast = true),
         )
     }

@@ -115,6 +115,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private var lastStream: StreamItem? = null
     /** Switching source mid-film: carry on from here. */
     private var pendingSeekMs: Long? = null
+    private val evenSound by lazy { com.fahadali.lumora.player.EvenSound(this) }
+    private lateinit var sound: com.fahadali.lumora.player.EvenSound.Output
     /**
      * Where this item's stream was started (its resume point), how long the title ran last time,
      * and the error clips skipped in a row for a title: what [playingErrorClip] works with.
@@ -178,7 +180,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
         sources = StreamSourceFactory(this, app.http)
         val bufferMs = settings.bufferSeconds * 1000
-        val renderers = DefaultRenderersFactory(this).setEnableDecoderFallback(true)
+        // Even sound sits in the audio sink: voices up, or a calmer night (the phone's EvenSound).
+        sound = evenSound.output()
+        val renderers = sound.renderersFactory.setEnableDecoderFallback(true)
             // FFmpeg after the device's own decoders: only used for audio the phone can't play
             // (DTS / TrueHD / some AC3 tracks played silent before).
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
@@ -630,6 +634,14 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         }
         val label = seg?.let { TvSkipPill.labelFor(this, it.type) }
         if (seg == null || label == null) {
+            skipPill.hide()
+            return
+        }
+        // By itself, when that is on and it was reached from its start (not moved into). Credits stay: something may follow them.
+        if (settings.prefs.getBoolean(KEY_SKIP_AUTO, false) && seg.type != SkipSegments.Type.CREDITS && player.currentPosition < seg.startMs + AUTO_SKIP_WINDOW_MS) {
+            skippedSegment = seg
+            player.seekTo(seg.endMs)
+            showBanner(getString(if (seg.type == SkipSegments.Type.RECAP) R.string.recap_skipped else R.string.intro_skipped))
             skipPill.hide()
             return
         }
@@ -1553,7 +1565,10 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             val run = stored?.durationMs?.takeIf { it > 0 }
             if (run != null) expectedRun = channel.url to run
             else if (expectedRun?.first != channel.url) expectedRun = null
-            val resumeAt = pending ?: if (settings.resumePlayback) stored?.positionMs else null
+            // Back after a while: a little before where it stopped, more the longer it was (SmartResume).
+            val away = System.currentTimeMillis() - (stored?.updatedAt ?: 0L)
+            val resumeAt = pending ?: if (settings.resumePlayback) stored?.positionMs?.let { if (settings.smartResume) com.fahadali.lumora.player.SmartResume.adjust(it, away) else it } else null
+            sound.play(channel.url, channel.kind == Kind.LIVE)
             startingAt = resumeAt
             val target = if (channel.url.startsWith("stremio:")) resolveStremio(channel, token) ?: return@launch else channel
             if (token != playToken) return@launch
@@ -2897,10 +2912,12 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** [from]: the one of its menus Back came from. */
     private fun showMore(from: TvPlayerActions.MoreItem? = null) {
         val cast = com.fahadali.lumora.player.cast.Casting.context(this) != null
-        val items = TvPlayerActions.more(live = isLive(), cast = cast)
+        val items = TvPlayerActions.more(live = isLive(), cast = cast, page = titlePage() != null)
         sheet.menu(getString(R.string.tv_r3pl_more), items.map(::moreChoice), start = items.indexOf(from).coerceAtLeast(0)) { i ->
             when (items[i]) {
                 TvPlayerActions.MoreItem.QUALITY -> showQuality()
+                TvPlayerActions.MoreItem.SOUND -> showSound()
+                TvPlayerActions.MoreItem.DETAILS -> titlePage()?.let { com.fahadali.lumora.tv.TvNav.open(this, it); finish() }
                 TvPlayerActions.MoreItem.SPEED -> showSpeed()
                 TvPlayerActions.MoreItem.PICTURE_SHAPE -> showPictureShape()
                 TvPlayerActions.MoreItem.SLEEP_TIMER -> showSleepTimer()
@@ -2925,8 +2942,48 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             sleepAt?.let { getString(R.string.tv_r3pp_min_left, TvPlayerRules.minutesLeft(it - System.currentTimeMillis())) } ?: getString(R.string.off),
             R.drawable.tv_ic_sleep,
         )
-        TvPlayerActions.MoreItem.STREAM_INFO -> TvPlayerSheet.Choice(getString(R.string.stream_info), icon = R.drawable.tv_ic_info)
+        TvPlayerActions.MoreItem.SOUND -> TvPlayerSheet.Choice(getString(R.string.pref_even_sound), soundName(evenSound.mode), R.drawable.tv_ic_volume)
+        TvPlayerActions.MoreItem.DETAILS -> TvPlayerSheet.Choice(getString(R.string.action_details), icon = R.drawable.tv_ic_info)
+        TvPlayerActions.MoreItem.STREAM_INFO -> TvPlayerSheet.Choice(getString(R.string.stream_info), icon = R.drawable.tv_ic_tune)
         TvPlayerActions.MoreItem.CAST -> TvPlayerSheet.Choice(castConnectedTo()?.let { getString(R.string.casting_to, it) } ?: getString(R.string.cast), icon = R.drawable.tv_ic_cast)
+    }
+
+    private fun soundName(m: com.fahadali.lumora.player.EvenSound.Mode): String = getString(when (m) {
+        com.fahadali.lumora.player.EvenSound.Mode.DIALOGUE -> R.string.sound_dialogue
+        com.fahadali.lumora.player.EvenSound.Mode.NIGHT -> R.string.sound_night
+        // Auto tells a phone's speaker from headphones: a TV is neither.
+        else -> R.string.sound_off
+    })
+
+    /** More › Even sound: voices up, or loud scenes calmer at night; for live TV also every channel as loud as the next. */
+    private fun showSound() {
+        val modes = listOf(com.fahadali.lumora.player.EvenSound.Mode.OFF, com.fahadali.lumora.player.EvenSound.Mode.DIALOGUE, com.fahadali.lumora.player.EvenSound.Mode.NIGHT)
+        val words = listOf(R.string.sound_off_detail, R.string.sound_dialogue_detail, R.string.sound_night_detail)
+        val level = getString(R.string.sound_level)
+        val rows = modes.mapIndexed { i, m -> TvPlayerSheet.Choice(soundName(m), getString(words[i])) } +
+            listOfNotNull(if (isLive()) TvPlayerSheet.Choice(level, getString(if (evenSound.levelChannels) R.string.tv_on else R.string.tv_off)) else null)
+        sheet.menu(getString(R.string.pref_even_sound), rows, modes.indexOf(evenSound.mode).coerceAtLeast(0), back = { showMore(TvPlayerActions.MoreItem.SOUND) }) { i ->
+            val m = modes.getOrNull(i)
+            if (m != null) {
+                evenSound.mode = m
+                showBanner(getString(R.string.sound_now, soundName(m)))
+            } else {
+                evenSound.levelChannels = !evenSound.levelChannels
+                showBanner(getString(if (evenSound.levelChannels) R.string.sound_level_now_on else R.string.sound_level_now_off))
+            }
+        }
+    }
+
+    /** The page of the title playing (an episode's show's); null: it has none here. */
+    private fun titlePage(): ChannelEntity? {
+        val ch = current ?: return null
+        val (type, id) = Stremio.parseKey(ch.url) ?: return null
+        if (type != Stremio.TYPE_MOVIE && type != Stremio.TYPE_SERIES) return null
+        val series = type == Stremio.TYPE_SERIES
+        return ChannelEntity(
+            id = -1, playlistId = playlistId, position = 0, name = ch.name, groupTitle = "", logo = ch.logo,
+            url = Stremio.key(type, if (series) Stremio.showIdOf(id) else id), kind = if (series) Kind.SERIES else Kind.MOVIE,
+        )
     }
 
     /** More › Picture shape: every shape (Fit, Zoom, Stretch, 16:9, 4:3), the one in use ticked. */
@@ -4707,6 +4764,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         private const val AUTO_SUBS_WAIT_MS = 1_500L
         /** The addons' subtitles turn on by themselves (Settings; the phone's key, default on). */
         private const val KEY_SUBTITLES_AUTO = "subtitles_auto"
+        /** Settings › Skip intros automatically (the phone's key), and how close to its start one must be reached. */
+        const val KEY_SKIP_AUTO = "skip_intros_auto"
+        private const val AUTO_SKIP_WINDOW_MS = 4_000L
         /** "This TV can't play this format". */
         private val FORMAT_ERRORS = setOf(
             PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,

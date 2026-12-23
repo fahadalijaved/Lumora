@@ -148,6 +148,8 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         rail = TvTopBar(this) { id ->
             when {
                 id == NAV_PROFILE -> showProfiles()
+                id == NAV_VOICE -> TvVoice.open(this)
+                id == NAV_SWITCH -> switchKind()
                 // The page already up: to its top (Netflix / Google TV), not a reload.
                 id == currentId && currentPage != null && currentPage === pages[id] -> reselect()
                 else -> select(id)
@@ -181,10 +183,14 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         lifecycleScope.launch {
             active.collect { p -> rail.bindProfile(p) }
         }
+        lifecycleScope.launch {
+            combine(active, playlistsFlow) { p, all -> p?.isStremio?.takeIf { kind -> all.any { it.isStremio != kind } } }
+                .distinctUntilChanged().collect { rail.bindSwitch(toIptv = it) }
+        }
         lifecycleScope.launch { followKinds() }
         // Not again after the app was recreated (process death): the restored player came back.
         val fresh = savedInstanceState == null
-        if (fresh) handleLink(intent)
+        if (fresh && !hear(intent)) handleLink(intent)
         // A PIN that was being asked when the app went: asked again (R3-16, T18).
         val restoredGate = savedInstanceState?.takeIf { it.containsKey(STATE_GATE_PROFILE) }?.let {
             PinGate(it.getLong(STATE_GATE_PROFILE), it.getString(STATE_GATE_URL), it.getLong(STATE_GATE_PID))
@@ -211,8 +217,21 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
                 ?.let(::startActivity)
             return
         }
+        if (hear(intent)) return
         handleLink(intent)
         lifecycleScope.launch { resumeFromHome(intent) }
+    }
+
+    /** Something said: over another screen of ours, or to the TV's assistant. True: it is being done. */
+    private fun hear(intent: Intent?): Boolean {
+        val (said, spoken) = TvVoiceAct.said(intent) ?: return false
+        lifecycleScope.launch {
+            // Started by it: once the profile is in and a page is up.
+            active.filterNotNull().first()
+            while (currentPage == null || profiles.isShowing) kotlinx.coroutines.delay(200)
+            TvVoiceAct.run(this@TvMainActivity, listOf(said), spoken)
+        }
+        return true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -515,8 +534,21 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     /** [p] becomes the profile in use (what the pages, ticks and resume points follow). */
     fun useProfile(p: PlaylistEntity) {
         settings.activePlaylistId = p.id
+        settings.prefs.edit().putLong(if (p.isStremio) KEY_LAST_STREMIO else KEY_LAST_IPTV, p.id).apply()
         if (p.isStremio) app.stremioProfiles.lastProfile = p.id
     }
+
+    /** Over to the other kind, Stremio or IPTV: the profile of it used last (its PIN first when it has one). False: there is none. */
+    fun switchKind(): Boolean {
+        val stremio = active.value?.isStremio ?: return false
+        val others = playlistsFlow.value.filter { it.isStremio != stremio }
+        val last = settings.prefs.getLong(if (stremio) KEY_LAST_IPTV else KEY_LAST_STREMIO, -1)
+        choose(others.firstOrNull { it.id == last } ?: others.firstOrNull() ?: return false)
+        return true
+    }
+
+    /** The bar has [nav] for this profile. */
+    fun shows(nav: Int): Boolean = rail.shows(nav)
 
     /** Opens a playlist / profile: Home, and a first import if it was never loaded. */
     fun enter(p: PlaylistEntity, forceSignIn: Boolean = false) {
@@ -739,12 +771,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             if (!TvShellKeys.barDownSearches(page.view is AbstractComposeView) || !page.view.requestFocus(View.FOCUS_DOWN)) wantsPageFocus = true
             return true
         }
-        // The remote's search key: Search; pressed again on Search, voice search (the field where
-        // the TV has no recogniser). Not under a panel.
+        // The remote's search key speaks (Search, where the TV has no recogniser). Not under a panel.
         if (code == KeyEvent.KEYCODE_SEARCH && !profiles.isShowing && currentPage != null) {
             if (event.action == KeyEvent.ACTION_UP && !overlayOpen) {
-                val page = currentPage
-                if (currentId == NAV_SEARCH && page is TvSearchPage) page.startVoice() else select(NAV_SEARCH)
+                if (TvVoice.available(this)) TvVoice.open(this) else select(NAV_SEARCH)
             }
             return true
         }
@@ -936,6 +966,11 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         const val NAV_LIVE = 5
         const val NAV_LIBRARY = 6
         const val NAV_SETTINGS = 7
+        /** The bar's two that aren't pages: the microphone, and over to IPTV or Stremio. */
+        const val NAV_VOICE = 8
+        const val NAV_SWITCH = 9
+        private const val KEY_LAST_STREMIO = "tv_last_stremio"
+        private const val KEY_LAST_IPTV = "tv_last_iptv"
 
         /** Start-up marks already written (the first start in a process is the one measured). */
         private val marked = HashSet<String>()

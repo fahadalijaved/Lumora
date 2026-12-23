@@ -26,7 +26,7 @@
     <string name="tv_r1_pages_about_value">Version %1$s · privacy and licences</string>
     <string name="tv_r1_pages_about_title">About Lumora</string>
     <string name="tv_r1_pages_version">Version %1$s</string>
-    <string name="tv_r1_pages_privacy">IPTV logins are kept on this TV, and in its backup if backup is on. Your Stremio sign-in key stays on this TV only; your Stremio password is never stored.</string>
+    <string name="tv_r1_pages_privacy">IPTV logins are kept on this TV, and in its backup if backup is on. Your Stremio sign-in key stays on this TV only; your Stremio password is never stored. When you speak, this TV\'s own speech service (usually Google\'s) turns it into words; a title said in another script is looked up at Wikidata, with nothing but those words.</string>
     <string name="tv_r1_pages_app_licence">Lumora</string>
     <string name="tv_r1_pages_scroll_hint">Up and down to scroll · Back to close</string>
 

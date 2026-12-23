@@ -54,8 +54,9 @@ import kotlin.math.roundToInt
  * The top of the TV's Home, Movies and Series: the phone's hero carousel, wide. The title in the middle in its own light, the
  * ones beside it as slivers.
  *
- * It is ONE stop for the remote: Left / Right is always the title before / after ([arrow]), OK plays it, held OK has the rest
- * (My List, details, not for me). It had three buttons to walk through before the next title came (the owner, 2026-12-23:
+ * It is ONE stop for the remote: Left / Right is always the title before / after ([arrow]), OK opens it (its page has Play under
+ * the thumb and the rest in sight; what is being watched goes on at once). Nothing is only behind a held button: "we cant just do
+ * hold on stuff in tvs". It had three buttons to walk through before the next title came (the owner, 2026-12-23:
  * "shouldnt it be something better?"). It also turns by itself after a while without a key.
  *
  * A turn is the phone's ("the sliding in animation on mobile is so nice"): the whole card glides aside and closes to a sliver
@@ -315,8 +316,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         val p = item.resume
         when {
             p != null -> TvNav.resume(act, p)
-            item.ch.kind == Kind.SERIES -> TvNav.open(act, item.ch)
-            else -> TvPeek.play(act, item.ch, resume = false)
+            else -> TvNav.open(act, item.ch)
         }
     }
 
@@ -407,14 +407,13 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             background = pill
         }
 
-        /** It is in My List: only said here, held OK changes it. */
+        /** It is in My List. */
         val saved = ImageView(act).apply {
             setImageResource(R.drawable.tv_ic_in_my_list)
             imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
             contentDescription = act.getString(R.string.my_list)
             isVisible = false
         }
-        private val hold = act.tvText(14f, TvColors.TEXT2).apply { setText(R.string.tv_hero_hold) }
         private val dashes = Dashes(act)
 
         init {
@@ -435,7 +434,6 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
                 addView(act.tvButtonRow(play).apply {
                     gravity = Gravity.CENTER_VERTICAL
                     addView(saved, LinearLayout.LayoutParams(act.dp(22), act.dp(22)).apply { marginStart = act.dp(20) })
-                    addView(hold, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(20) })
                 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(16) })
             }
             addView(column, LayoutParams(-1, -1).apply { marginStart = act.dp(34); marginEnd = act.dp(34); topMargin = act.dp(22); bottomMargin = act.dp(26) })
@@ -458,7 +456,6 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             play.scaleX = 1f + 0.06f * lit
             play.scaleY = play.scaleX
             TvHalo.light(play, lit)
-            hold.alpha = lit
             eyebrow.setTextColor(TvLight.accent)
             dashes.invalidate()
         }
@@ -479,8 +476,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             play.text = act.getString(when {
                 look != null -> R.string.action_resume
                 item.ch.kind == Kind.SERIES -> R.string.cine_grids_quick_episodes
-                else -> R.string.play
+                else -> R.string.action_details
             })
+            play.setCompoundDrawablesRelative(mark(if (look != null) R.drawable.tv_ic_play else if (item.ch.kind == Kind.SERIES) R.drawable.tv_ic_list else R.drawable.tv_ic_info), null, null, null)
             if (logo.tag != item.key || title.text != item.name) {
                 title.text = item.name
                 logo.tag = item.key
@@ -494,6 +492,8 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
                 if (logo.tag == item.key) put(b)
             }
         }
+
+        private fun mark(res: Int) = androidx.core.content.ContextCompat.getDrawable(act, res)?.mutate()?.apply { setBounds(0, 0, act.dp(22), act.dp(22)) }
 
         /** The title as its logo, or in our own type while there is none. */
         private fun put(b: Bitmap?) {

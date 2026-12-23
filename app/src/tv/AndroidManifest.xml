@@ -12,6 +12,14 @@
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
+    <!-- Talking to Lumora: the remote's microphone, asked for when the mic is first used (TvVoice). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
     <!-- Back as a key: the map opens on a held one (TvMap), which the newer back callback never shows an app. -->
     <application android:banner="@drawable/tv_banner" android:enableOnBackInvokedCallback="false">
 
@@ -38,6 +46,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="stremio" />
+            </intent-filter>
+            <!-- "Search for ... on Lumora", "play ... on Lumora", said to the TV's assistant (TvVoiceAct.said). -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.actions.SEARCH_ACTION" />
+                <action android:name="android.intent.action.SEARCH" />
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

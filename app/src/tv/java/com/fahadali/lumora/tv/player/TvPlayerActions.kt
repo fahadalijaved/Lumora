@@ -59,14 +59,17 @@ object TvPlayerActions {
     }
 
     /** What More's panel offers, in order. */
-    enum class MoreItem { QUALITY, SPEED, PICTURE_SHAPE, SLEEP_TIMER, STREAM_INFO, CAST }
+    enum class MoreItem { QUALITY, SOUND, SPEED, PICTURE_SHAPE, SLEEP_TIMER, DETAILS, STREAM_INFO, CAST }
 
-    /** More's rows: no speed for live TV (it can't play faster than it airs); Cast when the TV can cast ([cast]). */
-    fun more(live: Boolean, cast: Boolean): List<MoreItem> = buildList {
+    /** More's rows: no speed for live TV (it can't play faster than it airs); Cast when the TV can cast ([cast]); the title's page when it has
+     * one ([page]: a film gone on with from Home never passed it). */
+    fun more(live: Boolean, cast: Boolean, page: Boolean = false): List<MoreItem> = buildList {
         add(MoreItem.QUALITY)
+        add(MoreItem.SOUND)
         if (!live) add(MoreItem.SPEED)
         add(MoreItem.PICTURE_SHAPE)
         add(MoreItem.SLEEP_TIMER)
+        if (page) add(MoreItem.DETAILS)
         add(MoreItem.STREAM_INFO)
         if (cast) add(MoreItem.CAST)
     }
