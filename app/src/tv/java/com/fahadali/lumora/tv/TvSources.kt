@@ -860,7 +860,9 @@ object TvSources {
                 notOutYet = notOut,
                 checking = checking,
             )
-            status.text = statusText(ctx, st, airsAt)
+            // One addon's tab: its own count ("11 sources" stood over a list of 7).
+            val here = filter?.let { f -> results[f]?.count(::usable) }?.takeIf { it > 0 && st.line == TvSourcesRules.Line.SOURCES }
+            status.text = statusText(ctx, if (here != null) st.copy(sources = here) else st, airsAt)
             val searching = st.line == TvSourcesRules.Line.SEARCHING || st.line == TvSourcesRules.Line.CHECKING
             val visible = results.mapValues { (_, l) -> if (showTorrents) l else l.filter(::usable) }.filterValues { it.isNotEmpty() }
             // A tab that went: back to All. One that didn't answer (or was asked again) keeps its list.

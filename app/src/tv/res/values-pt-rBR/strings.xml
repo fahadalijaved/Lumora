@@ -183,6 +183,7 @@
     <string name="tv_avatar_line">Cor, símbolo, imagem de um filme ou sua própria foto</string>
     <string name="tv_avatar_film">De um filme ou série</string>
     <string name="tv_avatar_phone">Foto do celular</string>
+    <string name="tv_dock_pick_language">Escolha um idioma para ver as versões</string>
     <string name="tv_photo_no_network">Esta TV não está em uma rede doméstica no momento. Conecte-a ao mesmo Wi-Fi do celular.</string>
     <string name="tv_photo_steps">1. Escaneie o código QR com a câmera do celular\n2. Escolha uma foto por lá\n3. Envie, e ela vira a imagem deste perfil</string>
     <string name="tv_photo_page">Enviar uma foto para o Lumora</string>

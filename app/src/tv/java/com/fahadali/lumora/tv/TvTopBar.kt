@@ -80,6 +80,11 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
             typeface = TV_TITLE
             setTextColor(TvColors.TEXT)
             includeFontPadding = false
+            // As the player writes it, and always as wide: the mic and the gear moved with the minutes.
+            val twelve = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "hm").replace('\u202F', ' ')
+            format12Hour = twelve
+            gravity = Gravity.END
+            minWidth = kotlin.math.ceil(paint.measureText(if (android.text.format.DateFormat.is24HourFormat(act)) "00:00" else "10:00 PM")).toInt()
         }
         val right = TvHaloRow(act).apply {
             says = true
@@ -109,12 +114,11 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
             lights?.onFocusChange(v, has)
             markSettings()
         }
-        val ring = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         profile.background = ring
         TvHalo.attach(profile, act.dp(DISC_DP) / 2f, act.dp(16).toFloat())
         val dress = {
-            ring.setStroke(act.dp(2), if (profile.isFocused) TvLight.accent else 0)
-            TvHalo.light(profile, if (profile.isFocused) 1f else 0f)
+            // In its own light: a second ring round its ring, in the page's colour, was two colours on one button.
+            TvHalo.light(profile, if (profile.isFocused) 1f else 0f, own)
         }
         profile.setOnFocusChangeListener { _, has ->
             dress()
@@ -218,8 +222,12 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         (settings.background as? GradientDrawable)?.setColor(if (here) ColorUtils.setAlphaComponent(TvLight.accent, 0x73) else TvColors.CHIP)
     }
 
+    /** The light of the profile in use. */
+    private var own: Int? = null
+
     fun bindProfile(p: PlaylistEntity?) {
         profile.contentDescription = p?.name
+        own = p?.let { com.fahadali.lumora.ui.main.ProfileLight.halo(act.app.stremioProfiles.look(it.id, it.name)) }
         act.avatarFor(p, avatar)
     }
 

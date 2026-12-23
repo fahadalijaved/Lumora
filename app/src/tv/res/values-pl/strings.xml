@@ -186,6 +186,7 @@
     <string name="tv_avatar_line">Kolor, symbol, kadr z filmu albo własne zdjęcie</string>
     <string name="tv_avatar_film">Z filmu lub serialu</string>
     <string name="tv_avatar_phone">Zdjęcie z telefonu</string>
+    <string name="tv_dock_pick_language">Wybierz język, aby zobaczyć jego wersje</string>
     <string name="tv_photo_no_network">Ten telewizor nie jest teraz w sieci domowej. Połącz go z tą samą siecią Wi-Fi co telefon.</string>
     <string name="tv_photo_steps">1. Zeskanuj kod QR aparatem telefonu\n2. Wybierz tam zdjęcie\n3. Wyślij je, a stanie się zdjęciem tego profilu</string>
     <string name="tv_photo_page">Wyślij zdjęcie do aplikacji Lumora</string>

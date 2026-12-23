@@ -63,6 +63,9 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             isVerticalScrollBarEnabled = false
             isFocusable = false
             clipChildren = false
+            // Rows go out under the bar softly, not cut through their letters.
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(act.dp(28))
             addView(list)
         }
 
@@ -78,7 +81,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     /** Rows scrolled up end under the bar: this clips them, the lists themselves don't (their rows' glow). */
     override val view = FrameLayout(act).apply {
         val left = act.dp(TvMainActivity.CONTENT_START - 14)
-        addView(act.tvText(30f).apply { text = act.getString(R.string.tv_settings); typeface = TV_TITLE }, FrameLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT + 8); marginStart = left + act.dp(20) })
+        addView(act.tvText(30f).apply { text = act.getString(R.string.tv_settings); typeface = TV_TITLE }, FrameLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT + 8); marginStart = left + act.dp(14) })
         addView(FrameLayout(act).apply { addView(menuScroll) }, FrameLayout.LayoutParams(act.dp(MENU_DP), -1).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT + 58); marginStart = left })
         addView(FrameLayout(act).apply { addView(scroll) }, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT); marginStart = left + act.dp(MENU_DP + 16); marginEnd = act.dp(34) })
     }
@@ -313,7 +316,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     private fun sections(active: PlaylistEntity?): List<Section> = buildList {
         add(Section("profile", R.string.tv_set_profile, R.drawable.tv_ic_profile, ::profile))
         add(Section("look", R.string.pref_cat_appearance, R.drawable.tv_ic_palette, ::look))
-        add(Section("home", R.string.tv_set_home, R.drawable.tv_ic_home, ::home))
+        add(Section("home", R.string.tv_set_home, R.drawable.ic_lumora_tab_home, ::home))
         if (active?.isStremio == true) add(Section("stremio", R.string.tv_section_stremio, R.drawable.ic_source_stremio, ::stremio))
         add(Section("iptv", R.string.tv_section_iptv, R.drawable.ic_source_iptv, ::iptv))
         if (active?.isStremio == true) add(Section("sources", R.string.tv_set_sources, R.drawable.tv_ic_sources, ::sources))
@@ -380,10 +383,10 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
 
     private fun home() {
         val p = act.active.value ?: return
-        if (p.isStremio) row(act.getString(R.string.services), TvServices.summary(act, p.id), R.drawable.tv_ic_sources) { TvServices.show(act, p.id) { refresh() } }
+        if (p.isStremio) row(act.getString(R.string.services), TvServices.summary(act, p.id), R.drawable.tv_ic_video) { TvServices.show(act, p.id) { refresh() } }
         row(act.getString(R.string.tv_set_rows), act.getString(R.string.tv_set_rows_line), R.drawable.tv_ic_list) { TvHomeRows.show(act, p, null, R.string.tv_set_rows) }
-        if (act.shows(TvMainActivity.NAV_MOVIES)) row(act.getString(R.string.tv_set_rows_movies), act.getString(R.string.tv_set_rows_line), R.drawable.tv_ic_movies) { TvHomeRows.show(act, p, Kind.MOVIE, R.string.tv_set_rows_movies) }
-        if (act.shows(TvMainActivity.NAV_SERIES)) row(act.getString(R.string.tv_set_rows_series), act.getString(R.string.tv_set_rows_line), R.drawable.tv_ic_library) { TvHomeRows.show(act, p, Kind.SERIES, R.string.tv_set_rows_series) }
+        if (act.shows(TvMainActivity.NAV_MOVIES)) row(act.getString(R.string.tv_set_rows_movies), act.getString(R.string.tv_set_rows_line), R.drawable.ic_lumora_tab_movie) { TvHomeRows.show(act, p, Kind.MOVIE, R.string.tv_set_rows_movies) }
+        if (act.shows(TvMainActivity.NAV_SERIES)) row(act.getString(R.string.tv_set_rows_series), act.getString(R.string.tv_set_rows_line), R.drawable.ic_lumora_tab_series) { TvHomeRows.show(act, p, Kind.SERIES, R.string.tv_set_rows_series) }
         flip(SettingsKeys.TONIGHT, R.string.lumora_pref_tonight, null, R.drawable.tv_ic_night)
     }
 

@@ -132,6 +132,9 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
     private var palette: ArtPalette? = null
     private var asked: String? = null
     private var job: Job? = null
+    /** Its pictures as last told: a page often knows its title before it knows them. */
+    private var backdropNow: String? = null
+    private var posterNow: String? = null
 
     init {
         act.lifecycle.addObserver(this)
@@ -141,6 +144,9 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
     fun of(url: String, backdrop: String?, poster: String?) {
         if (!LumoraPrefs.livingArt(act)) return
         val key = PaletteStore.keyFor(url)
+        if (key != asked) { backdropNow = null; posterNow = null }
+        backdrop?.takeIf { it.isNotBlank() }?.let { backdropNow = it }
+        poster?.takeIf { it.isNotBlank() }?.let { posterNow = it }
         if (key == asked && (palette != null || job?.isActive == true)) return
         asked = key
         palette = null
@@ -148,9 +154,9 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
         PaletteStore.cached(key)?.let { return wear(it) }
         job = act.lifecycleScope.launch {
             // The picture may still be on its way: the store reads only what is already here.
-            repeat(TRIES) {
-                PaletteStore.of(act, key, backdrop, poster)?.let { p -> return@launch wear(p) }
-                delay(AGAIN_MS)
+            repeat(TRIES) { n ->
+                PaletteStore.of(act, key, backdropNow, posterNow)?.let { p -> return@launch wear(p) }
+                delay(if (n < 8) AGAIN_MS else AGAIN_MS * 3)
             }
         }
     }
@@ -179,7 +185,7 @@ class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver
 
     private companion object {
         const val RESTING = "\u0000resting"
-        const val TRIES = 8
+        const val TRIES = 24
         const val AGAIN_MS = 500L
     }
 }

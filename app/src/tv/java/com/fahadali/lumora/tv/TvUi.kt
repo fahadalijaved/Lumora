@@ -62,9 +62,9 @@ object TvFonts {
     fun init(context: Context) {
         LumoraFonts.init(context)
         LumoraFonts.headerTypeface(context, com.fahadali.lumora.ui.cine.HeaderFace.GOOGLE_SANS_ROUNDED, 700)?.let { title = it }
-        if (LumoraFonts.baseOrNull() == null) return
-        bold = LumoraFonts.typeface(600)
-        heavy = LumoraFonts.typeface(700)
+        // One face for whatever is bold, heading, button or name (a screen with two read as two apps).
+        bold = title
+        heavy = title
     }
 }
 

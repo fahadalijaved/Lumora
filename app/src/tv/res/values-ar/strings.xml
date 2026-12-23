@@ -192,6 +192,7 @@
     <string name="tv_avatar_line">لون أو رمز أو صورة من فيلم أو صورتك الخاصة</string>
     <string name="tv_avatar_film">من فيلم أو مسلسل</string>
     <string name="tv_avatar_phone">صورة من هاتفك</string>
+    <string name="tv_dock_pick_language">اختر لغة لرؤية نسخها</string>
     <string name="tv_photo_no_network">هذا التلفزيون غير متصل بشبكة منزلية الآن. صِله بشبكة Wi-Fi نفسها التي يستخدمها هاتفك.</string>
     <string name="tv_photo_steps">1. امسح رمز QR بكاميرا هاتفك\n2. اختر صورة هناك\n3. أرسلها، فتصبح صورة هذا الملف الشخصي</string>
     <string name="tv_photo_page">إرسال صورة إلى Lumora</string>

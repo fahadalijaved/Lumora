@@ -431,10 +431,10 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         private var logoJob: Job? = null
 
         private val eyebrow = act.tvText(13f, TvColors.ACCENT).apply { typeface = TV_TITLE; letterSpacing = 0.06f }
-        private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START }
+        private val logo = TvLogoView(act)
         private val title = act.tvText(28f, lines = 2).apply { typeface = TV_TITLE }
         private val meta = act.tvText(15f, TvColors.TEXT)
-        private val about = act.tvText(14f, TvColors.TEXT2, lines = 2).apply { setLineSpacing(0f, 1.14f) }
+        private val about = act.tvWords(14f, TvColors.TEXT2, 2).apply { setLineSpacing(0f, 1.14f) }
         private val pill = GradientDrawable().apply { cornerRadius = act.dp(28).toFloat() }
 
         /** What OK does. It shows the focus; the card has it. */
@@ -517,7 +517,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             play.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(ink)
             play.scaleX = 1f + 0.06f * lit
             play.scaleY = play.scaleX
-            TvHalo.light(play, lit)
+            // The card is what glows; a second glow inside it was one too many.
             eyebrow.setTextColor(TvLight.accent)
             dashes.invalidate()
         }

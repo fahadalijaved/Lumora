@@ -43,10 +43,10 @@ internal class TvPickCard(private val act: TvMainActivity, picks: List<Pick>, pr
 
     private val art = ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     private val why = act.tvText(15f, TvColors.ACCENT, lines = 2).apply { typeface = TV_TITLE }
-    private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START }
+    private val logo = TvLogoView(act)
     private val title = act.tvText(34f, lines = 2).apply { typeface = TV_TITLE }
     private val meta = act.tvText(16f, TvColors.TEXT)
-    private val about = act.tvText(15f, TvColors.TEXT2, lines = 4).apply { setLineSpacing(0f, 1.16f) }
+    private val about = act.tvWords(15f, TvColors.TEXT2, 4).apply { setLineSpacing(0f, 1.16f) }
     private val play = act.tvPill(act.getString(R.string.play), R.drawable.tv_ic_play)
     private val another = act.tvPill(act.getString(R.string.pick_another), R.drawable.tv_ic_dice)
     private val details = act.tvIconButton(R.drawable.tv_ic_info, act.getString(R.string.action_details))

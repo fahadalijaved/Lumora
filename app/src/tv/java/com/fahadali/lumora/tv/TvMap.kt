@@ -100,7 +100,8 @@ class TvMap private constructor(private val act: ComponentActivity) {
         page.clipToOutline = true
         page.animate().cancel()
         page.animate().scaleX(SCALE).scaleY(SCALE).setDuration(OPEN_MS).setInterpolator(Motion.EMPHASIZED).start()
-        root.addView(middle(), FrameLayout.LayoutParams((w * SCALE).toInt(), (h * SCALE).toInt(), Gravity.CENTER))
+        // A hair past the page on every side: a bright line of it showed along the foot.
+        root.addView(middle(), FrameLayout.LayoutParams((w * SCALE).toInt() + 2, (h * SCALE).toInt() + 2, Gravity.CENTER))
         places.forEach { (spot, place) -> if (spot != Spot.MIDDLE) card(spot, place) }
         root.addView(foot, FrameLayout.LayoutParams(-2, act.dp(28), Gravity.BOTTOM or Gravity.LEFT).apply { leftMargin = act.dp(EDGE_DP + 8); bottomMargin = act.dp(EDGE_DP + 4) })
         foot.alpha = 0f

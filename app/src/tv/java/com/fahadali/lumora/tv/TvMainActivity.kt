@@ -962,7 +962,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     companion object {
         /** Where page content starts (the overscan margin; the bar is at the top). */
-        const val CONTENT_START = 64
+        const val CONTENT_START = 48
         /** Search, Live and Settings bring some room of their own at the top: they start this much higher (dp). */
         const val PAGE_LIFT = 24
         private const val REPEAT_MS = 85L

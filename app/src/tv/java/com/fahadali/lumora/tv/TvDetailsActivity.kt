@@ -1166,7 +1166,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         private const val EXTRA_POSTER = "fallback_poster"
 
         /** Left edge of the page's content (hero text, headers, the rows' anchored cards). */
-        private const val CONTENT_START_DP = 72
+        private const val CONTENT_START_DP = 48
         private const val CAST_MAX = 24
         private const val CAST_NAMES_MAX = 12
         private const val SECTION_GAP_DP = 36

@@ -180,6 +180,7 @@
     <string name="tv_avatar_line">Kleur, symbool, een beeld uit een film of je eigen foto</string>
     <string name="tv_avatar_film">Uit een film of serie</string>
     <string name="tv_avatar_phone">Foto van je telefoon</string>
+    <string name="tv_dock_pick_language">Kies een taal om de versies te zien</string>
     <string name="tv_photo_no_network">Deze tv zit nu niet op een thuisnetwerk. Verbind hem met dezelfde wifi als je telefoon.</string>
     <string name="tv_photo_steps">1. Scan de QR-code met de camera van je telefoon\n2. Kies daar een foto\n3. Verstuur hem, dan is het de foto van dit profiel</string>
     <string name="tv_photo_page">Een foto naar Lumora sturen</string>

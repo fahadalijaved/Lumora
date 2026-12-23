@@ -67,6 +67,7 @@
     <string name="tv_avatar_line">Colour, symbol, a film\'s picture or your own photo</string>
     <string name="tv_avatar_film">From a film or series</string>
     <string name="tv_avatar_phone">Photo from your phone</string>
+    <string name="tv_dock_pick_language">Pick a language to see its versions</string>
     <string name="tv_photo_no_network">This TV isn\'t on a home network right now. Connect it to the same Wi-Fi as your phone.</string>
     <string name="tv_photo_steps">1. Scan the QR code with your phone\'s camera\n2. Choose a photo there\n3. Send it, and it is this profile\'s picture</string>
     <string name="tv_photo_page">Send a photo to Lumora</string>

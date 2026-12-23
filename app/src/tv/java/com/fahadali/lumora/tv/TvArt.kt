@@ -92,7 +92,8 @@ object TvArt {
         return android.graphics.Bitmap.createBitmap(b, left, top, right - left + 1, bottom - top + 1)
     }
 
-    private const val INK_ALPHA = 16
+    /** Fainter than this is a logo's haze, not the logo: it stood off the margin by it. */
+    private const val INK_ALPHA = 72
 
     /**
      * Behind a poster fitted whole on a wide card: the poster's own colours as a soft, darkened wash

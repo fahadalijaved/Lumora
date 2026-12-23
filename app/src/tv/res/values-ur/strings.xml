@@ -180,6 +180,7 @@
     <string name="tv_avatar_line">رنگ، نشان، کسی فلم کی تصویر یا آپ کی اپنی تصویر</string>
     <string name="tv_avatar_film">کسی فلم یا سیریز سے</string>
     <string name="tv_avatar_phone">اپنے فون سے تصویر</string>
+    <string name="tv_dock_pick_language">کسی زبان کے ورژن دیکھنے کے لیے اسے منتخب کریں</string>
     <string name="tv_photo_no_network">یہ TV ابھی گھر کے نیٹ ورک پر نہیں ہے۔ اسے اسی Wi-Fi سے جوڑیں جس پر آپ کا فون ہے۔</string>
     <string name="tv_photo_steps">1. اپنے فون کے کیمرے سے QR کوڈ اسکین کریں\n2. وہاں کوئی تصویر منتخب کریں\n3. بھیج دیں، اور وہ اس پروفائل کی تصویر بن جائے گی</string>
     <string name="tv_photo_page">Lumora کو تصویر بھیجیں</string>

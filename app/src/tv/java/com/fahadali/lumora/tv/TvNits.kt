@@ -40,7 +40,7 @@ internal object TvNits : Application.ActivityLifecycleCallbacks {
     }
 
     private fun lit(a: Activity, root: ViewGroup, v: View) {
-        val reach = if (TvHalo.level(v) > 0.5f) TvHalo.reach(v) * 0.55f else 0f
+        val reach = if (TvHalo.level(v) > 0.5f) TvHalo.reach(v) * 0.85f else 0f
         val w = v.width * v.scaleX
         val h = v.height * v.scaleY
         // In the parent's pixels.

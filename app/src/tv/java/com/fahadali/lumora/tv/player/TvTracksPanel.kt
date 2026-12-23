@@ -259,7 +259,9 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     private fun layVersions() {
         val l: TvDockRules.Language? = languages.firstOrNull { it.key == shown }
         columns[VERSIONS].title(l?.name)
-        columns[VERSIONS].submit(l?.versions.orEmpty().map { v -> Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) } })
+        // Nothing to list for "Off": what the place is for, in it.
+        if (l == null && languages.isNotEmpty()) columns[VERSIONS].submit(listOf(Row("n:versions", ctx.getString(R.string.tv_dock_pick_language))))
+        else columns[VERSIONS].submit(l?.versions.orEmpty().map { v -> Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) } })
     }
 
     private fun layLook() {
@@ -396,7 +398,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
             isFocusable = false
             clipToPadding = false
             setPadding(ctx.dp(10), ctx.dp(6), ctx.dp(10), ctx.dp(18))
-            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, -ctx.dp(6), r - l, b - t) }
+            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(-ctx.dp(8), -ctx.dp(10), r - l + ctx.dp(8), b - t) }
         }
         private val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -408,6 +410,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         val view: View = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
+            clipToPadding = false
             addView(bar)
             addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         }

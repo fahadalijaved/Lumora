@@ -75,7 +75,8 @@ class TvPlayerSheet(
 
     private val rows = TvHaloRow(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(ctx.dp(14), ctx.dp(6), ctx.dp(14), ctx.dp(14))
+        // The glow's room, over and under (the scroller cuts at its edge).
+        setPadding(ctx.dp(14), ctx.dp(18), ctx.dp(14), ctx.dp(18))
     }
 
     private var maxHeight = Int.MAX_VALUE
@@ -117,7 +118,7 @@ class TvPlayerSheet(
             addView(status, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ctx.dp(16) })
         })
         addView(chips)
-        addView(scroll, LinearLayout.LayoutParams(-1, -2))
+        addView(scroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -ctx.dp(12); bottomMargin = -ctx.dp(4) })
         addView(liveRv, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 

@@ -183,6 +183,7 @@
     <string name="tv_avatar_line">Culoare, simbol, o imagine dintr-un film sau poza ta</string>
     <string name="tv_avatar_film">Dintr-un film sau serial</string>
     <string name="tv_avatar_phone">Poză de pe telefon</string>
+    <string name="tv_dock_pick_language">Alege o limbă ca să-i vezi versiunile</string>
     <string name="tv_photo_no_network">Televizorul nu e conectat acum la o rețea de acasă. Conectează-l la același Wi-Fi ca telefonul.</string>
     <string name="tv_photo_steps">1. Scanează codul QR cu camera telefonului\n2. Alege acolo o poză\n3. Trimite-o și devine imaginea acestui profil</string>
     <string name="tv_photo_page">Trimite o poză în Lumora</string>

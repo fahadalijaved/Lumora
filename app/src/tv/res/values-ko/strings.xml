@@ -177,6 +177,7 @@
     <string name="tv_avatar_line">색상, 아이콘, 영화 이미지 또는 내 사진</string>
     <string name="tv_avatar_film">영화나 시리즈에서 선택</string>
     <string name="tv_avatar_phone">휴대폰 사진</string>
+    <string name="tv_dock_pick_language">언어를 선택하면 버전이 표시돼요</string>
     <string name="tv_photo_no_network">지금 이 TV가 홈 네트워크에 연결되어 있지 않아요. 휴대폰과 같은 Wi-Fi에 연결하세요.</string>
     <string name="tv_photo_steps">1. 휴대폰 카메라로 QR 코드를 스캔하세요\n2. 열린 페이지에서 사진을 선택하세요\n3. 보내면 이 프로필의 사진으로 설정돼요</string>
     <string name="tv_photo_page">Lumora로 사진 보내기</string>

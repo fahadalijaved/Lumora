@@ -175,7 +175,7 @@ private class PhonePage(
         this.letterSpacing = letterSpacing
         gravity = Gravity.CENTER
         setPadding(ctx.dp(20), ctx.dp(10), ctx.dp(20), ctx.dp(10))
-        background = GradientDrawable().apply { cornerRadius = ctx.dp(16).toFloat(); setColor(TvColors.SURFACE_HI) }
+        background = TvLit(TvLight::card).apply { cornerRadius = ctx.dp(16).toFloat() }
     }
 
     fun open() {

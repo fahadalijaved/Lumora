@@ -343,7 +343,7 @@ class TvHeroInfo(context: Context) : LinearLayout(context) {
     private var bindProgress: Int? = null
     private val accent = context.accent()
 
-    val description: TextView = context.tvText(DESCRIPTION_SP, TvColors.TEXT2, lines = 3).apply {
+    val description: TextView = context.tvWords(DESCRIPTION_SP, TvColors.TEXT2, 3).apply {
         setLineSpacing(context.dp(3).toFloat(), 1f)
         setShadowLayer(dp(8).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt())
     }

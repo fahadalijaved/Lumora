@@ -56,6 +56,7 @@ class AvatarDrawable(
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
     private val sign = Path()
+    private val ink2 = android.graphics.Rect()
     private var baseAlpha = 255
 
     // The light, made once per size (all on a 100 x 100 grid): dark inside, lit from its edge, like a hero card in focus.
@@ -125,8 +126,10 @@ class AvatarDrawable(
             p.textAlign = Paint.Align.CENTER
             p.typeface = face()
             p.textSize = if (said.length > 1) 38f else 50f
-            val fm = p.fontMetrics
-            c.drawText(said, 50f, 50f - (fm.ascent + fm.descent) / 2f - 1f, p)
+            // In the middle as it is drawn, not as its font's line is.
+            p.textAlign = Paint.Align.LEFT
+            p.getTextBounds(said, 0, said.length, ink2)
+            c.drawText(said, 50f - ink2.exactCenterX(), 50f - ink2.exactCenterY(), p)
         } else {
             c.drawPath(signPath(), p)
         }

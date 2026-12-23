@@ -109,7 +109,7 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
         clipChildren = false
         clipToPadding = false
         // Room for a focused pill to grow inside the scroller (which clips what scrolled away).
-        setPadding(act.dp(8), act.dp(8), act.dp(56), act.dp(8))
+        setPadding(act.dp(20), act.dp(18), act.dp(56), act.dp(18))
     }
     private val pillsScroll = HorizontalScrollView(act).apply {
         isHorizontalScrollBarEnabled = false
@@ -137,7 +137,7 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
         }
         column.addView(fieldRow, LinearLayout.LayoutParams(-2, -2).apply { marginStart = start })
         column.addView(note, LinearLayout.LayoutParams(act.dp(640), -2).apply { marginStart = start + act.dp(8); topMargin = act.dp(14) })
-        column.addView(pillsScroll, LinearLayout.LayoutParams(-1, -2).apply { marginStart = start - act.dp(8); topMargin = act.dp(8) })
+        column.addView(pillsScroll, LinearLayout.LayoutParams(-1, -2).apply { marginStart = start - act.dp(20); topMargin = -act.dp(2); bottomMargin = -act.dp(10) })
         rows.contentStart = start
         column.addView(rows, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = act.dp(4) })
         root.addView(column, FrameLayout.LayoutParams(-1, -1))

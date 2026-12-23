@@ -1126,6 +1126,9 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
             setBackdrop(cached.backdrop ?: ch.logo, ch)
             return
         }
+        // These words over another title's picture: only for a moment. If this one's is slow, the page's own colour meanwhile.
+        root.removeCallbacks(dropOld)
+        root.postDelayed(dropOld, OLD_PICTURE_MS)
         // Only once focus rests on a poster (not for every poster flown past).
         heroJob = lifecycleScope.launch {
             delay(META_REST_MS)
@@ -1177,7 +1180,10 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
     }
 
     /** The artwork changes only once focus rests (a crossfade per poster passed is heavy on TV GPUs). */
+    private val dropOld = Runnable { backdrop.show(null) }
+
     private fun setBackdrop(url: String?, of: ChannelEntity? = null) {
+        root.removeCallbacks(dropOld)
         nextBackdrop = url
         lightFor = of
         root.removeCallbacks(applyBackdrop)
@@ -1552,7 +1558,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         private const val STATE_GROUP_FAV = "group_fav"
 
         // Layout (dp). Without a rail the content starts at the TV's safe margin.
-        private const val SIDE = 56
+        private const val SIDE = 48
         private const val BROWSE_SIDE = 48
         private const val GROUPS_W = 248
         private const val PANE_GAP = 24
@@ -1582,6 +1588,8 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         private const val GROUP_REST_MS = 260L
         private const val META_REST_MS = 120L
         private const val BACKDROP_REST_MS = 120L
+        /** Another title's picture stays behind these words no longer than this. */
+        private const val OLD_PICTURE_MS = 900L
         private const val WARM_AFTER_MS = 220L
 
         private const val TYPE_CARD = 0

@@ -180,6 +180,7 @@
     <string name="tv_avatar_line">Renk, simge, bir filmin görseli veya kendi fotoğrafınız</string>
     <string name="tv_avatar_film">Film veya diziden</string>
     <string name="tv_avatar_phone">Telefondan fotoğraf</string>
+    <string name="tv_dock_pick_language">Sürümlerini görmek için bir dil seçin</string>
     <string name="tv_photo_no_network">Bu TV şu anda bir ev ağında değil. Telefonunuzla aynı Wi-Fi ağına bağlayın.</string>
     <string name="tv_photo_steps">1. QR kodunu telefonunuzun kamerasıyla tarayın\n2. Orada bir fotoğraf seçin\n3. Gönderin, bu profilin resmi olsun</string>
     <string name="tv_photo_page">Lumora\'ya fotoğraf gönder</string>

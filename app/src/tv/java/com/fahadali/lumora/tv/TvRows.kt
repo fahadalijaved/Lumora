@@ -663,7 +663,7 @@ class TvRowsView(
             includeFontPadding = false
             maxLines = 1
             minWidth = ctx.dp(PILL_H_DP)
-            setPadding(ctx.dp(22), 0, ctx.dp(22), 0)
+            setPadding(ctx.dp(20), 0, ctx.dp(20), 0)
             layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ctx.dp(PILL_H_DP)).apply {
                 marginEnd = ctx.dp(PILL_GAP_DP)
             }
@@ -1668,11 +1668,11 @@ private const val POSTER_H_DP = 177
 /** A Top 10 card's slot: one and a half posters (the numeral in the open half). */
 private const val RANK_SLOT_W_DP = 177
 /** The genre pills: their height, the gap between them, the row's room above and below. */
-private const val PILL_H_DP = 44
-private const val PILL_GAP_DP = 12
-private const val PILL_TEXT_SP = 16f
-private const val PILL_ROW_TOP_DP = 10
-private const val PILL_ROW_BOTTOM_DP = 12
+private const val PILL_H_DP = 38
+private const val PILL_GAP_DP = 10
+private const val PILL_TEXT_SP = 15f
+private const val PILL_ROW_TOP_DP = 18
+private const val PILL_ROW_BOTTOM_DP = 16
 private const val TICK_DP = 26
 private const val TRACK = 0x55FFFFFF
 private const val TILE_EDGE = 0x1FFFFFFF

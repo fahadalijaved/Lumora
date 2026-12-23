@@ -2946,7 +2946,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         )
         TvPlayerActions.MoreItem.SOUND -> TvPlayerSheet.Choice(getString(R.string.pref_even_sound), soundName(evenSound.mode), R.drawable.tv_ic_volume)
         TvPlayerActions.MoreItem.DETAILS -> TvPlayerSheet.Choice(getString(R.string.action_details), icon = R.drawable.tv_ic_info)
-        TvPlayerActions.MoreItem.STREAM_INFO -> TvPlayerSheet.Choice(getString(R.string.stream_info), icon = R.drawable.tv_ic_tune)
+        TvPlayerActions.MoreItem.STREAM_INFO -> TvPlayerSheet.Choice(getString(R.string.stream_info), icon = R.drawable.tv_ic_video_file)
         TvPlayerActions.MoreItem.CAST -> TvPlayerSheet.Choice(castConnectedTo()?.let { getString(R.string.casting_to, it) } ?: getString(R.string.cast), icon = R.drawable.tv_ic_cast)
     }
 
