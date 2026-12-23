@@ -12,7 +12,8 @@
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
-    <application android:banner="@drawable/tv_banner">
+    <!-- Back as a key: the map opens on a held one (TvMap), which the newer back callback never shows an app. -->
+    <application android:banner="@drawable/tv_banner" android:enableOnBackInvokedCallback="false">
 
         <activity android:name=".ui.main.MainActivity" tools:node="merge">
             <intent-filter tools:node="removeAll" />

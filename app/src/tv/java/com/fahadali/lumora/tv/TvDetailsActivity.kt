@@ -996,8 +996,17 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private var lastRepeat = 0L
 
     /** Held D-pad: a steady pace the lists can keep up with (remotes repeat very fast). */
+    /** Hold Back: the map, from here too. */
+    private val backHold = TvBackHold { TvMap.open(this) }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (backHold.key(event)) return true
         val c = event.keyCode
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (c == KeyEvent.KEYCODE_MENU && event.repeatCount == 0 && TvMap.open(this)) return true
+            if (TvMap.isOpen(this)) return super.dispatchKeyEvent(event)
+            TvMap.hint(this, c == KeyEvent.KEYCODE_DPAD_DOWN)
+        }
         // The user steers now: the rail no longer follows the episode the player reached.
         if (event.action == KeyEvent.ACTION_DOWN) returnAnchor = null
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 &&

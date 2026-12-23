@@ -197,6 +197,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // From the map over a title or a grid.
+        if (intent.hasExtra(TvMap.EXTRA_GO)) {
+            return go(intent.getIntExtra(TvMap.EXTRA_GO, NAV_HOME), intent.getStringExtra(TvMap.EXTRA_GO_GROUP), intent.getBooleanExtra(TvMap.EXTRA_GO_VOICE, false))
+        }
         handleLink(intent)
         lifecycleScope.launch { resumeFromHome(intent) }
     }
@@ -389,6 +393,34 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         if (page.onReselect()) return
         // Posted: this runs from the rail item's click, never move focus in the middle of it.
         page.view.post { if (!page.focusDefault()) wantsPageFocus = true }
+    }
+
+    // ── The map (hold Back: TvMap) ──
+
+    /** The tab on screen. */
+    val tab: Int get() = currentId
+
+    private val backHold = TvBackHold { openMap() }
+
+    private fun openMap(): Boolean = currentPage != null && !profiles.isShowing && !overlayOpen && TvMap.open(this)
+
+    /** [nav]'s page on screen, the focus left alone (the map is still over it). */
+    fun show(nav: Int) {
+        if (nav != currentId) select(nav, focus = false)
+    }
+
+    /** [nav]'s page with the focus: one of its channel groups, the microphone, its top ([top]), or where it was left. */
+    fun go(nav: Int, group: String? = null, voice: Boolean = false, top: Boolean = false) {
+        if (currentPage == null || profiles.isShowing) return
+        show(nav)
+        wantsPageFocus = false
+        val page = currentPage
+        when {
+            group != null && page is TvLivePage -> page.openGroup(group)
+            voice && page is TvSearchPage -> page.startVoice()
+            top -> reselect()
+            else -> focusPage()
+        }
     }
 
     /** The page on screen takes the focus where it starts; still loading: as soon as it can. */
@@ -626,7 +658,13 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     private var lastRepeat = 0L
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (backHold.key(event)) return true
         val code = event.keyCode
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (code == KeyEvent.KEYCODE_MENU && event.repeatCount == 0 && openMap()) return true
+            if (TvMap.isOpen(this)) return super.dispatchKeyEvent(event)
+            TvMap.hint(this, code == KeyEvent.KEYCODE_DPAD_DOWN)
+        }
         // Anything but Back in between: the next Back on Home's rail asks again.
         if (event.action == KeyEvent.ACTION_DOWN && code != KeyEvent.KEYCODE_BACK) exitArmedAt = 0L
         val dpad = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN ||
@@ -788,6 +826,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             }
         }.distinctUntilChanged().collect { k ->
             rail.bindKinds(k.movies, k.series, k.live)
+            TvMap.kinds = Triple(k.movies, k.series, k.live)
             // The page on screen went from the bar (the profile has none of it now): Home. Posted, and not under the
             // picker (choosing a profile goes to Home anyway).
             if (!rail.shows(currentId)) rail.view.post {

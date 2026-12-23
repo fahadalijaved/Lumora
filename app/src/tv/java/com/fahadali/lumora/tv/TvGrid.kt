@@ -923,8 +923,17 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
 
     // ── Focus ──
 
+    /** Hold Back: the map, from here too. */
+    private val backHold = TvBackHold { TvMap.open(this) }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (backHold.key(event)) return true
         val code = event.keyCode
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (code == KeyEvent.KEYCODE_MENU && event.repeatCount == 0 && TvMap.open(this)) return true
+            if (TvMap.isOpen(this)) return super.dispatchKeyEvent(event)
+            TvMap.hint(this, code == KeyEvent.KEYCODE_DPAD_DOWN)
+        }
         val dpad = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN ||
             code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
         if (dpad && event.action == KeyEvent.ACTION_DOWN) {

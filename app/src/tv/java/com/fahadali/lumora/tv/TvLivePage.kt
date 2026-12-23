@@ -108,9 +108,9 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             val h = object : RecyclerView.ViewHolder(row) {}
             TvFocus.row(row, 24f, { restOf(groups.getOrNull(h.bindingAdapterPosition)) }) { has ->
                 if (has) {
-                    wantFirst = false
                     val g = groups.getOrNull(h.bindingAdapterPosition) ?: return@row
                     if (!g.sameAs(selected)) {
+                        wantFirst = false
                         row.removeCallbacks(pending)
                         pendingGroup = g
                         row.postDelayed(pending, 260)
@@ -273,6 +273,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
                 }.collect { list ->
                     groups = list
                     @Suppress("NotifyDataSetChanged") groupAdapter.notifyDataSetChanged()
+                    if (takeWanted()) return@collect
                     // The same group (a new count) stays chosen; only a gone one falls back.
                     val still = list.firstOrNull { it.sameAs(selected) }
                     if (still != null) {
@@ -307,6 +308,31 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
 
     /** The first channel takes the focus as soon as its group is in (its list was still another one's). */
     private var wantFirst = false
+
+    /** A group asked for from the map: its channels, the first in focus. Its name, or [ALL]. */
+    fun openGroup(name: String) {
+        wanted = name
+        takeWanted()
+    }
+
+    private var wanted: String? = null
+
+    /** The group asked for, once the groups are here. */
+    private fun takeWanted(): Boolean {
+        val name = wanted ?: return false
+        val g = groups.firstOrNull { !it.favorites && it.name == name.takeIf { n -> n != ALL } } ?: return false
+        wanted = null
+        lastChannel = null
+        if (g.sameAs(selected)) {
+            channelList.scrollToPosition(0)
+            channelList.post { channelList.layoutManager?.findViewByPosition(0)?.requestFocus() ?: focusGroup() }
+        } else {
+            select(g)
+            focusGroup()
+            wantFirst = true
+        }
+        return true
+    }
 
     /** Into the channels of the group in focus: where you were in them, else the first. */
     private fun enterChannels() {
@@ -380,9 +406,11 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         return true
     }
 
-    private companion object {
-        const val HEAD_DP = 56
-        const val INFO_DP = 286
+    companion object {
+        /** [openGroup]: every channel. */
+        const val ALL = "\u0000all"
+        private const val HEAD_DP = 56
+        private const val INFO_DP = 286
     }
 }
 

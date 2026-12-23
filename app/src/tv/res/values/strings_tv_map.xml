@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The map (TvMap, 2026-12-23): hold Back, then an arrow is a place. Short: read at a glance from the sofa. -->
+<resources>
+    <string name="tv_map_hint">Hold Back to jump anywhere</string>
+    <!-- Over the page in the middle: what the OK key does. -->
+    <string name="tv_map_ok_home">OK  ·  Home</string>
+    <!-- Under a place's name: what pressing its arrow a second time opens. %1$s: "genres". -->
+    <string name="tv_map_twice">Twice: %1$s</string>
+    <string name="tv_map_genres">genres</string>
+    <string name="tv_map_categories">categories</string>
+    <string name="tv_map_groups">channel groups</string>
+    <string name="tv_map_voice">speak</string>
+    <!-- Read out when the map opens. -->
+    <string name="tv_map_said">Up: Search. Left: Movies. Right: Series. OK: Home. Back closes.</string>
+</resources>

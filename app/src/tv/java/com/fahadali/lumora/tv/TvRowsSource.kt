@@ -392,6 +392,10 @@ class TvRowsSource(private val context: Context) {
         else -> null
     }
 
+    /** The genres of [kind] (films or series) for a Stremio profile, as the page's pills offer them. */
+    internal fun genres(p: PlaylistEntity, kind: String): List<String> =
+        genreOptions(context.app.stremioFor(p.id), if (kind == Kind.SERIES) Stremio.TYPE_SERIES else Stremio.TYPE_MOVIE)
+
     /**
      * The genres the pills offer for [type] (T8): the genre extra's options of the first catalog
      * that lists them (Cinemeta's Popular when it is installed), in the addon's own words and
