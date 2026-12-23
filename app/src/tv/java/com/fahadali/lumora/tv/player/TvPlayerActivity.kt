@@ -1197,7 +1197,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         if (window.colorMode != mode) window.colorMode = mode
     }
 
-    private fun showStreamInfo() {
+    private fun showStreamInfo(back: (() -> Unit)? = null) {
         val v = player.videoFormat
         val a = player.audioFormat
         fun kbps(b: Int) = if (b > 0) "${b / 1000} kbps" else null
@@ -1227,7 +1227,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             getString(R.string.info_buffer, ((player.bufferedPosition - player.currentPosition) / 1000).coerceAtLeast(0)),
             (resolved ?: current)?.url?.substringBefore('?')?.substringAfterLast('.')?.takeIf { it.length in 2..4 }?.uppercase()?.let { getString(R.string.info_format, it) },
         )
-        sheet.message(getString(R.string.stream_info), lines.joinToString("\n"))
+        sheet.message(getString(R.string.stream_info), lines.joinToString("\n"), back = back)
     }
 
     /** Hand the stream to VLC / MX Player / Just Player etc. (with title and user agent). */
@@ -1799,30 +1799,6 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         lateinit var list: TvPlayerSheet.LiveList
         val t = PerfLog.now()
 
-        // Badge line (white, bold) · release name · grey stats: the same as the Sources page's cards.
-        fun label(s: StreamItem, i: StreamInfo): CharSequence {
-            val head = listOfNotNull(i.quality, *i.tags.toTypedArray(), "P2P".takeIf { s.torrent }).joinToString("  ·  ")
-            val stats = listOfNotNull(i.size, i.seeds?.let { resources.getQuantityString(R.plurals.tv_seeds, it, it) }, s.addonName).joinToString("  ·  ")
-            return android.text.SpannableStringBuilder().apply {
-                if (head.isNotBlank()) {
-                    val st = length
-                    append(head)
-                    setSpan(android.text.style.ForegroundColorSpan(TvColors.TEXT), st, length, 0)
-                    setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, length, 0)
-                    setSpan(android.text.style.RelativeSizeSpan(0.85f), st, length, 0)
-                    append("\n")
-                }
-                append(com.fahadali.lumora.tv.tvPlainText(i.title))
-                if (stats.isNotBlank()) {
-                    append("\n")
-                    val st = length
-                    append(stats)
-                    setSpan(android.text.style.ForegroundColorSpan(0xC8FFFFFF.toInt()), st, length, 0)
-                    setSpan(android.text.style.RelativeSizeSpan(0.85f), st, length, 0)
-                }
-            }
-        }
-
         fun join(a: String, b: String?) = if (b == null) a else getString(R.string.tv_r3src_status_join, a, b)
 
         fun render() {
@@ -1847,12 +1823,11 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             byKey = shown.associate { it.first.key() to it.first }
             val rows = ArrayList<TvPlayerSheet.LiveRow>(shown.size + failed.size + retrying.size)
             shown.forEach { (s, i) ->
-                val tag = if (playing != null && s.sameAs(playing)) getString(R.string.tv_r3pnl_playing) else null
-                rows += TvPlayerSheet.LiveRow(s.key(), label(s, i), tag = tag)
+                rows += TvPlayerSheet.LiveRow(s.key(), i.title, s, i, playing = playing != null && s.sameAs(playing))
             }
             // The addons that didn't answer: one note each, OK asks it again.
-            failed.forEach { (k, a) -> rows += TvPlayerSheet.LiveRow(ROW_FAILED + k, getString(R.string.tv_r3src_note_failed, a.manifest.name), note = true) }
-            retrying.forEach { (k, a) -> rows += TvPlayerSheet.LiveRow(ROW_FAILED + k, getString(R.string.tv_r3src_note_retrying, a.manifest.name), note = true) }
+            failed.forEach { (k, a) -> rows += TvPlayerSheet.LiveRow(ROW_FAILED + k, getString(R.string.tv_r3src_note_failed, a.manifest.name)) }
+            retrying.forEach { (k, a) -> rows += TvPlayerSheet.LiveRow(ROW_FAILED + k, getString(R.string.tv_r3src_note_retrying, a.manifest.name)) }
             list.submit(rows)
             val chips: List<CharSequence> = if (addons.size > 1) {
                 listOf<CharSequence>(getString(R.string.all_sources)) + addons.map { a ->
@@ -2919,47 +2894,45 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     /** More: the rarely used things, each with what it is set to now. Each opens its own list in the same panel. */
-    private fun showMore() {
+    /** [from]: the one of its menus Back came from. */
+    private fun showMore(from: TvPlayerActions.MoreItem? = null) {
         val cast = com.fahadali.lumora.player.cast.Casting.context(this) != null
         val items = TvPlayerActions.more(live = isLive(), cast = cast)
-        sheet.list(getString(R.string.tv_r3pl_more), items.map(::moreLabel)) { i ->
+        sheet.menu(getString(R.string.tv_r3pl_more), items.map(::moreChoice), start = items.indexOf(from).coerceAtLeast(0)) { i ->
             when (items[i]) {
                 TvPlayerActions.MoreItem.QUALITY -> showQuality()
                 TvPlayerActions.MoreItem.SPEED -> showSpeed()
                 TvPlayerActions.MoreItem.PICTURE_SHAPE -> showPictureShape()
                 TvPlayerActions.MoreItem.SLEEP_TIMER -> showSleepTimer()
-                TvPlayerActions.MoreItem.STREAM_INFO -> showStreamInfo()
+                TvPlayerActions.MoreItem.STREAM_INFO -> showStreamInfo(back = { showMore(TvPlayerActions.MoreItem.STREAM_INFO) })
                 TvPlayerActions.MoreItem.CAST -> showCastPanel()
             }
         }
     }
 
-    private fun moreLabel(m: TvPlayerActions.MoreItem): CharSequence {
-        fun dot(a: String, b: String) = getString(R.string.tv_r3pp_dot_join, a, b)
-        return when (m) {
-            TvPlayerActions.MoreItem.QUALITY -> {
-                val playing = player.videoFormat?.let { qualityName(it.width, it.height) }.orEmpty()
-                val auto = !player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_VIDEO }
-                val now = if (auto) getString(R.string.quality_auto, playing).trim() else playing
-                if (now.isBlank()) getString(R.string.quality) else dot(getString(R.string.quality), now)
-            }
-            TvPlayerActions.MoreItem.SPEED ->
-                dot(getString(R.string.playback_speed), getString(R.string.tv_r3pl_speed, TvPlayerActions.speedText(player.playbackParameters.speed)))
-            TvPlayerActions.MoreItem.PICTURE_SHAPE ->
-                dot(getString(R.string.tv_r3pl_picture_shape), getString(AspectMode.from(resizeModeIndex).label))
-            TvPlayerActions.MoreItem.SLEEP_TIMER -> dot(
-                getString(R.string.sleep_timer),
-                sleepAt?.let { getString(R.string.tv_r3pp_min_left, TvPlayerRules.minutesLeft(it - System.currentTimeMillis())) } ?: getString(R.string.off),
-            )
-            TvPlayerActions.MoreItem.STREAM_INFO -> getString(R.string.stream_info)
-            TvPlayerActions.MoreItem.CAST -> castConnectedTo()?.let { getString(R.string.casting_to, it) } ?: getString(R.string.cast)
+    private fun moreChoice(m: TvPlayerActions.MoreItem): TvPlayerSheet.Choice = when (m) {
+        TvPlayerActions.MoreItem.QUALITY -> {
+            val playing = player.videoFormat?.let { qualityName(it.width, it.height) }.orEmpty()
+            val auto = !player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_VIDEO }
+            TvPlayerSheet.Choice(getString(R.string.quality), if (auto) getString(R.string.quality_auto, playing).trim() else playing, R.drawable.tv_ic_quality)
         }
+        TvPlayerActions.MoreItem.SPEED ->
+            TvPlayerSheet.Choice(getString(R.string.playback_speed), getString(R.string.tv_r3pl_speed, TvPlayerActions.speedText(player.playbackParameters.speed)), R.drawable.tv_ic_speed)
+        TvPlayerActions.MoreItem.PICTURE_SHAPE ->
+            TvPlayerSheet.Choice(getString(R.string.tv_r3pl_picture_shape), getString(AspectMode.from(resizeModeIndex).label), R.drawable.tv_ic_aspect)
+        TvPlayerActions.MoreItem.SLEEP_TIMER -> TvPlayerSheet.Choice(
+            getString(R.string.sleep_timer),
+            sleepAt?.let { getString(R.string.tv_r3pp_min_left, TvPlayerRules.minutesLeft(it - System.currentTimeMillis())) } ?: getString(R.string.off),
+            R.drawable.tv_ic_sleep,
+        )
+        TvPlayerActions.MoreItem.STREAM_INFO -> TvPlayerSheet.Choice(getString(R.string.stream_info), icon = R.drawable.tv_ic_info)
+        TvPlayerActions.MoreItem.CAST -> TvPlayerSheet.Choice(castConnectedTo()?.let { getString(R.string.casting_to, it) } ?: getString(R.string.cast), icon = R.drawable.tv_ic_cast)
     }
 
     /** More › Picture shape: every shape (Fit, Zoom, Stretch, 16:9, 4:3), the one in use ticked. */
     private fun showPictureShape() {
         val modes = AspectMode.entries
-        sheet.list(getString(R.string.tv_r3pl_picture_shape), modes.map { getString(it.label) }, resizeModeIndex) { i ->
+        sheet.list(getString(R.string.tv_r3pl_picture_shape), modes.map { getString(it.label) }, resizeModeIndex, back = { showMore(TvPlayerActions.MoreItem.PICTURE_SHAPE) }) { i ->
             resizeModeIndex = i
             applyAspect()
             showBanner(getString(modes[i].label))
@@ -4587,7 +4560,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val playingName = player.videoFormat?.let { qualityName(it.width, it.height) }.orEmpty()
         val labels = listOf(getString(R.string.quality_auto, playingName)) + options.map { it.label }
         val checked = if (auto) 0 else 1 + options.indexOfFirst { it.group!!.isTrackSelected(it.index) }.coerceAtLeast(0)
-        sheet.list(getString(R.string.quality), labels, checked) { i ->
+        sheet.list(getString(R.string.quality), labels, checked, back = { showMore(TvPlayerActions.MoreItem.QUALITY) }) { i ->
             val b = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             if (i > 0) {
                 val o = options[i - 1]
@@ -4649,7 +4622,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private fun showSpeed() {
         val speeds = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
         val checked = speeds.indexOfFirst { it == player.playbackParameters.speed }.let { if (it < 0) 2 else it }
-        sheet.list(getString(R.string.playback_speed), speeds.map { getString(R.string.tv_r3pl_speed, TvPlayerActions.speedText(it)) }, checked) { i ->
+        sheet.list(getString(R.string.playback_speed), speeds.map { getString(R.string.tv_r3pl_speed, TvPlayerActions.speedText(it)) }, checked, back = { showMore(TvPlayerActions.MoreItem.SPEED) }) { i ->
             player.setPlaybackSpeed(speeds[i])
             showBanner(getString(R.string.tv_r3pl_speed, TvPlayerActions.speedText(speeds[i])))
         }
@@ -4659,7 +4632,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private fun showSleepTimer() {
         val minutes = intArrayOf(0, 15, 30, 45, 60, 90, 120)
         val labels = minutes.map { if (it == 0) getString(R.string.off) else getString(R.string.minutes_n, it) }
-        sheet.list(getString(R.string.sleep_timer), labels, if (sleepAt == null) 0 else -1) { i ->
+        sheet.list(getString(R.string.sleep_timer), labels, if (sleepAt == null) 0 else -1, back = { showMore(TvPlayerActions.MoreItem.SLEEP_TIMER) }) { i ->
                 handler.removeCallbacks(sleepRunnable)
                 sleepAt = null
                 if (minutes[i] > 0) {

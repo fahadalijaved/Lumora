@@ -119,7 +119,6 @@ object TvSources {
 
     /** Grey rows until the first answer, and their height (about a source row's). */
     private const val SKELETONS = 5
-    private const val ROW_DP = 72
 
     /** The picture's part of the page, and the panel's margin to the screen's edges. */
     private const val PANEL_START_DP = 372
@@ -293,24 +292,17 @@ object TvSources {
             isFocusable = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             setPadding(ctx.dp(14), 0, ctx.dp(18), 0)
-            background = GradientDrawable().apply { cornerRadius = ctx.dp(ROW_RADIUS_DP).toFloat(); setColor(TvLight.card) }
-            addView(bone(TILE_W_DP, TILE_H_DP, 12))
+            background = GradientDrawable().apply { cornerRadius = ctx.dp(TvSourceRow.RADIUS_DP).toFloat(); setColor(TvLight.card) }
+            addView(bone(TvSourceRow.TILE_W_DP, TvSourceRow.TILE_H_DP, 12))
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(bone(180, 14, 7))
                 addView(bone(290, 11, 6).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = ctx.dp(10) })
             }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(16) })
-            layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(ROW_DP)).apply { bottomMargin = ctx.dp(8) }
+            layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(TvSourceRow.HEIGHT_DP)).apply { bottomMargin = ctx.dp(8) }
         }
     }
 
-    private const val ROW_RADIUS_DP = 20f
-    private const val TILE_W_DP = 68
-    private const val TILE_H_DP = 42
-
-    /** A camera copy's tile: Material's dark error container and its ink. */
-    private const val CAM_FILL = 0xFF8C1D18.toInt()
-    private const val CAM_INK = 0xFFF9DEDC.toInt()
 
     // ── Instant play ──
 
@@ -600,13 +592,7 @@ object TvSources {
             return false
         }
 
-        class Holder(
-            row: LinearLayout,
-            /** The quality ("4K"), or a play glyph when the source doesn't say. */
-            val tile: TextView, val glyph: ImageView, val tileBox: View,
-            val head: LinearLayout, val size: TextView, val facts: TextView, val release: TextView,
-            val side: LinearLayout, val addon: TextView, val quiet: TextView,
-        ) : RecyclerView.ViewHolder(row) {
+        class Holder(val row: TvSourceRow) : RecyclerView.ViewHolder(row) {
             var item: Item? = null
         }
         class Bone(v: View) : RecyclerView.ViewHolder(v)
@@ -619,51 +605,10 @@ object TvSources {
 
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
                 if (viewType == TYPE_SKELETON) return Bone(skeletonRow(ctx))
-                val tile = ctx.tvTag("").apply { textSize = 16f; typeface = TV_TITLE; gravity = Gravity.CENTER; setPadding(0, 0, 0, 0) }
-                val glyph = ImageView(ctx).apply {
-                    setImageResource(R.drawable.tv_ic_play)
-                    imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
-                }
-                val tileBox = FrameLayout(ctx).apply {
-                    addView(tile, FrameLayout.LayoutParams(-1, -1))
-                    addView(glyph, FrameLayout.LayoutParams(ctx.dp(22), ctx.dp(22), Gravity.CENTER))
-                }
-                val size = ctx.tvText(17f, TvColors.TEXT, bold = true)
-                val facts = ctx.tvText(15f, TvColors.TEXT2)
-                val head = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    addView(size, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ctx.dp(12) })
-                    addView(facts, LinearLayout.LayoutParams(0, -2, 1f))
-                }
-                // The head says what it is, the tail who made it: the middle is what goes.
-                val release = ctx.tvText(13f, TvColors.TEXT3).apply { ellipsize = TextUtils.TruncateAt.MIDDLE }
-                val words = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(head, LinearLayout.LayoutParams(-1, -2))
-                    addView(release, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(6) })
-                }
-                val addon = ctx.tvText(14f, TvColors.TEXT2).apply { maxWidth = ctx.dp(130) }
-                val quiet = ctx.tvText(13f, TvColors.TEXT3)
-                val side = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.END
-                    addView(addon, LinearLayout.LayoutParams(-2, -2))
-                    addView(quiet, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(6) })
-                }
-                val row = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    minimumHeight = ctx.dp(ROW_DP)
-                    setPadding(ctx.dp(14), ctx.dp(8), ctx.dp(18), ctx.dp(8))
-                    addView(tileBox, LinearLayout.LayoutParams(ctx.dp(TILE_W_DP), ctx.dp(TILE_H_DP)).apply { marginEnd = ctx.dp(16) })
-                    addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-                    addView(side, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(14) })
-                    layoutParams = RecyclerView.LayoutParams(-1, -2).apply { bottomMargin = ctx.dp(8) }
-                }
-                val h = Holder(row, tile, glyph, tileBox, head, size, facts, release, side, addon, quiet)
+                val row = TvSourceRow(ctx)
+                val h = Holder(row)
                 // Opaque (it was 80% over the backdrop: every row blended, ~30 ms frames on the Mi TV).
-                TvFocus.row(row, ROW_RADIUS_DP) { has -> if (has) lastRow = row }
+                TvFocus.row(row, TvSourceRow.RADIUS_DP) { has -> if (has) lastRow = row }
                 row.setOnKeyListener { _, code, e ->
                     if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                     if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) navigated = true
@@ -697,66 +642,19 @@ object TvSources {
                 val h = holder as? Holder ?: return
                 val item = getItem(position)
                 h.item = item
-                val row = h.itemView
-                // Its marks from the last time: everything after the size but the facts.
-                while (h.head.childCount > 2) h.head.removeViewAt(1)
-                fun words(v: TextView, text: String?, color: Int) {
-                    v.text = text.orEmpty()
-                    v.isVisible = !text.isNullOrBlank()
-                    v.setTextColor(color)
-                    // The colour just set is its resting one now: the focus tint saved the one the row had when it was
-                    // first focused (a note's TEXT2 came back on a source).
-                    v.setTag(R.id.tv_saved_color, null)
-                }
                 when (item) {
-                    is Item.Note -> {
-                        h.tileBox.isVisible = false
-                        h.side.isVisible = false
-                        words(h.size, null, TvColors.TEXT)
-                        h.facts.maxLines = 4
-                        words(h.facts, item.text, TvColors.TEXT2)
-                        words(h.release, null, TvColors.TEXT3)
-                        row.alpha = 1f
-                    }
-                    is Item.Source -> {
-                        val st = item.s
-                        val info = item.info
-                        val torrentOnly = !st.playable && st.externalUrl.isNullOrBlank()
-                        val lines = TvSourceLines.of(st, info)
-                        h.tileBox.isVisible = true
-                        h.glyph.isVisible = lines.badge == null
-                        val (fill, ink) = when {
-                            lines.cam -> CAM_FILL to CAM_INK
-                            info.resolution >= 4 -> androidx.core.graphics.ColorUtils.blendARGB(TvLight.card, TvLight.accent, 0.30f) to TvColors.TEXT
-                            else -> TvLight.bone to TvColors.TEXT
-                        }
-                        (h.tile.background as GradientDrawable).apply { cornerRadius = ctx.dp(12).toFloat(); setColor(fill) }
-                        h.tile.setTag(R.id.tv_tag_rest, fill)
-                        words(h.tile, lines.badge, ink)
-                        h.tile.isVisible = true
-                        fun mark(text: String, fill: Int, ink: Int = TvColors.TEXT) =
-                            h.head.addView(ctx.tvTag(text, fill, ink), h.head.childCount - 1, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ctx.dp(10) })
-                        if (item.best) mark(ctx.getString(R.string.tv_best), TvLight.accent, TvLight.onAccent)
-                        if (item.last) mark(ctx.getString(R.string.tv_last_used), TvLight.bone)
-                        if (info.dvUnsupported) mark(ctx.getString(R.string.dv_unsupported), CAM_FILL, CAM_INK)
-                        words(h.size, lines.size, TvColors.TEXT)
-                        h.facts.maxLines = 1
-                        words(h.facts, lines.facts, TvColors.TEXT2)
-                        // It keeps its room: it is what pushes the marks to the start.
-                        h.facts.isVisible = true
-                        words(h.release, lines.release, TvColors.TEXT3)
-                        words(h.addon, if (filter == null) (if (st.addonName in favorites) "★ ${st.addonName}" else st.addonName) else null, TvColors.TEXT2)
-                        // In the debrid cache: seeders say nothing about it any more.
-                        words(h.quiet, if (info.cached == true) ctx.getString(R.string.sources_instant)
-                            else if (info.cached == false) ctx.getString(R.string.tv_source_slow)
-                            else info.seeds?.let { ctx.resources.getQuantityString(R.plurals.tv_seeds, it, it) }, TvColors.TEXT3)
-                        h.side.isVisible = h.addon.isVisible || h.quiet.isVisible
-                        row.alpha = if (torrentOnly) 0.55f else 1f
-                    }
+                    is Item.Note -> h.row.note(item.text)
+                    is Item.Source -> h.row.source(
+                        item.s, item.info,
+                        listOfNotNull(
+                            if (item.best) TvSourceRow.Mark(ctx.getString(R.string.tv_best), lit = true) else null,
+                            if (item.last) TvSourceRow.Mark(ctx.getString(R.string.tv_last_used), lit = false) else null,
+                        ),
+                        from = if (filter == null) (if (item.s.addonName in favorites) "★ ${item.s.addonName}" else item.s.addonName) else null,
+                        able = item.s.playable || !item.s.externalUrl.isNullOrBlank(),
+                    )
                     is Item.Skeleton -> Unit
                 }
-                // Rebound while focused: keep its dark-on-white look for the new text.
-                if (row.isFocused) row.onFocusChangeListener?.onFocusChange(row, true)
             }
         }
         list.adapter = adapter

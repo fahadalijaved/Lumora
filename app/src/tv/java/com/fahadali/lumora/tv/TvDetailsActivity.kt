@@ -399,6 +399,8 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     /** The hero at the very top; any other section with its top [SECTION_TOP_DP] under the screen's. */
     private fun snapTarget(section: View): Int {
         if (section === hero || !section.isShown) return 0
+        // In view already with the page at its top: it stays there (moving left half a screen of nothing under a short cast).
+        if (section === cast && section.bottom + dp(12) <= scroll.height) return 0
         var y = section.top - dp(SECTION_TOP_DP)
         // A section taller than the screen: what has focus stays in view.
         val f = currentFocus

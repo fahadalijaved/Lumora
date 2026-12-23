@@ -292,7 +292,7 @@ internal object TvPanelKit {
     }
 
     /** A panel's list: never focusable itself, no animations, no fading edges, a row of context around focus. */
-    fun list(ctx: Context, adapter: RecyclerView.Adapter<*>): RecyclerView = RecyclerView(ctx).apply {
+    fun list(ctx: Context, adapter: RecyclerView.Adapter<*>): RecyclerView = com.fahadali.lumora.tv.TvHaloList(ctx).apply {
         layoutManager = ContextRows(ctx)
         this.adapter = adapter
         itemAnimator = null

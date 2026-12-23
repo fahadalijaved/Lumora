@@ -146,7 +146,7 @@ private fun PersonContent(
     LaunchedEffect(attempt) {
         state = PersonState.Loading
         val found: PersonTitles? = try {
-            app.stremioFor(playlistId).titlesWith(name, excludeKey)
+            app.stremioFor(playlistId).titlesWith(name, excludeKey, look = true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

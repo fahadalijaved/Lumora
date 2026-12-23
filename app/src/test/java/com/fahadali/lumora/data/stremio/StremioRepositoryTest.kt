@@ -738,6 +738,26 @@ class StremioRepositoryTest {
         )
     }
 
+    /** Cinemeta since December 2026: the search finds an actor's films and doesn't say who is in them. */
+    @Test fun someonePickedIsLookedUpInTitlesThatNameNobody() = runBlocking {
+        val repo = repo(client(mapOf(
+            "bare.example/manifest.json" to json("""{"id":"b","name":"B","version":"1","types":["movie"],"resources":["catalog","meta"],"idPrefixes":["tt"],
+                "catalogs":[{"type":"movie","id":"top","name":"Popular","extra":[{"name":"search"}]}]}"""),
+            "bare.example/catalog/movie/top/" to json("""{"metas":[
+                {"id":"tt21","type":"movie","name":"A Film About Keanu Reeves","releaseInfo":"2024"},
+                {"id":"tt22","type":"movie","name":"John Wick","releaseInfo":"2014"},
+                {"id":"tt23","type":"movie","name":"Side by Side","releaseInfo":"2012","director":["Christopher Kenneally"]}
+            ]}"""),
+            "bare.example/meta/movie/tt21" to json("""{"meta":{"id":"tt21","type":"movie","name":"A Film About Keanu Reeves","cast":["A Narrator"]}}"""),
+            "bare.example/meta/movie/tt22" to json("""{"meta":{"id":"tt22","type":"movie","name":"John Wick","cast":["Keanu Reeves"],"director":["Chad Stahelski"]}}"""),
+        )))
+        repo.install("https://bare.example/manifest.json")
+        assertTrue("a page's own row doesn't look", repo.titlesWith("Keanu Reeves")!!.isEmpty)
+        assertEquals(listOf("John Wick"), repo.titlesWith("Keanu Reeves", look = true)!!.starring.map { it.name })
+        assertEquals("kept", listOf("John Wick"), repo.titlesWith("keanu reeves", look = true)!!.starring.map { it.name })
+        assertEquals(listOf("John Wick"), repo.titlesWith("Chad Stahelski", look = true)!!.directed.map { it.name })
+    }
+
     @Test fun titlesWithIsNullWhenNothingAnsweredAndEmptyWhenAllAnsweredWithNothing() = runBlocking {
         val down = repo(client(mapOf(
             "people.example/manifest.json" to json(peopleManifest),

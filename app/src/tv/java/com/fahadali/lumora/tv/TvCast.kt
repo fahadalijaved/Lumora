@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil3.dispose
 import coil3.load
@@ -40,7 +41,13 @@ data class TvPerson(val name: String, val role: PersonRole, val character: Strin
 class TvCastRow(context: Context, contentStart: Int, private val onPerson: (TvPerson) -> Unit) : LinearLayout(context) {
     private val people = People()
     val list: RecyclerView = TvHaloList(context).apply {
-        layoutManager = TvAlignedLayoutManager(context, RecyclerView.HORIZONTAL)
+        // It moves only when it has to, with the next one always in view: a short cast stays where it is.
+        layoutManager = object : LinearLayoutManager(context, RecyclerView.HORIZONTAL, false) {
+            override fun requestChildRectangleOnScreen(parent: RecyclerView, child: View, rect: Rect, immediate: Boolean, focusedChildVisible: Boolean): Boolean {
+                val room = dp(COLUMN_DP + 8)
+                return super.requestChildRectangleOnScreen(parent, child, Rect(rect.left - room, rect.top, rect.right + room, rect.bottom), immediate, focusedChildVisible)
+            }
+        }
         adapter = people
         itemAnimator = null
         overScrollMode = View.OVER_SCROLL_NEVER
@@ -48,9 +55,7 @@ class TvCastRow(context: Context, contentStart: Int, private val onPerson: (TvPe
         clipToPadding = false
         // The photo is narrower than its column: the first one still starts under the header.
         val start = contentStart - dp((COLUMN_DP - PHOTO_DP) / 2)
-        setPadding(start, dp(14), dp(480), dp(10))
-        anchored = true
-        addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = Rect(start - dp(20), -dp(12), r - l, b - t + dp(12)) }
+        setPadding(start, dp(14), start, dp(10))
         isFocusable = false
         descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
     }
@@ -237,7 +242,7 @@ object TvPersonPanel {
             row(List(ACROSS) { View(act).apply { background = GradientDrawable().apply { cornerRadius = act.dp(14).toFloat(); setColor(TvLight.card) } } }, 12)
             act.lifecycleScope.launch {
                 val found = try {
-                    act.app.stremioFor(playlistId).titlesWith(p.name, exclude)
+                    act.app.stremioFor(playlistId).titlesWith(p.name, exclude, look = true)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
