@@ -161,7 +161,7 @@ class ProfileSetupDialog : M3eDialogFragment() {
             onDismissRequest = close,
             // A stray tap beside it shouldn't lose the setup ("Not now" is right there).
             properties = DialogProperties(dismissOnClickOutside = false),
-            icon = { ProfileAvatar(app.stremioProfiles.look(target), 0L, avatarRestShape, Modifier.size(72.dp)) },
+            icon = { ProfileAvatar(app.stremioProfiles.look(target, targetName), 0L, avatarRestShape, Modifier.size(72.dp)) },
             title = {
                 Text(
                     stringResource(if (copyMode) R.string.r2pf_copy_title else R.string.r2pf_setup_title, targetName),
@@ -187,7 +187,7 @@ class ProfileSetupDialog : M3eDialogFragment() {
                                 title = src.name,
                                 summary = pluralStringResource(R.plurals.r2pf_copy_count, src.addons, src.addons),
                                 locked = src.locked,
-                                leading = { ProfileAvatar(app.stremioProfiles.look(src.id), 0L, avatarRestShape, Modifier.size(40.dp)) },
+                                leading = { ProfileAvatar(app.stremioProfiles.look(src.id, src.name), 0L, avatarRestShape, Modifier.size(40.dp)) },
                             ) { pick(src) }
                         }
                     } else {

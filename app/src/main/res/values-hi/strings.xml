@@ -981,6 +981,7 @@
     <string name="lumora_player_seeds">सीडर</string>
     <string name="lumora_player_origin">कहां से</string>
     <string name="m3p_editor_character">कैरेक्टर</string>
+    <string name="avatar_symbol">निशान</string>
     <string name="m3p_editor_colour">रंग</string>
     <string name="m3p_editor_character_n">कैरेक्टर %1$d</string>
     <string name="m3p_editor_colour_hex">रंग %1$s</string>
@@ -1542,6 +1543,8 @@
     <string name="r2t_person_written">लेखन</string>
     <string name="r2t_person_starring">अभिनय</string>
     <string name="r2t_person_from_addons">आपके ऐड-ऑन से</string>
+    <string name="person_from_wikidata">Wikidata से</string>
+    <string name="people_privacy">किसी कलाकार या डायरेक्टर को खोलने पर उनका नाम Wikidata पर ढूंढा जाता है। फ़िल्म शुरू होने पर उसकी उम्र रेटिंग के लिए उसका IMDb नंबर वहीं देखा जाता है।</string>
     <string name="r2t_person_empty">आपके ऐड-ऑन में %1$s का कोई और टाइटल नहीं है</string>
     <string name="r2t_person_failed">आपके ऐड-ऑन में खोजा नहीं जा सका</string>
     <string name="r2t_try_again">फिर कोशिश करें</string>

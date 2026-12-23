@@ -1002,6 +1002,7 @@
     <string name="lumora_player_seeds">Seeders</string>
     <string name="lumora_player_origin">De</string>
     <string name="m3p_editor_character">Personnage</string>
+    <string name="avatar_symbol">Symbole</string>
     <string name="m3p_editor_colour">Couleur</string>
     <string name="m3p_editor_character_n">Personnage %1$d</string>
     <string name="m3p_editor_colour_hex">Couleur %1$s</string>
@@ -1602,6 +1603,8 @@
     <string name="r2t_person_written">Au scénario</string>
     <string name="r2t_person_starring">À l\'écran</string>
     <string name="r2t_person_from_addons">Dans vos addons</string>
+    <string name="person_from_wikidata">D’après Wikidata</string>
+    <string name="people_privacy">Quand vous ouvrez un acteur ou un réalisateur, son nom est recherché sur Wikidata. Au début d’un film, son numéro IMDb y est recherché pour sa classification par âge.</string>
     <string name="r2t_person_empty">Aucun autre titre avec %1$s dans vos addons</string>
     <string name="r2t_person_failed">Impossible de chercher dans vos addons</string>
     <string name="r2t_try_again">Réessayer</string>

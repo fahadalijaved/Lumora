@@ -981,6 +981,7 @@
     <string name="lumora_player_seeds">Seeders</string>
     <string name="lumora_player_origin">Van</string>
     <string name="m3p_editor_character">Personage</string>
+    <string name="avatar_symbol">Symbool</string>
     <string name="m3p_editor_colour">Kleur</string>
     <string name="m3p_editor_character_n">Personage %1$d</string>
     <string name="m3p_editor_colour_hex">Kleur %1$s</string>
@@ -1542,6 +1543,8 @@
     <string name="r2t_person_written">Scenario</string>
     <string name="r2t_person_starring">Cast</string>
     <string name="r2t_person_from_addons">Uit je add-ons</string>
+    <string name="person_from_wikidata">Van Wikidata</string>
+    <string name="people_privacy">Als je een acteur of regisseur opent, wordt de naam opgezocht bij Wikidata. Als een film start, wordt daar met het IMDb-nummer de leeftijdsclassificatie opgezocht.</string>
     <string name="r2t_person_empty">Geen andere titels met %1$s in je add-ons</string>
     <string name="r2t_person_failed">Kan je add-ons niet doorzoeken</string>
     <string name="r2t_try_again">Opnieuw proberen</string>

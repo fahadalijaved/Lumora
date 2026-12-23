@@ -960,6 +960,7 @@
     <string name="lumora_player_seeds">Seeder</string>
     <string name="lumora_player_origin">Dari</string>
     <string name="m3p_editor_character">Karakter</string>
+    <string name="avatar_symbol">Simbol</string>
     <string name="m3p_editor_colour">Warna</string>
     <string name="m3p_editor_character_n">Karakter %1$d</string>
     <string name="m3p_editor_colour_hex">Warna %1$s</string>
@@ -1482,6 +1483,8 @@
     <string name="r2t_person_written">Ditulis</string>
     <string name="r2t_person_starring">Dibintangi</string>
     <string name="r2t_person_from_addons">Dari addon kamu</string>
+    <string name="person_from_wikidata">Dari Wikidata</string>
+    <string name="people_privacy">Saat kamu membuka aktor atau sutradara, namanya dicari di Wikidata. Saat film dimulai, nomor IMDb-nya dicari di sana untuk rating usianya.</string>
     <string name="r2t_person_empty">Tidak ada judul lain bersama %1$s di addon kamu</string>
     <string name="r2t_person_failed">Tidak bisa mencari di addon kamu</string>
     <string name="r2t_try_again">Coba lagi</string>

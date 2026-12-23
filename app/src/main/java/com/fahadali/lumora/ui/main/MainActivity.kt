@@ -1680,7 +1680,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
 
     private fun profileIcon(): ProfileIcon? {
         val p = activePlaylist.value ?: return null
-        val look = if (p.isStremio) app.stremioProfiles.look(p.id) else null
+        val look = if (p.isStremio) app.stremioProfiles.look(p.id, p.name) else null
         // An initial follows the page's scheme (letterTint), so the page's palette is part of its key.
         val scheme = if (look == null) com.fahadali.lumora.ui.lumen.LumenHost.of(this).palette.value else null
         val key = listOf(p.id, p.name, look, look?.photo?.let { java.io.File(it).lastModified() }, scheme)
@@ -1741,9 +1741,8 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
                 setBounds(0, 0, size, size)
             }
         } else {
-            // The character alone (tile = false): the strip / FAB paint the profile's own colour under
-            // it in their shape (ShellTopBar.profileTint), the same face as "Who's watching?".
-            AvatarDrawable(look.avatar, look.gradient[0], look.gradient[1], size, circle = true, tile = false).apply { setBounds(0, 0, size, size) }
+            // The strip / FAB have the profile's own colour under it too, in their shape (ShellTopBar.profileTint).
+            AvatarDrawable.of(look, size, circle = true).apply { setBounds(0, 0, size, size) }
         }
     }
 

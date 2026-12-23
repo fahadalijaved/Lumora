@@ -960,6 +960,7 @@
     <string name="lumora_player_seeds">시더</string>
     <string name="lumora_player_origin">출처</string>
     <string name="m3p_editor_character">캐릭터</string>
+    <string name="avatar_symbol">아이콘</string>
     <string name="m3p_editor_colour">색상</string>
     <string name="m3p_editor_character_n">캐릭터 %1$d</string>
     <string name="m3p_editor_colour_hex">색상 %1$s</string>
@@ -1482,6 +1483,8 @@
     <string name="r2t_person_written">각본을 쓴 작품</string>
     <string name="r2t_person_starring">출연</string>
     <string name="r2t_person_from_addons">내 애드온에서</string>
+    <string name="person_from_wikidata">Wikidata 제공</string>
+    <string name="people_privacy">배우나 감독을 열면 이름을 Wikidata에서 찾아요. 영화를 시작하면 관람 등급을 알기 위해 IMDb 번호를 그곳에서 조회해요.</string>
     <string name="r2t_person_empty">내 애드온에 %1$s의 다른 작품이 없어요</string>
     <string name="r2t_person_failed">애드온을 검색하지 못했어요</string>
     <string name="r2t_try_again">다시 시도</string>

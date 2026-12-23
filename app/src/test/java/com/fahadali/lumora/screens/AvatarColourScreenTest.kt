@@ -83,11 +83,11 @@ class AvatarColourScreenTest {
             Screens.settle(3000)
             fakeBars(picker.get())
             val full = { b: Bitmap -> Rect(0, 0, b.width, b.height) }
-            val ok = eventually(picker.get()) { b -> looks.all { (_, look) -> share(b, full(b), look.color) > 0.002f } }
+            val ok = eventually(picker.get()) { b -> looks.all { (_, look) -> lit(b, full(b), look.color) > 0.002f } }
             Screens.captureWindows(picker.get(), "avatar_colour_picker_${size}_dark")
             val shot = draw(picker.get())
             for ((id, look) in looks) {
-                assertTrue("a tile in profile $id's own colour, $size (waited: $ok)", share(shot, full(shot), look.color) > 0.002f)
+                assertTrue("a tile in profile $id's own colour, $size (waited: $ok)", lit(shot, full(shot), look.color) > 0.002f)
             }
             shot.recycle()
         } finally {
@@ -103,14 +103,14 @@ class AvatarColourScreenTest {
             Screens.settle(3000)
             val a = home.get()
             fakeBars(a)
-            eventually(a) { b -> a.topStrip.profileBounds()?.let { share(b, it, ORANGE) > 0.25f } == true }
+            eventually(a) { b -> a.topStrip.profileBounds()?.let { lit(b, it, ORANGE) > 0.08f } == true }
             Screens.captureWindows(a, "avatar_colour_strip_stremio_${size}_dark")
             val r = a.topStrip.profileBounds()
             assertNotNull("the strip's avatar", r)
             val shot = draw(a)
-            val s = share(shot, r!!, ORANGE)
+            val s = lit(shot, r!!, ORANGE)
             System.err.println("AvatarColourScreenTest: $size strip avatar orange share = $s")
-            assertTrue("the strip's avatar is the profile's orange, $size ($s)", s > 0.25f)
+            assertTrue("the strip's avatar is lit in the profile's orange, $size ($s)", s > 0.08f)
             shot.recycle()
         } finally {
             home.pause().stop().destroy()
@@ -190,6 +190,23 @@ class AvatarColourScreenTest {
         val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         v.draw(Canvas(bmp))
         return bmp
+    }
+
+    /** How much of [r] is lit in [colour]: its hue, bright enough to be the ring or the light just inside it (the middle is dark). */
+    private fun lit(bmp: Bitmap, r: Rect, colour: Int): Float {
+        val want = FloatArray(3).also { Color.colorToHSV(colour, it) }[0]
+        val box = Rect(r).apply { intersect(0, 0, bmp.width, bmp.height) }
+        if (box.isEmpty) return 0f
+        val hsv = FloatArray(3)
+        var hit = 0
+        var all = 0
+        for (y in box.top until box.bottom step 2) for (x in box.left until box.right step 2) {
+            Color.colorToHSV(bmp.getPixel(x, y), hsv)
+            all++
+            val d = abs(hsv[0] - want)
+            if (minOf(d, 360f - d) < 14f && hsv[1] > 0.4f && hsv[2] > 0.4f) hit++
+        }
+        return hit.toFloat() / all
     }
 
     /** How much of [r] is [colour]'s gradient (the colour to its shade), 0..1. */

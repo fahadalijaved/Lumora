@@ -960,6 +960,7 @@
     <string name="lumora_player_seeds">做种者</string>
     <string name="lumora_player_origin">来自</string>
     <string name="m3p_editor_character">形象</string>
+    <string name="avatar_symbol">图标</string>
     <string name="m3p_editor_colour">颜色</string>
     <string name="m3p_editor_character_n">形象 %1$d</string>
     <string name="m3p_editor_colour_hex">颜色 %1$s</string>
@@ -1482,6 +1483,8 @@
     <string name="r2t_person_written">编剧</string>
     <string name="r2t_person_starring">主演</string>
     <string name="r2t_person_from_addons">来自你的插件</string>
+    <string name="person_from_wikidata">来自 Wikidata</string>
+    <string name="people_privacy">打开演员或导演时，会在 Wikidata 上查找其姓名。影片开始播放时，会用它的 IMDb 编号在那里查询年龄分级。</string>
     <string name="r2t_person_empty">你的插件中没有 %1$s 的其他作品</string>
     <string name="r2t_person_failed">无法搜索你的插件</string>
     <string name="r2t_try_again">重试</string>

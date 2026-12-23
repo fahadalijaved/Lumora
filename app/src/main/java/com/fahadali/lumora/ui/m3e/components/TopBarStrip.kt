@@ -420,7 +420,7 @@ private fun Avatar(
         MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "avatarPress",
     )
-    val shapes = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
+    val shapes = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
     val progress = (morph - 0.7f * press).coerceIn(0f, 1f)
     val shape = remember(progress) { MorphShape(shapes, progress) }
     val a = state.alphas[item.key] ?: 1f

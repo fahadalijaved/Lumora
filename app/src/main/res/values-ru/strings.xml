@@ -1023,6 +1023,7 @@
     <string name="lumora_player_seeds">Сиды</string>
     <string name="lumora_player_origin">Откуда</string>
     <string name="m3p_editor_character">Персонаж</string>
+    <string name="avatar_symbol">Символ</string>
     <string name="m3p_editor_colour">Цвет</string>
     <string name="m3p_editor_character_n">Персонаж %1$d</string>
     <string name="m3p_editor_colour_hex">Цвет %1$s</string>
@@ -1662,6 +1663,8 @@
     <string name="r2t_person_written">Сценарист</string>
     <string name="r2t_person_starring">В ролях</string>
     <string name="r2t_person_from_addons">Из ваших аддонов</string>
+    <string name="person_from_wikidata">Из Wikidata</string>
+    <string name="people_privacy">Когда вы открываете актёра или режиссёра, его имя ищется в Wikidata. Когда начинается фильм, там по его номеру IMDb проверяется возрастной рейтинг.</string>
     <string name="r2t_person_empty">%1$s: в ваших аддонах больше ничего нет</string>
     <string name="r2t_person_failed">Не удалось выполнить поиск по аддонам</string>
     <string name="r2t_try_again">Повторить</string>

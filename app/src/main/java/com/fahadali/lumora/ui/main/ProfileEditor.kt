@@ -70,7 +70,8 @@ import com.fahadali.lumora.ui.m3e.settings.SettingsSwitch
 @Composable
 internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: EditorState) {
     val cs = MaterialTheme.colorScheme
-    val look = e.look
+    // The letter follows the name as it is typed.
+    val look = e.look.copy(initial = ProfileSigns.initial(e.name))
     // Moves when a lock is set or taken off: the switch reads it again.
     val lockVersion = state.lockVersion
     val locked = remember(lockVersion, e.target) { e.target != ProfilePicker.NEW && picker.isLocked(e.target) }
@@ -102,13 +103,13 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 )
-                SectionLabel(stringResource(R.string.m3p_editor_character))
+                SectionLabel(stringResource(R.string.avatar_symbol))
                 LazyRow(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
                 ) {
-                    items((0 until AvatarDrawable.COUNT).toList()) { i ->
+                    items(listOf(ProfileSigns.INITIAL) + (0 until AvatarDrawable.COUNT)) { i ->
                         CharacterChoice(i, look, selected = look.photo == null && look.avatar == i) {
                             e.look = look.copy(avatar = i, photo = null)
                         }
@@ -201,8 +202,8 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun CharacterChoice(index: Int, look: StremioProfiles.Look, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val drawable = remember(index, look.color) { AvatarDrawable(index, look.gradient[0], look.gradient[1]) }
-    val label = stringResource(R.string.m3p_editor_character_n, index + 1)
+    val drawable = remember(index, look.color, look.initial) { AvatarDrawable.of(look.copy(avatar = index), tile = false) }
+    val label = if (index == ProfileSigns.INITIAL) look.initial.orEmpty() else stringResource(R.string.avatar_symbol) + " " + (index + 1)
     Box(
         Modifier
             .size(60.dp)
@@ -214,8 +215,6 @@ private fun CharacterChoice(index: Int, look: StremioProfiles.Look, selected: Bo
                 contentDescription = label
                 this.selected = selected
             }
-            .graphicsLayer { alpha = if (selected) 1f else 0.6f }
-            .background(Brush.linearGradient(listOf(Color(look.gradient[0]), Color(look.gradient[1]))))
             .drawBehind {
                 drawIntoCanvas { c ->
                     drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())

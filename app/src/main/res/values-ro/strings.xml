@@ -1002,6 +1002,7 @@
     <string name="lumora_player_seeds">Seederi</string>
     <string name="lumora_player_origin">De la</string>
     <string name="m3p_editor_character">Personaj</string>
+    <string name="avatar_symbol">Simbol</string>
     <string name="m3p_editor_colour">Culoare</string>
     <string name="m3p_editor_character_n">Personajul %1$d</string>
     <string name="m3p_editor_colour_hex">Culoarea %1$s</string>
@@ -1602,6 +1603,8 @@
     <string name="r2t_person_written">A scris</string>
     <string name="r2t_person_starring">A jucat</string>
     <string name="r2t_person_from_addons">Din addonurile tale</string>
+    <string name="person_from_wikidata">De la Wikidata</string>
+    <string name="people_privacy">Când deschizi un actor sau regizor, numele lui este căutat la Wikidata. Când începe un film, numărul lui IMDb este căutat acolo pentru clasificarea de vârstă.</string>
     <string name="r2t_person_empty">Niciun alt titlu cu %1$s în addonurile tale</string>
     <string name="r2t_person_failed">Nu s-a putut căuta în addonurile tale</string>
     <string name="r2t_try_again">Încearcă din nou</string>

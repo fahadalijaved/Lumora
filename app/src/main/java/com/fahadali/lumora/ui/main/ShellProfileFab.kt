@@ -502,7 +502,7 @@ private val ItemHeight = 56.dp
 @Composable
 private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle: (Boolean) -> Unit, onLongPress: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
     // The profile's own, untoned colour, exactly the face's over it (ProfileFace) and everywhere else.
     val closedFill = profileFaceFill(ui.tint)?.first ?: if (ui.face != null) Color.Transparent else cs.surfaceContainerHighest
     // Checked (open): M3E's toggle goes from primaryContainer to primary, its icon to onPrimary, so
@@ -601,7 +601,7 @@ private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle
 @Composable
 private fun MiniFace(ui: FabUi) {
     val face = ui.face
-    val shape = MaterialShapes.Cookie9Sided.toShape()
+    val shape = MaterialShapes.Circle.toShape()
     when {
         face == null -> Icon(Icons.Rounded.Person, contentDescription = null)
         ShellProfileTint.isLetter(face) -> {

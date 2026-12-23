@@ -1023,6 +1023,7 @@
     <string name="lumora_player_seeds">Seedy</string>
     <string name="lumora_player_origin">Skąd</string>
     <string name="m3p_editor_character">Postać</string>
+    <string name="avatar_symbol">Symbol</string>
     <string name="m3p_editor_colour">Kolor</string>
     <string name="m3p_editor_character_n">Postać %1$d</string>
     <string name="m3p_editor_colour_hex">Kolor %1$s</string>
@@ -1662,6 +1663,8 @@
     <string name="r2t_person_written">Scenariusz</string>
     <string name="r2t_person_starring">Obsada</string>
     <string name="r2t_person_from_addons">Z twoich dodatków</string>
+    <string name="person_from_wikidata">Z Wikidata</string>
+    <string name="people_privacy">Gdy otwierasz aktora lub reżysera, jego nazwisko jest wyszukiwane w Wikidata. Gdy zaczyna się film, sprawdzany jest tam po numerze IMDb jego przedział wiekowy.</string>
     <string name="r2t_person_empty">%1$s: brak innych tytułów w twoich dodatkach</string>
     <string name="r2t_person_failed">Nie udało się przeszukać dodatków</string>
     <string name="r2t_try_again">Spróbuj ponownie</string>
