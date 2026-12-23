@@ -63,9 +63,6 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             isVerticalScrollBarEnabled = false
             isFocusable = false
             clipChildren = false
-            // Rows go out under the bar softly, not cut through their letters.
-            isVerticalFadingEdgeEnabled = true
-            setFadingEdgeLength(act.dp(28))
             addView(list)
         }
 
@@ -74,7 +71,14 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             if (first == null || first.height == 0) return 0
             if (rect.top in first.top..first.bottom) return -scrollY
             val room = act.dp(FOCUS_ROOM_DP)
-            return super.computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect(rect.left, rect.top - room, rect.right, rect.bottom + room))
+            val by = super.computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect(rect.left, rect.top - room, rect.right, rect.bottom + room))
+            if (by == 0) return 0
+            // Whole rows at the top, never one cut through its letters: on to the gap over the next one (or back to the one before).
+            val to = scrollY + by
+            val gap = act.dp(4)
+            val cut = (0 until list.childCount).map { list.getChildAt(it) }.firstOrNull { it.top - gap < to && it.bottom > to } ?: return by
+            val end = (list.height - height).coerceAtLeast(0)
+            return (if (by > 0) cut.bottom + gap else cut.top - gap).coerceIn(0, end) - scrollY
         }
     }
 

@@ -1085,6 +1085,9 @@ class TvRowsView(
             addUpdateListener { a ->
                 val lp = h.root.layoutParams
                 lp.width = a.animatedValue as Int
+                // Grown by its light too, a wide card reached further over its gap than a poster: the gap grows with it.
+                val wide = ((lp.width - h.baseWidth) / (h.root.context.dp(WIDE_DP) - h.baseWidth).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                (lp as? ViewGroup.MarginLayoutParams)?.marginEnd = h.root.context.dp(CARD_GAP_DP + WIDE_GAP_MORE_DP * wide)
                 h.root.layoutParams = lp
                 // Keep the card's left edge on the anchor while it widens / narrows (the row
                 // re-laid out around it and drifted ~12dp left, cutting the outline).
@@ -1651,6 +1654,7 @@ private const val TYPE_PILL = 4
 private const val PAYLOAD_TICK = "tick"
 
 private const val CARD_GAP_DP = 14
+private const val WIDE_GAP_MORE_DP = 7
 private const val CARD_RADIUS_DP = 16
 
 /** The room around a row's cards for the focused one to grow and glow in. */

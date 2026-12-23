@@ -885,7 +885,7 @@ object TvSources {
             else slots.filter { it.phase == Phase.PENDING }.map { it.name }.distinct().filter { it !in results && it !in failing }
             landing = listOf<String?>(null) + shownNames + trouble.map { it.first }
             val tKey = counts.joinToString("|") { "${it.first}:${it.second}:${it.first in favorites}" } + "|" +
-                trouble.joinToString("|") { "${it.first}:${it.second}:${it.first in favorites}" } + "|" + filter + "|" + pending
+                trouble.joinToString("|") { "${it.first}:${it.second}:${it.first in favorites}" } + "|" + filter + "|" + pending + "|" + TvLight.sheet
             if (tKey != tabsKey) {
                 tabsKey = tKey
                 // Opening on the main addon: a focused tab moves to its tab (focusing "All" again would
@@ -1093,6 +1093,17 @@ object TvSources {
 
         overlay.onBack = { close() }
         overlay.open()
+        // Opened before the title's colour was found (asked for by voice): the page takes it when it comes.
+        var inLight = TvLight.sheet
+        TvLight.follow(panel) {
+            if (TvLight.sheet != inLight) {
+                inLight = TvLight.sheet
+                (panel.background as GradientDrawable).setColor(inLight)
+                render()
+                adapter.notifyItemRangeChanged(0, adapter.itemCount, Unit)
+                TvFocus.relight()
+            }
+        }
         root.animate().alpha(1f).setDuration(200).withEndAction { if (overlay.isOpen) overlay.hideBehind() }.start()
         again.setOnClickListener { askAnyway = true; load() }
         // Left of the addons is the search field, and Right of either is the source you were on: the nearest thing by
