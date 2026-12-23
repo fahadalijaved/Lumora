@@ -17,9 +17,9 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.data.db.ChannelEntity
 import com.fahadali.lumora.data.db.Kind
 import com.fahadali.lumora.data.stremio.Stremio
+import com.fahadali.lumora.data.stremio.TitleArt
 import com.fahadali.lumora.ui.common.ArtPrefetch
 import com.fahadali.lumora.ui.common.Motion
-import com.fahadali.lumora.ui.common.TitleArt
 import com.fahadali.lumora.ui.common.Titles
 import com.fahadali.lumora.ui.lumen.PaletteStore
 import kotlinx.coroutines.CancellationException
