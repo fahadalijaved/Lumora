@@ -84,10 +84,16 @@ class TvSearchPage(private val act: TvMainActivity) : TvPage, TvRowsView.Listene
         compoundDrawablePadding = act.dp(16)
         compoundDrawableTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2)
         setPadding(act.dp(26), 0, act.dp(26), 0)
-        val bg = GradientDrawable().apply { cornerRadius = act.dp(30).toFloat(); setColor(TvColors.SURFACE_HI) }
+        val bg = GradientDrawable().apply { cornerRadius = act.dp(30).toFloat() }
         background = bg
-        setOnFocusChangeListener { _, has ->
+        // In the page's light, and with it when it changes (back from a film in another colour).
+        fun paint(has: Boolean) {
+            bg.setColor(TvLight.card)
             bg.setStroke(if (has) act.dp(3) else 0, TvColors.FOCUS_RIM)
+        }
+        TvLight.follow(this) { paint(isFocused) }
+        setOnFocusChangeListener { _, has ->
+            paint(has)
             animate().scaleX(if (has) 1.02f else 1f).scaleY(if (has) 1.02f else 1f).setDuration(160).start()
         }
     }

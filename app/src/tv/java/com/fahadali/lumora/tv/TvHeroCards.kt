@@ -492,7 +492,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
                 addView(act.tvButtonRow(play).apply {
                     gravity = Gravity.CENTER_VERTICAL
                     play.layoutParams = play.layoutParams.apply { height = act.dp(PLAY_H_DP) }
-                    addView(saved, LinearLayout.LayoutParams(act.dp(22), act.dp(22)).apply { marginStart = act.dp(20) })
+                    addView(saved, LinearLayout.LayoutParams(act.dp(22), act.dp(22)).apply { marginStart = act.dp(6) })
                 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
             }
             addView(column, LayoutParams(-1, -1).apply { marginStart = act.dp(PAD_DP); marginEnd = act.dp(PAD_DP); topMargin = act.dp(12); bottomMargin = act.dp(FOOT_DP) })

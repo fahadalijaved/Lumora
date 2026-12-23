@@ -310,7 +310,8 @@ fun Context.tvButtonRow(vararg buttons: View): LinearLayout = TvHaloRow(this).ap
     says = true
     orientation = LinearLayout.HORIZONTAL
     // A gap between those in sight: a margin of their own left one before the first when those before it were hidden.
-    showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+    // (A row filled by its page has the page's own gaps.)
+    if (buttons.isNotEmpty()) showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
     dividerDrawable = GradientDrawable().apply { setSize(dp(14), 1); setColor(0) }
     buttons.forEach { b -> addView(b, LinearLayout.LayoutParams(-2, dp(52))) }
 }
