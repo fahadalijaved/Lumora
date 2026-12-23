@@ -149,7 +149,8 @@ object TvMenu {
  * saves as well. Back closes it, and focus goes back to what opened it ([TvOverlay]).
  */
 object TvPrompt {
-    fun show(activity: Activity, title: String, value: String, hint: String? = null, onDone: (String) -> Unit) {
+    /** [link]: an address is typed, not a name. */
+    fun show(activity: Activity, title: String, value: String, hint: String? = null, link: Boolean = false, onDone: (String) -> Unit) {
         val ctx = activity
         val root = FrameLayout(ctx).apply { setBackgroundColor(0x99000000.toInt()); alpha = 0f; isClickable = true }
         val panel = LinearLayout(ctx).apply {
@@ -173,11 +174,11 @@ object TvPrompt {
             textSize = 19f
             setTextColor(TvColors.TEXT)
             setHintTextColor(TvColors.TEXT3)
-            this.hint = ctx.getString(R.string.tv_profile_name)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            this.hint = if (link) "https://" else ctx.getString(R.string.tv_profile_name)
+            inputType = InputType.TYPE_CLASS_TEXT or if (link) InputType.TYPE_TEXT_VARIATION_URI else InputType.TYPE_TEXT_FLAG_CAP_WORDS
             // No full-screen typing box: the panel stays in view above the keyboard.
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            filters = arrayOf(InputFilter.LengthFilter(MAX_NAME))
+            if (!link) filters = arrayOf(InputFilter.LengthFilter(MAX_NAME))
             setPadding(ctx.dp(24), 0, ctx.dp(24), 0)
             val bg = GradientDrawable().apply { cornerRadius = ctx.dp(30).toFloat(); setColor(TvColors.SURFACE_HI) }
             background = bg

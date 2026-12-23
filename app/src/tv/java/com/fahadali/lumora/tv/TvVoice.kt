@@ -96,13 +96,7 @@ internal object TvVoice {
     fun demo(context: Context): String? = if (!BuildConfig.DEBUG) null
     else java.io.File(context.cacheDir, "voice-demo.txt").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
 
-    fun open(act: ComponentActivity) {
-        if (!available(act)) {
-            com.fahadali.lumora.ui.common.Hud.show(act, R.string.tv_voice_none, long = true)
-            return
-        }
-        Listening(act).open()
-    }
+    fun open(act: ComponentActivity) = Listening(act).open()
 }
 
 private class Listening(private val act: ComponentActivity) : RecognitionListener {
@@ -161,6 +155,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
             if (heard.isEmpty()) missed(R.string.tv_voice_missed) else heard(heard)
         }
         when {
+            !TvVoice.available(act) -> missed(R.string.tv_voice_none)
             TvVoice.demo(act) != null && !SpeechRecognizer.isRecognitionAvailable(act) -> demo(TvVoice.demo(act).orEmpty())
             !SpeechRecognizer.isRecognitionAvailable(act) -> askSystem()
             ContextCompat.checkSelfPermission(act, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> listen()

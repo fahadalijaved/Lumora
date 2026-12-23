@@ -58,6 +58,8 @@ object TvPhoneForm {
     const val FIELD_FORCE = "force"
     const val KIND_XTREAM = "xtream"
     const val KIND_M3U = "m3u"
+    /** One link and nothing else: an addon, a plugin repository ([Copy.linkOnly]). */
+    const val KIND_LINK = "link"
 
     private const val HTML = "text/html; charset=utf-8"
     private const val JSON = "application/json; charset=utf-8"
@@ -250,6 +252,8 @@ object TvPhoneForm {
 
     data class M3uLink(override val name: String, val url: String) : Playlist
 
+    data class Link(override val name: String, val url: String) : Playlist
+
     /** What is wrong with a form, and the field the page marks. */
     enum class Problem(val field: String?) {
         KIND(null),
@@ -275,6 +279,7 @@ object TvPhoneForm {
         return when (fields[FIELD_KIND]?.trim().orEmpty().ifEmpty { KIND_XTREAM }) {
             KIND_XTREAM -> xtream(fields, name, force)
             KIND_M3U -> m3u(fields, name, force)
+            KIND_LINK -> link(fields, force)
             else -> Parsed.Invalid(Problem.KIND)
         }
     }
@@ -304,6 +309,17 @@ object TvPhoneForm {
         val url = if (schemeOf(raw) == null) "http://$raw" else raw
         val parsed = url.toHttpUrlOrNull() ?: return Parsed.Invalid(Problem.URL_INVALID)
         return Parsed.Ok(M3uLink(name.ifEmpty { parsed.host }, url), force)
+    }
+
+    /** An addon's or a repository's address, as people copy it: https, http, stremio:// or without any of them. */
+    private fun link(fields: Map<String, String>, force: Boolean): Parsed {
+        val raw = fields[FIELD_URL].orEmpty().trim()
+        if (raw.isEmpty()) return Parsed.Invalid(Problem.URL_MISSING)
+        val web = if (schemeOf(raw) == "stremio") "https://" + raw.substringAfter("://") else raw
+        if (!webScheme(web)) return Parsed.Invalid(Problem.URL_SCHEME)
+        val url = if (schemeOf(web) == null) "https://$web" else web
+        val parsed = url.toHttpUrlOrNull() ?: return Parsed.Invalid(Problem.URL_INVALID)
+        return Parsed.Ok(Link(parsed.host, url), force)
     }
 
     private val SCHEME = Regex("^([a-zA-Z][a-zA-Z0-9+.-]*)://")
@@ -397,6 +413,8 @@ object TvPhoneForm {
         val bad: String,
         val wrongCode: (left: Int) -> String,
         val problem: (Problem) -> String,
+        /** The page has one field, for a link. */
+        val linkOnly: Boolean = false,
     )
 
     /** The page's reply as HTTP: JSON for its script, a small page otherwise (no script). */
@@ -461,6 +479,10 @@ object TvPhoneForm {
         if (needsCode) {
             field(copy.code, FIELD_CODE, "text", "t code", " autocapitalize=\"characters\" maxlength=\"12\" spellcheck=\"false\" autocorrect=\"off\"")
         }
+        if (copy.linkOnly) {
+            append("<input type=\"hidden\" name=\"").append(FIELD_KIND).append("\" value=\"").append(KIND_LINK).append("\">")
+            field(copy.url, FIELD_URL, "url", "t", "$PLAIN placeholder=\"https://\"")
+        } else {
         append("<input class=\"r\" type=\"radio\" name=\"").append(FIELD_KIND).append("\" id=\"kx\" value=\"").append(KIND_XTREAM).append("\" checked>")
         append("<input class=\"r\" type=\"radio\" name=\"").append(FIELD_KIND).append("\" id=\"km\" value=\"").append(KIND_M3U).append("\">")
         append("<div class=\"tabs\"><label for=\"kx\">").append(esc(copy.tabXtream)).append("</label>")
@@ -476,6 +498,7 @@ object TvPhoneForm {
         field(copy.url, FIELD_URL, "url", "t", "$PLAIN placeholder=\"http://example.com/playlist.m3u\"")
         append("</div>")
         field(copy.name, FIELD_NAME, "text", "t", " maxlength=\"$MAX_NAME\"")
+        }
         append("<button type=\"submit\" id=\"go\" class=\"go\">").append(esc(copy.send)).append("</button>")
         append("<p id=\"msg\" role=\"status\" aria-live=\"polite\"></p>")
         append("</form>")

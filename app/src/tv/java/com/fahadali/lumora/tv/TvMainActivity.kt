@@ -440,8 +440,13 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     /** Another look (Pure black, the app's colour): every page is made again in it, and Settings is back where it was. */
     fun relook() {
-        backTo = NAV_SETTINGS
+        keepSettings()
         recreate()
+    }
+
+    /** Android is about to make the app again (another language): Settings comes back. */
+    fun keepSettings() {
+        backTo = NAV_SETTINGS
     }
 
     // ── The map (hold Back: TvMap) ──

@@ -76,19 +76,32 @@ object TvAddFromPhone {
     fun show(activity: ComponentActivity, onAdded: (Long) -> Unit, onTyped: (String?) -> Unit) {
         PhonePage(activity, onAdded, onTyped).open()
     }
+
+    /**
+     * The same page for one link: an addon, a plugin repository. Nobody types those with a remote. [title] and [steps] are the
+     * TV's words, [pageTitle], [pageLead] and [field] the phone's. [take] tries it: the name of what was added, or why not
+     * (said on the phone, which can send another). [onTyped]: typed after all.
+     */
+    class LinkAsk(val title: String, val steps: String, val pageTitle: String, val pageLead: String, val field: String, val take: suspend (String) -> Result<String>)
+
+    fun link(activity: ComponentActivity, ask: LinkAsk, onAdded: () -> Unit, onTyped: () -> Unit) {
+        PhonePage(activity, { onAdded() }, { onTyped() }, ask).open()
+    }
 }
 
 private class PhonePage(
     private val act: ComponentActivity,
     private val onAdded: (Long) -> Unit,
     private val onTyped: (String?) -> Unit,
+    /** A link is asked for, not a playlist. */
+    private val ask: TvAddFromPhone.LinkAsk? = null,
 ) {
     private enum class State { STARTING, READY, NO_NETWORK, CLOSED, ADDED }
 
     private val ctx: Context = act
     private val app = act.app
     private val main = Handler(Looper.getMainLooper())
-    private val copy = pageCopy(act.applicationContext)
+    private val copy = pageCopy(act.applicationContext, ask)
 
     private var state = State.STARTING
     /** False once the panel is closing: the server's threads check it before saving anything. */
@@ -169,7 +182,7 @@ private class PhonePage(
         root.addView(body, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         body.addView(row)
         val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
-        column.addView(ctx.tvText(36f, bold = true, lines = 2).apply { setText(R.string.tv_r3_shell_phone_title); typeface = TV_HEAVY })
+        column.addView(ctx.tvText(36f, bold = true, lines = 2).apply { text = ask?.title ?: act.getString(R.string.tv_r3_shell_phone_title); typeface = TV_HEAVY })
         column.addView(steps, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(18) })
         column.addView(orLine, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(22) })
         column.addView(addressPill, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(10) })
@@ -342,6 +355,7 @@ private class PhonePage(
      */
     private fun receive(my: Int, sent: TvPhoneForm.Parsed.Ok): TvPhoneForm.Reply = runBlocking {
         val p = sent.playlist
+        if (p is TvPhoneForm.Link) return@runBlocking received(my, p)
         ui(my) { status.text = ctx.getString(R.string.tv_r3_shell_phone_checking, hostOf(p)) }
         if (!sent.force) {
             val failure = try {
@@ -373,7 +387,21 @@ private class PhonePage(
         TvPhoneForm.Reply(200, copy.sent, done = true)
     }
 
+    private suspend fun received(my: Int, p: TvPhoneForm.Link): TvPhoneForm.Reply {
+        ui(my) { status.text = ctx.getString(R.string.tv_r3_shell_phone_checking, p.name) }
+        val got = app.appScope.async { ask?.take?.invoke(p.url) ?: Result.failure(IOException()) }.await()
+        val name = got.getOrNull()
+        if (name == null) {
+            val why = got.exceptionOrNull()?.message ?: copy.bad
+            ui(my) { status.text = why }
+            return TvPhoneForm.Reply(422, why, field = TvPhoneForm.FIELD_URL)
+        }
+        ui(my) { added(-1L, name) }
+        return TvPhoneForm.Reply(200, copy.sent, done = true)
+    }
+
     private fun hostOf(p: TvPhoneForm.Playlist): String = when (p) {
+        is TvPhoneForm.Link -> p.name
         is TvPhoneForm.XtreamLogin -> p.host.host
         is TvPhoneForm.M3uLink -> p.url.toHttpUrlOrNull()?.host ?: p.name
     }
@@ -382,6 +410,7 @@ private class PhonePage(
     private suspend fun look(p: TvPhoneForm.Playlist) = withContext(Dispatchers.IO) {
         val http = app.http.newBuilder().callTimeout(CHECK_TIMEOUT_S, TimeUnit.SECONDS).build()
         when (p) {
+            is TvPhoneForm.Link -> Unit
             is TvPhoneForm.XtreamLogin -> {
                 XtreamClient(http, p.host, p.user, p.pass, PlaylistRepository.DEFAULT_USER_AGENT).account()
             }
@@ -407,6 +436,7 @@ private class PhonePage(
         val id = when (p) {
             is TvPhoneForm.XtreamLogin -> repo.addXtream(p.name, p.host.toString(), p.user, p.pass, null)
             is TvPhoneForm.M3uLink -> repo.addPlaylist(p.name, p.url, null)
+            is TvPhoneForm.Link -> error("a link isn't a playlist")
         }
         repo.setEpgOverride(id, null)
         app.settings.activePlaylistId = id
@@ -440,7 +470,7 @@ private class PhonePage(
     private fun show(next: State, line: String? = null) {
         state = next
         val ready = next == State.STARTING || next == State.READY
-        steps.setText(if (next == State.NO_NETWORK) R.string.tv_r3_shell_phone_no_network else R.string.tv_r3_shell_phone_steps)
+        steps.text = if (next == State.NO_NETWORK) ctx.getString(if (ask != null) R.string.tv_link_no_network else R.string.tv_r3_shell_phone_no_network) else ask?.steps ?: ctx.getString(R.string.tv_r3_shell_phone_steps)
         orLine.isVisible = ready
         addressPill.isVisible = ready
         codeRow.isVisible = ready
@@ -465,13 +495,13 @@ private class PhonePage(
             qrIcon.setImageResource(icon)
             qrIcon.imageTintList = ColorStateList.valueOf(if (next == State.ADDED) TvColors.TEXT else TvColors.TEXT2)
         }
-        typed.isVisible = ready || next == State.CLOSED
-        xtream.isVisible = next == State.NO_NETWORK
-        m3u.isVisible = next == State.NO_NETWORK
+        typed.isVisible = ready || next == State.CLOSED || ask != null && next == State.NO_NETWORK
+        xtream.isVisible = next == State.NO_NETWORK && ask == null
+        m3u.isVisible = next == State.NO_NETWORK && ask == null
         again.isVisible = next == State.CLOSED
         cancel.isVisible = next != State.ADDED
         val home = when (next) {
-            State.NO_NETWORK -> xtream
+            State.NO_NETWORK -> if (ask != null) typed else xtream
             State.CLOSED -> again
             State.ADDED -> null
             else -> typed
@@ -666,9 +696,9 @@ private class PhoneServer(
 }
 
 /** The page's words, from the TV app's strings (read on the server's threads: resources are thread-safe). */
-private fun pageCopy(ctx: Context) = TvPhoneForm.Copy(
-    title = ctx.getString(R.string.tv_r3_shell_page_title),
-    lead = ctx.getString(R.string.tv_r3_shell_page_lead),
+private fun pageCopy(ctx: Context, ask: TvAddFromPhone.LinkAsk?) = TvPhoneForm.Copy(
+    title = ask?.pageTitle ?: ctx.getString(R.string.tv_r3_shell_page_title),
+    lead = ask?.pageLead ?: ctx.getString(R.string.tv_r3_shell_page_lead),
     code = ctx.getString(R.string.tv_r3_shell_page_code),
     codeMissing = ctx.getString(R.string.tv_r3_shell_page_code_missing),
     tabXtream = ctx.getString(R.string.tv_r3_shell_page_tab_xtream),
@@ -678,7 +708,7 @@ private fun pageCopy(ctx: Context) = TvPhoneForm.Copy(
     password = ctx.getString(R.string.tv_r3_shell_page_password),
     show = ctx.getString(R.string.tv_r3_shell_page_show),
     hide = ctx.getString(R.string.tv_r3_shell_page_hide),
-    url = ctx.getString(R.string.tv_r3_shell_page_url),
+    url = ask?.field ?: ctx.getString(R.string.tv_r3_shell_page_url),
     name = ctx.getString(R.string.tv_r3_shell_page_name),
     send = ctx.getString(R.string.tv_r3_shell_page_send),
     sendAnyway = ctx.getString(R.string.tv_r3_shell_page_send_anyway),
@@ -687,7 +717,8 @@ private fun pageCopy(ctx: Context) = TvPhoneForm.Copy(
     sentMore = ctx.getString(R.string.tv_r3_shell_page_sent_more),
     closed = ctx.getString(R.string.tv_r3_shell_page_closed),
     unreachable = ctx.getString(R.string.tv_r3_shell_page_unreachable),
-    foot = ctx.getString(R.string.tv_r3_shell_page_foot),
+    foot = ctx.getString(if (ask != null) R.string.tv_link_page_foot else R.string.tv_r3_shell_page_foot),
+    linkOnly = ask != null,
     tooMany = ctx.getString(R.string.tv_r3_shell_page_too_many),
     busy = ctx.getString(R.string.tv_r3_shell_page_busy),
     tooLarge = ctx.getString(R.string.tv_r3_shell_page_too_large),

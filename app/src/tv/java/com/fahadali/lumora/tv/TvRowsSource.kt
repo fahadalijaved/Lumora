@@ -72,16 +72,20 @@ class TvRowsSource(private val context: Context) {
 
     /** null kind = Home. */
     fun page(p: PlaylistEntity, kind: String?): Flow<List<TvRow>> = settings.hideAdultFlow().flatMapLatest { hide ->
-        val all = when {
-            p.isStremio -> stremio(p, kind, hide)
-            kind == null -> iptvHome(p, hide)
-            else -> iptvKind(p, kind, hide)
-        }
-        combine(all, settings.hiddenRowsFlow(p.id, kind ?: "home")) { rows, hidden ->
+        combine(everything(p, kind, hide), settings.hiddenRowsFlow(p.id, kind ?: "home")) { rows, hidden ->
             val shown = rows.filter { it.key !in hidden && (it.cards.isNotEmpty() || it.loader != null || it.before.isNotEmpty()) }
             if (!p.isStremio && kind != null && kind != Kind.LIVE) withCategories(p, kind, rows, shown) else shown
         }
     }
+
+    private fun everything(p: PlaylistEntity, kind: String?, hide: Boolean): Flow<List<TvRow>> = when {
+        p.isStremio -> stremio(p, kind, hide)
+        kind == null -> iptvHome(p, hide)
+        else -> iptvKind(p, kind, hide)
+    }
+
+    /** Every row a page can have, shown or hidden, for choosing among them ([TvHomeRows]). */
+    fun allRows(p: PlaylistEntity, kind: String?): Flow<List<TvRow>> = settings.hideAdultFlow().flatMapLatest { hide -> everything(p, kind, hide) }
 
     fun library(p: PlaylistEntity): Flow<List<TvRow>> = combine(
         repo.observeContinueWatching(p.id),

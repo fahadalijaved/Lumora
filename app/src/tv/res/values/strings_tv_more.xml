@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the TV has from the phone since 2026-12-23: plugins, addons to choose from, links sent from the phone, all the settings. -->
+<resources>
+    <string name="tv_plugins_summary">More places to look for sources</string>
+    <plurals name="tv_plugins_on">
+        <item quantity="one">%1$d is on</item>
+        <item quantity="other">%1$d are on</item>
+    </plurals>
+    <string name="tv_explore">Browse addons</string>
+    <string name="tv_explore_summary">Pick one from Stremio\'s list and press OK</string>
+    <string name="tv_explore_intro">Press OK on one to add it. Addons that need a key or an account come as a link: use Install addon for those.</string>
+    <string name="tv_explore_official">Official</string>
+    <string name="tv_explore_community">Community</string>
+    <string name="tv_explore_installing">Adding…</string>
+    <string name="tv_explore_failed">Couldn\'t load the list</string>
+    <!-- A link sent from the phone (the QR page). -->
+    <string name="tv_link_from_phone">Send the link from your phone</string>
+    <string name="tv_link_steps_addon">1.  Scan the QR code with your phone\'s camera\n2.  Paste the addon\'s link there\n3.  Send it, and the addon is on this TV</string>
+    <string name="tv_link_steps_plugin">1.  Scan the QR code with your phone\'s camera\n2.  Paste the repository\'s link there\n3.  Send it, and its plugins are on this TV</string>
+    <string name="tv_link_page_addon">Add an addon to Lumora</string>
+    <string name="tv_link_page_plugin">Add plugins to Lumora</string>
+    <string name="tv_link_page_lead">Paste the link and send it: it goes straight to your TV.</string>
+    <string name="tv_link_page_field">Link</string>
+    <string name="tv_link_page_foot">This page works once: it closes when your TV has the link, or after 10 minutes.</string>
+    <string name="tv_link_no_network">This TV isn\'t on a home network right now. Connect it to the same Wi-Fi as your phone, or type the link with the remote.</string>
+    <!-- Settings: the sections at the left. -->
+    <string name="tv_set_profile">Profile</string>
+    <string name="tv_set_home">Home</string>
+    <string name="tv_set_sources">Sources</string>
+    <string name="tv_set_voice">Voice</string>
+    <string name="tv_set_about">About and updates</string>
+    <string name="tv_set_rows">Rows on Home</string>
+    <string name="tv_set_rows_movies">Rows on Movies</string>
+    <string name="tv_set_rows_series">Rows on Series</string>
+    <string name="tv_set_rows_line">Choose what is shown</string>
+    <string name="tv_set_rows_intro">Press OK on a row to hide it, and again to bring it back.</string>
+    <string name="tv_set_voice_intro">Speak in any of these. Fewer languages are heard more surely.</string>
+    <string name="tv_set_language">App language</string>
+    <string name="tv_set_language_tv">Same as this TV</string>
+    <string name="tv_seconds">%1$d seconds</string>
+</resources>

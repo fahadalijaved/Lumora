@@ -13,6 +13,11 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.lumora.data.AppLanguage
+import com.fahadali.lumora.data.db.Kind
+import com.fahadali.lumora.ui.lumen.LumoraPrefs
+import com.fahadali.lumora.ui.settings.SettingsKeys
+import androidx.core.graphics.ColorUtils
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.Lang
@@ -33,32 +38,54 @@ import kotlinx.coroutines.withContext
 /** Settings › Playback › "Addon subtitles automatically" (the phone's key; the TV player reads it). */
 private const val KEY_SUBTITLES_AUTO = "subtitles_auto"
 
-/** Settings, TV style: big rows in sections, values on the right. Pickers are TV menus. */
+/**
+ * Settings, TV style (two panes since 2026-12-23): what they are about at the left, its rows at the right as soon as the focus
+ * rests there; Right or OK goes over to them, Left and Back come back. A row says what it is set to; OK changes it, or opens a
+ * TV menu to pick from. Only what the TV app follows is here: a switch that does nothing is worse than none.
+ */
 class TvSettingsPage(private val act: TvMainActivity) : TvPage {
+    private class Section(val key: String, val title: Int, val icon: Int, val fill: () -> Unit)
+
+    private val menu = TvHaloRow(act).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(act.dp(14), act.dp(10), act.dp(14), act.dp(40))
+    }
+    private val menuScroll = Roomy(menu)
     private val column = TvHaloRow(act).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(act.dp(TvMainActivity.CONTENT_START), act.dp(20), act.dp(56), act.dp(60))
+        setPadding(act.dp(14), act.dp(10), act.dp(14), act.dp(60))
     }
-    private val scroll = object : ScrollView(act) {
-        // Room around the focused row (no fading edges on a TV, which ScrollView would use for this).
+    private val scroll = Roomy(column)
+
+    /** A list that keeps the next row in view, and shows itself from the top for its first. */
+    private inner class Roomy(private val list: LinearLayout) : ScrollView(act) {
+        init {
+            isVerticalScrollBarEnabled = false
+            isFocusable = false
+            clipChildren = false
+            addView(list)
+        }
+
         override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect): Int {
+            val first = (0 until list.childCount).map { list.getChildAt(it) }.firstOrNull { it.isFocusable }
+            if (first != null && rect.top in first.top..first.bottom) return -scrollY
             val room = act.dp(FOCUS_ROOM_DP)
-            // The first row brings the page's own title with it (it was left cut in half under the bar).
-            val first = (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.isFocusable }
-            if (first != null && rect.top <= first.bottom - 1 && rect.bottom <= first.bottom + room) return -scrollY
             return super.computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect(rect.left, rect.top - room, rect.right, rect.bottom + room))
         }
-    }.apply {
-        isVerticalScrollBarEnabled = false
-        clipChildren = false
-        addView(column)
     }
-    /** Rows scrolled up end under the bar: this clips them, the list itself doesn't (its rows' glow). */
+
+    /** Rows scrolled up end under the bar: this clips them, the lists themselves don't (their rows' glow). */
     override val view = FrameLayout(act).apply {
-        addView(scroll, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT) })
+        val left = act.dp(TvMainActivity.CONTENT_START - 14)
+        addView(act.tvText(30f).apply { text = act.getString(R.string.tv_settings); typeface = TV_TITLE }, FrameLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT + 8); marginStart = left + act.dp(20) })
+        addView(FrameLayout(act).apply { addView(menuScroll) }, FrameLayout.LayoutParams(act.dp(MENU_DP), -1).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT + 58); marginStart = left })
+        addView(FrameLayout(act).apply { addView(scroll) }, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(TvMainActivity.PAGE_LIFT); marginStart = left + act.dp(MENU_DP + 16); marginEnd = act.dp(34) })
     }
     private val prefs get() = act.app.settings.prefs
     private var update: com.fahadali.lumora.ui.settings.UpdateUi = com.fahadali.lumora.ui.settings.UpdateUi.Idle
+
+    private var sections: List<Section> = emptyList()
+    private var at = 0
 
     init {
         act.lifecycleScope.launch {
@@ -72,16 +99,23 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         }
     }
 
+    // ── Focus ──
+
     private var keep: String? = null
 
     private companion object {
-        /** The row that had the app made again ([relook]). */
-        var cameFrom: String? = null
+        const val MENU_DP = 278
+        const val REST_MS = 110L
+        /** The row that had the app made again ([relook]), and its section. */
+        var cameFrom: Pair<String, String>? = null
     }
+
+    private fun rows() = (0 until column.childCount).map { column.getChildAt(it) }.filter { it.isFocusable }
+    private fun cells() = (0 until menu.childCount).map { menu.getChildAt(it) }
 
     /** The row that had the focus before the list was made again. */
     private fun focusKept(): Boolean {
-        val row = (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.tag == keep } ?: return false
+        val row = rows().firstOrNull { it.tag == keep } ?: return false
         if (!row.requestFocus()) return false
         keep = null
         // The rows aren't laid out yet: into view once they are.
@@ -89,72 +123,208 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         return true
     }
 
-    override fun focusDefault(): Boolean = focusKept() || (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.isFocusable }?.requestFocus() == true
+    override fun focusDefault(): Boolean = (keep != null && focusKept()) || cells().getOrNull(at)?.requestFocus() == true
 
-    private fun section(title: String) {
-        column.addView(act.tvText(15f, TvColors.TEXT3, bold = true).apply { text = title.uppercase() },
-            LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(if (column.childCount <= 1) 28 else 36); bottomMargin = act.dp(12); marginStart = act.dp(8) })
+    override fun onArrow(arrow: TvShellKeys.Arrow): Boolean {
+        val f = view.findFocus() ?: return false
+        val rtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val into = if (rtl) TvShellKeys.Arrow.LEFT else TvShellKeys.Arrow.RIGHT
+        val list = if (f.parent === menu) cells() else rows()
+        val i = list.indexOf(f)
+        when (arrow) {
+            TvShellKeys.Arrow.UP -> if (i > 0) list[i - 1].requestFocus() else act.openRail()
+            TvShellKeys.Arrow.DOWN -> list.getOrNull(i + 1)?.requestFocus()
+            into -> if (f.parent === menu) enter()
+            else -> if (f.parent !== menu) cells().getOrNull(at)?.requestFocus()
+        }
+        return true
+    }
+
+    override fun onBack(): Boolean {
+        val f = view.findFocus() ?: return false
+        return f.parent === column && cells().getOrNull(at)?.requestFocus() == true
+    }
+
+    /** Over to the rows of the section in focus. */
+    private fun enter() {
+        view.removeCallbacks(open)
+        if (shown != sections.getOrNull(at)?.key) show()
+        rows().firstOrNull()?.requestFocus()
+    }
+
+    private var shown: String? = null
+    private val open = Runnable { show() }
+
+    /** The rows of section [at]. */
+    private fun show() {
+        val s = sections.getOrNull(at) ?: return
+        val same = shown == s.key
+        shown = s.key
+        // By its name: the list may have another row before it now. Kept until it is really back (a panel over the page
+        // blocks the focus until it has closed).
+        (column.findFocus()?.tag as? String)?.let { keep = it }
+        column.removeAllViews()
+        s.fill()
+        if (!same) scroll.scrollTo(0, 0)
+        if (keep != null && focusKept()) act.wantsPageFocus = false
+    }
+
+    private fun refresh() {
+        val active = act.active.value
+        val now = sections(active)
+        if (now.map { it.key } != sections.map { it.key }) {
+            val key = sections.getOrNull(at)?.key
+            val had = menu.findFocus() != null
+            sections = now
+            at = now.indexOfFirst { it.key == key }.coerceAtLeast(0)
+            writeMenu()
+            if (had) cells().getOrNull(at)?.requestFocus()
+        } else sections = now
+        cameFrom?.let { (section, row) ->
+            cameFrom = null
+            at = sections.indexOfFirst { it.key == section }.coerceAtLeast(0)
+            keep = row
+        }
+        dressMenu()
+        show()
+    }
+
+    private fun writeMenu() {
+        menu.removeAllViews()
+        sections.forEachIndexed { i, s ->
+            val cell = act.tvText(17f).apply {
+                setText(s.title)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(act.dp(18), 0, act.dp(18), 0)
+                val d = androidx.core.content.ContextCompat.getDrawable(act, s.icon)?.mutate()?.apply { setBounds(0, 0, act.dp(22), act.dp(22)) }
+                setCompoundDrawablesRelative(d, null, null, null)
+                compoundDrawablePadding = act.dp(16)
+                compoundDrawableTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
+            }
+            TvFocus.row(cell, 24f, { if (i == at) ColorUtils.setAlphaComponent(TvLight.accent, 0x52) else 0 }) { has ->
+                cell.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(if (has) TvColors.ON_FOCUS else TvColors.TEXT)
+                if (has && at != i) {
+                    at = i
+                    dressMenu()
+                    view.removeCallbacks(open)
+                    view.postDelayed(open, REST_MS)
+                }
+            }
+            cell.setOnClickListener { at = i; enter() }
+            menu.addView(cell, LinearLayout.LayoutParams(-1, act.dp(48)).apply { bottomMargin = act.dp(4) })
+        }
+    }
+
+    private fun dressMenu() = cells().forEachIndexed { i, c ->
+        (c as? android.widget.TextView)?.typeface = if (i == at) TV_BOLD else android.graphics.Typeface.DEFAULT
+        if (!c.isFocused) (c.background as? android.graphics.drawable.GradientDrawable)?.setColor(if (i == at) ColorUtils.setAlphaComponent(TvLight.accent, 0x52) else 0)
+    }
+
+    /** The whole app again in its new look, and back on the row that changed it. */
+    private fun relook(row: Int) {
+        cameFrom = (shown ?: "look") to act.getString(row)
+        act.relook()
+    }
+
+    override fun onShown() {
+        act.backdrop.show(null)
+        act.light(null, null, null)
+        if (sections.isNotEmpty()) refresh()
+    }
+
+    // ── Rows ──
+
+    private fun header(title: String) {
+        column.addView(act.tvText(14f, TvColors.TEXT3, bold = true).apply { text = title },
+            LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(if (column.childCount == 0) 8 else 22); bottomMargin = act.dp(10); marginStart = act.dp(10) })
     }
 
     private fun row(title: String, value: String? = null, icon: Int? = null, onClick: () -> Unit) {
-        val t = act.tvText(18f, TvColors.TEXT, bold = true)
+        val t = act.tvText(17f, TvColors.TEXT, bold = true)
         t.text = title
-        val v = act.tvText(14f, TvColors.TEXT2, lines = 2)
+        val v = act.tvText(13.5f, TvColors.TEXT2, lines = 2)
         v.text = value.orEmpty()
         v.isVisible = !value.isNullOrBlank()
         val texts = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
-            addView(t)
-            addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(5) })
+            addView(t, LinearLayout.LayoutParams(-1, -2))
+            addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(4) })
         }
         val row = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(act.dp(24), act.dp(16), act.dp(24), act.dp(16))
-            minimumHeight = act.dp(68)
+            setPadding(act.dp(22), act.dp(12), act.dp(22), act.dp(12))
+            minimumHeight = act.dp(62)
             if (icon != null) addView(ImageView(act).apply {
                 setImageResource(icon)
                 imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
-            }, LinearLayout.LayoutParams(act.dp(26), act.dp(26)).apply { marginEnd = act.dp(20) })
+            }, LinearLayout.LayoutParams(act.dp(24), act.dp(24)).apply { marginEnd = act.dp(18) })
             addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         }
         TvFocus.row(row, 22f)
         row.tag = title
         row.setOnClickListener { onClick() }
-        column.addView(row, LinearLayout.LayoutParams(act.dp(720), -2).apply { bottomMargin = act.dp(10) })
+        column.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = act.dp(8) })
     }
 
-    /** An on / off row: OK flips it (the value line says what each means). */
-    private fun toggle(title: String, key: String, default: Boolean, on: String, off: String, icon: Int) {
-        val now = prefs.getBoolean(key, default)
-        row(title, if (now) on else off, icon) {
-            prefs.edit().putBoolean(key, !now).apply()
+    /** On or off: OK flips it. [words]: what it does. */
+    private fun flip(key: SettingsKeys.Bool, title: Int, words: Int?, icon: Int) {
+        val on = prefs.getBoolean(key.key, key.default)
+        val state = act.getString(if (on) R.string.tv_on else R.string.tv_off)
+        row(act.getString(title), if (words == null) state else state + "  ·  " + act.getString(words), icon) {
+            prefs.edit().putBoolean(key.key, !on).apply()
             refresh()
         }
     }
 
-    private fun build(active: PlaylistEntity?, list: List<PlaylistEntity>, busy: Set<Long>) {
-        // By its name: the list may have another row before it now. Kept until it is really back (a panel over the page
-        // blocks the focus until it has closed).
-        (column.findFocus()?.tag as? String)?.let { keep = it }
-        column.removeAllViews()
-        column.addView(act.tvText(32f, bold = true).apply { text = act.getString(R.string.tv_settings); typeface = TV_TITLE })
+    /** One of a list, from a TV menu. */
+    private fun oneOf(key: SettingsKeys.Str, title: Int, icon: Int) {
+        val names = act.resources.getStringArray(key.entries)
+        val values = act.resources.getStringArray(key.values)
+        val now = prefs.getString(key.key, key.default)
+        row(act.getString(title), names.getOrNull(values.indexOf(now)), icon) {
+            TvMenu.show(act, act.getString(title), null, names.mapIndexed { i, n ->
+                TvMenu.Item(n, if (values[i] == now) R.drawable.tv_ic_check else null) { prefs.edit().putString(key.key, values[i]).apply(); refresh() }
+            })
+        }
+    }
 
-        section(act.getString(R.string.tv_section_profile))
-        row(act.getString(R.string.tv_switch_profile), active?.name, R.drawable.tv_ic_profile) { act.showProfiles() }
-        toggle(
-            act.getString(R.string.tv_r1_pages_ask_profile), KEY_TV_ASK_PROFILE, true,
-            act.getString(R.string.tv_r1_pages_ask_profile_on), act.getString(R.string.tv_r1_pages_ask_profile_off),
-            R.drawable.tv_ic_profiles,
-        )
+    // ── The sections ──
 
-        section(act.getString(R.string.pref_cat_appearance))
+    private fun sections(active: PlaylistEntity?): List<Section> = buildList {
+        add(Section("profile", R.string.tv_set_profile, R.drawable.tv_ic_profile, ::profile))
+        add(Section("look", R.string.pref_cat_appearance, R.drawable.tv_ic_palette, ::look))
+        add(Section("home", R.string.tv_set_home, R.drawable.tv_ic_home, ::home))
+        if (active?.isStremio == true) add(Section("stremio", R.string.tv_section_stremio, R.drawable.ic_source_stremio, ::stremio))
+        add(Section("iptv", R.string.tv_section_iptv, R.drawable.ic_source_iptv, ::iptv))
+        if (active?.isStremio == true) add(Section("sources", R.string.tv_set_sources, R.drawable.tv_ic_sources, ::sources))
+        add(Section("playback", R.string.pref_cat_playback, R.drawable.tv_ic_play, ::playback))
+        add(Section("subs", R.string.tv_r3pnl_audio_subs, R.drawable.tv_ic_subtitles, ::subtitles))
+        add(Section("voice", R.string.tv_set_voice, R.drawable.tv_ic_voice, ::voice))
+        add(Section("about", R.string.tv_set_about, R.drawable.tv_ic_info, ::about))
+    }
+
+    private fun profile() {
+        row(act.getString(R.string.tv_switch_profile), act.active.value?.name, R.drawable.tv_ic_profile) { act.showProfiles() }
+        val ask = prefs.getBoolean(KEY_TV_ASK_PROFILE, true)
+        row(act.getString(R.string.tv_r1_pages_ask_profile), act.getString(if (ask) R.string.tv_r1_pages_ask_profile_on else R.string.tv_r1_pages_ask_profile_off), R.drawable.tv_ic_profiles) {
+            prefs.edit().putBoolean(KEY_TV_ASK_PROFILE, !ask).apply()
+            refresh()
+        }
+        val hide = act.app.settings.hideAdult
+        row(act.getString(R.string.tv_hide_adult), act.getString(if (hide) R.string.tv_on else R.string.tv_off), R.drawable.tv_ic_lock) {
+            prefs.edit().putBoolean(Settings.KEY_HIDE_ADULT, !hide).apply()
+            refresh()
+        }
+    }
+
+    private fun look() {
         val black = ThemePrefs.pureBlack
         row(act.getString(R.string.appearance_pure_black), act.getString(if (black) R.string.tv_pure_black_on else R.string.tv_pure_black_off), R.drawable.tv_ic_brightness) {
             ThemePrefs.setPureBlack(act, !black)
             relook(R.string.appearance_pure_black)
         }
-        row(act.getString(R.string.app_colour), act.getString(AppColour.choice.label), R.drawable.tv_ic_video) {
+        row(act.getString(R.string.app_colour), act.getString(AppColour.choice.label), R.drawable.tv_ic_palette) {
             TvMenu.show(act, act.getString(R.string.app_colour), null, AppColour.Choice.entries.map { c ->
                 TvMenu.Item(act.getString(c.label), if (c == AppColour.choice) R.drawable.tv_ic_check else null) {
                     if (c != AppColour.choice) {
@@ -164,9 +334,41 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
                 }
             })
         }
+        val art = LumoraPrefs.livingArt(act)
+        row(act.getString(R.string.lumora_pref_living_art), act.getString(if (art) R.string.tv_on else R.string.tv_off) + "  ·  " + act.getString(R.string.lumora_pref_living_art_summary), R.drawable.tv_ic_movies) {
+            prefs.edit().putBoolean(LumoraPrefs.KEY_LIVING_ART, !art).apply()
+            relook(R.string.lumora_pref_living_art)
+        }
+        val glow = LumoraPrefs.glow(act)
+        row(act.getString(R.string.appearance_glow), act.getString(if (glow) R.string.tv_on else R.string.tv_off), R.drawable.tv_ic_night) {
+            LumoraPrefs.setGlow(act, !glow)
+            relook(R.string.appearance_glow)
+        }
+        val language = AppLanguage.current()
+        row(act.getString(R.string.tv_set_language), language?.name ?: act.getString(R.string.tv_set_language_tv), R.drawable.tv_ic_language) {
+            TvMenu.show(act, act.getString(R.string.tv_set_language), null, listOf(TvMenu.Item(act.getString(R.string.tv_set_language_tv), if (language == null) R.drawable.tv_ic_check else null) { speak(null) }) +
+                AppLanguage.ALL.map { l -> TvMenu.Item(l.name, if (l == language) R.drawable.tv_ic_check else null) { speak(l) } })
+        }
+    }
 
-        section(act.getString(R.string.tv_section_iptv))
-        list.filterNot { it.isStremio }.forEach { p ->
+    /** Android makes the app again in it; Settings comes back. */
+    private fun speak(l: AppLanguage.Language?) {
+        act.keepSettings()
+        AppLanguage.set(l)
+    }
+
+    private fun home() {
+        val p = act.active.value ?: return
+        if (p.isStremio) row(act.getString(R.string.services), TvServices.summary(act, p.id), R.drawable.tv_ic_sources) { TvServices.show(act, p.id) { refresh() } }
+        row(act.getString(R.string.tv_set_rows), act.getString(R.string.tv_set_rows_line), R.drawable.tv_ic_list) { TvHomeRows.show(act, p, null, R.string.tv_set_rows) }
+        if (act.shows(TvMainActivity.NAV_MOVIES)) row(act.getString(R.string.tv_set_rows_movies), act.getString(R.string.tv_set_rows_line), R.drawable.tv_ic_movies) { TvHomeRows.show(act, p, Kind.MOVIE, R.string.tv_set_rows_movies) }
+        if (act.shows(TvMainActivity.NAV_SERIES)) row(act.getString(R.string.tv_set_rows_series), act.getString(R.string.tv_set_rows_line), R.drawable.tv_ic_library) { TvHomeRows.show(act, p, Kind.SERIES, R.string.tv_set_rows_series) }
+        flip(SettingsKeys.TONIGHT, R.string.lumora_pref_tonight, null, R.drawable.tv_ic_night)
+    }
+
+    private fun iptv() {
+        val busy = act.refreshing.value
+        act.playlistsFlow.value.filterNot { it.isStremio }.forEach { p ->
             val status = when {
                 p.id in busy -> act.getString(R.string.updating)
                 p.updatedAt == 0L -> act.getString(R.string.tv_never_updated)
@@ -175,100 +377,84 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             row(p.name, status, R.drawable.ic_source_iptv) { act.dialogs.showActions(p) { act.enter(p) } }
         }
         row(act.getString(R.string.tv_add_playlist), act.getString(R.string.tv_add_iptv_hint), R.drawable.tv_ic_add) { act.dialogs.showAddChooser() }
+        oneOf(SettingsKeys.AUTO_REFRESH_HOURS, R.string.pref_auto_refresh, R.drawable.tv_ic_refresh)
+        oneOf(SettingsKeys.LIVE_FORMAT, R.string.pref_live_format, R.drawable.tv_ic_live)
+    }
 
-        if (active?.isStremio == true) {
-            val st = act.app.stremioFor(active.id)
-            section(act.getString(R.string.tv_section_stremio))
-            row(act.getString(R.string.tv_stremio_account), st.accountEmail ?: act.getString(R.string.tv_not_signed_in), R.drawable.tv_ic_account) {
-                if (st.accountEmail == null) {
-                    TvStremioLink.show(act, active.id, beforeRefresh = { act.nameFromAccount(active.id) }) { refresh() }
-                } else TvMenu.show(act, act.getString(R.string.tv_stremio_account), st.accountEmail, listOf(
-                    TvMenu.Item(act.getString(R.string.tv_sign_out), R.drawable.tv_ic_close) { st.signOut(); refresh() },
-                ))
-            }
-            val addons = st.addons.value
-            row(act.getString(R.string.tv_addons), act.getString(R.string.tv_addons_count, addons.size), R.drawable.tv_ic_addons) {
-                TvMenu.show(act, act.getString(R.string.tv_addons), null, addons.map { a ->
-                    TvMenu.Item(a.manifest.name, null) {
-                        TvMenu.show(act, a.manifest.name, a.manifestUrl, listOf(
-                            TvMenu.Item(act.getString(R.string.tv_remove_addon), R.drawable.tv_ic_close) { st.remove(a); refresh() },
-                        ))
-                    }
-                })
-            }
-            row(act.getString(R.string.services), TvServices.summary(act, active.id), R.drawable.tv_ic_sources) {
-                TvServices.show(act, active.id) { refresh() }
-            }
-            row(act.getString(R.string.tv_install_addon), act.getString(R.string.tv_install_addon_hint), R.drawable.tv_ic_add) {
-                com.fahadali.lumora.ui.stremio.AddonsFragment.promptInstall(act, act.lifecycleScope, null)
-            }
-            val mode = prefs.getString(com.fahadali.lumora.ui.stremio.ResumeChoice.KEY, com.fahadali.lumora.ui.stremio.ResumeChoice.ASK)
-            val modeLabel = when (mode) {
-                com.fahadali.lumora.ui.stremio.ResumeChoice.LAST -> act.getString(R.string.resume_choice_last)
-                com.fahadali.lumora.ui.stremio.ResumeChoice.PICK -> act.getString(R.string.resume_choice_pick)
-                else -> act.getString(R.string.tv_resume_ask)
-            }
-            row(act.getString(R.string.tv_resume_mode), modeLabel, R.drawable.tv_ic_swap) {
-                fun set(v: String) { prefs.edit().putString(com.fahadali.lumora.ui.stremio.ResumeChoice.KEY, v).apply(); refresh() }
-                TvMenu.show(act, act.getString(R.string.tv_resume_mode), null, listOf(
-                    TvMenu.Item(act.getString(R.string.tv_resume_ask)) { set(com.fahadali.lumora.ui.stremio.ResumeChoice.ASK) },
-                    TvMenu.Item(act.getString(R.string.resume_choice_last)) { set(com.fahadali.lumora.ui.stremio.ResumeChoice.LAST) },
-                    TvMenu.Item(act.getString(R.string.resume_choice_pick)) { set(com.fahadali.lumora.ui.stremio.ResumeChoice.PICK) },
-                ))
-            }
+    private fun stremio() {
+        val active = act.active.value ?: return
+        val st = act.app.stremioFor(active.id)
+        row(act.getString(R.string.tv_stremio_account), st.accountEmail ?: act.getString(R.string.tv_not_signed_in), R.drawable.tv_ic_account) {
+            if (st.accountEmail == null) {
+                TvStremioLink.show(act, active.id, beforeRefresh = { act.nameFromAccount(active.id) }) { refresh() }
+            } else TvMenu.show(act, act.getString(R.string.tv_stremio_account), st.accountEmail, listOf(
+                TvMenu.Item(act.getString(R.string.tv_sign_out), R.drawable.tv_ic_close) { st.signOut(); refresh() },
+            ))
         }
-
-        playback()
-
-        section(act.getString(R.string.tv_section_general))
-        if (active != null) row(act.getString(R.string.tv_refresh_now), if (active.id in busy) act.getString(R.string.updating) else null, R.drawable.tv_ic_refresh) {
+        flip(SettingsKeys.STREMIO_SYNC_PROGRESS, R.string.pref_stremio_sync, R.string.pref_stremio_sync_summary, R.drawable.tv_ic_swap)
+        header(act.getString(R.string.tv_addons))
+        val addons = st.addons.value
+        row(act.getString(R.string.tv_addons), act.getString(R.string.tv_addons_count, addons.size), R.drawable.tv_ic_addons) {
+            TvMenu.show(act, act.getString(R.string.tv_addons), null, addons.map { a ->
+                TvMenu.Item(a.manifest.name, null) {
+                    TvMenu.show(act, a.manifest.name, a.manifestUrl.substringAfter("://").substringBefore('/'), listOf(
+                        TvMenu.Item(act.getString(R.string.tv_remove_addon), R.drawable.tv_ic_close) { st.remove(a); refresh() },
+                    ))
+                }
+            })
+        }
+        row(act.getString(R.string.tv_explore), act.getString(R.string.tv_explore_summary), R.drawable.tv_ic_grid) { TvAddons.explore(act, active.id) { refresh() } }
+        row(act.getString(R.string.tv_install_addon), act.getString(R.string.tv_link_from_phone), R.drawable.tv_ic_add) { TvAddons.link(act, active.id) { refresh() } }
+        row(act.getString(R.string.plugins), TvPlugins.summary(act), R.drawable.tv_ic_plugin) { TvPlugins.show(act) { refresh() } }
+        row(act.getString(R.string.tv_refresh_now), if (active.id in act.refreshing.value) act.getString(R.string.updating) else null, R.drawable.tv_ic_refresh) {
             RefreshScheduler.refreshNow(act, active.id)
             android.widget.Toast.makeText(act, R.string.tv_refresh_started, android.widget.Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun sources() {
         val instant = TvSources.autoplayEnabled(act)
         row(act.getString(R.string.tv_instant_play), act.getString(if (instant) R.string.tv_instant_play_on else R.string.tv_instant_play_off), R.drawable.tv_ic_play) {
             TvSources.setAutoplay(act, !instant)
             refresh()
         }
-        toggle(
-            act.getString(R.string.tv_torrents_setting), com.fahadali.lumora.data.stremio.SourcePrefs.KEY_TORRENTS,
-            com.fahadali.lumora.data.stremio.SourcePrefs.TORRENTS_DEFAULT,
-            act.getString(R.string.tv_torrents_on), act.getString(R.string.tv_torrents_off), R.drawable.tv_ic_list,
+        val key = com.fahadali.lumora.ui.stremio.ResumeChoice.KEY
+        val modes = listOf(
+            com.fahadali.lumora.ui.stremio.ResumeChoice.ASK to R.string.tv_resume_ask,
+            com.fahadali.lumora.ui.stremio.ResumeChoice.LAST to R.string.resume_choice_last,
+            com.fahadali.lumora.ui.stremio.ResumeChoice.PICK to R.string.resume_choice_pick,
         )
-        val hide = act.app.settings.hideAdult
-        row(act.getString(R.string.tv_hide_adult), act.getString(if (hide) R.string.tv_on else R.string.tv_off), R.drawable.tv_ic_info) {
-            prefs.edit().putBoolean(Settings.KEY_HIDE_ADULT, !hide).apply()
+        val now = prefs.getString(key, com.fahadali.lumora.ui.stremio.ResumeChoice.ASK)
+        row(act.getString(R.string.tv_resume_mode), act.getString((modes.firstOrNull { it.first == now } ?: modes.first()).second), R.drawable.tv_ic_swap) {
+            TvMenu.show(act, act.getString(R.string.tv_resume_mode), null, modes.map { (v, name) -> TvMenu.Item(act.getString(name), if (v == now) R.drawable.tv_ic_check else null) { prefs.edit().putString(key, v).apply(); refresh() } })
+        }
+        oneOf(SettingsKeys.SOURCE_MAX_QUALITY, R.string.pref_source_quality, R.drawable.tv_ic_quality)
+        oneOf(SettingsKeys.SOURCE_MAX_SIZE, R.string.pref_source_max_size, R.drawable.tv_ic_video_file)
+        oneOf(SettingsKeys.SOURCE_SORT, R.string.pref_source_sort, R.drawable.tv_ic_list)
+        flip(SettingsKeys.SOURCE_HIDE_CAM, R.string.pref_source_hide_cam, R.string.pref_source_hide_cam_summary, R.drawable.tv_ic_not_for_me)
+        val torrents = prefs.getBoolean(com.fahadali.lumora.data.stremio.SourcePrefs.KEY_TORRENTS, com.fahadali.lumora.data.stremio.SourcePrefs.TORRENTS_DEFAULT)
+        row(act.getString(R.string.tv_torrents_setting), act.getString(if (torrents) R.string.tv_torrents_on else R.string.tv_torrents_off), R.drawable.tv_ic_wifi) {
+            prefs.edit().putBoolean(com.fahadali.lumora.data.stremio.SourcePrefs.KEY_TORRENTS, !torrents).apply()
             refresh()
         }
-        row(act.getString(R.string.update_check), TvUpdates.line(act, update), R.drawable.tv_ic_refresh) {
-            if (TvUpdates.waiting(update)) TvUpdates.open(act) else TvUpdates.check(act, show = true)
-        }
-        val version = com.fahadali.lumora.BuildConfig.VERSION_NAME
-        row(act.getString(R.string.tv_about), act.getString(R.string.tv_r1_pages_about_value, version), R.drawable.tv_ic_info) {
-            TvAbout.show(act)
-        }
-
-        if (keep != null && focusKept()) act.wantsPageFocus = false
     }
 
-    /**
-     * Playback: the same keys as the phone's Settings › Subtitles & audio, which the TV player
-     * reads (subtitles on, their language, the audio language, addon subtitles).
-     */
     private fun playback() {
-        val s = act.app.settings
-        section(act.getString(R.string.pref_cat_playback))
-        toggle(
-            act.getString(R.string.pref_subtitles), Settings.KEY_SUBTITLES, false,
-            act.getString(R.string.tv_r1_pages_subtitles_on), act.getString(R.string.tv_r1_pages_subtitles_off),
-            R.drawable.tv_ic_subtitles,
-        )
-        // Only means something with subtitles on (the phone greys it out the same way).
-        if (s.subtitlesOn) toggle(
-            act.getString(R.string.tv_r1_pages_subs_auto), KEY_SUBTITLES_AUTO, true,
-            act.getString(R.string.tv_r1_pages_subs_auto_on), act.getString(R.string.tv_r1_pages_subs_auto_off),
-            R.drawable.tv_ic_text,
-        )
+        flip(SettingsKeys.RESUME_PLAYBACK, R.string.pref_resume, R.string.pref_resume_summary, R.drawable.tv_ic_history)
+        flip(SettingsKeys.SMART_RESUME, R.string.pref_smart_resume, R.string.pref_smart_resume_summary, R.drawable.tv_ic_refresh)
+        flip(SettingsKeys.AUTOPLAY_NEXT, R.string.pref_autoplay, R.string.pref_autoplay_summary, R.drawable.tv_ic_play)
+        flip(SettingsKeys.ASK_STILL_WATCHING, R.string.r1_player_pref_ask_still_watching, R.string.r1_player_pref_ask_still_watching_summary, R.drawable.tv_ic_profile)
+        flip(SettingsKeys.SKIP_INTROS_AUTO, R.string.pref_skip_auto, R.string.r1_player_pref_skip_auto_summary, R.drawable.tv_ic_skip)
+        flip(SettingsKeys.HIDE_SPOILERS, R.string.pref_hide_spoilers, R.string.pref_hide_spoilers_summary, R.drawable.tv_ic_locked)
+        oneOf(SettingsKeys.SEEK_STEP, R.string.pref_seek_step, R.drawable.tv_ic_speed)
+        oneOf(SettingsKeys.DEFAULT_ASPECT, R.string.pref_aspect, R.drawable.tv_ic_aspect)
+        oneOf(SettingsKeys.BUFFER_SECONDS, R.string.pref_buffer, R.drawable.tv_ic_wifi)
+        flip(SettingsKeys.SOFTWARE_DECODING, R.string.pref_sw_decode, R.string.pref_sw_decode_summary, R.drawable.tv_ic_tune)
+    }
+
+    private fun subtitles() {
+        flip(SettingsKeys.SUBTITLES_ON, R.string.pref_subtitles, null, R.drawable.tv_ic_subtitles)
+        flip(SettingsKeys.SUBTITLES_AUTO, R.string.pref_subs_auto, R.string.pref_subs_auto_summary, R.drawable.tv_ic_text)
         val subChoices = languages(Settings.KEY_SUB_LANG, listOf("" to act.getString(R.string.lang_same_as_audio)))
         row(act.getString(R.string.pref_subtitle_language), label(subChoices, Settings.KEY_SUB_LANG), R.drawable.tv_ic_translate) {
             pick(act.getString(R.string.pref_subtitle_language), Settings.KEY_SUB_LANG, subChoices)
@@ -281,6 +467,37 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.pref_audio_language), label(audioChoices, Settings.KEY_AUDIO_LANG), R.drawable.tv_ic_audio) {
             pick(act.getString(R.string.pref_audio_language), Settings.KEY_AUDIO_LANG, audioChoices)
         }
+        // Auto tells a phone's speaker from headphones: a TV is neither.
+        val key = SettingsKeys.EVEN_SOUND
+        val modes = listOf("off" to R.string.sound_off, "dialogue" to R.string.sound_dialogue, "night" to R.string.sound_night)
+        val now = prefs.getString(key.key, key.default)
+        row(act.getString(R.string.pref_even_sound), act.getString((modes.firstOrNull { it.first == now } ?: modes.first()).second), R.drawable.tv_ic_volume) {
+            TvMenu.show(act, act.getString(R.string.pref_even_sound), null, modes.map { (v, name) -> TvMenu.Item(act.getString(name), if (v == now) R.drawable.tv_ic_check else null) { prefs.edit().putString(key.key, v).apply(); refresh() } })
+        }
+        flip(SettingsKeys.EVEN_SOUND_LEVEL, R.string.sound_level, R.string.sound_level_on, R.drawable.tv_ic_live)
+    }
+
+    private fun voice() {
+        row(act.getString(R.string.tv_voice), null, R.drawable.tv_ic_voice) { TvVoice.open(act) }
+        row(act.getString(R.string.tv_voice_languages), TvVoice.mine(act).joinToString(", ") { it.name }, R.drawable.tv_ic_language) {
+            TvListPanel(act, act.getString(R.string.tv_voice_languages)) {
+                val mine = TvVoice.mine(act).map { it.tag }
+                note(act.getString(R.string.tv_set_voice_intro))
+                for (l in TvVoice.LANGUAGES) row(l.tag, l.name, on = l.tag in mine) {
+                    val next = if (l.tag in mine) mine - l.tag else mine + l.tag
+                    if (next.isNotEmpty()) TvVoice.choose(act, next)
+                    refresh()
+                }
+            }.open { refresh() }
+        }
+    }
+
+    private fun about() {
+        row(act.getString(R.string.update_check), TvUpdates.line(act, update), R.drawable.tv_ic_refresh) {
+            if (TvUpdates.waiting(update)) TvUpdates.open(act) else TvUpdates.check(act, show = true)
+        }
+        val version = com.fahadali.lumora.BuildConfig.VERSION_NAME
+        row(act.getString(R.string.tv_about), act.getString(R.string.tv_r1_pages_about_value, version), R.drawable.tv_ic_info) { TvAbout.show(act) }
     }
 
     /** [first] (the special choices), then every offered language by name; a code typed on the phone stays. */
@@ -300,26 +517,35 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     private fun pick(title: String, key: String, choices: List<Pair<String, String>>) {
         val current = prefs.getString(key, "").orEmpty()
         TvMenu.show(act, title, label(choices, key), choices.map { (code, name) ->
-            TvMenu.Item(name, if (code == current) R.drawable.ic_check else null) {
+            TvMenu.Item(name, if (code == current) R.drawable.tv_ic_check else null) {
                 prefs.edit().putString(key, code).apply()
                 refresh()
             }
         })
     }
+}
 
-    private fun refresh() = build(act.active.value, act.playlistsFlow.value, act.refreshing.value)
-
-    /** The whole app again in its new look, and back on the row that changed it. */
-    private fun relook(row: Int) {
-        cameFrom = act.getString(row)
-        act.relook()
-    }
-
-    override fun onShown() {
-        keep = cameFrom
-        cameFrom = null
-        act.backdrop.show(null)
-        act.light(null, null, null)
+/** Which rows a page shows (the phone's Edit rows, its switches): every one it can have, OK hides it or brings it back. */
+private object TvHomeRows {
+    fun show(act: TvMainActivity, p: PlaylistEntity, kind: String?, title: Int) {
+        val settings = act.app.settings
+        val page = kind ?: "home"
+        var all: List<Pair<String, String>> = emptyList()
+        val panel = TvListPanel(act, act.getString(title)) {
+            note(act.getString(R.string.tv_set_rows_intro))
+            val hidden = settings.hiddenRows(p.id, page)
+            for ((key, name) in all) row(key, name, on = key !in hidden) { settings.setHiddenRows(p.id, page, if (key in hidden) hidden - key else hidden + key); refresh() }
+        }
+        val follow = act.lifecycleScope.launch {
+            TvRowsSource(act).allRows(p, kind).collect { rows ->
+                val now = rows.filter { it.title.isNotBlank() }.map { it.key to it.title }.distinctBy { it.first }
+                if (now != all) {
+                    all = now
+                    panel.refresh()
+                }
+            }
+        }
+        panel.open { follow.cancel() }
     }
 }
 

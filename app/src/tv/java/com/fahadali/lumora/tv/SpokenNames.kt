@@ -10,7 +10,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONObject
 
 /**
  * The name a title or a person goes by in the catalogues, from the way it was said: "जॉन विक", "جان وک" and "جون ويك" are all
@@ -32,7 +31,7 @@ internal object SpokenNames {
         val all = when (script) {
             Character.UnicodeScript.DEVANAGARI -> listOf("hi", "mr", "ne")
             // Letters only Urdu has.
-            Character.UnicodeScript.ARABIC -> if (text.any { it in "ٹڈڑںےہھ" }) listOf("ur", "ar") else listOf("ar", "ur", "fa")
+            Character.UnicodeScript.ARABIC -> if (text.any { it in "ٹڈڑںےہھ" }) listOf("ur") else listOf("ar", "ur", "fa")
             Character.UnicodeScript.BENGALI -> listOf("bn")
             Character.UnicodeScript.TAMIL -> listOf("ta")
             Character.UnicodeScript.TELUGU -> listOf("te")
@@ -83,10 +82,11 @@ internal object SpokenNames {
      * name (Sholay the film, not Cholet the commune). Nothing of the kind: what there is.
      */
     internal fun read(json: String): List<Name> {
-        val found = JSONObject(json).optJSONArray("search") ?: return emptyList()
-        val all = (0 until found.length()).mapNotNull { found.optJSONObject(it) }.mapNotNull { o ->
-            val label = o.optString("label").trim()
-            if (label.isEmpty() || needed(label)) null else label to o.optString("description").lowercase()
+        val found = com.google.gson.JsonParser.parseString(json).takeIf { it.isJsonObject }?.asJsonObject?.get("search")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
+        fun com.google.gson.JsonObject.text(k: String) = get(k)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty().trim()
+        val all = found.mapNotNull { e -> e.takeIf { it.isJsonObject }?.asJsonObject }.mapNotNull { o ->
+            val label = o.text("label")
+            if (label.isEmpty() || needed(label)) null else label to o.text("description").lowercase()
         }
         val titles = all.filter { (_, d) -> TITLES.any { it in d } && NOT_TITLES.none { it in d } }
         val people = all.filter { (_, d) -> PEOPLE.any { it in d } }
