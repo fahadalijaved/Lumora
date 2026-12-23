@@ -1,9 +1,12 @@
 package com.fahadali.lumora.tv
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.BitmapShader
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
@@ -11,11 +14,9 @@ import android.graphics.drawable.GradientDrawable
 import android.util.LruCache
 import android.view.Gravity
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -45,16 +46,22 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.roundToInt
 
 /**
- * The top of the TV's Home, Movies and Series (2026-12-22): the phone's hero card, on its side. The title in the middle in its own
- * light (its halo around the card) and a peek of the ones beside it.
+ * The top of the TV's Home, Movies and Series: the phone's hero carousel, wide. The title in the middle in its own light, the
+ * ones beside it as slivers.
  *
- * The card is ONE stop for the remote: Left / Right is always the title before / after ([arrow]), OK plays it, held OK has the
- * rest (My List, details, not for me). It had three buttons to walk through before the next title came (the owner,
- * 2026-12-23: "shouldnt it be something better?"). It also turns by itself after a while without a key. The buttons and the dashes stay where they are: only the picture and the words change.
- * The scrims are painted into the picture once, off the main thread: one opaque bitmap a
- * frame, no full-screen layer.
+ * It is ONE stop for the remote: Left / Right is always the title before / after ([arrow]), OK plays it, held OK has the rest
+ * (My List, details, not for me). It had three buttons to walk through before the next title came (the owner, 2026-12-23:
+ * "shouldnt it be something better?"). It also turns by itself after a while without a key.
+ *
+ * A turn is the phone's ("the sliding in animation on mobile is so nice"): the whole card glides aside and closes to a sliver
+ * while the next one opens in the middle, each with its own words, button and glow. [Strip] draws every card itself, a rounded
+ * rectangle of its picture a frame ([TvHeroSlide] says where), so nothing is laid out or clipped while it moves; the words are
+ * two [Words] that only move and fade.
  */
 internal class TvHeroCards(private val act: TvMainActivity, private val listener: Listener) : FrameLayout(act) {
 
@@ -70,156 +77,129 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     class Item(val key: String, val name: String, val ch: ChannelEntity, val resume: WatchProgressEntity? = null)
 
     /** [url] null: the picture's own colours are far from its light (teal stone behind a red title): the page takes the light alone. */
-    private class Art(val picture: Bitmap, val palette: ArtPalette?, val url: String?)
+    private class Art(val picture: Bitmap, val palette: ArtPalette?, val url: String?) {
+        val shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        val roles = (palette?.let(TvLight::field) ?: TvLight.resting).page(true)
+        val born = android.os.SystemClock.uptimeMillis()
+    }
 
     private var items: List<Item> = emptyList()
-    private var index = 0
+
+    /** The title in the middle, counted on and on (past the last comes the first again): a slide never runs backwards. */
+    private var at = 0
+    private val index: Int get() = if (items.isEmpty()) 0 else at.mod(items.size)
     private val current: Item? get() = items.getOrNull(index)
     val isEmpty: Boolean get() = items.isEmpty()
 
-    private val arts = LruCache<String, Art>(5)
+    /** Where the strip stands, in titles: [at] at rest, in between while it slides. */
+    private var place = 0f
+
+    private val arts = LruCache<String, Art>(7)
     private val logos = LruCache<String, Bitmap>(12)
-    private var logoJob: Job? = null
     private var showJob: Job? = null
     private var turnJob: Job? = null
     private var listedJob: Job? = null
     private var light: Triple<ArtPalette?, String?, String?>? = null
 
-    private val haloPaint = Paint()
-    private val haloDst = RectF()
-
-    private val pictures = List(2) { ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f } }
+    private val strip = Strip()
+    private val words = List(2) { Words() }
     private var front = 0
-    private val rim = GradientDrawable().apply { cornerRadius = act.dp(RADIUS_DP).toFloat() }
-    private val card = FrameLayout(act).apply {
-        background = GradientDrawable().apply { cornerRadius = act.dp(RADIUS_DP).toFloat(); setColor(TvColors.SURFACE) }
-        outlineProvider = ViewOutlineProvider.BACKGROUND
-        clipToOutline = true
-        foreground = rim
-        // The card's outline is the only edge: a button's glow isn't cut at the words' own box.
-        clipChildren = false
-        clipToPadding = false
-    }
-    private val peeks = List(2) {
-        ImageView(act).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = GradientDrawable().apply { cornerRadius = act.dp(RADIUS_DP).toFloat(); setColor(TvColors.SURFACE) }
-            outlineProvider = ViewOutlineProvider.BACKGROUND
-            clipToOutline = true
-            imageAlpha = PEEK_ALPHA
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+
+    /** What the remote stands on: the card itself, seen only by the light it gives. */
+    private val stop = View(act).apply {
+        isFocusable = true
+        defaultFocusHighlightEnabled = false
+        setOnClickListener { current?.let(::playNow) }
+        setOnLongClickListener {
+            current?.let { TvNav.menu(act, if (it.resume != null) TvCard.Resume(it.resume) else TvCard.Title(it.ch)) }
+            true
         }
     }
 
-    private val eyebrow = act.tvText(13f, TvColors.ACCENT).apply { typeface = TV_TITLE; letterSpacing = 0.06f }
-    private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START }
-    private val title = act.tvText(36f, lines = 2).apply { typeface = TV_TITLE }
-    private val meta = act.tvText(16f, TvColors.TEXT)
-    private val about = act.tvText(15f, TvColors.TEXT2, lines = 3).apply { setLineSpacing(0f, 1.16f) }
-    private val play = act.tvPill(act.getString(R.string.play), R.drawable.tv_ic_play)
-    /** It is in My List: only said here, held OK changes it. */
-    private val saved = ImageView(act).apply {
-        setImageResource(R.drawable.tv_ic_in_my_list)
-        imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
-        contentDescription = act.getString(R.string.my_list)
-        isVisible = false
+    /** 1: the focus is here and the card is lit; 0: it is elsewhere. */
+    private var lit = 0f
+    private var litAnim: ValueAnimator? = null
+
+    /** The slide's drive. It keeps its speed when the next arrow comes before it is there: held, the strip runs on. */
+    private val spring = TvSpring(SLIDE_STIFFNESS, SLIDE_DAMPING)
+    private var frameAt = 0L
+    private val frame = object : Runnable {
+        override fun run() {
+            val now = android.os.SystemClock.uptimeMillis()
+            val moving = spring.step(now - frameAt)
+            frameAt = now
+            moved(spring.at)
+            if (moving) postOnAnimation(this)
+        }
     }
-    private val hold = act.tvText(14f, TvColors.TEXT2).apply { setText(R.string.tv_hero_hold) }
-    private val buttons = act.tvButtonRow(play).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        addView(saved, LinearLayout.LayoutParams(act.dp(22), act.dp(22)).apply { marginStart = act.dp(20) })
-        addView(hold, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(20) })
+
+    private fun slideTo(to: Float, animate: Boolean) {
+        removeCallbacks(frame)
+        if (!animate) {
+            spring.rest(to)
+            moved(to)
+            return
+        }
+        spring.to = to
+        frameAt = android.os.SystemClock.uptimeMillis()
+        postOnAnimation(frame)
     }
-    private val words = LinearLayout(act).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.BOTTOM
-        clipChildren = false
-        clipToPadding = false
-        addView(eyebrow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = act.dp(10) })
-        addView(logo, LinearLayout.LayoutParams(act.dp(320), act.dp(LOGO_H_DP)))
-        addView(title, LinearLayout.LayoutParams(-1, -2))
-        addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
-        addView(about, LinearLayout.LayoutParams(act.dp(ABOUT_DP), -2).apply { topMargin = act.dp(8) })
-        fadesWhole()
-    }
-    /** The words over the buttons; only the words move when the title changes. */
-    private val column = LinearLayout(act).apply {
-        orientation = LinearLayout.VERTICAL
-        clipChildren = false
-        clipToPadding = false
-        addView(words, LinearLayout.LayoutParams(-1, 0, 1f))
-        addView(buttons, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(16) })
-    }
-    private val dashes = Dashes(act)
 
     init {
         fadesWhole()
         clipChildren = false
         clipToPadding = false
-        val h = act.dp(CARD_H_DP)
-        peeks.forEachIndexed { i, v ->
-            addView(v, LayoutParams(act.dp(PEEK_DP + RADIUS_DP), h, (if (i == 0) Gravity.START else Gravity.END) or Gravity.TOP).apply {
-                topMargin = act.dp(TOP_DP)
-                // Its far corners are off the screen: only the near ones are seen.
-                if (i == 0) marginStart = -act.dp(RADIUS_DP) else marginEnd = -act.dp(RADIUS_DP)
-            })
+        addView(strip, LayoutParams(-1, -1))
+        fun onCard() = LayoutParams(-1, act.dp(CARD_H_DP)).apply { topMargin = act.dp(TOP_DP); marginStart = act.dp(SIDE_DP); marginEnd = act.dp(SIDE_DP) }
+        words.forEach { addView(it, onCard()) }
+        addView(stop, onCard())
+        stop.setOnFocusChangeListener { _, has ->
+            litAnim?.cancel()
+            litAnim = ValueAnimator.ofFloat(lit, if (has) 1f else 0f).apply {
+                duration = if (has) 200 else 130
+                addUpdateListener { shed(it.animatedValue as Float) }
+                start()
+            }
         }
-        addView(card, LayoutParams(-1, h).apply { topMargin = act.dp(TOP_DP); marginStart = act.dp(SIDE_DP); marginEnd = act.dp(SIDE_DP) })
-        pictures.forEach { card.addView(it, LayoutParams(-1, -1)) }
-        card.addView(column, LayoutParams(-1, -1).apply { marginStart = act.dp(34); marginEnd = act.dp(34); topMargin = act.dp(22); bottomMargin = act.dp(26) })
-        // In the card, at its far foot: level with the buttons, over the dark the picture ends in.
-        card.addView(dashes, LayoutParams(-2, act.dp(6), Gravity.BOTTOM or Gravity.END).apply { marginEnd = act.dp(30); bottomMargin = act.dp(26 + 23) })
-        play.setOnClickListener { current?.let(::playNow) }
-        play.setOnLongClickListener {
-            current?.let { TvNav.menu(act, if (it.resume != null) TvCard.Resume(it.resume) else TvCard.Title(it.ch)) }
-            true
-        }
-        TvLight.follow(this) {
-            rim.setStroke(act.dp(1.5f), ColorUtils.setAlphaComponent(TvLight.accent, 0x99))
-            eyebrow.setTextColor(TvLight.accent)
-            dashes.invalidate()
-            invalidate()
-        }
+        TvLight.follow(this) { shed(lit) }
     }
 
-    /** The title's halo around its card: brighter while focus is in it. */
-    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
-        // The glow says where you are: with the focus elsewhere (the bar, the chips) only a faint edge is left.
-        if (child === card) rim.alpha = if (hasFocus()) 255 else 80
-        if (child === card && hasFocus() && LumoraPrefs.glow(context)) {
-            canvas.save()
-            canvas.translate(card.left.toFloat(), card.top.toFloat())
-            drawLumoraHalo(canvas, card.width.toFloat(), card.height.toFloat(), dp(RADIUS_DP).toFloat(), dp(REACH_DP).toFloat(),
-                TvLight.glow, 1f, haloPaint, haloDst)
-            canvas.restore()
-        }
-        return super.drawChild(canvas, child, drawingTime)
+    private fun shed(level: Float) {
+        lit = level
+        words.forEach { it.dress() }
+        strip.invalidate()
+    }
+
+    private fun moved(value: Float) {
+        place = value
+        words.forEach { it.stand() }
+        strip.invalidate()
     }
 
     fun submit(list: List<Item>) {
         if (list.map { it.key } == items.map { it.key }) {
             // The same titles, newer facts (a resume point moved on).
             items = list
-            current?.let { words(it, TvMeta.cached(it.ch)) }
+            current?.let { words[front].fill(it, TvMeta.cached(it.ch)) }
             return
         }
         val was = current?.key
         items = list
-        index = list.indexOfFirst { it.key == was }.takeIf { it >= 0 } ?: 0
-        dashes.count = list.size
-        if (list.isNotEmpty()) show(0)
+        at = list.indexOfFirst { it.key == was }.coerceAtLeast(0)
+        if (list.isNotEmpty()) show(slides = false)
+        strip.invalidate()
     }
 
     fun toFirst() {
         if (items.isEmpty() || index == 0) return
-        index = 0
-        show(0)
+        at = 0
+        show(slides = false)
     }
 
     /** Any of its titles, for Pick for me when nothing is known yet. */
     fun random(): ChannelEntity? = items.filter { it.resume == null }.randomOrNull()?.ch
 
-    fun focusPlay(): Boolean = items.isNotEmpty() && play.requestFocus()
+    fun focusPlay(): Boolean = items.isNotEmpty() && stop.requestFocus()
 
     /** An arrow while focus is in here. True: it was a turn to another title. */
     fun arrow(a: TvShellKeys.Arrow): Boolean {
@@ -228,25 +208,26 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             TvShellKeys.Arrow.RIGHT -> 1
             else -> 0
         }
-        return when {
-            step != 0 -> turn(if (layoutDirection == LAYOUT_DIRECTION_RTL) -step else step)
-            else -> {
-                turnLater()
-                false
-            }
+        if (step == 0) {
+            turnLater()
+            return false
         }
+        val now = android.os.SystemClock.uptimeMillis()
+        // A held arrow goes at a pace each title can be seen at.
+        if (now - turnedAt >= TURN_PACE_MS) {
+            turnedAt = now
+            turn(if (rtl) -step else step)
+        }
+        return true
     }
 
     private var turnedAt = 0L
+    private val rtl: Boolean get() = layoutDirection == LAYOUT_DIRECTION_RTL
 
-    private fun turn(step: Int): Boolean {
-        val now = android.os.SystemClock.uptimeMillis()
-        // A held arrow goes at a pace each title can be seen at.
-        if (items.size < 2 || now - turnedAt < TURN_PACE_MS) return true
-        turnedAt = now
-        index = (index + step).mod(items.size)
-        show(step)
-        return true
+    private fun turn(step: Int) {
+        if (items.size < 2) return
+        at += step
+        show(slides = true)
     }
 
     /** The light of the title in the middle, told again (focus came back up from the rows). */
@@ -265,31 +246,22 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         if (items.size < 2) return
         turnJob = act.lifecycleScope.launch {
             delay(TURN_MS)
-            if (act.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && isShown && listener.heroMayTurn()) {
-                val inside = hasFocus()
-                index = (index + 1).mod(items.size)
-                show(1)
-                if (inside && !hasFocus()) play.requestFocus()
-            }
-            turnLater()
+            if (act.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && isShown && listener.heroMayTurn()) turn(1) else turnLater()
         }
     }
 
     // ── The title in the middle ──
 
-    private fun show(step: Int) {
+    private fun show(slides: Boolean) {
         val item = current ?: return
-        dashes.at = index
-        words(item, TvMeta.cached(item.ch))
-        val rtl = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1
-        if (step != 0) {
-            words.animate().cancel()
-            words.alpha = 0f
-            words.translationX = dp(28).toFloat() * step * rtl
-            words.animate().alpha(1f).translationX(0f).setDuration(320).setInterpolator(Motion.EMPHASIZED).start()
-        }
+        if (slides) front = 1 - front else words[1 - front].at = NOWHERE
+        val w = words[front]
+        w.at = at
+        w.fill(item, TvMeta.cached(item.ch))
+        stop.contentDescription = item.name
+        slideTo(at.toFloat(), animate = slides && ValueAnimator.areAnimatorsEnabled())
         listedJob?.cancel()
-        listedJob = act.lifecycleScope.launch { act.app.repository.observeIsFavorite(item.ch.playlistId, item.ch.url).collect { saved.isVisible = it } }
+        listedJob = act.lifecycleScope.launch { act.app.repository.observeIsFavorite(item.ch.playlistId, item.ch.url).collect { w.saved.isVisible = it } }
         showJob?.cancel()
         showJob = act.lifecycleScope.launch {
             // Its picture from the address every title has, then its facts, then the ones beside it.
@@ -297,25 +269,21 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             if (art != null && current === item) up(item, art)
             val info = TvMeta.of(act, item.ch)
             if (current !== item) return@launch
-            words(item, info)
+            w.fill(item, info)
             if (art == null) {
                 art = artOf(item, info)
                 if (current !== item) return@launch
-                if (art != null) up(item, art) else bare(item)
+                if (art != null) up(item, art) else tell(null, null, item.ch.logo)
             }
-            peek(item, 0, -1)
-            peek(item, 1, 1)
-            // The ones beside it are ready before they are asked for: words, logo and all come in at once.
-            ready(1)
-            ready(-1)
+            // The ones beside it, and the ones that come in at the edge as those move up: ready before they are asked for,
+            // words, logo and all.
+            for (d in intArrayOf(1, -1, 2, -2)) {
+                val other = items.getOrNull((at + d).mod(items.size)) ?: continue
+                if (artOf(other, TvMeta.cached(other.ch)) != null) strip.invalidate()
+                if (abs(d) == 1) logoOf(other, TvMeta.of(act, other.ch))
+            }
         }
         turnLater()
-    }
-
-    private suspend fun ready(d: Int) {
-        val other = items.getOrNull((index + d).mod(items.size.coerceAtLeast(1))) ?: return
-        val info = TvMeta.of(act, other.ch)
-        logoOf(other, info)
     }
 
     /** The title's logo, cut to its ink (many files carry a wide transparent margin, and sat far in from the words under them). */
@@ -328,29 +296,8 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         return null
     }
 
-    private suspend fun peek(middle: Item, side: Int, d: Int) {
-        val v = peeks[side]
-        if (items.size < 2) {
-            v.isVisible = false
-            return
-        }
-        v.isVisible = true
-        val other = items[(index + d).mod(items.size)]
-        val art = artOf(other, TvMeta.cached(other.ch))
-        if (current === middle) v.setImageBitmap(art?.picture)
-    }
-
     private fun up(item: Item, art: Art) {
-        val next = pictures[1 - front]
-        val out = pictures[front]
-        front = 1 - front
-        next.animate().cancel()
-        next.setImageBitmap(art.picture)
-        next.alpha = 0f
-        // Over the old picture, under the words.
-        card.removeView(next)
-        card.addView(next, 1, LayoutParams(-1, -1))
-        next.animate().alpha(1f).setDuration(340).setInterpolator(Motion.DECELERATE).withEndAction { out.setImageDrawable(null) }.start()
+        strip.invalidate()
         tell(art.palette, art.url, item.ch.logo.takeIf { art.url != null })
         if (!drawn) {
             // Start-up is done when the first hero picture is up (am start -W).
@@ -359,51 +306,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         }
     }
 
-    /** No picture to be had: the card's own surface in Lumora's light. */
-    private fun bare(item: Item) {
-        pictures.forEach { it.animate().cancel(); it.setImageDrawable(null) }
-        tell(null, null, item.ch.logo)
-    }
-
     private fun tell(p: ArtPalette?, backdrop: String?, poster: String?) {
         light = Triple(p, backdrop, poster)
         if (listener.heroMayTurn() || hasFocus()) listener.onHeroLight(p, backdrop, poster)
-    }
-
-    private fun words(item: Item, info: TvMeta.Info?) {
-        val facts = info ?: TvMeta.quick(item.ch)
-        val look = item.resume?.let { ResumeLabels.of(act, it) }
-        eyebrow.isVisible = look != null
-        if (look != null) eyebrow.text = act.getString(R.string.m3e_hero_now_resume).uppercase(resources.configuration.locales[0])
-        val parts = if (look != null) listOf(look.line, facts.rating?.let { "★ $it" }, facts.genres.firstOrNull())
-        else listOf(facts.year, facts.runtime, facts.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" }, facts.genres.take(2).joinToString(", ").ifBlank { null })
-        meta.text = parts.filterNot { it.isNullOrBlank() }.joinToString("  ·  ")
-        meta.isVisible = meta.text.isNotEmpty()
-        about.text = facts.description.orEmpty()
-        about.isVisible = !facts.description.isNullOrBlank()
-        play.text = act.getString(when {
-            look != null -> R.string.action_resume
-            item.ch.kind == Kind.SERIES -> R.string.cine_grids_quick_episodes
-            else -> R.string.play
-        })
-        if (title.text != item.name || logo.tag != item.key) {
-            title.text = item.name
-            logo.tag = item.key
-            putLogo(logos.get(item.key))
-        }
-        if (logo.isVisible) return
-        logoJob?.cancel()
-        logoJob = act.lifecycleScope.launch {
-            val b = logoOf(item, info) ?: return@launch
-            if (logo.tag == item.key) putLogo(b)
-        }
-    }
-
-    /** The title as its logo, or in our own type while there is none. */
-    private fun putLogo(b: Bitmap?) {
-        logo.setImageBitmap(b)
-        logo.isVisible = b != null
-        title.isVisible = b == null
     }
 
     private fun playNow(item: Item) {
@@ -412,6 +317,189 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             p != null -> TvNav.resume(act, p)
             item.ch.kind == Kind.SERIES -> TvNav.open(act, item.ch)
             else -> TvPeek.play(act, item.ch, resume = false)
+        }
+    }
+
+    // ── The strip of cards ──
+
+    private inner class Strip : View(act) {
+        private val rect = RectF()
+        private val matrix = Matrix()
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val pic = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = act.dp(1.5f).toFloat() }
+        private val halo = Paint()
+        private val haloDst = RectF()
+        private var fading = false
+
+        override fun onDraw(canvas: Canvas) {
+            if (items.isEmpty()) return
+            fading = false
+            val middle = place.roundToInt()
+            // The one nearest the middle last: its glow lies over its neighbours.
+            if (items.size > 1) for (k in floor(place).toInt() - 1..floor(place).toInt() + 2) if (k != middle) card(canvas, k)
+            card(canvas, middle)
+            if (fading) postInvalidateOnAnimation()
+        }
+
+        private fun card(canvas: Canvas, k: Int) {
+            val full = width - 2f * dp(SIDE_DP)
+            val d = k - place
+            val w = TvHeroSlide.width(d, full, dp(PEEK_DP + RADIUS_DP).toFloat())
+            var l = TvHeroSlide.left(d, dp(SIDE_DP).toFloat(), full, dp(SIDE_DP - PEEK_DP).toFloat(), dp(PEEK_DP + RADIUS_DP).toFloat())
+            if (rtl) l = width - l - w
+            if (l > width || l + w < 0f) return
+            val top = dp(TOP_DP).toFloat()
+            val h = dp(CARD_H_DP).toFloat()
+            val r = dp(RADIUS_DP).toFloat()
+            // 1 in the middle, 0 for a sliver.
+            val near = (1f - abs(d)).coerceIn(0f, 1f)
+            val art = arts.get(items[k.mod(items.size)].key)
+            val roles = art?.roles ?: TvLight.resting.page(true)
+            // The glow says where you are, and goes along: the leaving card's goes out as the coming one's comes up.
+            if (near * lit > 0.01f && LumoraPrefs.glow(context)) {
+                val save = canvas.save()
+                canvas.translate(l, top)
+                drawLumoraHalo(canvas, w, h, r, dp(REACH_DP).toFloat(), roles.glow, near * lit, halo, haloDst)
+                canvas.restoreToCount(save)
+            }
+            rect.set(l, top, l + w, top + h)
+            val strength = PEEK_ALPHA + (255 - PEEK_ALPHA) * near
+            fill.color = TvLight.card
+            fill.alpha = strength.toInt()
+            canvas.drawRoundRect(rect, r, r, fill)
+            if (art != null) {
+                val age = (android.os.SystemClock.uptimeMillis() - art.born) / ART_IN_MS
+                if (age < 1f) fading = true
+                // The picture keeps its size and its middle; the card is a window on it that closes and opens.
+                matrix.setScale(full / art.picture.width, h / art.picture.height)
+                matrix.postTranslate(rect.centerX() - full / 2f, top)
+                art.shader.setLocalMatrix(matrix)
+                pic.shader = art.shader
+                pic.alpha = (strength * age.coerceIn(0f, 1f)).toInt()
+                canvas.drawRoundRect(rect, r, r, pic)
+            }
+            // With the focus elsewhere (the bar, the chips) only a faint edge is left.
+            rim.color = ColorUtils.setAlphaComponent(roles.accent, (0x99 * near * (0.32f + 0.68f * lit)).toInt())
+            rect.inset(rim.strokeWidth / 2f, rim.strokeWidth / 2f)
+            canvas.drawRoundRect(rect, r, r, rim)
+        }
+    }
+
+    // ── What stands on a card ──
+
+    private inner class Words : FrameLayout(act) {
+        /** The title these are for, as [TvHeroCards.at] counts them. */
+        var at = NOWHERE
+        private var logoJob: Job? = null
+
+        private val eyebrow = act.tvText(13f, TvColors.ACCENT).apply { typeface = TV_TITLE; letterSpacing = 0.06f }
+        private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START }
+        private val title = act.tvText(36f, lines = 2).apply { typeface = TV_TITLE }
+        private val meta = act.tvText(16f, TvColors.TEXT)
+        private val about = act.tvText(15f, TvColors.TEXT2, lines = 3).apply { setLineSpacing(0f, 1.16f) }
+        private val pill = GradientDrawable().apply { cornerRadius = act.dp(28).toFloat() }
+
+        /** What OK does. It shows the focus; the card has it. */
+        private val play = act.tvPill(act.getString(R.string.play), R.drawable.tv_ic_play).apply {
+            isFocusable = false
+            isClickable = false
+            background = pill
+        }
+
+        /** It is in My List: only said here, held OK changes it. */
+        val saved = ImageView(act).apply {
+            setImageResource(R.drawable.tv_ic_in_my_list)
+            imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
+            contentDescription = act.getString(R.string.my_list)
+            isVisible = false
+        }
+        private val hold = act.tvText(14f, TvColors.TEXT2).apply { setText(R.string.tv_hero_hold) }
+        private val dashes = Dashes(act)
+
+        init {
+            fadesWhole()
+            clipChildren = false
+            clipToPadding = false
+            isFocusable = false
+            val column = LinearLayout(act).apply {
+                orientation = LinearLayout.VERTICAL
+                clipChildren = false
+                clipToPadding = false
+                gravity = Gravity.BOTTOM
+                addView(eyebrow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = act.dp(10) })
+                addView(logo, LinearLayout.LayoutParams(act.dp(320), act.dp(LOGO_H_DP)))
+                addView(title, LinearLayout.LayoutParams(-1, -2))
+                addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
+                addView(about, LinearLayout.LayoutParams(act.dp(ABOUT_DP), -2).apply { topMargin = act.dp(8) })
+                addView(act.tvButtonRow(play).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(saved, LinearLayout.LayoutParams(act.dp(22), act.dp(22)).apply { marginStart = act.dp(20) })
+                    addView(hold, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(20) })
+                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(16) })
+            }
+            addView(column, LayoutParams(-1, -1).apply { marginStart = act.dp(34); marginEnd = act.dp(34); topMargin = act.dp(22); bottomMargin = act.dp(26) })
+            // At the card's far foot, level with the button, over the dark the picture ends in.
+            addView(dashes, LayoutParams(-2, act.dp(6), Gravity.BOTTOM or Gravity.END).apply { marginEnd = act.dp(30); bottomMargin = act.dp(26 + 23) })
+        }
+
+        /** Where the card is, moving with it; gone before it has closed to a sliver. */
+        fun stand() {
+            val d = if (at == NOWHERE) 9f else at - place
+            alpha = (1f - abs(d) * WORDS_OUT).coerceIn(0f, 1f)
+            translationX = (if (rtl) -d else d).coerceIn(-1f, 1f) * width * WORDS_GO
+        }
+
+        fun dress() {
+            pill.setColor(ColorUtils.blendARGB(TvColors.CHIP, TvColors.FOCUS_FILL, lit))
+            val ink = if (lit > 0.5f) TvColors.ON_FOCUS else TvColors.TEXT
+            play.setTextColor(ink)
+            play.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(ink)
+            play.scaleX = 1f + 0.06f * lit
+            play.scaleY = play.scaleX
+            TvHalo.light(play, lit)
+            hold.alpha = lit
+            eyebrow.setTextColor(TvLight.accent)
+            dashes.invalidate()
+        }
+
+        fun fill(item: Item, info: TvMeta.Info?) {
+            val facts = info ?: TvMeta.quick(item.ch)
+            val look = item.resume?.let { ResumeLabels.of(act, it) }
+            dashes.count = items.size
+            dashes.at = index
+            eyebrow.isVisible = look != null
+            if (look != null) eyebrow.text = act.getString(R.string.m3e_hero_now_resume).uppercase(resources.configuration.locales[0])
+            val parts = if (look != null) listOf(look.line, facts.rating?.let { "★ $it" }, facts.genres.firstOrNull())
+            else listOf(facts.year, facts.runtime, facts.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" }, facts.genres.take(2).joinToString(", ").ifBlank { null })
+            meta.text = parts.filterNot { it.isNullOrBlank() }.joinToString("  ·  ")
+            meta.isVisible = meta.text.isNotEmpty()
+            about.text = facts.description.orEmpty()
+            about.isVisible = !facts.description.isNullOrBlank()
+            play.text = act.getString(when {
+                look != null -> R.string.action_resume
+                item.ch.kind == Kind.SERIES -> R.string.cine_grids_quick_episodes
+                else -> R.string.play
+            })
+            if (logo.tag != item.key || title.text != item.name) {
+                title.text = item.name
+                logo.tag = item.key
+                saved.isVisible = false
+                put(logos.get(item.key))
+            }
+            if (logo.isVisible) return
+            logoJob?.cancel()
+            logoJob = act.lifecycleScope.launch {
+                val b = logoOf(item, info) ?: return@launch
+                if (logo.tag == item.key) put(b)
+            }
+        }
+
+        /** The title as its logo, or in our own type while there is none. */
+        private fun put(b: Bitmap?) {
+            logo.setImageBitmap(b)
+            logo.isVisible = b != null
+            title.isVisible = b == null
         }
     }
 
@@ -508,6 +596,13 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         private const val PEEK_ALPHA = 0x8C
         private const val TURN_MS = 14_000L
         private const val TURN_PACE_MS = 220L
+        private const val ART_IN_MS = 340f
+        private const val SLIDE_STIFFNESS = 170f
+        private const val SLIDE_DAMPING = 0.88f
+        /** The words are gone when their card has gone this share of the way (1 / it), and move this share of its width. */
+        private const val WORDS_OUT = 2.2f
+        private const val WORDS_GO = 0.62f
+        private const val NOWHERE = Int.MIN_VALUE
         private const val W = 1080
         private const val H = 489
     }
