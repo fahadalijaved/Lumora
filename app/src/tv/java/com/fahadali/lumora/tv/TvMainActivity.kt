@@ -12,7 +12,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -82,7 +81,6 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     /** When Back on Home's rail item said "Press Back again to exit" (0: it hasn't, or something else happened since). */
     private var exitArmedAt = 0L
-    private var exitToast: Toast? = null
 
     /**
      * A panel (sources, menu, the PIN pad) is open on top: a full-screen layer ([TvOverlay] adds
@@ -370,7 +368,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         try {
             pickFile.launch(arrayOf("*/*"))
         } catch (e: android.content.ActivityNotFoundException) {
-            Toast.makeText(this, R.string.tv_r1_shell_no_file_picker, Toast.LENGTH_LONG).show()
+            TvNotice.show(this, R.string.tv_r1_shell_no_file_picker, long = true)
         }
     }
 
@@ -659,7 +657,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     }
 
     private fun pinChanged(p: PlaylistEntity, line: String) {
-        Toast.makeText(this, line, Toast.LENGTH_SHORT).show()
+        TvNotice.show(this, line)
         // The tiles show the lock (or not) now.
         profiles.refresh()
         refocus(p)
@@ -725,13 +723,12 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         }
         val now = SystemClock.uptimeMillis()
         if (exitArmedAt > 0L && now - exitArmedAt <= EXIT_WINDOW_MS) {
-            exitToast?.cancel()
+            TvNotice.gone(this)
             finish()
             return
         }
         exitArmedAt = now
-        exitToast?.cancel()
-        exitToast = Toast.makeText(this, R.string.tv_r1_shell_back_again, Toast.LENGTH_SHORT).also { it.show() }
+        TvNotice.show(this, R.string.tv_r1_shell_back_again)
     }
 
     private var lastRepeat = 0L
@@ -772,6 +769,8 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         // Down from the bar goes back into the page, to where you were. It never stays stuck in
         // the bar: if the page can't say where, the nearest thing below takes it.
         if (code == KeyEvent.KEYCODE_DPAD_DOWN && event.action == KeyEvent.ACTION_DOWN && railHasFocus() && !profiles.isShowing) {
+            // On another page's tab: Down is into that page, not back to the one behind.
+            if (event.repeatCount == 0 && rail.opensFocused()) return true
             val page = currentPage ?: return true
             if (page.focusDefault()) return true
             // Nothing to land on yet (rows still coming): stay here; the page takes focus when they come.

@@ -3,4 +3,5 @@
     <item name="tv_saved_color" type="id" />
     <item name="tv_no_tint" type="id" />
     <item name="tv_halo" type="id" />
+    <item name="tv_notice" type="id" />
 </resources>

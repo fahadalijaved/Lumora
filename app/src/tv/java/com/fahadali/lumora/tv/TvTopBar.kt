@@ -162,6 +162,14 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         restyle()
     }
 
+    /** Down on a tab that isn't the page's: it goes there, as OK does. False: it is (or not a page at all). */
+    fun opensFocused(): Boolean {
+        val id = tabs.firstOrNull { it.cell.isFocused }?.id ?: if (settings.isFocused) TvMainActivity.NAV_SETTINGS else return false
+        if (id == selected) return false
+        onPick(id)
+        return true
+    }
+
     fun contains(v: View): Boolean {
         var p: View? = v
         while (p != null) {
@@ -197,6 +205,7 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
             t.icon.imageTintList = ColorStateList.valueOf(ink)
             t.label.setTextColor(ink)
         }
+        pill.own = tabs.firstOrNull { it.id == selected }?.cell?.takeIf { lit && it !== at?.cell }
         pill.show(at?.cell, lit)
         markSettings()
         if (settings.isFocused || selected != TvMainActivity.NAV_SETTINGS) settings.alpha = 1f
@@ -238,6 +247,9 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         private val body = GradientDrawable()
         private var target: View? = null
         private var on = false
+
+        /** The tab of the page behind, while the focus is on another one: still marked. */
+        var own: View? = null
 
         /** Where the selection is: its left edge and width (px), how lit it is, and how much of it there is. */
         private var selX = 0f
@@ -297,6 +309,13 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         }
 
         override fun dispatchDraw(canvas: Canvas) {
+            own?.takeIf { it.isVisible }?.let { o ->
+                rect.set(o.left.toFloat(), paddingTop.toFloat(), o.right.toFloat(), (height - paddingBottom).toFloat())
+                paint.reset()
+                paint.isAntiAlias = true
+                paint.color = ColorUtils.setAlphaComponent(TvLight.accent, 0x3A)
+                canvas.drawRoundRect(rect, rect.height() / 2f, rect.height() / 2f, paint)
+            }
             if (here > 0f && selW > 0f) {
                 val top = paddingTop.toFloat()
                 val bottom = (height - paddingBottom).toFloat()

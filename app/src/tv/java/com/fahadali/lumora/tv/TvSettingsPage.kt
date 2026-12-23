@@ -256,7 +256,8 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(if (column.childCount == 0) 8 else 22); bottomMargin = act.dp(10); marginStart = act.dp(10) })
     }
 
-    private fun row(title: String, value: String? = null, icon: Int? = null, onClick: () -> Unit) {
+    /** [on]: it is a switch, and says so at its end. */
+    private fun row(title: String, value: String? = null, icon: Int? = null, on: Boolean? = null, onClick: () -> Unit) {
         val t = act.tvText(17f, TvColors.TEXT, bold = true)
         t.text = title
         val v = act.tvText(13.5f, TvColors.TEXT2, lines = 2)
@@ -278,7 +279,9 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             }, LinearLayout.LayoutParams(act.dp(24), act.dp(24)).apply { marginEnd = act.dp(18) })
             addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        TvFocus.row(row, 22f) { has -> if (has) last = title }
+        val mark = on?.let { TvSwitchMark(act, it) }?.also { row.addView(it, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(16) }) }
+        if (on != null) androidx.core.view.ViewCompat.setStateDescription(row, act.getString(if (on) R.string.tv_on else R.string.tv_off))
+        TvFocus.row(row, 22f) { has -> if (has) last = title; mark?.lit = has }
         row.tag = title
         row.setOnClickListener { onClick() }
         column.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = act.dp(8) })
@@ -287,8 +290,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     /** On or off: OK flips it. [words]: what it does. */
     private fun flip(key: SettingsKeys.Bool, title: Int, words: Int?, icon: Int) {
         val on = prefs.getBoolean(key.key, key.default)
-        val state = act.getString(if (on) R.string.tv_on else R.string.tv_off)
-        row(act.getString(title), if (words == null) state else state + "  ·  " + act.getString(words), icon) {
+        row(act.getString(title), words?.let(act::getString), icon, on) {
             prefs.edit().putBoolean(key.key, !on).apply()
             refresh()
         }
@@ -302,7 +304,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(title), names.getOrNull(values.indexOf(now)), icon) {
             TvMenu.show(act, act.getString(title), null, names.mapIndexed { i, n ->
                 TvMenu.Item(n, if (values[i] == now) R.drawable.tv_ic_check else null) { prefs.edit().putString(key.key, values[i]).apply(); refresh() }
-            })
+            }, focus = values.indexOf(now).coerceAtLeast(0))
         }
     }
 
@@ -325,12 +327,12 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.tv_switch_profile), act.active.value?.name, R.drawable.tv_ic_profile) { act.showProfiles() }
         act.active.value?.let { p -> row(act.getString(R.string.tv_set_edit_profile), act.getString(R.string.tv_set_edit_profile_line), R.drawable.tv_ic_edit) { act.editProfile(p) } }
         val ask = prefs.getBoolean(KEY_TV_ASK_PROFILE, true)
-        row(act.getString(R.string.tv_r1_pages_ask_profile), act.getString(if (ask) R.string.tv_r1_pages_ask_profile_on else R.string.tv_r1_pages_ask_profile_off), R.drawable.tv_ic_profiles) {
+        row(act.getString(R.string.tv_r1_pages_ask_profile), act.getString(if (ask) R.string.tv_r1_pages_ask_profile_on else R.string.tv_r1_pages_ask_profile_off), R.drawable.tv_ic_profiles, ask) {
             prefs.edit().putBoolean(KEY_TV_ASK_PROFILE, !ask).apply()
             refresh()
         }
         val hide = act.app.settings.hideAdult
-        row(act.getString(R.string.tv_hide_adult), act.getString(if (hide) R.string.tv_on else R.string.tv_off), R.drawable.tv_ic_lock) {
+        row(act.getString(R.string.tv_hide_adult), null, R.drawable.tv_ic_lock, hide) {
             prefs.edit().putBoolean(Settings.KEY_HIDE_ADULT, !hide).apply()
             refresh()
         }
@@ -338,7 +340,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
 
     private fun look() {
         val black = ThemePrefs.pureBlack
-        row(act.getString(R.string.appearance_pure_black), act.getString(if (black) R.string.tv_pure_black_on else R.string.tv_pure_black_off), R.drawable.tv_ic_brightness) {
+        row(act.getString(R.string.appearance_pure_black), act.getString(if (black) R.string.tv_pure_black_on else R.string.tv_pure_black_off), R.drawable.tv_ic_brightness, black) {
             ThemePrefs.setPureBlack(act, !black)
             relook(R.string.appearance_pure_black)
         }
@@ -350,22 +352,22 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
                         relook(R.string.app_colour)
                     }
                 }
-            })
+            }, focus = AppColour.Choice.entries.indexOf(AppColour.choice))
         }
         val art = LumoraPrefs.livingArt(act)
-        row(act.getString(R.string.lumora_pref_living_art), act.getString(if (art) R.string.tv_on else R.string.tv_off) + "  ·  " + act.getString(R.string.lumora_pref_living_art_summary), R.drawable.tv_ic_movies) {
+        row(act.getString(R.string.lumora_pref_living_art), act.getString(R.string.lumora_pref_living_art_summary), R.drawable.tv_ic_movies, art) {
             prefs.edit().putBoolean(LumoraPrefs.KEY_LIVING_ART, !art).apply()
             relook(R.string.lumora_pref_living_art)
         }
         val glow = LumoraPrefs.glow(act)
-        row(act.getString(R.string.appearance_glow), act.getString(if (glow) R.string.tv_on else R.string.tv_off), R.drawable.tv_ic_night) {
+        row(act.getString(R.string.appearance_glow), null, R.drawable.tv_ic_night, glow) {
             LumoraPrefs.setGlow(act, !glow)
             relook(R.string.appearance_glow)
         }
         val language = AppLanguage.current()
         row(act.getString(R.string.tv_set_language), language?.name ?: act.getString(R.string.tv_set_language_tv), R.drawable.tv_ic_language) {
             TvMenu.show(act, act.getString(R.string.tv_set_language), null, listOf(TvMenu.Item(act.getString(R.string.tv_set_language_tv), if (language == null) R.drawable.tv_ic_check else null) { speak(null) }) +
-                AppLanguage.ALL.map { l -> TvMenu.Item(l.name, if (l == language) R.drawable.tv_ic_check else null) { speak(l) } })
+                AppLanguage.ALL.map { l -> TvMenu.Item(l.name, if (l == language) R.drawable.tv_ic_check else null) { speak(l) } }, focus = AppLanguage.ALL.indexOf(language) + 1)
         }
     }
 
@@ -433,13 +435,13 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.plugins), TvPlugins.summary(act), R.drawable.tv_ic_plugin) { TvPlugins.show(act) { refresh() } }
         row(act.getString(R.string.tv_refresh_now), if (active.id in act.refreshing.value) act.getString(R.string.updating) else null, R.drawable.tv_ic_refresh) {
             RefreshScheduler.refreshNow(act, active.id)
-            android.widget.Toast.makeText(act, R.string.tv_refresh_started, android.widget.Toast.LENGTH_SHORT).show()
+            TvNotice.show(act, R.string.tv_refresh_started)
         }
     }
 
     private fun sources() {
         val instant = TvSources.autoplayEnabled(act)
-        row(act.getString(R.string.tv_instant_play), act.getString(if (instant) R.string.tv_instant_play_on else R.string.tv_instant_play_off), R.drawable.tv_ic_play) {
+        row(act.getString(R.string.tv_instant_play), act.getString(if (instant) R.string.tv_instant_play_on else R.string.tv_instant_play_off), R.drawable.tv_ic_play, instant) {
             TvSources.setAutoplay(act, !instant)
             refresh()
         }
@@ -458,7 +460,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         oneOf(SettingsKeys.SOURCE_SORT, R.string.pref_source_sort, R.drawable.tv_ic_list)
         flip(SettingsKeys.SOURCE_HIDE_CAM, R.string.pref_source_hide_cam, R.string.pref_source_hide_cam_summary, R.drawable.tv_ic_not_for_me)
         val torrents = prefs.getBoolean(com.fahadali.lumora.data.stremio.SourcePrefs.KEY_TORRENTS, com.fahadali.lumora.data.stremio.SourcePrefs.TORRENTS_DEFAULT)
-        row(act.getString(R.string.tv_torrents_setting), act.getString(if (torrents) R.string.tv_torrents_on else R.string.tv_torrents_off), R.drawable.tv_ic_wifi) {
+        row(act.getString(R.string.tv_torrents_setting), act.getString(if (torrents) R.string.tv_torrents_on else R.string.tv_torrents_off), R.drawable.tv_ic_wifi, torrents) {
             prefs.edit().putBoolean(com.fahadali.lumora.data.stremio.SourcePrefs.KEY_TORRENTS, !torrents).apply()
             refresh()
         }
@@ -468,11 +470,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         flip(SettingsKeys.RESUME_PLAYBACK, R.string.pref_resume, R.string.pref_resume_summary, R.drawable.tv_ic_history)
         flip(SettingsKeys.SMART_RESUME, R.string.pref_smart_resume, R.string.pref_smart_resume_summary, R.drawable.tv_ic_refresh)
         flip(SettingsKeys.AUTOPLAY_NEXT, R.string.pref_autoplay, R.string.pref_autoplay_summary, R.drawable.tv_ic_play)
-        flip(SettingsKeys.ASK_STILL_WATCHING, R.string.r1_player_pref_ask_still_watching, R.string.r1_player_pref_ask_still_watching_summary, R.drawable.tv_ic_profile)
+        flip(SettingsKeys.ASK_STILL_WATCHING, R.string.r1_player_pref_ask_still_watching, R.string.tv_set_still_watching, R.drawable.tv_ic_profile)
         flip(SettingsKeys.SKIP_INTROS_AUTO, R.string.pref_skip_auto, R.string.r1_player_pref_skip_auto_summary, R.drawable.tv_ic_skip)
         flip(SettingsKeys.HIDE_SPOILERS, R.string.pref_hide_spoilers, R.string.pref_hide_spoilers_summary, R.drawable.tv_ic_locked)
-        oneOf(SettingsKeys.SEEK_STEP, R.string.pref_seek_step, R.drawable.tv_ic_speed)
-        oneOf(SettingsKeys.DEFAULT_ASPECT, R.string.pref_aspect, R.drawable.tv_ic_aspect)
+        oneOf(SettingsKeys.SEEK_STEP, R.string.tv_set_seek_step, R.drawable.tv_ic_speed)
+        oneOf(SettingsKeys.DEFAULT_ASPECT, R.string.tv_r3pl_picture_shape, R.drawable.tv_ic_aspect)
         oneOf(SettingsKeys.BUFFER_SECONDS, R.string.pref_buffer, R.drawable.tv_ic_wifi)
         flip(SettingsKeys.SOFTWARE_DECODING, R.string.pref_sw_decode, R.string.pref_sw_decode_summary, R.drawable.tv_ic_tune)
     }
@@ -500,7 +502,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             TvMenu.show(act, act.getString(R.string.pref_even_sound), null, modes.map { (v, name) -> TvMenu.Item(act.getString(name), if (v == now) R.drawable.tv_ic_check else null) { prefs.edit().putString(key.key, v).apply(); refresh() } })
         }
         val level = prefs.getBoolean(SettingsKeys.EVEN_SOUND_LEVEL.key, SettingsKeys.EVEN_SOUND_LEVEL.default)
-        row(act.getString(R.string.sound_level), act.getString(if (level) R.string.sound_level_on else R.string.sound_level_off), R.drawable.tv_ic_live) {
+        row(act.getString(R.string.sound_level), act.getString(R.string.tv_set_level), R.drawable.tv_ic_live, level) {
             prefs.edit().putBoolean(SettingsKeys.EVEN_SOUND_LEVEL.key, !level).apply()
             refresh()
         }
@@ -550,7 +552,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
                 prefs.edit().putString(key, code).apply()
                 refresh()
             }
-        })
+        }, focus = choices.indexOfFirst { it.first == current }.coerceAtLeast(0))
     }
 }
 

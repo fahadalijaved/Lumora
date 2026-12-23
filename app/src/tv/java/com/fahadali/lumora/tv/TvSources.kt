@@ -631,7 +631,7 @@ object TvSources {
                             when {
                                 st.playable -> handOff { onPick(st) }
                                 !st.externalUrl.isNullOrBlank() -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(st.externalUrl))) }
-                                else -> android.widget.Toast.makeText(ctx, R.string.stremio_torrent_only, android.widget.Toast.LENGTH_LONG).show()
+                                else -> TvNotice.show(ctx, R.string.stremio_torrent_only, long = true)
                             }
                         }
                         is Item.Skeleton, null -> Unit
@@ -930,7 +930,10 @@ object TvSources {
                     if (ordered.isEmpty() && searching && filter == null && query.isBlank()) repeat(SKELETONS) { out += Item.Skeleton(it) }
                     if (shown.isEmpty() && pool.isNotEmpty() && query.isNotBlank()) out += Item.Note(ctx.getString(R.string.sources_no_match, query.trim()), "nomatch", null)
                     when (st.line) {
-                        TvSourcesRules.Line.NO_ADDONS -> out += Item.Note(ctx.getString(R.string.stremio_no_stream_addons), "noaddons", null)
+                        TvSourcesRules.Line.NO_ADDONS -> out += Item.Note(ctx.getString(R.string.tv_r3src_add_addon), "noaddons") {
+                            // The way out is right here: one is added, and it is asked.
+                            (ctx as? androidx.appcompat.app.AppCompatActivity)?.let { a -> TvAddons.explore(a, repo.profileId) { load() } }
+                        }
                         TvSourcesRules.Line.ALL_FAILED ->
                             out += Item.Note(ctx.getString(R.string.tv_r3src_note_all_failed), "allfailed") { retry(slots.filter { it.phase == Phase.FAILED }) }
                         TvSourcesRules.Line.ASKING_AGAIN -> out += Item.Note(ctx.getString(R.string.tv_r3src_asking_again), "allfailed", null)

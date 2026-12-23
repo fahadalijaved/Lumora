@@ -77,7 +77,8 @@ internal class TvListPanel(private val act: ComponentActivity, private val title
         val y = scroll.scrollY
         write()
         scroll.scrollTo(0, y)
-        if (key != null || !root.hasFocus()) land(key, at)
+        // The panel itself has it: it opened before its rows were here.
+        if (key != null || root.isFocused || !root.hasFocus()) land(key, at)
         column.findFocus()?.let { v ->
             v.doOnLayout { it.post { if (it.isFocused) { scroll.scrollTo(0, y); it.requestRectangleOnScreen(Rect(0, 0, it.width, it.height), true) } } }
         }

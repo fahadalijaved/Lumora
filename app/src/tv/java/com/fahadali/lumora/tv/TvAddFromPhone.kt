@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -496,6 +495,8 @@ private class PhonePage(
             qrIcon.setImageResource(icon)
             qrIcon.imageTintList = ColorStateList.valueOf(if (next == State.ADDED) TvColors.TEXT else TvColors.TEXT2)
         }
+        // No page to open: no empty square where its code would be.
+        qrCard.isVisible = next != State.NO_NETWORK
         typed.isVisible = ready || next == State.CLOSED || ask != null && next == State.NO_NETWORK
         xtream.isVisible = next == State.NO_NETWORK && ask == null
         m3u.isVisible = next == State.NO_NETWORK && ask == null
@@ -538,7 +539,7 @@ private class PhonePage(
         val after = {
             // However it closes after a playlist came (on its own, Back, the TV going to sleep).
             if (got != null) {
-                Toast.makeText(ctx, ctx.getString(R.string.tv_r3_shell_phone_added, got.second), Toast.LENGTH_SHORT).show()
+                TvNotice.show(ctx, ctx.getString(R.string.tv_r3_shell_phone_added, got.second))
                 onAdded(got.first)
             }
             then()

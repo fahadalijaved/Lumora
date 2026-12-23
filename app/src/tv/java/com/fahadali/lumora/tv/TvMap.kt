@@ -620,6 +620,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
          */
         fun hint(act: Activity, down: Boolean) {
             if (!down) { downs = 0; return }
+            if ((act as? TvMainActivity)?.overlayOpen == true || act.findViewById<ViewGroup>(android.R.id.content).childCount > 1) { downs = 0; return }
             if (++downs != HINT_AFTER || hinted >= HINTS || act.app.settings.prefs.getBoolean(KEY_KNOWN, false)) return
             hinted++
             val host = act.window.decorView as? ViewGroup ?: return

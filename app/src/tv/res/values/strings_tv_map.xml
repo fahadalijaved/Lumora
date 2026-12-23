@@ -3,11 +3,11 @@
 <resources>
     <string name="tv_map_hint">Hold Back to jump anywhere</string>
     <!-- Under a place's name: what pressing its key once more opens. -->
-    <string name="tv_map_again_genres">Again for genres</string>
-    <string name="tv_map_again_categories">Again for categories</string>
-    <string name="tv_map_again_groups">Again for groups</string>
-    <string name="tv_map_again_voice">Again to speak</string>
-    <string name="tv_map_again_library">Again for your library</string>
+    <string name="tv_map_again_genres">Twice for genres</string>
+    <string name="tv_map_again_categories">Twice for categories</string>
+    <string name="tv_map_again_groups">Twice for groups</string>
+    <string name="tv_map_again_voice">Twice to speak</string>
+    <string name="tv_map_again_library">Twice for your library</string>
     <!-- In a corner: how to leave the map. -->
     <string name="tv_map_close">Back closes this</string>
     <!-- Read out when the map opens. -->

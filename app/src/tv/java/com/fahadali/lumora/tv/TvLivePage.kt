@@ -368,6 +368,11 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val back = arrow == if (rtl) TvShellKeys.Arrow.RIGHT else TvShellKeys.Arrow.LEFT
         val on = arrow == if (rtl) TvShellKeys.Arrow.LEFT else TvShellKeys.Arrow.RIGHT
+        if (arrow == TvShellKeys.Arrow.UP || arrow == TvShellKeys.Arrow.DOWN) {
+            val list = listOf<RecyclerView>(channelList, groupList).firstOrNull { it.hasFocus() } ?: return false
+            step(list, if (arrow == TvShellKeys.Arrow.DOWN) 1 else -1)
+            return true
+        }
         return when {
             channelList.hasFocus() -> {
                 if (back) focusGroup()
@@ -379,6 +384,32 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             }
             else -> false
         }
+    }
+
+    /**
+     * To the next row of [list], whatever is laid out: by what is nearest on the screen, Down from the last channel that
+     * showed went over to the groups, and picked another one. The row after it is always in sight; at the end it stays put.
+     */
+    private fun step(list: RecyclerView, by: Int) {
+        val f = list.focusedChild ?: return
+        val at = list.getChildAdapterPosition(f)
+        if (at == RecyclerView.NO_POSITION) return
+        val to = at + by
+        if (to < 0) return act.openRail()
+        if (to >= (list.adapter?.itemCount ?: 0)) return
+        val row = f.height + act.dp(8)
+        fun land(): Boolean {
+            val v = list.findViewHolderForAdapterPosition(to)?.itemView ?: return false
+            if (!v.requestFocus()) return false
+            val over = if (by > 0) v.bottom + row - list.height else v.top - row
+            if (by > 0 && over > 0 || by < 0 && over < 0) list.smoothScrollBy(0, over)
+            return true
+        }
+        if (land()) return
+        list.scrollBy(0, by * row)
+        if (land()) return
+        list.scrollToPosition(to)
+        list.doOnNextLayout { list.post { land() } }
     }
 
     override fun focusDefault(): Boolean = lastChannel?.takeIf { it.isAttachedToWindow }?.requestFocus() == true || focusGroup()

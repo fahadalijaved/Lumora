@@ -13,7 +13,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.fahadali.lumora.R
@@ -38,8 +37,9 @@ import kotlinx.coroutines.withContext
 object TvMenu {
     data class Item(val label: String, val icon: Int? = null, val action: () -> Unit)
 
-    fun show(activity: Activity, title: String, subtitle: String? = null, items: List<Item>) =
-        open(activity, title, subtitle, items, focus = 0)
+    /** [focus]: the row it opens on (a list of choices: the one chosen now). */
+    fun show(activity: Activity, title: String, subtitle: String? = null, items: List<Item>, focus: Int = 0) =
+        open(activity, title, subtitle, items, focus)
 
     /**
      * The same panel with a peek under the title (Instant peek): [build] fills the box and returns
@@ -351,7 +351,7 @@ object TvNav {
                                 live -> if (fav) R.string.removed_favorite else R.string.added_favorite
                                 else -> if (fav) R.string.tv_r1_shell_removed_my_list else R.string.tv_r1_shell_added_my_list
                             }
-                            Toast.makeText(activity, done, Toast.LENGTH_SHORT).show()
+                            TvNotice.show(activity, done)
                         })
                         if (ch.kind == Kind.MOVIE) {
                             val on = watched.isWatched(ch.url)
@@ -360,7 +360,7 @@ object TvNav {
                         // The taste remembers: For you and Pick for me leave it out from now on.
                         if (!live && ch.playlistId > 0) add(TvMenu.Item(activity.getString(R.string.not_for_me), R.drawable.tv_ic_close) {
                             TvRowsSource.turnDown(activity, ch)
-                            Toast.makeText(activity, activity.getString(R.string.not_for_me_done, Titles.clean(ch.name)), Toast.LENGTH_SHORT).show()
+                            TvNotice.show(activity, activity.getString(R.string.not_for_me_done, Titles.clean(ch.name)))
                         })
                     }
                     if (live) TvMenu.show(activity, ch.name, ch.groupTitle.takeIf { it.isNotBlank() }, items)
@@ -389,7 +389,7 @@ object TvNav {
                         }
                         if (row != null) add(TvMenu.Item(activity.getString(if (fav) R.string.tv_r1_shell_remove_my_list else R.string.tv_r1_shell_add_my_list), if (fav) R.drawable.tv_ic_in_my_list else R.drawable.tv_ic_my_list) {
                             act.lifecycleScope.launch { repo.setFavorite(row.playlistId, row.url, !fav, row) }
-                            Toast.makeText(activity, if (fav) R.string.tv_r1_shell_removed_my_list else R.string.tv_r1_shell_added_my_list, Toast.LENGTH_SHORT).show()
+                            TvNotice.show(activity, if (fav) R.string.tv_r1_shell_removed_my_list else R.string.tv_r1_shell_added_my_list)
                         })
                         add(TvMenu.Item(activity.getString(R.string.action_remove_continue), R.drawable.tv_ic_close) {
                             // A removal that sticks (B12): every resume point of the show in this profile

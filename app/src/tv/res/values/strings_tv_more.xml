@@ -52,4 +52,11 @@
     <string name="stremio_no_source">No playable source found. Add a stream addon in Settings › Stremio.</string>
     <string name="stremio_no_stream_addons">None of your addons provide streams for this title. Add a stream addon in Settings › Stremio.</string>
     <string name="search_no_search_addons">None of your addons can search. Add one (Cinemeta can) in Settings › Stremio.</string>
+    <!-- Settings > Playback: how far one press of left or right goes ("10 seconds"). -->
+    <string name="tv_set_seek_step">Left and right skip by</string>
+    <string name="tv_set_still_watching">After three episodes in a row without a key press (or an hour and a half), pause and ask before the next one</string>
+    <!-- Sources, with no addon that has any: OK opens the list of addons. -->
+    <string name="tv_r3src_add_addon">None of your addons find sources for this title. Press OK to add one that does.</string>
+    <!-- Under "Level live channels". -->
+    <string name="tv_set_level">Every channel at the same loudness</string>
 </resources>

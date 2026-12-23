@@ -330,7 +330,10 @@ class TvHomePage(
 
     override fun onShown() {
         if (down) rows.lastFocused?.let { lightJob?.cancel() } else hero.shine()
-        if (library) act.light(null, null, null)
+        if (library) {
+            act.light(null, null, null)
+            if (!hasRows) act.backdrop.show(null)
+        }
     }
 
     override fun onHidden() = hero.rest()
@@ -348,7 +351,8 @@ class TvHomePage(
     /** Back from the rows: up to the hero; from the hero, the bar. */
     override fun onBack(): Boolean {
         val f = rows.findFocus() ?: return false
-        if (library && onTopRow(f)) return false
+        // Nothing above it to go to: the bar (on a playlist's Home, Back did nothing here).
+        if ((library || !hasHero) && onTopRow(f)) return false
         toTop()
         return true
     }
@@ -420,19 +424,32 @@ class TvHomePage(
         newer?.let { v -> chip(act.getString(R.string.tv_update_chip, v), R.drawable.tv_ic_refresh, null) { TvUpdates.open(act) } }
         chip(act.getString(R.string.pick_for_me), R.drawable.tv_ic_dice, null) { pickForMe(p) }
         // These rows exist (nobody found them in the phone's Settings either): gone once one service is on.
-        if (p.isStremio && !TvServices.any(act, p.id)) chip(act.getString(R.string.tv_services_chip), R.drawable.tv_ic_add, null) {
-            TvServices.show(act, p.id) { if (TvServices.any(act, p.id)) dressChips(p) }
+        val some = TvServices.any(act, p.id)
+        fun services(label: Int) = chip(act.getString(label), R.drawable.tv_ic_add, null) {
+            TvServices.show(act, p.id) { if (TvServices.any(act, p.id) != some) { dressChips(p); focusChips() } }
         }
+        if (p.isStremio && !some) services(R.string.tv_services_chip)
         // A playlist has no catalogs to pick a mood from.
         if (p.isStremio) Mood.entries.forEach { m ->
             chip(act.getString(m.label), m.glyph, m) { v ->
                 val on = mood.value != m
                 mood.value = if (on) m else null
                 markChips()
-                if (on) v.postDelayed({ if (v.isFocused) { rows.scrollToTop(); rows.post { rows.focusFirst() } } }, MOOD_DOWN_MS)
+                if (on) {
+                    rows.scrollToTop()
+                    v.postDelayed({ toMood(v) }, MOOD_DOWN_MS)
+                }
             }
         }
+        // One is on: the way to the others stays, at the end.
+        if (p.isStremio && some) services(R.string.services)
         markChips()
+    }
+
+    /** Down to the mood's own row once its titles are in, if the focus is still on its chip. */
+    private fun toMood(chip: View, tries: Int = MOOD_TRIES) {
+        if (!chip.isFocused || rows.focusRow("mood") || tries == 0) return
+        chip.postDelayed({ toMood(chip, tries - 1) }, MOOD_AGAIN_MS)
     }
 
     private fun chip(label: String, icon: Int, mood: Mood?, click: (View) -> Unit) {
@@ -553,5 +570,7 @@ class TvHomePage(
         const val FOCUS_AGAIN_MS = 150L
         const val LIGHT_AFTER_MS = 240L
         const val MOOD_DOWN_MS = 60L
+        const val MOOD_AGAIN_MS = 200L
+        const val MOOD_TRIES = 30
     }
 }

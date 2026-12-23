@@ -1041,7 +1041,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
     }
 
     /** Posted after the list is shown: its cards may need a layout pass before they can take focus. */
-    private fun takeGridFocus(retries: Int = 3) {
+    private fun takeGridFocus(retries: Int = 20) {
         if (!wantGridFocus) return
         if (focusGrid()) {
             wantGridFocus = false

@@ -19,7 +19,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -159,7 +158,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             val c = playlist?.let { repo.xtreamClient(it) }
             stremio = ch?.url?.let { Stremio.parseKey(it) }
             if (ch == null || (stremio == null && (c == null || ch.streamId == null))) {
-                Toast.makeText(this@TvDetailsActivity, R.string.details_unavailable, Toast.LENGTH_LONG).show()
+                TvNotice.show(this@TvDetailsActivity, R.string.details_unavailable, long = true)
                 finish()
                 return@launch
             }
@@ -991,7 +990,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private fun playEpisode(ep: Episode) {
         // Not out yet: nothing to find sources for.
         if (AirDates.upcoming(ep.airDate)) {
-            Toast.makeText(this, R.string.not_out_yet, Toast.LENGTH_SHORT).show()
+            TvNotice.show(this, R.string.not_out_yet)
             return
         }
         val eps = showQueue(ep)

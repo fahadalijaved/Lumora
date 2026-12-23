@@ -111,7 +111,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     private val stop = View(act).apply {
         isFocusable = true
         defaultFocusHighlightEnabled = false
-        setOnClickListener { current?.let(::playNow) }
+        setOnClickListener { meant?.let(::playNow) }
         setOnLongClickListener {
             current?.let { TvNav.menu(act, if (it.resume != null) TvCard.Resume(it.resume) else TvCard.Title(it.ch)) }
             true
@@ -232,6 +232,11 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     }
 
     private var turnedAt = 0L
+
+    /** The title the card turned away from by itself, and when: OK right after it is still meant for that one. */
+    private var turnedFrom: Item? = null
+    private var turnedByItself = 0L
+    private val meant: Item? get() = turnedFrom?.takeIf { android.os.SystemClock.uptimeMillis() - turnedByItself < MEANT_MS } ?: current
     private val rtl: Boolean get() = layoutDirection == LAYOUT_DIRECTION_RTL
 
     private fun turn(step: Int) {
@@ -256,7 +261,11 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         if (items.size < 2) return
         turnJob = act.lifecycleScope.launch {
             delay(TURN_MS)
-            if (act.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && isShown && listener.heroMayTurn()) turn(1) else turnLater()
+            if (act.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && isShown && listener.heroMayTurn()) {
+                turnedFrom = current
+                turnedByItself = android.os.SystemClock.uptimeMillis()
+                turn(1)
+            } else turnLater()
         }
     }
 
@@ -655,6 +664,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         /** The words are gone when their card has gone this share of the way (1 / it), and move this share of its width. */
         private const val WORDS_OUT = 2.2f
         private const val PRINT_AFTER_MS = 900L
+        private const val MEANT_MS = 700L
         private const val NOWHERE = Int.MIN_VALUE
         private const val W = 1080
         private const val H = 489

@@ -192,29 +192,36 @@ class TvRowsView(
     var onContentChanged: (() -> Unit)? = null
 
     /**
-     * Puts focus where it was, else on the first real card (top row first). A row of pills (the
-     * genres) is passed over the first time round: focus starts on a title, so the hero shows the
-     * title focus is on; Up reaches the pills.
+     * Puts focus where it was, else on the first row's first card, or the first genre.
      */
     fun focusFirst(): Boolean {
         lastFocused?.takeIf { it.isAttachedToWindow && it.isShown && it.isFocusable }?.let { if (it.requestFocus()) return true }
         val lm = layoutManager as LinearLayoutManager
         val first = lm.findFirstVisibleItemPosition()
         if (first < 0) return false
-        for (pills in listOf(false, true)) {
-            for (pos in first..lm.findLastVisibleItemPosition()) {
-                val row = lm.findViewByPosition(pos) as? ViewGroup ?: continue
-                if (!row.isShown) continue
-                if ((rows.currentList.getOrNull(pos)?.style == TvStyle.PILL) != pills) continue
-                val inner = row.getChildAt(1) as? RecyclerView ?: continue
-                for (j in 0 until inner.childCount) {
-                    val c = inner.getChildAt(j)
-                    // A Top 10 slot isn't focusable itself: its poster is.
-                    val focusable = c.isFocusable || (c is ViewGroup && c.hasFocusable())
-                    if (focusable && c.requestFocus()) return true
-                }
-            }
+        for (pos in first..lm.findLastVisibleItemPosition()) if (focusAt(pos)) return true
+        return false
+    }
+
+    private fun focusAt(pos: Int): Boolean {
+        val row = layoutManager?.findViewByPosition(pos) as? ViewGroup ?: return false
+        if (!row.isShown) return false
+        val inner = row.getChildAt(1) as? RecyclerView ?: return false
+        for (j in 0 until inner.childCount) {
+            val c = inner.getChildAt(j)
+            // A Top 10 slot isn't focusable itself: its poster is.
+            val focusable = c.isFocusable || (c is ViewGroup && c.hasFocusable())
+            if (focusable && c.requestFocus()) return true
         }
+        return false
+    }
+
+    /** The row [key] takes the focus; false while its cards aren't in, or it isn't there. */
+    fun focusRow(key: String): Boolean {
+        val pos = rows.currentList.indexOfFirst { it.key == key }
+        if (pos < 0) return false
+        if (focusAt(pos)) return true
+        if (layoutManager?.findViewByPosition(pos) == null) scrollToPosition(pos)
         return false
     }
 

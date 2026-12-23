@@ -2,7 +2,6 @@ package com.fahadali.lumora.tv
 
 import android.net.Uri
 import android.text.format.DateUtils
-import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
@@ -93,7 +92,7 @@ class TvPlaylistPanels(private val activity: TvMainActivity, private val pickFil
      */
     private fun refresh(playlist: PlaylistEntity) {
         RefreshScheduler.refreshNow(activity, playlist.id, replace = true, requiresNetwork = !RefreshScheduler.isLocal(playlist.source))
-        Toast.makeText(activity, R.string.tv_refresh_started, Toast.LENGTH_SHORT).show()
+        TvNotice.show(activity, R.string.tv_refresh_started)
     }
 
     private fun confirmDelete(playlist: PlaylistEntity) {

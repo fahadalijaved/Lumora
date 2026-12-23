@@ -83,7 +83,12 @@ internal object TvGuide {
         val now = System.currentTimeMillis()
         val day = if (android.text.format.DateUtils.isToday(p.startMs)) null
         else android.text.format.DateUtils.formatDateTime(act, p.startMs, android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY)
-        val left = if (now in p.startMs until p.endMs) act.getString(R.string.tv_r3pp_min_left, ceil((p.endMs - now) / 60_000.0).toInt()) else null
+        val left = when {
+            now in p.startMs until p.endMs -> act.getString(R.string.tv_r3pp_min_left, ceil((p.endMs - now) / 60_000.0).toInt())
+            // OK still plays the channel: what it shows now.
+            p.startMs > now -> act.getString(R.string.tv_r3pp_upcoming)
+            else -> null
+        }
         return listOfNotNull(day, "${f.format(java.util.Date(p.startMs))} – ${f.format(java.util.Date(p.endMs))}", left).joinToString("  ·  ")
     }
 
