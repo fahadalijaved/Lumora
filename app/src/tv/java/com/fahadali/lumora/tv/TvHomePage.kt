@@ -83,7 +83,7 @@ class TvHomePage(
         clipChildren = false
         clipToPadding = false
         isFocusable = false
-        setPadding(act.dp(TvHeroCards.PAGE_DP), act.dp(8), act.dp(TvHeroCards.PAGE_DP), act.dp(8))
+        setPadding(act.dp(TvHeroCards.PAGE_DP), act.dp(5), act.dp(TvHeroCards.PAGE_DP), act.dp(5))
         addView(chips, ViewGroup.LayoutParams(-2, -2))
     }
     private val empty = LinearLayout(act).apply {
@@ -563,7 +563,7 @@ class TvHomePage(
     }
 
     private companion object {
-        const val CHIPS_H_DP = 54
+        const val CHIPS_H_DP = 48
         const val HERO_MAX = 9
         const val SLIDE_MS = 360L
         const val FOCUS_TRIES = 10

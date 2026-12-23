@@ -432,9 +432,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
 
         private val eyebrow = act.tvText(13f, TvColors.ACCENT).apply { typeface = TV_TITLE; letterSpacing = 0.06f }
         private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START }
-        private val title = act.tvText(36f, lines = 2).apply { typeface = TV_TITLE }
-        private val meta = act.tvText(16f, TvColors.TEXT)
-        private val about = act.tvText(15f, TvColors.TEXT2, lines = 3).apply { setLineSpacing(0f, 1.16f) }
+        private val title = act.tvText(28f, lines = 2).apply { typeface = TV_TITLE }
+        private val meta = act.tvText(15f, TvColors.TEXT)
+        private val about = act.tvText(14f, TvColors.TEXT2, lines = 2).apply { setLineSpacing(0f, 1.14f) }
         private val pill = GradientDrawable().apply { cornerRadius = act.dp(28).toFloat() }
 
         /** What OK does. It shows the focus; the card has it. */
@@ -480,23 +480,24 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
                 clipChildren = false
                 clipToPadding = false
                 gravity = Gravity.BOTTOM
-                addView(eyebrow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = act.dp(10) })
-                addView(logo, LinearLayout.LayoutParams(act.dp(320), act.dp(LOGO_H_DP)))
+                addView(eyebrow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = act.dp(6) })
+                addView(logo, LinearLayout.LayoutParams(act.dp(270), act.dp(LOGO_H_DP)))
                 addView(title, LinearLayout.LayoutParams(-1, -2))
                 addView(LinearLayout(act).apply {
                     gravity = Gravity.CENTER_VERTICAL
                     addView(meta, LinearLayout.LayoutParams(-2, -2))
                     addView(print, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(12) })
-                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
-                addView(about, LinearLayout.LayoutParams(act.dp(ABOUT_DP), -2).apply { topMargin = act.dp(8) })
+                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(8) })
+                addView(about, LinearLayout.LayoutParams(act.dp(ABOUT_DP), -2).apply { topMargin = act.dp(6) })
                 addView(act.tvButtonRow(play).apply {
                     gravity = Gravity.CENTER_VERTICAL
+                    play.layoutParams = play.layoutParams.apply { height = act.dp(PLAY_H_DP) }
                     addView(saved, LinearLayout.LayoutParams(act.dp(22), act.dp(22)).apply { marginStart = act.dp(20) })
-                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(16) })
+                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
             }
-            addView(column, LayoutParams(-1, -1).apply { marginStart = act.dp(34); marginEnd = act.dp(34); topMargin = act.dp(22); bottomMargin = act.dp(26) })
+            addView(column, LayoutParams(-1, -1).apply { marginStart = act.dp(PAD_DP); marginEnd = act.dp(PAD_DP); topMargin = act.dp(12); bottomMargin = act.dp(FOOT_DP) })
             // At the card's far foot, level with the button, over the dark the picture ends in.
-            addView(dashes, LayoutParams(-2, act.dp(6), Gravity.BOTTOM or Gravity.END).apply { marginEnd = act.dp(30); bottomMargin = act.dp(26 + 23) })
+            addView(dashes, LayoutParams(-2, act.dp(6), Gravity.BOTTOM or Gravity.END).apply { marginEnd = act.dp(PAD_DP); bottomMargin = act.dp(FOOT_DP + PLAY_H_DP / 2 - 3) })
         }
 
         /** Where the card is, moving with it; gone before it has closed to a sliver. */
@@ -534,6 +535,8 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             meta.text = parts.filterNot { it.isNullOrBlank() }.joinToString("  ·  ")
             meta.isVisible = meta.text.isNotEmpty()
             about.text = facts.description.orEmpty()
+            // One being watched has a line more above.
+            about.maxLines = if (look != null) 1 else 2
             about.isVisible = !facts.description.isNullOrBlank()
             play.text = act.getString(when {
                 look != null -> R.string.action_resume
@@ -640,21 +643,26 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         private var drawn = false
 
         /** The hero's whole height: its halo's room and the card. */
-        const val HEIGHT_DP = 350
+        const val HEIGHT_DP = 246
         /** The page's own margin (the avatar's): the chips and the rows start there. */
         const val PAGE_DP = 48
         /**
-         * The card is 720 x 326 on a TV's 960 dp: 2.2 to 1. At 808 x 278 it was a letterbox of 2.9 to 1, a strip out of a
-         * 16:9 picture (the owner: "too stretched"); what it gave up at the sides shows the titles beside it.
+         * The card is 544 x 236 on a TV's 960 x 540 dp: 2.3 to 1. At 808 x 278 it was a letterbox of 2.9 to 1, a strip out of a
+         * 16:9 picture (the owner: "too stretched"); at 720 x 326 it had the screen to itself, with not one poster of the rows
+         * in sight (on his TCL: "too big ... there should be some portion showing the below cards also"). So: more than half
+         * a poster under it, and what it gave up at the sides shows the titles beside it.
          */
-        private const val SIDE_DP = 120
-        private const val TOP_DP = 12
-        private const val CARD_H_DP = 326
-        private const val RADIUS_DP = 28
-        private const val PEEK_DP = 102
+        private const val SIDE_DP = 208
+        private const val TOP_DP = 4
+        private const val CARD_H_DP = 236
+        private const val RADIUS_DP = 26
+        private const val PEEK_DP = 192
         private const val REACH_DP = 44
-        private const val LOGO_H_DP = 84
-        private const val ABOUT_DP = 410
+        private const val LOGO_H_DP = 60
+        private const val ABOUT_DP = 380
+        private const val PLAY_H_DP = 44
+        private const val PAD_DP = 26
+        private const val FOOT_DP = 18
         private const val PEEK_ALPHA = 0x8C
         private const val TURN_MS = 14_000L
         private const val TURN_PACE_MS = 220L
@@ -667,6 +675,6 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         private const val MEANT_MS = 700L
         private const val NOWHERE = Int.MIN_VALUE
         private const val W = 1080
-        private const val H = 489
+        private const val H = 469
     }
 }
