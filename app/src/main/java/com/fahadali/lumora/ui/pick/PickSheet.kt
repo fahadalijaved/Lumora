@@ -185,8 +185,9 @@ object PickSheet {
     private const val DRESS_MS = 2_500L
     private const val AGAIN_MS = 1_500L
 
-    fun show(activity: AppCompatActivity, playlistId: Long, stremio: Boolean, kind: String? = null) {
-        if (showing || activity.isFinishing || activity.isDestroyed) return
+    /** False: it can't be shown now (it is up already, the page is going). [onClosed]: however it went. */
+    fun show(activity: AppCompatActivity, playlistId: Long, stremio: Boolean, kind: String? = null, onClosed: () -> Unit = {}): Boolean {
+        if (showing || activity.isFinishing || activity.isDestroyed) return false
         showing = true
         com.fahadali.lumora.data.StallLog.watch("pick")
         warming?.cancel()
@@ -194,11 +195,12 @@ object PickSheet {
         ready = null
         val tint = mutableStateOf(first?.palette)
         val queue = first?.queue ?: PickQueue(activity.app, playlistId, stremio)
-        ComposeSheet.show(activity, onClosed = { showing = false; if (!activity.isDestroyed) activity.window.decorView.postDelayed({ if (!activity.isDestroyed) warm(activity, playlistId, stremio) }, AGAIN_MS) }, seed = { tint.value?.let { Color(it.art.accent) } }, ownTitle = true) { close ->
+        ComposeSheet.show(activity, onClosed = { showing = false; onClosed(); if (!activity.isDestroyed) activity.window.decorView.postDelayed({ if (!activity.isDestroyed) warm(activity, playlistId, stremio) }, AGAIN_MS) }, seed = { tint.value?.let { Color(it.art.accent) } }, ownTitle = true) { close ->
             CompositionLocalProvider(LocalLumoraGlow provides (tint.value?.let { Color(it.art.glow) } ?: Color.Unspecified)) {
                 PickContent(activity, playlistId, queue, kind, first?.item, tint, close)
             }
         }
+        return true
     }
 }
 

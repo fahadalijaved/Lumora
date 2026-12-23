@@ -2365,7 +2365,11 @@ class HomeFragment : Fragment(), MainActivity.Section {
         override fun pickForMe() {
             val act = activity as? androidx.appcompat.app.AppCompatActivity ?: return
             val p = shell.activePlaylist.value ?: return
-            com.fahadali.lumora.ui.pick.PickSheet.show(act, p.id, p.isStremio, model?.kind)
+            // The page holds still under the sheet: its field, its glows and the bar's frost were all drawn again for every frame of the
+            // sheet's way up (2026-12-23, "it gets stuck for a sec").
+            setCovered(true)
+            val up = com.fahadali.lumora.ui.pick.PickSheet.show(act, p.id, p.isStremio, model?.kind) { setCovered(false) }
+            if (!up) setCovered(false)
         }
 
         override fun tonightPlay() {
