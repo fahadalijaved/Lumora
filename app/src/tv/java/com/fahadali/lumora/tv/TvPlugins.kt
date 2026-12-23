@@ -34,7 +34,7 @@ internal object TvPlugins {
         lateinit var panel: TvListPanel
         panel = TvListPanel(act, act.getString(R.string.plugins)) {
             val state = store.state.value
-            note(act.getString(R.string.plugins_intro))
+            note(act.getString(R.string.tv_plugins_intro))
             if (!state.loaded) return@TvListPanel
             row("use", act.getString(R.string.plugins_use), on = state.enabled) { act.lifecycleScope.launch { store.setEnabled(!state.enabled) } }
             row("add", act.getString(R.string.plugins_add), act.getString(R.string.tv_link_from_phone), R.drawable.tv_ic_add) { add(act, store) { said = it; panel.refresh() } }

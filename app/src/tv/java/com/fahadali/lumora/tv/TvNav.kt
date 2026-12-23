@@ -127,6 +127,8 @@ object TvMenu {
         val row = ctx.tvText(17f, bold = true).apply {
             text = label
             gravity = Gravity.CENTER_VERTICAL
+            // A language in its own letters (اردو) stands where the others do.
+            textDirection = android.view.View.TEXT_DIRECTION_LOCALE
             setPadding(ctx.dp(22), 0, ctx.dp(22), 0)
             if (icon != null) {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)

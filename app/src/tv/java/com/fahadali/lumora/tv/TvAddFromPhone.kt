@@ -124,7 +124,8 @@ private class PhonePage(
 
     private val root = FrameLayout(ctx).apply {
         // Opaque: the screen behind isn't drawn while this is up (TvOverlay.hideBehind).
-        setBackgroundColor(TvColors.BG)
+        setBackgroundColor(TvLight.deep)
+        clipChildren = false
         isClickable = true
         // No screensaver while the phone is being filled in (it would stop the activity, and the page).
         keepScreenOn = true

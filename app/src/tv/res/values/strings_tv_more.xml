@@ -43,4 +43,5 @@
     <!-- %1$s: the group ("News"). -->
     <string name="tv_guide_of">TV guide · %1$s</string>
     <string name="tv_guide_nothing">No programme information</string>
+    <string name="tv_plugins_intro">A plugin is a scraper someone else wrote, from a repository you add. It looks for sources for the title you open and shows them next to your addons\' ones. Each runs in Lumora\'s own sandbox: it can reach the web, and nothing else on your TV. Only add repositories you trust.</string>
 </resources>

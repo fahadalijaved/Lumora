@@ -11,6 +11,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.common.Motion
@@ -29,7 +30,9 @@ internal class TvListPanel(private val act: ComponentActivity, private val title
         // Room around the focused row, so the next one always peeks; the first one brings the title along.
         override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int {
             val first = (0 until column.childCount).map { column.getChildAt(it) }.firstOrNull { it.isFocusable }
-            if (first != null && rect.top in first.top..first.bottom) return -scrollY
+            // Not laid out yet: everything is at 0, and the list would jump to its top.
+            if (first == null || first.height == 0) return 0
+            if (rect.top in first.top..first.bottom) return -scrollY
             val room = act.dp(72)
             return super.computeScrollDeltaToGetChildRectOnScreen(Rect(rect.left, rect.top - room, rect.right, rect.bottom + room))
         }
@@ -75,6 +78,9 @@ internal class TvListPanel(private val act: ComponentActivity, private val title
         write()
         scroll.scrollTo(0, y)
         if (key != null || !root.hasFocus()) land(key, at)
+        column.findFocus()?.let { v ->
+            v.doOnLayout { it.post { if (it.isFocused) { scroll.scrollTo(0, y); it.requestRectangleOnScreen(Rect(0, 0, it.width, it.height), true) } } }
+        }
     }
 
     private fun write() {
@@ -103,8 +109,8 @@ internal class TvListPanel(private val act: ComponentActivity, private val title
 
     /** [on]: ticked or not; null: a row that does something. */
     fun row(key: String, title: String, line: String? = null, icon: Int? = null, on: Boolean? = null, able: Boolean = true, onOk: () -> Unit) {
-        val name: TextView = act.tvText(17f, TvColors.TEXT, bold = true).apply { text = title }
-        val under = act.tvText(13f, TvColors.TEXT2, lines = 2).apply { text = line.orEmpty(); isVisible = !line.isNullOrBlank() }
+        val name: TextView = act.tvText(17f, TvColors.TEXT, bold = true).apply { text = title; textAlignment = View.TEXT_ALIGNMENT_VIEW_START }
+        val under = act.tvText(13f, TvColors.TEXT2, lines = 2).apply { text = line.orEmpty(); isVisible = !line.isNullOrBlank(); textAlignment = View.TEXT_ALIGNMENT_VIEW_START }
         val row = LinearLayout(act).apply {
             tag = key
             orientation = LinearLayout.HORIZONTAL

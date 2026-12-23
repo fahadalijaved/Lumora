@@ -68,7 +68,8 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
 
         override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect): Int {
             val first = (0 until list.childCount).map { list.getChildAt(it) }.firstOrNull { it.isFocusable }
-            if (first != null && rect.top in first.top..first.bottom) return -scrollY
+            if (first == null || first.height == 0) return 0
+            if (rect.top in first.top..first.bottom) return -scrollY
             val room = act.dp(FOCUS_ROOM_DP)
             return super.computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect(rect.left, rect.top - room, rect.right, rect.bottom + room))
         }
@@ -102,6 +103,12 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     // ── Focus ──
 
     private var keep: String? = null
+
+    /** The row in focus last; null once the focus is among the sections. */
+    private var last: String? = null
+
+    /** Holds the focus while the rows are made again: without it Android gives it to the first section, which then opens. */
+    private val park = View(act).apply { defaultFocusHighlightEnabled = false }.also { view.addView(it, FrameLayout.LayoutParams(1, 1)) }
 
     private companion object {
         const val MENU_DP = 278
@@ -162,11 +169,20 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         shown = s.key
         // By its name: the list may have another row before it now. Kept until it is really back (a panel over the page
         // blocks the focus until it has closed).
+        val had = column.findFocus() != null
         (column.findFocus()?.tag as? String)?.let { keep = it }
+        if (!had && same && act.overlayOpen) last?.let { keep = it }
+        if (had) {
+            park.isFocusable = true
+            park.requestFocus()
+        }
         column.removeAllViews()
         s.fill()
         if (!same) scroll.scrollTo(0, 0)
         if (keep != null && focusKept()) act.wantsPageFocus = false
+        // Its row is gone (a playlist removed): the first one, else its section.
+        else if (had && rows().firstOrNull()?.requestFocus() != true) cells().getOrNull(at)?.requestFocus()
+        park.isFocusable = false
     }
 
     private fun refresh() {
@@ -203,6 +219,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             }
             TvFocus.row(cell, 24f, { if (i == at) ColorUtils.setAlphaComponent(TvLight.accent, 0x52) else 0 }) { has ->
                 cell.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(if (has) TvColors.ON_FOCUS else TvColors.TEXT)
+                if (has) last = null
                 if (has && at != i) {
                     at = i
                     dressMenu()
@@ -261,7 +278,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             }, LinearLayout.LayoutParams(act.dp(24), act.dp(24)).apply { marginEnd = act.dp(18) })
             addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        TvFocus.row(row, 22f)
+        TvFocus.row(row, 22f) { has -> if (has) last = title }
         row.tag = title
         row.setOnClickListener { onClick() }
         column.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = act.dp(8) })
@@ -474,7 +491,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.pref_even_sound), act.getString((modes.firstOrNull { it.first == now } ?: modes.first()).second), R.drawable.tv_ic_volume) {
             TvMenu.show(act, act.getString(R.string.pref_even_sound), null, modes.map { (v, name) -> TvMenu.Item(act.getString(name), if (v == now) R.drawable.tv_ic_check else null) { prefs.edit().putString(key.key, v).apply(); refresh() } })
         }
-        flip(SettingsKeys.EVEN_SOUND_LEVEL, R.string.sound_level, R.string.sound_level_on, R.drawable.tv_ic_live)
+        val level = prefs.getBoolean(SettingsKeys.EVEN_SOUND_LEVEL.key, SettingsKeys.EVEN_SOUND_LEVEL.default)
+        row(act.getString(R.string.sound_level), act.getString(if (level) R.string.sound_level_on else R.string.sound_level_off), R.drawable.tv_ic_live) {
+            prefs.edit().putBoolean(SettingsKeys.EVEN_SOUND_LEVEL.key, !level).apply()
+            refresh()
+        }
     }
 
     private fun voice() {
