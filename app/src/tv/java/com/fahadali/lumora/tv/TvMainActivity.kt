@@ -233,6 +233,14 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         if (currentPage != null || profiles.isShowing) return
         val last = list.firstOrNull { it.id == settings.activePlaylistId } ?: list.firstOrNull()
         val ask = settings.prefs.getBoolean(KEY_TV_ASK_PROFILE, true)
+        backTo?.let { nav ->
+            backTo = null
+            if (last != null) {
+                enter(last)
+                select(nav)
+                return
+            }
+        }
         if (last != null && (!ask || list.size == 1) && !app.profileLock.isLocked(last.id)) {
             mark("picker skipped")
             enter(last)
@@ -372,6 +380,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             }
             currentPage = next
             next.view.isVisible = true
+            next.view.fadesWhole()
             next.view.alpha = 0f
             next.view.translationY = dp(18).toFloat()
             next.view.animate().alpha(1f).translationY(0f).setStartDelay(60).setDuration(320).setInterpolator(Motion.DECELERATE).start()
@@ -398,6 +407,12 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         if (page.onReselect()) return
         // Posted: this runs from the rail item's click, never move focus in the middle of it.
         page.view.post { if (!page.focusDefault()) wantsPageFocus = true }
+    }
+
+    /** Another look (Pure black, the app's colour): every page is made again in it, and Settings is back where it was. */
+    fun relook() {
+        backTo = NAV_SETTINGS
+        recreate()
     }
 
     // ── The map (hold Back: TvMap) ──
@@ -899,6 +914,9 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         private const val STATE_GATE_PROFILE = "tv_pin_gate_profile"
         private const val STATE_GATE_URL = "tv_pin_gate_url"
         private const val STATE_GATE_PID = "tv_pin_gate_pid"
+
+        /** The page to come back to after [relook]. */
+        private var backTo: Int? = null
 
         const val NAV_PROFILE = 0
         const val NAV_SEARCH = 1

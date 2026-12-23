@@ -102,14 +102,14 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     private val back = TvPanelKit.BackKey(activity) { close() }
     private var at = SUBS
 
-    private val columns = listOf(
+    private val columns: List<Column> = listOf(
         Column(R.string.tv_r3pnl_audio, R.drawable.tv_ic_volume),
         Column(R.string.tv_r3pnl_subtitles, R.drawable.tv_ic_subtitles),
         Column(R.string.tv_dock_versions, R.drawable.tv_ic_list),
         Column(R.string.tv_dock_look, R.drawable.tv_ic_text),
     )
 
-    private val dock = object : LinearLayout(ctx) {
+    private val dock: LinearLayout = object : LinearLayout(ctx) {
         override fun dispatchKeyEvent(event: KeyEvent): Boolean = handleKey(event) || super.dispatchKeyEvent(event)
     }.apply {
         orientation = LinearLayout.HORIZONTAL
@@ -249,12 +249,12 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     }
 
     private fun layVersions() {
-        val l = languages.firstOrNull { it.key == shown }
+        val l: TvDockRules.Language? = languages.firstOrNull { it.key == shown }
         columns[VERSIONS].title(l?.name ?: ctx.getString(R.string.tv_dock_versions))
         columns[VERSIONS].submit(l?.versions.orEmpty().map { v -> Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) } })
     }
 
-    private fun layLook() = columns[LOOK].submit(buildList {
+    private fun layLook(): Unit = columns[LOOK].submit(buildList {
         syncMs?.let { ms ->
             add(Row(LATER, ctx.getString(R.string.tv_dock_later), value = TvPanelRules.delayLabel(ms)) { })
             add(Row(EARLIER, ctx.getString(R.string.tv_dock_earlier)) { })
@@ -373,8 +373,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         /** The row the focus was last on here. */
         var last: String? = null
         private val head = ctx.tvText(17f).apply { typeface = TV_TITLE; setText(titleRes) }
-        private val adapter = Rows()
-        private val list = TvHaloList(ctx).apply {
+        private val adapter: Rows = Rows()
+        private val list: TvHaloList = TvHaloList(ctx).apply {
             layoutManager = LinearLayoutManager(ctx)
             this.adapter = this@Column.adapter
             itemAnimator = null

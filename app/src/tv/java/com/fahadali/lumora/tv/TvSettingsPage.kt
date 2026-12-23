@@ -18,7 +18,9 @@ import com.fahadali.lumora.app
 import com.fahadali.lumora.data.Lang
 import com.fahadali.lumora.data.Settings
 import com.fahadali.lumora.data.db.PlaylistEntity
+import com.fahadali.lumora.data.ThemePrefs
 import com.fahadali.lumora.ui.common.Motion
+import com.fahadali.lumora.ui.lumen.AppColour
 import com.fahadali.lumora.ui.settings.Notices
 import com.fahadali.lumora.work.RefreshScheduler
 import kotlinx.coroutines.Dispatchers
@@ -192,6 +194,23 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         }
 
         playback()
+
+        section(act.getString(R.string.pref_cat_appearance))
+        val black = ThemePrefs.pureBlack
+        row(act.getString(R.string.appearance_pure_black), act.getString(if (black) R.string.tv_pure_black_on else R.string.tv_pure_black_off), R.drawable.tv_ic_brightness) {
+            ThemePrefs.setPureBlack(act, !black)
+            act.relook()
+        }
+        row(act.getString(R.string.app_colour), act.getString(AppColour.choice.label), R.drawable.tv_ic_video) {
+            TvMenu.show(act, act.getString(R.string.app_colour), null, AppColour.Choice.entries.map { c ->
+                TvMenu.Item(act.getString(c.label), if (c == AppColour.choice) R.drawable.tv_ic_check else null) {
+                    if (c != AppColour.choice) {
+                        AppColour.set(act, c)
+                        act.relook()
+                    }
+                }
+            })
+        }
 
         section(act.getString(R.string.tv_section_general))
         if (active != null) row(act.getString(R.string.tv_refresh_now), if (active.id in busy) act.getString(R.string.updating) else null, R.drawable.tv_ic_refresh) {

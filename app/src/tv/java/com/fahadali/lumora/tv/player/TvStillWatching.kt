@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.core.view.isVisible
 import com.fahadali.lumora.R
+import com.fahadali.lumora.tv.fadesWhole
 import com.fahadali.lumora.tv.RemoteFocus
 import com.fahadali.lumora.tv.TvColors
 import com.fahadali.lumora.tv.dp
@@ -124,6 +125,7 @@ class TvStillWatching(private val activity: ComponentActivity, private val host:
         card.animate().cancel()
         card.descendantFocusability = android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS
         card.visibility = View.VISIBLE
+        card.fadesWhole()
         card.alpha = 0f
         card.translationY = ctx.dp(24).toFloat()
         card.animate().alpha(1f).translationY(0f).setDuration(TvParts.SLIDE_IN_MS)

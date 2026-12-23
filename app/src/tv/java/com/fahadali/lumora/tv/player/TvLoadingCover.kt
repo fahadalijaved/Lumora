@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import com.fahadali.lumora.databinding.ActivityTvPlayerBinding
+import com.fahadali.lumora.tv.fadesWhole
 import com.fahadali.lumora.tv.TV_TITLE
 import com.fahadali.lumora.tv.TvFilmCard
 import com.fahadali.lumora.tv.TvFocus
@@ -124,7 +125,7 @@ class TvLoadingCover(private val b: ActivityTvPlayerBinding) {
         root.animate().cancel()
         if (fade && root.isShown) {
             film.progress(1f)
-            b.coverFoot.animate().alpha(0f).setDuration(120).start()
+            b.coverFoot.fadesWhole().animate().alpha(0f).setDuration(120).start()
             film.open { gone() }
         } else gone()
     }

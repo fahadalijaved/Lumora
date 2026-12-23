@@ -249,6 +249,8 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, pri
      * own near-black. Runs in the bake (Default dispatcher), on an 8 x 6 copy.
      */
     private fun roomLight(src: android.graphics.Bitmap): Int {
+        // Pure black: the room is dark, only the picture and the glows are lit.
+        if (com.fahadali.lumora.data.ThemePrefs.pureBlack) return TvColors.BG
         val tiny = android.graphics.Bitmap.createScaledBitmap(src, 8, 6, true)
         var r = 0L; var g = 0L; var b = 0L
         for (y in 0 until tiny.height) for (x in 0 until tiny.width) {

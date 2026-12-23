@@ -321,6 +321,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         }
 
         // Opening motion: the title block rises in.
+        col.fadesWhole()
         col.alpha = 0f
         col.translationY = dp(30).toFloat()
         col.animate().alpha(1f).translationY(0f).setStartDelay(80).setDuration(520).setInterpolator(Motion.DECELERATE).start()

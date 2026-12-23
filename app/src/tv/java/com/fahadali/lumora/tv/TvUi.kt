@@ -18,7 +18,8 @@ import com.fahadali.lumora.ui.common.Motion
  * dark words on it, and a glow), as on the phone (2026-12-22; it was white from 2026-11-07).
  */
 object TvColors {
-    const val BG = 0xFF0E0E0F.toInt()
+    /** The page without a title's colour; true black with Pure black on (an OLED leaves it unlit). */
+    val BG: Int get() = if (com.fahadali.lumora.data.ThemePrefs.pureBlack) 0xFF000000.toInt() else 0xFF0E0E0F.toInt()
     const val SURFACE = 0xFF1C1C1E.toInt()
     const val SURFACE_HI = 0xFF2A2A2D.toInt()
     const val TEXT = 0xFFFFFFFF.toInt()

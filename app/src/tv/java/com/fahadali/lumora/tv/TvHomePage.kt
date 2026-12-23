@@ -78,11 +78,12 @@ class TvHomePage(
     })
     private val chips = TvHaloRow(act)
     private val chipsScroll = HorizontalScrollView(act).apply {
+        fadesWhole()
         isHorizontalScrollBarEnabled = false
         clipChildren = false
         clipToPadding = false
         isFocusable = false
-        setPadding(act.dp(TvHeroCards.SIDE_DP), act.dp(8), act.dp(TvHeroCards.SIDE_DP), act.dp(8))
+        setPadding(act.dp(TvHeroCards.PAGE_DP), act.dp(8), act.dp(TvHeroCards.PAGE_DP), act.dp(8))
         addView(chips, ViewGroup.LayoutParams(-2, -2))
     }
     private val empty = LinearLayout(act).apply {
@@ -107,7 +108,7 @@ class TvHomePage(
     init {
         root.addView(stage, FrameLayout.LayoutParams(-1, -1))
         val top = act.dp(TvTopBar.HEIGHT_DP)
-        rows.contentStart = act.dp(TvHeroCards.SIDE_DP)
+        rows.contentStart = act.dp(TvHeroCards.PAGE_DP)
         rows.onContentChanged = { takeFocusIfWanted() }
         val h = act.resources.displayMetrics.heightPixels
         // As tall as the screen under the bar, wherever it starts: slid up, it fills it.
@@ -456,7 +457,7 @@ class TvHomePage(
             if (!has) rest(v)
             if (has) {
                 val s = chipsScroll
-                val edge = act.dp(TvHeroCards.SIDE_DP)
+                val edge = act.dp(TvHeroCards.PAGE_DP)
                 if (v.right > s.scrollX + s.width - edge * 2) s.smoothScrollTo(v.right - s.width + edge * 2, 0)
                 else if (v.left < s.scrollX) s.smoothScrollTo(v.left, 0)
             }

@@ -32,6 +32,7 @@ import com.fahadali.lumora.data.db.ChannelEntity
 import com.fahadali.lumora.data.db.Kind
 import com.fahadali.lumora.data.db.WatchProgressEntity
 import com.fahadali.lumora.data.stremio.TitleArt
+import com.fahadali.lumora.ui.common.ArtPrefetch
 import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.ResumeLabels
 import com.fahadali.lumora.ui.common.Titles
@@ -46,11 +47,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The top of the TV's Home, Movies and Series (2026-12-22): the phone's hero card, wide. The title in the middle in its own
+ * The top of the TV's Home, Movies and Series (2026-12-22): the phone's hero card, on its side. The title in the middle in its own
  * light (its halo around the card), a peek of the ones beside it, and its three buttons, which are where focus is.
  *
  * Left from the first button is the title before, Right from the last the one after ([arrow]); it also turns by itself
- * after a while without a key. The scrims are painted into the picture once, off the main thread: one opaque bitmap a
+ * after a while without a key. The buttons and the dashes stay where they are: only the picture and the words change.
+ * The scrims are painted into the picture once, off the main thread: one opaque bitmap a
  * frame, no full-screen layer.
  */
 internal class TvHeroCards(private val act: TvMainActivity, private val listener: Listener) : FrameLayout(act) {
@@ -75,6 +77,8 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     val isEmpty: Boolean get() = items.isEmpty()
 
     private val arts = LruCache<String, Art>(5)
+    private val logos = LruCache<String, Bitmap>(12)
+    private var logoJob: Job? = null
     private var showJob: Job? = null
     private var turnJob: Job? = null
     private var listedJob: Job? = null
@@ -84,7 +88,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     private val haloPaint = Paint()
     private val haloDst = RectF()
 
-    private val pictures = List(2) { ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_XY; alpha = 0f } }
+    private val pictures = List(2) { ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f } }
     private var front = 0
     private val rim = GradientDrawable().apply { cornerRadius = act.dp(RADIUS_DP).toFloat() }
     private val card = FrameLayout(act).apply {
@@ -111,7 +115,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_START }
     private val title = act.tvText(36f, lines = 2).apply { typeface = TV_TITLE }
     private val meta = act.tvText(16f, TvColors.TEXT)
-    private val about = act.tvText(15f, TvColors.TEXT2, lines = 2).apply { setLineSpacing(0f, 1.16f) }
+    private val about = act.tvText(15f, TvColors.TEXT2, lines = 3).apply { setLineSpacing(0f, 1.16f) }
     private val play = act.tvPill(act.getString(R.string.play), R.drawable.tv_ic_play)
     private val list = act.tvIconButton(R.drawable.tv_ic_my_list, act.getString(R.string.tv_r1_shell_add_my_list))
     private val details = act.tvIconButton(R.drawable.tv_ic_info, act.getString(R.string.action_details))
@@ -122,15 +126,24 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         clipChildren = false
         clipToPadding = false
         addView(eyebrow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = act.dp(10) })
-        addView(logo, LinearLayout.LayoutParams(act.dp(300), act.dp(LOGO_H_DP)))
+        addView(logo, LinearLayout.LayoutParams(act.dp(320), act.dp(LOGO_H_DP)))
         addView(title, LinearLayout.LayoutParams(-1, -2))
         addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(12) })
-        addView(about, LinearLayout.LayoutParams(act.dp(450), -2).apply { topMargin = act.dp(8) })
-        addView(buttons, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(14) })
+        addView(about, LinearLayout.LayoutParams(act.dp(ABOUT_DP), -2).apply { topMargin = act.dp(8) })
+        fadesWhole()
+    }
+    /** The words over the buttons; only the words move when the title changes. */
+    private val column = LinearLayout(act).apply {
+        orientation = LinearLayout.VERTICAL
+        clipChildren = false
+        clipToPadding = false
+        addView(words, LinearLayout.LayoutParams(-1, 0, 1f))
+        addView(buttons, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(16) })
     }
     private val dashes = Dashes(act)
 
     init {
+        fadesWhole()
         clipChildren = false
         clipToPadding = false
         val h = act.dp(CARD_H_DP)
@@ -143,8 +156,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         }
         addView(card, LayoutParams(-1, h).apply { topMargin = act.dp(TOP_DP); marginStart = act.dp(SIDE_DP); marginEnd = act.dp(SIDE_DP) })
         pictures.forEach { card.addView(it, LayoutParams(-1, -1)) }
-        card.addView(words, LayoutParams(-1, -1).apply { marginStart = act.dp(34); marginEnd = act.dp(34); topMargin = act.dp(22); bottomMargin = act.dp(24) })
-        addView(dashes, LayoutParams(-2, act.dp(6), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = act.dp(TOP_DP + CARD_H_DP + 14) })
+        card.addView(column, LayoutParams(-1, -1).apply { marginStart = act.dp(34); marginEnd = act.dp(34); topMargin = act.dp(22); bottomMargin = act.dp(26) })
+        // In the card, at its far foot: level with the buttons, over the dark the picture ends in.
+        card.addView(dashes, LayoutParams(-2, act.dp(6), Gravity.BOTTOM or Gravity.END).apply { marginEnd = act.dp(30); bottomMargin = act.dp(26 + 23) })
         play.setOnClickListener { current?.let(::playNow) }
         details.setOnClickListener { current?.let { TvNav.open(act, it.ch) } }
         list.setOnClickListener { toggleListed() }
@@ -280,8 +294,27 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             }
             peek(item, 0, -1)
             peek(item, 1, 1)
+            // The ones beside it are ready before they are asked for: words, logo and all come in at once.
+            ready(1)
+            ready(-1)
         }
         turnLater()
+    }
+
+    private suspend fun ready(d: Int) {
+        val other = items.getOrNull((index + d).mod(items.size.coerceAtLeast(1))) ?: return
+        val info = TvMeta.of(act, other.ch)
+        logoOf(other, info)
+    }
+
+    /** The title's logo, cut to its ink (many files carry a wide transparent margin, and sat far in from the words under them). */
+    private suspend fun logoOf(item: Item, info: TvMeta.Info?): Bitmap? {
+        logos.get(item.key)?.let { return it }
+        for (url in listOfNotNull(TitleArt.logo(item.ch.url), info?.logo).filter { it.isNotBlank() }.distinct()) {
+            val b = ArtPrefetch.awaitLogo(act, url) ?: continue
+            return (withContext(Dispatchers.Default) { TvArt.ink(b) } ?: b).also { logos.put(item.key, it) }
+        }
+        return null
     }
 
     private suspend fun peek(middle: Item, side: Int, d: Int) {
@@ -345,29 +378,21 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         if (title.text != item.name || logo.tag != item.key) {
             title.text = item.name
             logo.tag = item.key
-            logo.isVisible = false
-            title.isVisible = true
+            putLogo(logos.get(item.key))
         }
-        val url = TitleArt.logo(item.ch.url) ?: facts.logo
-        if (logo.isVisible || url.isNullOrBlank()) return
-        TvArt.loadLogo(logo, url) { ok ->
-            if (logo.tag != item.key) return@loadLogo
-            logo.isVisible = ok
-            title.isVisible = !ok
-            if (ok) trim(item)
+        if (logo.isVisible) return
+        logoJob?.cancel()
+        logoJob = act.lifecycleScope.launch {
+            val b = logoOf(item, info) ?: return@launch
+            if (logo.tag == item.key) putLogo(b)
         }
-        // (loadLogo wants its view shown while it waits.)
-        logo.isVisible = logo.drawable != null
-        title.isVisible = logo.drawable == null
     }
 
-    /** The logo from its ink: many files carry a wide transparent margin, and sat far in from the words under them. */
-    private fun trim(item: Item) {
-        val b = (logo.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return
-        act.lifecycleScope.launch {
-            val cut = withContext(Dispatchers.Default) { TvArt.ink(b) } ?: return@launch
-            if (logo.tag == item.key && logo.isVisible) logo.setImageBitmap(cut)
-        }
+    /** The title as its logo, or in our own type while there is none. */
+    private fun putLogo(b: Bitmap?) {
+        logo.setImageBitmap(b)
+        logo.isVisible = b != null
+        title.isVisible = b == null
     }
 
     private fun setListed(on: Boolean) {
@@ -433,9 +458,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         }
         fun a(alpha: Float) = ColorUtils.setAlphaComponent(deep, (alpha * 255).toInt())
         val p = Paint()
-        p.shader = LinearGradient(0f, 0f, W.toFloat(), 0f, intArrayOf(a(0.90f), a(0.74f), a(0.30f), a(0f)), floatArrayOf(0f, 0.30f, 0.56f, 0.78f), Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, 0f, W.toFloat(), 0f, intArrayOf(a(0.90f), a(0.76f), a(0.36f), a(0f)), floatArrayOf(0f, 0.32f, 0.60f, 0.86f), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
-        p.shader = LinearGradient(0f, 0f, 0f, H.toFloat(), intArrayOf(a(0f), a(0f), a(0.55f)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, 0f, 0f, H.toFloat(), intArrayOf(a(0f), a(0f), a(0.62f)), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
         return out
     }
@@ -466,18 +491,25 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     companion object {
         private var drawn = false
 
-        /** The hero's whole height: its halo's room, the card, the dashes. */
-        const val HEIGHT_DP = 320
-        const val SIDE_DP = 76
+        /** The hero's whole height: its halo's room and the card. */
+        const val HEIGHT_DP = 350
+        /** The page's own margin (the avatar's): the chips and the rows start there. */
+        const val PAGE_DP = 48
+        /**
+         * The card is 720 x 326 on a TV's 960 dp: 2.2 to 1. At 808 x 278 it was a letterbox of 2.9 to 1, a strip out of a
+         * 16:9 picture (the owner: "too stretched"); what it gave up at the sides shows the titles beside it.
+         */
+        private const val SIDE_DP = 120
         private const val TOP_DP = 12
-        private const val CARD_H_DP = 278
+        private const val CARD_H_DP = 326
         private const val RADIUS_DP = 28
-        private const val PEEK_DP = 58
+        private const val PEEK_DP = 102
         private const val REACH_DP = 44
-        private const val LOGO_H_DP = 66
+        private const val LOGO_H_DP = 84
+        private const val ABOUT_DP = 410
         private const val PEEK_ALPHA = 0x8C
         private const val TURN_MS = 14_000L
-        private const val W = 1212
-        private const val H = 417
+        private const val W = 1080
+        private const val H = 489
     }
 }

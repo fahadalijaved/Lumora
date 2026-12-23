@@ -210,6 +210,7 @@ class TvMap private constructor(private val act: ComponentActivity) {
         root.addView(v, lp)
         // From where it lies: off the screen that way.
         val (dx, dy) = away(spot)
+        v.fadesWhole()
         v.alpha = 0f
         v.translationX = dx * act.dp(90)
         v.translationY = dy * act.dp(90)

@@ -67,7 +67,11 @@ object TvLight {
     /** What waits (a grey row's bars) on [card]. */
     val bone: Int get() = lift(0.17f)
 
-    private fun lift(by: Float): Int = androidx.core.graphics.ColorUtils.blendARGB(roles.deep, 0xFFFFFFFF.toInt(), by)
+    /** Off black there is no colour to lift, so it comes from the light itself: a panel on Pure black isn't plain grey. */
+    private fun lift(by: Float): Int = roles.let { r ->
+        if (com.fahadali.lumora.data.ThemePrefs.pureBlack) androidx.core.graphics.ColorUtils.blendARGB(r.deep, androidx.core.graphics.ColorUtils.blendARGB(0xFFFFFFFF.toInt(), r.accent, 0.45f), by * 1.2f)
+        else androidx.core.graphics.ColorUtils.blendARGB(r.deep, 0xFFFFFFFF.toInt(), by)
+    }
 
     /** Whether [picture], blurred behind the page, is of [p]'s colour (or of none). */
     fun suits(p: ArtPalette, picture: android.graphics.Bitmap): Boolean {
@@ -235,6 +239,13 @@ class TvLit(private val role: () -> Int) : android.graphics.drawable.GradientDra
     }
 }
 
+/**
+ * This fades as it is, glow and all. Android draws a fading view into a layer of exactly its own size, so whatever reaches
+ * past it (a button's glow, the name under it) was cut off for as long as the fade took and then jumped in (the owner,
+ * 2026-12-23: "the icons cutout for a second"). Every view that fades with something glowing in it goes through here.
+ */
+internal fun <V : View> V.fadesWhole(): V = apply { forceHasOverlappingRendering(false) }
+
 /** A row (or column) of buttons whose focused one glows. */
 open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.util.AttributeSet? = null) : LinearLayout(context, attrs) {
     /** The focused round button's name under it: an icon alone is a guess, and there is no hovering on a TV. */
@@ -251,6 +262,7 @@ open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.
     init {
         clipChildren = false
         clipToPadding = false
+        fadesWhole()
     }
 
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
@@ -276,6 +288,7 @@ open class TvHaloRow @JvmOverloads constructor(context: Context, attrs: android.
 open class TvHaloList(context: Context) : RecyclerView(context) {
     init {
         isChildrenDrawingOrderEnabled = true
+        fadesWhole()
     }
 
     /** A rail whose cards line up at its padding: one that went past it is gone, so the glow can have its room there. */

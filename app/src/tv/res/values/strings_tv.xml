@@ -83,4 +83,7 @@
     <string name="tv_no_file_picker">This TV has no file picker to load subtitles from</string>
     <!-- A chip on Home while no streaming service is on: opens the switches for their rows. -->
     <string name="tv_services_chip">Netflix, Prime and more</string>
+    <!-- Settings > Pure black, on and off. -->
+    <string name="tv_pure_black_on">On  ·  true black, for an OLED TV</string>
+    <string name="tv_pure_black_off">Off  ·  the page takes the title\'s colour</string>
 </resources>

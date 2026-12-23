@@ -1,6 +1,7 @@
 package com.fahadali.lumora.tv.player
 
 import com.fahadali.lumora.tv.TvFonts
+import com.fahadali.lumora.tv.fadesWhole
 import coil3.load
 import com.fahadali.lumora.player.*
 
@@ -3045,7 +3046,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val c = binding.controls
         val dp = resources.displayMetrics.density
         val scrims = listOf(binding.controlsScrim, binding.controlsScrimTop)
-        val bars = listOf(binding.topBar, binding.bottomArea)
+        val bars = listOf(binding.topBar, binding.bottomArea).onEach { it.fadesWhole() }
         if (show && !controlsShown) {
             controlsShown = true
             if (!c.isVisible) {

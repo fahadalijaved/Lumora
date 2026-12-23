@@ -107,7 +107,7 @@ internal class TvProfiles(private val act: TvMainActivity) {
         row.addView(tile(act.getString(R.string.tv_add), null, null, { add() }, null))
         if (firstBuild) {
             for (i in 0 until row.childCount) row.getChildAt(i).apply {
-                alpha = 0f; translationY = dp(30).toFloat()
+                fadesWhole(); alpha = 0f; translationY = dp(30).toFloat()
                 animate().alpha(1f).translationY(0f).setStartDelay(60L + i * 60L).setDuration(420).setInterpolator(Motion.DECELERATE).start()
             }
             row.doOnPreDraw { TvMainActivity.mark("picker first frame") }
