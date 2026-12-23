@@ -66,9 +66,10 @@ class TvDetailsSection(
         clipToPadding = false
         // Room for the focused card to grow without being cut, and to scroll the last ones left.
         setPadding(contentStart, dp(14), dp(480), dp(18))
-        // Cards that scrolled off to the left vanish just before the anchor (like Home's rows).
+        // Cards that scrolled off to the left vanish at the anchor (like Home's rows).
+        anchored = true
         addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
-            v.clipBounds = Rect(contentStart - dp(12), 0, r - l, b - t)
+            v.clipBounds = Rect(contentStart - dp(30), -dp(12), r - l, b - t + dp(12))
         }
         // A list never takes focus itself (focus parked on a bare list and stayed there).
         isFocusable = false

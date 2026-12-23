@@ -250,9 +250,13 @@ open class TvHaloList(context: Context) : RecyclerView(context) {
         isChildrenDrawingOrderEnabled = true
     }
 
+    /** A rail whose cards line up at its padding: one that went past it is gone, so the glow can have its room there. */
+    var anchored = false
+
     override fun getChildDrawingOrder(childCount: Int, i: Int): Int = focusedLast(childCount, i, focusedChild)
 
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        if (anchored && child.right <= paddingLeft && layoutDirection != LAYOUT_DIRECTION_RTL) return false
         TvHalo.draw(canvas, child)
         return super.drawChild(canvas, child, drawingTime)
     }

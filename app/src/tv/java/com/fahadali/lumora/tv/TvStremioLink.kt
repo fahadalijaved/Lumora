@@ -31,6 +31,7 @@ object TvStremioLink {
         val ctx = activity
         val repo = ctx.app.stremioFor(profileId)
 
+        TvLight.set(null)
         val root = FrameLayout(ctx).apply { background = TvLight.restingPage(); alpha = 0f; isClickable = true; clipChildren = false }
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -84,6 +85,7 @@ object TvStremioLink {
         var job: Job? = null
         close = { signedIn ->
             job?.cancel()
+            (act as? TvMainActivity)?.wearLight()
             overlay.close { done ->
                 root.animate().alpha(0f).setDuration(220).withEndAction {
                     done()

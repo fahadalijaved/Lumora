@@ -191,7 +191,9 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, pri
                 // A poster standing in (no backdrop): its title would show again under the logo,
                 // so only its colours, as a soft wash (shrunk to a few pixels and drawn back up:
                 // a blur that needs no RenderEffect, which the API 30 TVs don't have).
-                val tiny = android.graphics.Bitmap.createScaledBitmap(src, 8, 12, true)
+                var tiny = android.graphics.Bitmap.createScaledBitmap(src, 8, 12, true)
+                // Doubled a few times first: stretched in one go its pixels showed as a grid.
+                repeat(4) { tiny = android.graphics.Bitmap.createScaledBitmap(tiny, tiny.width * 2, tiny.height * 2, true) }
                 c.drawBitmap(tiny, null, android.graphics.RectF(0f, 0f, W.toFloat(), H.toFloat()),
                     android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { alpha = 0xA0 })
                 tiny.recycle()

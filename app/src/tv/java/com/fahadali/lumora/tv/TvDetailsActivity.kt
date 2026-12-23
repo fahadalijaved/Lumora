@@ -272,9 +272,10 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             clipChildren = false
             clipToPadding = false
             setPadding(start, dp(14), dp(480), dp(14))
-            // Stills that scrolled off to the left vanish just before the anchor (like Home's rows).
+            // Stills that scrolled off to the left vanish at the anchor (like Home's rows).
+            anchored = true
             addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
-                v.clipBounds = Rect(start - dp(12), 0, r - l, b - t)
+                v.clipBounds = Rect(start - dp(30), -dp(12), r - l, b - t + dp(12))
             }
             // TV lists never take focus themselves (focus parked on the bare list and stayed).
             isFocusable = false
@@ -421,7 +422,12 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         )
     }
 
+    /** The details didn't come: the page says so and offers to ask again (and asks once more by itself). */
+    private var loadFailed = false
+    private var askedAgain = false
+
     private suspend fun load() {
+        loadFailed = false
         status.isVisible = true
         status.setText(R.string.loading)
         try {
@@ -434,6 +440,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             if (ok) status.isVisible = false
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            loadFailed = true
             status.text = getString(R.string.details_loading_failed, e.message ?: e.javaClass.simpleName)
         }
         // The buttons once the resume points are read: "Play S1 E1" flashed before "Continue S3 E5".
@@ -445,6 +452,14 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             seriesTarget()?.let { (ep, _) -> anchorTo(ep, focusCard = false, animate = false) }
         }
         if (currentFocus == null || currentFocus === scroll) buttons.getChildAt(0)?.requestFocus()
+        if (loadFailed) {
+            if (!askedAgain) lifecycleScope.launch {
+                askedAgain = true
+                kotlinx.coroutines.delay(ASK_AGAIN_MS)
+                if (loadFailed) load()
+            }
+            return
+        }
         // Below the fold, after the page itself: never on its first frame.
         lifecycleScope.launch { loadMore() }
     }
@@ -468,7 +483,9 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         // last night's episode.
         val meta = app.stremioFor(channel.playlistId).meta(type, id)
         if (meta == null) {
-            status.setText(R.string.details_unavailable)
+            // No addon answered: a slow or lost connection, never "no longer in your playlist".
+            loadFailed = true
+            status.setText(R.string.details_provider_silent)
             return false
         }
         stremioMeta = meta
@@ -784,6 +801,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         }
         buttons.removeAllViews()
         fun add(v: View) = buttons.addView(v, LinearLayout.LayoutParams(if (v is ImageView) dp(52) else -2, dp(52)).apply { if (buttons.childCount > 0) marginStart = dp(12) })
+        if (loadFailed) add(tvPill(getString(R.string.retry), R.drawable.tv_ic_refresh).apply { setOnClickListener { lifecycleScope.launch { load() } } })
         if (channel.kind == Kind.SERIES) {
             seriesTarget()?.let { (ep, kind) ->
                 val label = when (kind) {
@@ -1081,6 +1099,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
 
     companion object {
         /** The title page's empty top strip while it scrolls (dp). */
+        private const val ASK_AGAIN_MS = 1_500L
         private const val TOP_CLIP_DP = 28
         /** Play at rest: a quiet translucent pill, white when focused (Nuvio), not a coloured slab. */
         private const val PLAY_REST = 0x40FFFFFF

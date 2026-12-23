@@ -401,7 +401,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     /** The light is the app's: a title page or the player over this one had its own. */
     override fun onStart() {
         super.onStart()
-        if (currentPage == null) return
+        if (currentPage != null) wearLight()
+    }
+
+    fun wearLight() {
         TvLight.set(lightShown)
         TvFocus.relight()
     }
