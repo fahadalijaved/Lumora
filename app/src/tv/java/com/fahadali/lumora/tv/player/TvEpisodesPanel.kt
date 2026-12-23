@@ -106,7 +106,8 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
     /** One season only: its name instead of a single pill. */
     private val seasonName = ctx.tvText(16f, TvColors.TEXT2)
     private val pillRow = TvHaloRow(ctx).apply {
-        setPadding(ctx.dp(PAD_DP), ctx.dp(6), ctx.dp(PAD_DP), ctx.dp(6))
+        // The glow's room: the row above and the list below give theirs up for it.
+        setPadding(ctx.dp(PAD_DP), ctx.dp(16), ctx.dp(PAD_DP), ctx.dp(16))
     }
     private val pills = HorizontalScrollView(ctx).apply {
         isHorizontalScrollBarEnabled = false
@@ -143,8 +144,8 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
         setPadding(0, ctx.dp(22), 0, 0)
         addView(header, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(PAD_DP); marginEnd = ctx.dp(PAD_DP) })
         addView(seasonName, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(PAD_DP); topMargin = ctx.dp(6) })
-        addView(pills, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(12) })
-        addView(list, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = ctx.dp(10) })
+        addView(pills, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(2) })
+        addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
     init {

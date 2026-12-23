@@ -449,7 +449,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             syncParts()
         }
         skipPill = TvSkipPill(root)
-        nextCard = TvNextCard(root)
+        nextCard = TvNextCard(root).also { it.onRoom = { px -> subtitles.liftForCard(px) } }
         infoBar = TvLiveInfoBar(root)
         // The number being typed: an opaque pill (no gradient, no shadow).
         binding.channelNumber.background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = dp(18).toFloat() }

@@ -67,7 +67,8 @@ class TvPlayerSheet(
         isFocusable = false
         clipToPadding = false
         clipChildren = false
-        setPadding(ctx.dp(20), ctx.dp(10), ctx.dp(20), ctx.dp(8))
+        // The glow's room.
+        setPadding(ctx.dp(20), ctx.dp(16), ctx.dp(20), ctx.dp(12))
         isVisible = false
         addView(chipRow)
     }

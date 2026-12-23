@@ -491,6 +491,13 @@ class TvSubtitleController(
         lift()
     }
 
+    /** The next episode's card is at the foot, [px] tall (0: gone): the subtitles stand over it too. */
+    fun liftForCard(px: Int) {
+        overCard = px
+        lift()
+    }
+
+    private var overCard = 0
     private var overControls = 0
     private var overDock = 0
 
@@ -498,7 +505,7 @@ class TvSubtitleController(
         val sv = subtitleView ?: return
         sv.setBottomPaddingFraction(style.bottom)
         sv.animate().cancel()
-        sv.animate().translationY(-maxOf(overControls, overDock).toFloat()).setDuration(LIFT_MS).start()
+        sv.animate().translationY(-(maxOf(overControls, overDock) + overCard).toFloat()).setDuration(LIFT_MS).start()
     }
 
     private fun update(s: SubtitleStyle) {

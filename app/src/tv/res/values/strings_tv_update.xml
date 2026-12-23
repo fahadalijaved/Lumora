@@ -9,4 +9,6 @@
     <string name="update_install_not_allowed">Lumora needs permission to install apps. Allow it in the TV\'s settings and try again.</string>
     <!-- A chip on Home when a newer version is out. %1$s: "0.1.5". -->
     <string name="tv_update_chip">Update to %1$s</string>
+    <!-- Asked for an update on a working connection, and there was none to be found. -->
+    <string name="tv_update_none">No newer version found. Try again later.</string>
 </resources>

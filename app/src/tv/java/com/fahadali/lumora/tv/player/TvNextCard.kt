@@ -31,12 +31,10 @@ import com.fahadali.lumora.ui.common.Motion
 /**
  * The next episode, offered in the credits (R3-09, T41; Netflix TV style).
  *
- * LOOK (check on the emulator; R3-11 wires it): a [CARD_W_DP] dp OPAQUE card ([TvColors.SURFACE],
- * 16dp corners, no shadow) at the bottom end, 48dp in from both edges: the next one's still in 16:9
- * across its top (Coil, decoded at most 640 x 360, disposed on hide; a plain [TvColors.SURFACE_HI]
- * stand-in with the skip icon when there is none), the label ("Next episode" / "Next season",
- * [labelFor]) in 14sp TEXT2, the title ("S1 E4 · The Winter Line", [titleFor]) in 17sp TEXT on one
- * line, and a white "Play now" pill whose white fill sweeps from the start to the end over the
+ * LOOK: a flat [CARD_W_DP] dp card in the title's colour (no shadow) at the bottom end: the next one's still in 16:9 at its
+ * start (Coil, disposed on hide; a stand-in with the skip icon when there is none), beside it the label ("Next episode" /
+ * "Next season", [labelFor]), the title ("S1 E4 · The Winter Line", [titleFor]) on two lines at most, and a "Play now" pill
+ * whose fill sweeps from the start to the end over the
  * countdown, drawn inside the pill (dark text over the white, white text over the rest). It slides
  * in from the end edge by translation (220 ms) and out the same way.
  *
@@ -86,31 +84,37 @@ class TvNextCard(private val host: FrameLayout) {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val stillFrame = FrameLayout(ctx).apply {
-        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card)
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(18).toFloat() }
+        clipToOutline = true
         addView(standIn, FrameLayout.LayoutParams(ctx.dp(44), ctx.dp(44), Gravity.CENTER))
         addView(still, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     }
-    private val label = ctx.tvText(14f, TvColors.TEXT2)
-    private val title = ctx.tvText(17f, TvColors.TEXT, bold = true)
+    private val label = ctx.tvText(13f, TvColors.TEXT2)
+    private val title = ctx.tvText(16f, TvColors.TEXT, bold = true, lines = 2)
     private val pill = SweepPill(ctx)
 
+    /** The height it takes of the picture's foot (px; 0: it is away), so the subtitles can stand over it. */
+    var onRoom: ((Int) -> Unit)? = null
+
+    /** Lying flat (2026-12-23): standing up it was 345 dp tall, over the subtitles and, with the controls up, the clock. */
     private val card = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
-        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = ctx.dp(16).toFloat() }
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(ctx.dp(12), ctx.dp(12), ctx.dp(20), ctx.dp(12))
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply { cornerRadius = ctx.dp(28).toFloat() }
         clipToOutline = true
         isFocusable = false
         descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
         visibility = View.GONE
         // TalkBack reads what comes when it turns up.
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        addView(stillFrame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0))
+        addView(stillFrame, LinearLayout.LayoutParams(ctx.dp(STILL_W_DP), ctx.dp(STILL_W_DP) * 9 / 16))
         addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(ctx.dp(18), ctx.dp(14), ctx.dp(18), ctx.dp(18))
             addView(label)
-            addView(title, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(5) })
-            addView(pill, LinearLayout.LayoutParams(-2, ctx.dp(44)).apply { topMargin = ctx.dp(14) })
-        }, LinearLayout.LayoutParams(-1, -2))
+            addView(title, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(3) })
+            addView(pill, LinearLayout.LayoutParams(-2, ctx.dp(38)).apply { topMargin = ctx.dp(10) })
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ctx.dp(18) })
     }
 
     /** The player is stopped (in the background): the countdown waits, so nothing plays behind it. */
@@ -240,7 +244,7 @@ class TvNextCard(private val host: FrameLayout) {
     }
 
     private fun appear() {
-        // Width from the screen (host may not be laid out yet), the still 16:9 across it.
+        // Width from the screen (host may not be laid out yet).
         val screen = host.width.takeIf { it > 0 } ?: ctx.resources.displayMetrics.widthPixels
         val w = minOf(ctx.dp(CARD_W_DP), screen - 2 * ctx.dp(EDGE_DP)).coerceAtLeast(ctx.dp(200))
         val lp = card.layoutParams as FrameLayout.LayoutParams
@@ -248,16 +252,13 @@ class TvNextCard(private val host: FrameLayout) {
             lp.width = w
             card.layoutParams = lp
         }
-        val slp = stillFrame.layoutParams
-        if (slp.height != w * 9 / 16) {
-            slp.height = w * 9 / 16
-            stillFrame.layoutParams = slp
-        }
         TvParts.slideIn(card, w)
+        card.post { if (isShown) onRoom?.invoke(card.height + ctx.dp(8)) }
         syncCountdown()
     }
 
     private fun disappear() {
+        onRoom?.invoke(0)
         TvParts.slideOut(card, stillWanted = { isShown }) {
             if (!offered) {
                 still.dispose()
@@ -267,8 +268,8 @@ class TvNextCard(private val host: FrameLayout) {
     }
 
     /**
-     * "Play now": a white pill that is also the clock. A dim white at rest; the countdown's share
-     * of it in solid white from the start, with the play mark and the words dark over the white
+     * "Play now": a pill that is also the clock. A dim white at rest; the countdown's share
+     * of it in the title's light from the start, with the play mark and the words dark over the white
      * part and white over the rest (each drawn clipped to its side). Redrawn ~30 times a second
      * while the countdown runs, nothing otherwise.
      */
@@ -312,7 +313,7 @@ class TvNextCard(private val host: FrameLayout) {
             clip.addRoundRect(rect, r, r, Path.Direction.CW)
             val split = w * f
 
-            // The rest (dim white), then the run part (white).
+            // The rest (dim white), then the run part (the light).
             paint.reset()
             paint.isAntiAlias = true
             paint.style = Paint.Style.FILL
@@ -321,7 +322,7 @@ class TvNextCard(private val host: FrameLayout) {
             if (split > 0f) {
                 canvas.save()
                 canvas.clipRect(0f, 0f, split, h)
-                paint.color = TvColors.TEXT
+                paint.color = com.fahadali.lumora.tv.TvLight.accent
                 canvas.drawPath(clip, paint)
                 canvas.restore()
             }
@@ -341,7 +342,7 @@ class TvNextCard(private val host: FrameLayout) {
             for (dark in booleanArrayOf(true, false)) {
                 canvas.save()
                 if (dark) canvas.clipRect(0f, 0f, split, h) else canvas.clipRect(split, 0f, w, h)
-                val ink = if (dark) TvColors.BG else TvColors.TEXT
+                val ink = if (dark) com.fahadali.lumora.tv.TvLight.onAccent else TvColors.TEXT
                 paint.reset()
                 paint.isAntiAlias = true
                 paint.style = Paint.Style.FILL
@@ -366,8 +367,9 @@ class TvNextCard(private val host: FrameLayout) {
             return if (name.isNullOrBlank()) code else context.getString(R.string.tv_r3pp_dot_join, code, name)
         }
 
-        private const val CARD_W_DP = 380
+        private const val CARD_W_DP = 440
         private const val EDGE_DP = 48
+        private const val STILL_W_DP = 176
         private const val STILL_W_PX = 640
         private const val STILL_H_PX = 360
         private const val DIM = 0x4DFFFFFF
