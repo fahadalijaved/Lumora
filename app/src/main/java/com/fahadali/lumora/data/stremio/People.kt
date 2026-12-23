@@ -52,6 +52,8 @@ data class PersonTitles(
     val starring: List<MetaPreview>,
     val asked: Int,
     val failed: Int,
+    /** From [Filmography], the best known first; else from the addons' own searches. */
+    val wiki: Boolean = false,
 ) {
     val isEmpty: Boolean get() = directed.isEmpty() && written.isEmpty() && starring.isEmpty()
 }

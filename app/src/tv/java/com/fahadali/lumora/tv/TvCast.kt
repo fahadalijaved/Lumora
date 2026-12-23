@@ -277,7 +277,7 @@ object TvPersonPanel {
                         row(four.map { m -> poster(act, playlistId, m).also { if (first == null) first = it } }, if (k == 0) 12 else GAP_DP)
                     }
                 }
-                body.addView(act.tvText(13f, TvColors.TEXT3).apply { setText(R.string.r2t_person_from_addons) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(20) })
+                body.addView(act.tvText(13f, TvColors.TEXT3).apply { setText(if (found?.wiki == true) R.string.person_from_wikidata else R.string.r2t_person_from_addons) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = act.dp(20) })
                 first?.requestFocus()
             }
         }

@@ -1542,6 +1542,8 @@
     <string name="r2t_person_written">লেখা</string>
     <string name="r2t_person_starring">অভিনয়</string>
     <string name="r2t_person_from_addons">আপনার অ্যাড-অন থেকে</string>
+    <string name="person_from_wikidata">Wikidata থেকে</string>
+    <string name="people_privacy">কোনো অভিনেতা বা পরিচালক খুললে তাঁর নাম Wikidata-তে খোঁজা হয়। কোনো সিনেমা শুরু হলে বয়সের রেটিংয়ের জন্য তার IMDb নম্বর সেখানে খোঁজা হয়।</string>
     <string name="r2t_person_empty">আপনার অ্যাড-অনে %1$s-এর আর কোনো টাইটেল নেই</string>
     <string name="r2t_person_failed">আপনার অ্যাড-অনে খোঁজা যায়নি</string>
     <string name="r2t_try_again">আবার চেষ্টা করুন</string>

@@ -66,6 +66,8 @@ class StremioRepository(
     private val addonPrefs: SharedPreferences = prefs,
     /** Where the sources remembered per title live ([StremioStores.STREAMS_FILE]); same rules. */
     private val streamPrefs: SharedPreferences = prefs,
+    /** What someone is known for ([titlesWith]); null: only the addons are asked (unit tests). */
+    private val filmography: Filmography? = null,
 ) {
     private val keys: SharedPreferences = secrets ?: prefs
     // Per-profile keys. The first profile adopts what was saved before profiles existed.
@@ -1387,11 +1389,17 @@ class StremioRepository(
         val excluded = excludedIds(excludeKey)
         val kept = if (look) "look:$norm" else norm
         synchronized(peopleMemory) { peopleMemory[kept] }?.let { return it.without(excluded) }
+        // Someone was picked: what they are known for, whatever the addons' searches make of the name.
+        if (look) filmography?.of(query, TitleArt.imdbId(excludeKey))?.takeIf { !it.isEmpty }?.let { all ->
+            synchronized(peopleMemory) { peopleMemory[kept] = all }
+            return all.without(excluded)
+        }
         val catalogs = searchCatalogs().filter { (_, c) -> c.type == Stremio.TYPE_MOVIE || c.type == Stremio.TYPE_SERIES }
         if (catalogs.isEmpty()) return null
         val t = com.fahadali.lumora.data.PerfLog.now()
         val answers = coroutineScope {
-            catalogs.map { (a, c) -> async { searchCatalog(a, c, query) } }.awaitAll()
+            // One slow addon doesn't hold up the others' answers.
+            catalogs.map { (a, c) -> async { kotlinx.coroutines.withTimeoutOrNull(PEOPLE_WAIT_MS) { searchCatalog(a, c, query) } } }.awaitAll()
         }
         val failed = answers.count { it == null }
         if (failed == answers.size) {
@@ -1592,6 +1600,7 @@ class StremioRepository(
         /** [titlesWith]'s look-ups: titles per type, and how many at once. */
         private const val PEOPLE_LOOK = 16
         private const val PEOPLE_LOOK_AT_ONCE = 6
+        private const val PEOPLE_WAIT_MS = 8_000L
         /** Cinemeta's popularity catalog ("Popular"), the one ranking [rankedGroup] trusts. */
         private const val RANKED_CATALOG_ID = "top"
 

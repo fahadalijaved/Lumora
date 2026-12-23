@@ -1542,6 +1542,8 @@
     <string name="r2t_person_written">Yazdıkları</string>
     <string name="r2t_person_starring">Oyuncu kadrosunda</string>
     <string name="r2t_person_from_addons">Eklentilerinizden</string>
+    <string name="person_from_wikidata">Wikidata’dan</string>
+    <string name="people_privacy">Bir oyuncuyu veya yönetmeni açtığınızda adı Wikidata’da aranır. Bir film başladığında yaş sınırı için IMDb numarası orada sorgulanır.</string>
     <string name="r2t_person_empty">Eklentilerinizde %1$s ile ilgili başka içerik yok</string>
     <string name="r2t_person_failed">Eklentilerinizde arama yapılamadı</string>
     <string name="r2t_try_again">Tekrar dene</string>

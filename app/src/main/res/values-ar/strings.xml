@@ -1782,6 +1782,8 @@
     <string name="r2t_person_written">تأليف</string>
     <string name="r2t_person_starring">تمثيل</string>
     <string name="r2t_person_from_addons">من إضافاتك</string>
+    <string name="person_from_wikidata">من Wikidata</string>
+    <string name="people_privacy">عند فتح ممثل أو مخرج، يُبحث عن اسمه في Wikidata. وعند بدء فيلم، يُبحث هناك عن رقمه في IMDb لمعرفة تصنيفه العمري.</string>
     <string name="r2t_person_empty">لا عناوين أخرى مع %1$s في إضافاتك</string>
     <string name="r2t_person_failed">تعذّر البحث في إضافاتك</string>
     <string name="r2t_try_again">إعادة المحاولة</string>

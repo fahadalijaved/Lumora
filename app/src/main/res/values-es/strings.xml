@@ -1602,6 +1602,8 @@
     <string name="r2t_person_written">Guion</string>
     <string name="r2t_person_starring">Reparto</string>
     <string name="r2t_person_from_addons">De tus addons</string>
+    <string name="person_from_wikidata">De Wikidata</string>
+    <string name="people_privacy">Al abrir un actor o director, su nombre se busca en Wikidata. Al empezar una película, se busca allí su número de IMDb para saber la clasificación por edad.</string>
     <string name="r2t_person_empty">No hay más títulos con %1$s en tus addons</string>
     <string name="r2t_person_failed">No se pudo buscar en tus addons</string>
     <string name="r2t_try_again">Reintentar</string>

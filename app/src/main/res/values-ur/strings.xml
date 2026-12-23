@@ -1542,6 +1542,8 @@
     <string name="r2t_person_written">تحریر</string>
     <string name="r2t_person_starring">اداکاری</string>
     <string name="r2t_person_from_addons">آپ کے ایڈ آنز سے</string>
+    <string name="person_from_wikidata">Wikidata سے</string>
+    <string name="people_privacy">کسی اداکار یا ہدایت کار کو کھولنے پر ان کا نام Wikidata پر ڈھونڈا جاتا ہے۔ فلم شروع ہونے پر عمر کی درجہ بندی کے لیے اس کا IMDb نمبر وہیں دیکھا جاتا ہے۔</string>
     <string name="r2t_person_empty">آپ کے ایڈ آنز میں %1$s کا کوئی اور ٹائٹل نہیں</string>
     <string name="r2t_person_failed">آپ کے ایڈ آنز میں تلاش نہیں ہو سکی</string>
     <string name="r2t_try_again">دوبارہ کوشش کریں</string>

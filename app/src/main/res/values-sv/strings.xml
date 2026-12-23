@@ -1542,6 +1542,8 @@
     <string name="r2t_person_written">Manus</string>
     <string name="r2t_person_starring">Medverkande</string>
     <string name="r2t_person_from_addons">Från dina tillägg</string>
+    <string name="person_from_wikidata">Från Wikidata</string>
+    <string name="people_privacy">När du öppnar en skådespelare eller regissör slås namnet upp hos Wikidata. När en film startar slås dess IMDb-nummer upp där för åldersgränsen.</string>
     <string name="r2t_person_empty">Inga andra titlar med %1$s i dina tillägg</string>
     <string name="r2t_person_failed">Det gick inte att söka i dina tillägg</string>
     <string name="r2t_try_again">Försök igen</string>

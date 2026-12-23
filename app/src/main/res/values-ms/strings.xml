@@ -1482,6 +1482,8 @@
     <string name="r2t_person_written">Ditulis</string>
     <string name="r2t_person_starring">Dibintangi</string>
     <string name="r2t_person_from_addons">Daripada addon anda</string>
+    <string name="person_from_wikidata">Daripada Wikidata</string>
+    <string name="people_privacy">Apabila anda membuka pelakon atau pengarah, nama mereka dicari di Wikidata. Apabila filem bermula, nombor IMDb-nya dicari di sana untuk penarafan umur.</string>
     <string name="r2t_person_empty">Tiada tajuk lain bersama %1$s dalam addon anda</string>
     <string name="r2t_person_failed">Tidak dapat mencari dalam addon anda</string>
     <string name="r2t_try_again">Cuba lagi</string>

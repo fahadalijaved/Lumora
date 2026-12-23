@@ -1602,6 +1602,8 @@
     <string name="r2t_person_written">Roteiro</string>
     <string name="r2t_person_starring">Elenco</string>
     <string name="r2t_person_from_addons">Dos seus addons</string>
+    <string name="person_from_wikidata">Do Wikidata</string>
+    <string name="people_privacy">Quando você abre um ator ou diretor, o nome é pesquisado no Wikidata. Quando um filme começa, o número do IMDb é consultado lá para a classificação indicativa.</string>
     <string name="r2t_person_empty">Nenhum outro título com %1$s nos seus addons</string>
     <string name="r2t_person_failed">Não foi possível buscar nos seus addons</string>
     <string name="r2t_try_again">Tentar de novo</string>

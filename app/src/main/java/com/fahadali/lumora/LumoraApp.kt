@@ -192,6 +192,19 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     private val stremioRepos = java.util.concurrent.ConcurrentHashMap<Long, com.fahadali.lumora.data.stremio.StremioRepository>()
 
+    /** An actor's or director's titles (one for every profile). */
+    private val filmography by lazy {
+        com.fahadali.lumora.data.stremio.Filmography { url, read ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val request = okhttp3.Request.Builder().url(url).header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME} (Android)").build()
+                http.newCall(request).execute().use { r ->
+                    if (!r.isSuccessful) throw java.io.IOException("Wikidata answered ${r.code}")
+                    read((r.body ?: throw java.io.IOException("empty")).charStream())
+                }
+            }
+        }
+    }
+
     /**
      * One Stremio repository per profile (its addons, sign-in and remembered sources). Built once:
      * computeIfAbsent makes a second asker (the main thread, while [onCreate]'s warm-up builds the
@@ -223,6 +236,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
                 },
                 addonPrefs = stremioAddonPrefs,
                 streamPrefs = stremioStreamPrefs,
+                filmography = filmography,
             )
         }
 

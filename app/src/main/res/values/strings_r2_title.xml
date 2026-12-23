@@ -22,6 +22,10 @@
     <string name="r2t_person_starring">Starring</string>
     <!-- Never "Filmography": the addons' search lists only the top-billed cast. -->
     <string name="r2t_person_from_addons">From your addons</string>
+    <!-- Under an actor's or director's titles: where the list comes from. -->
+    <string name="person_from_wikidata">From Wikidata</string>
+    <!-- Privacy, after the rest of it. -->
+    <string name="people_privacy">When you open an actor or director, their name is looked up at Wikidata. When a film starts, its IMDb number is looked up there for its age rating.</string>
     <string name="r2t_person_empty">No other titles with %1$s in your addons</string>
     <string name="r2t_person_failed">Couldn\'t search your addons</string>
     <string name="r2t_try_again">Try again</string>

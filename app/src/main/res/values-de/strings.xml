@@ -1542,6 +1542,8 @@
     <string name="r2t_person_written">Drehbuch</string>
     <string name="r2t_person_starring">Besetzung</string>
     <string name="r2t_person_from_addons">Aus deinen Add-ons</string>
+    <string name="person_from_wikidata">Von Wikidata</string>
+    <string name="people_privacy">Wenn du eine Person aus Besetzung oder Regie öffnest, wird ihr Name bei Wikidata nachgeschlagen. Beim Start eines Films wird dort über seine IMDb-Nummer die Altersfreigabe abgefragt.</string>
     <string name="r2t_person_empty">Keine weiteren Titel mit %1$s in deinen Add-ons</string>
     <string name="r2t_person_failed">Deine Add-ons konnten nicht durchsucht werden</string>
     <string name="r2t_try_again">Erneut versuchen</string>

@@ -448,7 +448,7 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
         }
         // What is kept and what is sent: paragraphs under their headers, not crammed into a row.
         header(env.s(R.string.pref_privacy), "privacy")
-        description(env.s(R.string.r1_player_pref_privacy_summary), "privacy")
+        description(env.s(R.string.r1_player_pref_privacy_summary) + " " + env.s(R.string.people_privacy), "privacy")
         // Where the skip times come from (data services, not code licences).
         header(env.s(R.string.r1_player_pref_data_sources), "data_sources")
         description(env.s(R.string.r1_player_pref_data_sources_summary), "data_sources")
