@@ -77,6 +77,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private val watched by lazy { app.watched }
 
     private lateinit var backdrop: TvBackdrop
+    private val light = TvPageLight(this)
     private lateinit var info: TvHeroInfo
     private lateinit var scroll: TvSnapScrollView
     private lateinit var col: LinearLayout
@@ -164,6 +165,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             metaInfo = TvMeta.cached(ch)
             info.bind(ch.url, Titles.clean(ch.name), null, metaInfo, ch.rating)
             backdrop.show(metaInfo?.backdrop ?: ch.logo)
+            light.of(ch.url, metaInfo?.backdrop, ch.logo)
             favorite = repo.isFavorite(ch.playlistId, ch.url)
             load()
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -450,6 +452,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         metaInfo = meta
         info.bind(channel.url, Titles.clean(channel.name), null, meta, channel.rating)
         backdrop.show(meta?.backdrop ?: channel.logo)
+        light.of(channel.url, meta?.backdrop, channel.logo)
         credits.text = listOfNotNull(
             director?.takeIf { it.isNotBlank() }?.let { "${getString(R.string.director_label)}: $it" },
             cast?.takeIf { it.isNotBlank() }?.let { "${getString(R.string.cast_label)}: $it" },

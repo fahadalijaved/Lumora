@@ -31,7 +31,7 @@ object TvStremioLink {
         val ctx = activity
         val repo = ctx.app.stremioFor(profileId)
 
-        val root = FrameLayout(ctx).apply { setBackgroundColor(0xF50E0E0F.toInt()); alpha = 0f; isClickable = true }
+        val root = FrameLayout(ctx).apply { background = TvLight.restingPage(); alpha = 0f; isClickable = true; clipChildren = false }
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -41,7 +41,7 @@ object TvStremioLink {
         root.addView(row, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
 
         val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
-        column.addView(ctx.tvText(36f, bold = true, lines = 2).apply { setText(R.string.tv_link_title); typeface = TV_HEAVY })
+        column.addView(ctx.tvText(36f, bold = true, lines = 2).apply { setText(R.string.tv_link_title); typeface = TV_TITLE })
         column.addView(ctx.tvText(17f, TvColors.TEXT2, lines = 4).apply {
             setText(R.string.tv_link_steps)
             setLineSpacing(ctx.dp(6).toFloat(), 1f)
@@ -53,7 +53,7 @@ object TvStremioLink {
             letterSpacing = 0.35f
             gravity = Gravity.CENTER
             setPadding(ctx.dp(28), ctx.dp(12), ctx.dp(20), ctx.dp(12))
-            background = GradientDrawable().apply { cornerRadius = ctx.dp(18).toFloat(); setColor(TvColors.SURFACE_HI) }
+            background = GradientDrawable().apply { cornerRadius = ctx.dp(18).toFloat(); setColor(TvLight.bone) }
             text = "····"
         }
         column.addView(code, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(12) })
@@ -93,7 +93,7 @@ object TvStremioLink {
         }
         overlay.onBack = { close(false) }
         overlay.open()
-        root.animate().alpha(1f).setDuration(240).start()
+        root.animate().alpha(1f).setDuration(240).withEndAction { if (overlay.isOpen) overlay.hideBehind() }.start()
         row.translationY = ctx.dp(24).toFloat()
         row.animate().translationY(0f).setDuration(420).setInterpolator(Motion.DECELERATE).start()
         password.requestFocus()

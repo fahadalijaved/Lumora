@@ -63,7 +63,10 @@ class TvOverlay(private val activity: ComponentActivity, val root: FrameLayout) 
             blocked.forEach { (v, f) -> v.descendantFocusability = f }
             blocked.clear()
             // Back where it was (the episode, the card) before the layer (and its focus) goes.
-            opener?.takeIf { it.isAttachedToWindow && it.isShown }?.requestFocus()
+            // Nothing to go back to (it opened over a page still loading, or from the profile picker): the page
+            // says where it starts, or the window would take the first thing it finds (Home began on a row).
+            val back = opener?.takeIf { it.isAttachedToWindow && it.isShown }?.requestFocus() == true
+            (activity as? TvMainActivity)?.let { if (!back || it.wantsPageFocus) it.focusPage() }
             opener = null
             content.removeView(root)
             onClose?.invoke()

@@ -346,6 +346,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             // Home and its kin place themselves under the bar (they slide); the others start below it.
             val top = if (it is TvHomePage) 0 else dp(TvTopBar.HEIGHT_DP - PAGE_LIFT)
             pageHost.addView(it.view, FrameLayout.LayoutParams(-1, -1).apply { topMargin = top })
+            // What scrolls up ends under the bar, never behind it (Settings' rows ran through its tabs).
+            if (top > 0) it.view.addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
+                v.clipBounds = android.graphics.Rect(0, dp(PAGE_LIFT), r - l, b - t)
+            }
             it.view.isVisible = false
         }
     }
@@ -389,6 +393,21 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         if (page.onReselect()) return
         // Posted: this runs from the rail item's click, never move focus in the middle of it.
         page.view.post { if (!page.focusDefault()) wantsPageFocus = true }
+    }
+
+    /** The page on screen takes the focus where it starts; still loading: as soon as it can. */
+    fun focusPage() {
+        val page = currentPage ?: return
+        if (profiles.isShowing) return
+        wantsPageFocus = !page.focusDefault()
+    }
+
+    /** The light is the app's: a title page or the player over this one had its own. */
+    override fun onStart() {
+        super.onStart()
+        if (currentPage == null) return
+        TvLight.set(lightShown)
+        TvFocus.relight()
     }
 
     private var lightOf: com.fahadali.lumora.ui.lumen.ArtPalette? = null

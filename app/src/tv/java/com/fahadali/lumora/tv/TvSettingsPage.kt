@@ -31,11 +31,9 @@ private const val KEY_SUBTITLES_AUTO = "subtitles_auto"
 
 /** Settings, TV style: big rows in sections, values on the right. Pickers are TV menus. */
 class TvSettingsPage(private val act: TvMainActivity) : TvPage {
-    private val column = LinearLayout(act).apply {
+    private val column = TvHaloRow(act).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(act.dp(TvMainActivity.CONTENT_START), act.dp(44), act.dp(56), act.dp(60))
-        clipChildren = false
-        clipToPadding = false
     }
     private val scroll = object : ScrollView(act) {
         // Room around the focused row (no fading edges on a TV, which ScrollView would use for this).
@@ -88,7 +86,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             }, LinearLayout.LayoutParams(act.dp(26), act.dp(26)).apply { marginEnd = act.dp(20) })
             addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        TvFocus.row(row, 20f, TvColors.SURFACE)
+        TvFocus.row(row, 22f)
         row.setOnClickListener { onClick() }
         column.addView(row, LinearLayout.LayoutParams(act.dp(720), -2).apply { bottomMargin = act.dp(10) })
     }
@@ -105,7 +103,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     private fun build(active: PlaylistEntity?, list: List<PlaylistEntity>, busy: Set<Long>) {
         val focused = column.findFocus()?.let { f -> (0 until column.childCount).firstOrNull { column.getChildAt(it) === f } }
         column.removeAllViews()
-        column.addView(act.tvText(32f, bold = true).apply { text = act.getString(R.string.tv_settings); typeface = TV_HEAVY })
+        column.addView(act.tvText(32f, bold = true).apply { text = act.getString(R.string.tv_settings); typeface = TV_TITLE })
 
         section(act.getString(R.string.tv_section_profile))
         row(act.getString(R.string.tv_switch_profile), active?.name, R.drawable.tv_ic_profile) { act.showProfiles() }
@@ -324,7 +322,7 @@ private object TvAbout {
             addView(act.tvText(16f, bold = true).apply { text = title })
             addView(act.tvText(13f, TvColors.TEXT2).apply { text = sub }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(3) })
         }
-        TvFocus.row(row, 24f, TvColors.SURFACE)
+        TvFocus.row(row, 24f)
         row.setOnClickListener { onClick() }
         panel.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = act.dp(10) })
         return row

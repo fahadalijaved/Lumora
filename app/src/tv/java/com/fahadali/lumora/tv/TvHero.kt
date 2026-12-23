@@ -37,7 +37,7 @@ import com.fahadali.lumora.ui.common.ratingLabel
  * ~10 ms per full-screen layer, and that stack made scrolling crawl (61 ms frames on a 4K TV).
  * Changes crossfade with a slow settle from a slight zoom.
  */
-class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f) {
+class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f, private val beside: Boolean = false) {
     private val ctx = host.context
     private val scope = (ctx as androidx.lifecycle.LifecycleOwner).lifecycleScope
     private val layers = List(2) {
@@ -199,7 +199,9 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f) {
                 val k = maxOf(W / src.width.toFloat(), H / src.height.toFloat())
                 val dw = src.width * k
                 val dh = src.height * k
-                c.drawBitmap(src, null, android.graphics.RectF((W - dw) / 2f, (H - dh) / 2f, (W + dw) / 2f, (H + dh) / 2f),
+                // [beside]: a panel stands over the right, so the picture's middle moves to what is left of it.
+                val off = if (beside) -W * BESIDE_SHIFT else 0f
+                c.drawBitmap(src, null, android.graphics.RectF((W - dw) / 2f + off, (H - dh) / 2f, (W + dw) / 2f + off, (H + dh) / 2f),
                     android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
             }
             // Ambient room light: the page's darkness takes the picture's own hue (like light
@@ -207,6 +209,14 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f) {
             val bg = roomLight(src)
             fun a(alpha: Float) = (bg and 0x00FFFFFF) or ((alpha * 255).toInt() shl 24)
             val p = android.graphics.Paint()
+            if (beside) {
+                // The words stand at the foot of the picture.
+                p.shader = android.graphics.LinearGradient(0f, 0f, 0f, H.toFloat(),
+                    intArrayOf(a(0.25f), a(0.05f), a(0.10f), a(0.80f), a(0.97f)), floatArrayOf(0f, 0.22f, 0.40f, 0.66f, 1f),
+                    android.graphics.Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+                return@withContext outBmp
+            }
             // The picture lives top-right: dark behind the text on the left, near-black under the rows.
             p.shader = android.graphics.LinearGradient(0f, 0f, W.toFloat(), 0f,
                 intArrayOf(a(0.98f), a(0.85f), a(0.40f), a(0.06f), a(0f)), floatArrayOf(0f, 0.22f, 0.45f, 0.68f, 1f),
@@ -249,6 +259,8 @@ class TvBackdrop(private val host: FrameLayout, private val dim: Float = 0f) {
         const val ROOM_MAX_SAT = 0.6f
         /** How bright the room light is (HSV value): deep, so white text over it stays clear. */
         const val ROOM_VALUE = 0.14f
+        /** How far left the picture moves with a panel beside it (of the width). */
+        const val BESIDE_SHIFT = 0.30f
         const val W = 1280
         const val H = 720
         const val DIM_MS = 200L

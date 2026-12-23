@@ -80,7 +80,7 @@ private class Slot(val addon: Addon) {
 }
 
 /** What an addon tab is: one with sources, one still searching, one that didn't answer. */
-private enum class TabKind { NORMAL, PENDING, FAILED, RETRYING, REFRESH }
+private enum class TabKind { NORMAL, PENDING, FAILED, RETRYING }
 
 /**
  * Keeps the focused row at a fixed height in the list (a third of the way down) while the list moves
@@ -96,8 +96,9 @@ private class KeylineLayoutManager(context: android.content.Context, private val
 }
 
 /**
- * Stremio sources on TV. The title's artwork fills the page (baked dim, one layer); its logo and
- * details sit on the left; the sources fill the right under a strip of addon tabs.
+ * Stremio sources on TV (2026-12-23, as the phone's sheet reads): the title's picture with its logo and details at the
+ * foot on the left; on the right a panel in the page's own colour with the addons as chips and one calm line per source:
+ * its quality and size first, what it is made of, and the file's name small under that ([TvSourceLines]).
  *
  * Built for the remote:
  *  - Left / Right anywhere in the list switches addon tab (no trip up to a filter bar);
@@ -117,8 +118,13 @@ object TvSources {
     private const val KEY_AUTOPLAY = "tv_autoplay_best"
 
     /** Grey rows until the first answer, and their height (about a source row's). */
-    private const val SKELETONS = 4
-    private const val SKELETON_DP = 104
+    private const val SKELETONS = 5
+    private const val ROW_DP = 72
+
+    /** The picture's part of the page, and the panel's margin to the screen's edges. */
+    private const val PANEL_START_DP = 372
+    private const val PANEL_GAP_DP = 16
+    private const val PANEL_PAD_DP = 16
 
     /** How long the Sources page stays behind the starting player before it is removed. */
     private const val HAND_OFF_MS = 900L
@@ -148,18 +154,18 @@ object TvSources {
     }
 
     /** The art + logo + title header both screens share. */
-    private fun header(ctx: Activity, look: Look, root: FrameLayout): Pair<LinearLayout, TextView> {
+    private fun header(ctx: Activity, look: Look, root: FrameLayout, beside: Boolean): Pair<LinearLayout, TextView> {
         val host = FrameLayout(ctx)
         root.addView(host, FrameLayout.LayoutParams(-1, -1))
-        showArt(host, TvBackdrop(host, dim = 0.5f), look)
+        showArt(host, if (beside) TvBackdrop(host, beside = true) else TvBackdrop(host, dim = 0.35f), look)
         // Never clips: a focused pill grows a little past its own bounds (the "Choose source" pill's
         // left edge was cut off).
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false; clipToPadding = false }
-        val name = ctx.tvText(34f, bold = true, lines = 3).apply { text = look.title; typeface = TV_HEAVY }
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = if (beside) Gravity.BOTTOM else Gravity.CENTER_VERTICAL; clipChildren = false; clipToPadding = false }
+        val name = ctx.tvText(if (beside) 28f else 34f, bold = true, lines = 3).apply { text = look.title; typeface = TV_TITLE }
         val logo = ImageView(ctx).apply {
             adjustViewBounds = true
             scaleType = ImageView.ScaleType.FIT_START
-            maxWidth = ctx.dp(360)
+            maxWidth = ctx.dp(if (beside) 280 else 360)
             maxHeight = ctx.dp(110)
             isVisible = false
         }
@@ -263,26 +269,34 @@ object TvSources {
 
     /** A grey row holding a source's place until the first answers: opaque, a fixed height, never focused. */
     private fun skeletonRow(ctx: Activity): View {
-        fun bar(width: Float, heightDp: Int, topDp: Int) = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            weightSum = 1f
-            addView(View(ctx).apply {
-                background = GradientDrawable().apply { cornerRadius = ctx.dp(6).toFloat(); setColor(TvColors.SURFACE_HI) }
-            }, LinearLayout.LayoutParams(0, -1, width))
-            layoutParams = LinearLayout.LayoutParams(-1, ctx.dp(heightDp)).apply { topMargin = ctx.dp(topDp) }
+        fun bone(w: Int, h: Int, radius: Int) = View(ctx).apply {
+            background = GradientDrawable().apply { cornerRadius = ctx.dp(radius).toFloat(); setColor(TvLight.bone) }
+            layoutParams = LinearLayout.LayoutParams(ctx.dp(w), ctx.dp(h))
         }
         return LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             isFocusable = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            setPadding(ctx.dp(18), ctx.dp(16), ctx.dp(18), ctx.dp(16))
-            background = GradientDrawable().apply { cornerRadius = ctx.dp(16).toFloat(); setColor(TvColors.SURFACE) }
-            addView(bar(0.22f, 18, 0))
-            addView(bar(0.78f, 18, 12))
-            addView(bar(0.42f, 14, 10))
-            layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(SKELETON_DP)).apply { bottomMargin = ctx.dp(8) }
+            setPadding(ctx.dp(14), 0, ctx.dp(18), 0)
+            background = GradientDrawable().apply { cornerRadius = ctx.dp(ROW_RADIUS_DP).toFloat(); setColor(TvLight.card) }
+            addView(bone(TILE_W_DP, TILE_H_DP, 12))
+            addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(bone(180, 14, 7))
+                addView(bone(290, 11, 6).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = ctx.dp(10) })
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(16) })
+            layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(ROW_DP)).apply { bottomMargin = ctx.dp(8) }
         }
     }
+
+    private const val ROW_RADIUS_DP = 20f
+    private const val TILE_W_DP = 68
+    private const val TILE_H_DP = 42
+
+    /** A camera copy's tile: Material's dark error container and its ink. */
+    private const val CAM_FILL = 0xFF8C1D18.toInt()
+    private const val CAM_INK = 0xFFF9DEDC.toInt()
 
     // ── Instant play ──
 
@@ -291,7 +305,7 @@ object TvSources {
         val ctx = activity
         val repo = ctx.app.stremioFor(playlistId)
         val root = FrameLayout(ctx).apply { alpha = 0f; isClickable = true }
-        val (col, status) = header(ctx, look, root)
+        val (col, status) = header(ctx, look, root, beside = false)
         status.setText(R.string.tv_finding_best)
         status.textSize = 17f
         status.setTextColor(TvColors.TEXT)
@@ -438,14 +452,13 @@ object TvSources {
                 return super.dispatchKeyEvent(event)
             }
         }.apply { alpha = 0f; isClickable = true }
-        val (left, status) = header(ctx, look, root)
-        val page = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(ctx.dp(64), ctx.dp(40), ctx.dp(48), 0)
-            clipChildren = false
-            clipToPadding = false
-        }
-        root.addView(page, FrameLayout.LayoutParams(-1, -1))
+        val (left, status) = header(ctx, look, root, beside = true)
+        root.clipChildren = false
+        root.addView(left, FrameLayout.LayoutParams(ctx.dp(PANEL_START_DP - 48 - 28), -1, Gravity.START).apply {
+            marginStart = ctx.dp(48)
+            topMargin = ctx.dp(40)
+            bottomMargin = ctx.dp(36)
+        })
 
         // ── Left: what this is, search, how to drive it ──
         val search = EditText(ctx).apply {
@@ -459,29 +472,46 @@ object TvSources {
             compoundDrawablePadding = ctx.dp(10)
             compoundDrawableTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2)
             setPadding(ctx.dp(16), 0, ctx.dp(16), 0)
-            val bg = GradientDrawable().apply { cornerRadius = ctx.dp(23).toFloat(); setColor(0x33FFFFFF) }
+            val bg = GradientDrawable().apply { cornerRadius = ctx.dp(24).toFloat(); setColor(0x33FFFFFF) }
             background = bg
-            setOnFocusChangeListener { _, has ->
+            TvHalo.attach(this, ctx.dp(24).toFloat(), ctx.dp(16).toFloat())
+            setOnFocusChangeListener { v, has ->
+                TvHalo.light(v, if (has) 1f else 0f)
                 bg.setColor(if (has) TvColors.FOCUS_FILL else 0x33FFFFFF)
                 setTextColor(if (has) TvColors.ON_FOCUS else TvColors.TEXT)
                 compoundDrawableTintList = android.content.res.ColorStateList.valueOf(if (has) TvColors.ON_FOCUS else TvColors.TEXT2)
             }
         }
-        left.addView(search, LinearLayout.LayoutParams(ctx.dp(300), ctx.dp(46)).apply { topMargin = ctx.dp(26) })
-        // A hint: 14sp, and TEXT3 is right for it (T36).
-        left.addView(ctx.tvText(14f, TvColors.TEXT3, lines = 2).apply { setText(R.string.tv_sources_keys) },
-            LinearLayout.LayoutParams(ctx.dp(300), -2).apply { topMargin = ctx.dp(12) })
-        page.addView(left, LinearLayout.LayoutParams(0, -1, 0.36f))
-
-        // ── Right: addon tabs over the sources ──
-        val right = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
-        page.addView(right, LinearLayout.LayoutParams(0, -1, 0.64f).apply { marginStart = ctx.dp(32) })
-        val tabRow = LinearLayout(ctx).apply {
+        // Ask every addon again (an episode not out yet too: the user asked).
+        val again = ctx.tvIconButton(R.drawable.tv_ic_refresh, ctx.getString(R.string.refresh))
+        left.addView(TvHaloRow(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            addView(search, LinearLayout.LayoutParams(0, ctx.dp(48), 1f))
+            addView(again, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { marginStart = ctx.dp(10) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(22) })
+        // A hint: 13sp, and TEXT3 is right for it (T36).
+        left.addView(ctx.tvText(13f, TvColors.TEXT3, lines = 2).apply { setText(R.string.tv_sources_keys) },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(14) })
+
+        // ── Right: a panel, the addons as chips over the sources ──
+        val panel = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
             clipChildren = false
             clipToPadding = false
-            setPadding(ctx.dp(4), ctx.dp(6), ctx.dp(40), ctx.dp(6))
+            val r = ctx.dp(28).toFloat()
+            // Down to the screen's foot, where the list runs off: no corner to clip rows to.
+            background = GradientDrawable().apply { cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f); setColor(TvLight.sheet) }
+        }
+        root.addView(panel, FrameLayout.LayoutParams(-1, -1).apply {
+            marginStart = ctx.dp(PANEL_START_DP)
+            topMargin = ctx.dp(PANEL_GAP_DP)
+            marginEnd = ctx.dp(PANEL_GAP_DP)
+        })
+        val tabRow = TvHaloRow(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(ctx.dp(PANEL_PAD_DP), ctx.dp(16), ctx.dp(PANEL_PAD_DP), ctx.dp(10))
         }
         val tabs = HorizontalScrollView(ctx).apply {
             isHorizontalScrollBarEnabled = false
@@ -490,24 +520,25 @@ object TvSources {
             isFocusable = false
             isSmoothScrollingEnabled = true
             addView(tabRow)
+            // Never over the picture beside the panel; a chip's glow keeps its room above and below.
+            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.clipBounds = android.graphics.Rect(0, -ctx.dp(16), r - l, b - t + ctx.dp(16)) }
         }
-        right.addView(tabs, LinearLayout.LayoutParams(-1, -2))
-        val list = RecyclerView(ctx).apply {
+        panel.addView(tabs, LinearLayout.LayoutParams(-1, -2))
+        val list = TvHaloList(ctx).apply {
             layoutManager = KeylineLayoutManager(ctx, 0.28f)
             itemAnimator = null
             clipChildren = true
             clipToPadding = false
-            setPadding(ctx.dp(6), ctx.dp(10), ctx.dp(6), ctx.dp(60))
+            setPadding(ctx.dp(PANEL_PAD_DP), ctx.dp(8), ctx.dp(PANEL_PAD_DP), ctx.dp(60))
             isFocusable = false
             setItemViewCacheSize(8)
             // Drawing outside the list (for the focused row's highlight) let rows scrolled up show on
-            // top of the addon tabs (seen on the Mi TV). Clipped at its top and bottom, a little room
-            // at the sides.
+            // top of the addon tabs (seen on the Mi TV): clipped to the panel.
             addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
-                v.clipBounds = android.graphics.Rect(-ctx.dp(16), 0, (r - l) + ctx.dp(16), b - t)
+                v.clipBounds = android.graphics.Rect(0, 0, r - l, b - t)
             }
         }
-        right.addView(list, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = ctx.dp(4) })
+        panel.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
 
         lateinit var render: () -> Unit
         lateinit var cycle: (Int) -> Boolean
@@ -545,7 +576,13 @@ object TvSources {
             return false
         }
 
-        class Holder(row: LinearLayout, val tags: LinearLayout, val name: TextView, val meta: TextView, val addon: TextView) : RecyclerView.ViewHolder(row) {
+        class Holder(
+            row: LinearLayout,
+            /** The quality ("4K"), or a play glyph when the source doesn't say. */
+            val tile: TextView, val glyph: ImageView, val tileBox: View,
+            val head: LinearLayout, val size: TextView, val facts: TextView, val release: TextView,
+            val side: LinearLayout, val addon: TextView, val quiet: TextView,
+        ) : RecyclerView.ViewHolder(row) {
             var item: Item? = null
         }
         class Bone(v: View) : RecyclerView.ViewHolder(v)
@@ -558,31 +595,51 @@ object TvSources {
 
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
                 if (viewType == TYPE_SKELETON) return Bone(skeletonRow(ctx))
-                val tags = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                // 10-foot type (T36): the addon, size and seeds at 14sp in TEXT2 (they were 12sp at 55%).
-                val addon = ctx.tvText(14f, TvColors.TEXT2)
-                val top = LinearLayout(ctx).apply {
+                val tile = ctx.tvTag("").apply { textSize = 16f; typeface = TV_TITLE; gravity = Gravity.CENTER; setPadding(0, 0, 0, 0) }
+                val glyph = ImageView(ctx).apply {
+                    setImageResource(R.drawable.tv_ic_play)
+                    imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
+                }
+                val tileBox = FrameLayout(ctx).apply {
+                    addView(tile, FrameLayout.LayoutParams(-1, -1))
+                    addView(glyph, FrameLayout.LayoutParams(ctx.dp(22), ctx.dp(22), Gravity.CENTER))
+                }
+                val size = ctx.tvText(17f, TvColors.TEXT, bold = true)
+                val facts = ctx.tvText(15f, TvColors.TEXT2)
+                val head = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    addView(tags, LinearLayout.LayoutParams(0, -2, 1f))
-                    addView(addon, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(10) })
+                    addView(size, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ctx.dp(12) })
+                    addView(facts, LinearLayout.LayoutParams(0, -2, 1f))
                 }
-                val name = ctx.tvText(16f, TvColors.TEXT, lines = 2).apply {
-                    ellipsize = TextUtils.TruncateAt.MIDDLE
-                    setLineSpacing(ctx.dp(2).toFloat(), 1f)
-                }
-                val meta = ctx.tvText(14f, TvColors.TEXT2)
-                val row = LinearLayout(ctx).apply {
+                // The head says what it is, the tail who made it: the middle is what goes.
+                val release = ctx.tvText(13f, TvColors.TEXT3).apply { ellipsize = TextUtils.TruncateAt.MIDDLE }
+                val words = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(ctx.dp(18), ctx.dp(12), ctx.dp(18), ctx.dp(12))
-                    addView(top)
-                    addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(7) })
-                    addView(meta, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(5) })
+                    addView(head, LinearLayout.LayoutParams(-1, -2))
+                    addView(release, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(6) })
+                }
+                val addon = ctx.tvText(14f, TvColors.TEXT2).apply { maxWidth = ctx.dp(130) }
+                val quiet = ctx.tvText(13f, TvColors.TEXT3)
+                val side = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.END
+                    addView(addon, LinearLayout.LayoutParams(-2, -2))
+                    addView(quiet, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(6) })
+                }
+                val row = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = ctx.dp(ROW_DP)
+                    setPadding(ctx.dp(14), ctx.dp(8), ctx.dp(18), ctx.dp(8))
+                    addView(tileBox, LinearLayout.LayoutParams(ctx.dp(TILE_W_DP), ctx.dp(TILE_H_DP)).apply { marginEnd = ctx.dp(16) })
+                    addView(words, LinearLayout.LayoutParams(0, -2, 1f))
+                    addView(side, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(14) })
                     layoutParams = RecyclerView.LayoutParams(-1, -2).apply { bottomMargin = ctx.dp(8) }
                 }
-                val h = Holder(row, tags, name, meta, addon)
+                val h = Holder(row, tile, glyph, tileBox, head, size, facts, release, side, addon, quiet)
                 // Opaque (it was 80% over the backdrop: every row blended, ~30 ms frames on the Mi TV).
-                TvFocus.row(row, 16f, 0xFF1C1C1E.toInt())
+                TvFocus.row(row, ROW_RADIUS_DP)
                 row.setOnKeyListener { _, code, e ->
                     if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                     if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) navigated = true
@@ -617,48 +674,62 @@ object TvSources {
                 val item = getItem(position)
                 h.item = item
                 val row = h.itemView
-                h.tags.removeAllViews()
+                // Its marks from the last time: everything after the size but the facts.
+                while (h.head.childCount > 2) h.head.removeViewAt(1)
+                fun words(v: TextView, text: String?, color: Int) {
+                    v.text = text.orEmpty()
+                    v.isVisible = !text.isNullOrBlank()
+                    v.setTextColor(color)
+                    // The colour just set is its resting one now: the focus tint saved the one the row had when it was
+                    // first focused (a note's TEXT2 came back on a source).
+                    v.setTag(R.id.tv_saved_color, null)
+                }
                 when (item) {
                     is Item.Note -> {
-                        h.tags.visibility = View.GONE
-                        h.addon.visibility = View.GONE
-                        h.meta.visibility = View.GONE
-                        h.name.maxLines = 4
-                        h.name.text = item.text
-                        h.name.setTextColor(TvColors.TEXT2)
+                        h.tileBox.isVisible = false
+                        h.side.isVisible = false
+                        words(h.size, null, TvColors.TEXT)
+                        h.facts.maxLines = 4
+                        words(h.facts, item.text, TvColors.TEXT2)
+                        words(h.release, null, TvColors.TEXT3)
                         row.alpha = 1f
                     }
                     is Item.Source -> {
                         val st = item.s
                         val info = item.info
                         val torrentOnly = !st.playable && st.externalUrl.isNullOrBlank()
-                        h.tags.visibility = View.VISIBLE
-                        fun tag(text: String, bg: Int, gap: Boolean = true) =
-                            h.tags.addView(ctx.tvTag(text, bg), LinearLayout.LayoutParams(-2, -2).apply { if (gap && h.tags.childCount > 0) marginStart = ctx.dp(6) })
-                        if (item.best) h.tags.addView(ctx.tvTag(ctx.getString(R.string.tv_best), TvColors.FOCUS_FILL, TvColors.ON_FOCUS), LinearLayout.LayoutParams(-2, -2))
-                        if (item.last) tag(ctx.getString(R.string.tv_last_used), 0x6634C759)
-                        (info.quality ?: if (torrentOnly) "Torrent" else null)?.let { q ->
-                            tag(q, if (info.resolution >= 4) 0x66F5C518 else 0x40FFFFFF)
+                        val lines = TvSourceLines.of(st, info)
+                        h.tileBox.isVisible = true
+                        h.glyph.isVisible = lines.badge == null
+                        val (fill, ink) = when {
+                            lines.cam -> CAM_FILL to CAM_INK
+                            info.resolution >= 4 -> androidx.core.graphics.ColorUtils.blendARGB(TvLight.card, TvLight.accent, 0.30f) to TvColors.TEXT
+                            else -> TvLight.bone to TvColors.TEXT
                         }
-                        (if (st.torrent) info.tags + "P2P" else info.tags).forEach { t ->
-                            val warn = t == "DV" && info.dvUnsupported
-                            tag(if (warn) ctx.getString(R.string.dv_unsupported) else t, if (warn) 0x66FF9500 else 0x26FFFFFF)
-                        }
-                        h.addon.visibility = if (filter == null) View.VISIBLE else View.GONE
-                        h.addon.text = if (st.addonName in favorites) "★ ${st.addonName}" else st.addonName
-                        h.name.maxLines = 2
-                        h.name.text = tvPlainText(info.title)
-                        h.name.setTextColor(TvColors.TEXT)
-                        val meta = listOfNotNull(info.size, info.seeds?.let { ctx.resources.getQuantityString(R.plurals.tv_seeds, it, it) }, info.origin).joinToString("  ·  ")
-                        h.meta.text = meta
-                        h.meta.visibility = if (meta.isBlank()) View.GONE else View.VISIBLE
+                        (h.tile.background as GradientDrawable).apply { cornerRadius = ctx.dp(12).toFloat(); setColor(fill) }
+                        h.tile.setTag(R.id.tv_tag_rest, fill)
+                        words(h.tile, lines.badge, ink)
+                        h.tile.isVisible = true
+                        fun mark(text: String, fill: Int, ink: Int = TvColors.TEXT) =
+                            h.head.addView(ctx.tvTag(text, fill, ink), h.head.childCount - 1, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ctx.dp(10) })
+                        if (item.best) mark(ctx.getString(R.string.tv_best), TvLight.accent, TvLight.onAccent)
+                        if (item.last) mark(ctx.getString(R.string.tv_last_used), TvLight.bone)
+                        if (info.dvUnsupported) mark(ctx.getString(R.string.dv_unsupported), CAM_FILL, CAM_INK)
+                        words(h.size, lines.size, TvColors.TEXT)
+                        h.facts.maxLines = 1
+                        words(h.facts, lines.facts, TvColors.TEXT2)
+                        // It keeps its room: it is what pushes the marks to the start.
+                        h.facts.isVisible = true
+                        words(h.release, lines.release, TvColors.TEXT3)
+                        words(h.addon, if (filter == null) (if (st.addonName in favorites) "★ ${st.addonName}" else st.addonName) else null, TvColors.TEXT2)
+                        // In the debrid cache: seeders say nothing about it any more.
+                        words(h.quiet, if (info.cached == true) ctx.getString(R.string.sources_instant)
+                            else info.seeds?.let { ctx.resources.getQuantityString(R.plurals.tv_seeds, it, it) }, TvColors.TEXT3)
+                        h.side.isVisible = h.addon.isVisible || h.quiet.isVisible
                         row.alpha = if (torrentOnly) 0.55f else 1f
                     }
                     is Item.Skeleton -> Unit
                 }
-                // The colour just set is the name's resting one now: the focus tint saved the one the
-                // row had when it was first focused (a note's TEXT2 came back on a source).
-                h.name.setTag(R.id.tv_saved_color, null)
                 // Rebound while focused: keep its dark-on-white look for the new text.
                 if (row.isFocused) row.onFocusChangeListener?.onFocusChange(row, true)
             }
@@ -702,8 +773,9 @@ object TvSources {
                 else -> ""
             }
             text = when (kind) {
-                TabKind.PENDING -> "$label  ·  …"
-                TabKind.FAILED -> star + ctx.getString(R.string.tv_r3src_tab_failed, label)
+                TabKind.PENDING -> "$label  …"
+                // The ways to ask again are said by its row; the chip shows the arrow.
+                TabKind.FAILED -> star + label
                 TabKind.RETRYING -> star + ctx.getString(R.string.tv_r3src_tab_retrying, label)
                 else -> if (count != null) "$star$label  $count" else label
             }
@@ -715,27 +787,34 @@ object TvSources {
             if (kind == TabKind.PENDING) {
                 // Still searching: dimmed (TEXT3 is for pending things) and passed over by the focus.
                 setTextColor(TvColors.TEXT3)
+                background = GradientDrawable().apply { cornerRadius = ctx.dp(20).toFloat(); setColor(TvLight.card) }
                 isFocusable = false
                 return@apply
             }
-            val selectable = kind != TabKind.REFRESH
-            val selected = selectable && filter == key
-            val bg = GradientDrawable().apply { cornerRadius = ctx.dp(20).toFloat(); setColor(if (selected) 0x40FFFFFF else 0) }
+            if (kind == TabKind.FAILED) {
+                contentDescription = ctx.getString(R.string.tv_r3src_tab_failed, label)
+                val icon = androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.tv_ic_refresh)?.mutate()?.apply { setBounds(0, 0, ctx.dp(18), ctx.dp(18)) }
+                setCompoundDrawablesRelative(null, null, icon, null)
+                compoundDrawablePadding = ctx.dp(8)
+                compoundDrawableTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2)
+            }
+            fun rest() = if (filter == key) androidx.core.graphics.ColorUtils.blendARGB(TvLight.sheet, TvLight.accent, 0.34f) else TvLight.card
+            val bg = GradientDrawable().apply { cornerRadius = ctx.dp(20).toFloat(); setColor(rest()) }
             background = bg
-            setTextColor(if (selected) TvColors.TEXT else TvColors.TEXT2)
+            TvHalo.attach(this, ctx.dp(20).toFloat(), ctx.dp(14).toFloat())
+            setTextColor(if (filter == key) TvColors.TEXT else TvColors.TEXT2)
             isFocusable = true
-            setOnFocusChangeListener { _, has ->
-                val sel = selectable && filter == key
-                bg.setColor(if (has) TvColors.FOCUS_FILL else if (sel) 0x40FFFFFF else 0)
+            setOnFocusChangeListener { v, has ->
+                val sel = filter == key
+                TvHalo.light(v, if (has) 1f else 0f)
+                bg.setColor(if (has) TvColors.FOCUS_FILL else rest())
                 setTextColor(if (has) TvColors.ON_FOCUS else if (sel) TvColors.TEXT else TvColors.TEXT2)
                 compoundDrawableTintList = android.content.res.ColorStateList.valueOf(if (has) TvColors.ON_FOCUS else TvColors.TEXT2)
                 // The tabs pick as you move across them (posted: never rebuilt from inside a focus change).
-                if (has && selectable && filter != key) { filter = key; list.post { render() } }
+                if (has && filter != key) { filter = key; list.post { render() } }
             }
             setOnClickListener {
                 when (kind) {
-                    // Refresh asks every addon again (an episode not out yet too: the user asked).
-                    TabKind.REFRESH -> { askAnyway = true; load() }
                     // Didn't answer: ask that addon again; the focus stays on its tab.
                     TabKind.FAILED -> retry(slots.filter { it.name == key && it.phase == Phase.FAILED })
                     else -> list.post { focusList() }
@@ -749,7 +828,7 @@ object TvSources {
             }
             // Hold OK on an addon's tab: make it the main addon (first tab, the page opens on it, picks
             // rank it first) or pin / unpin it.
-            if (key != null && selectable) setOnLongClickListener {
+            if (key != null) setOnLongClickListener {
                 val isMain = key == main
                 val pinned = key in favorites
                 TvMenu.show(ctx, key, null, listOf(
@@ -774,7 +853,7 @@ object TvSources {
         }
 
         focusTab = {
-            val i = (0 until tabRow.childCount).firstOrNull { tabRow.getChildAt(it).tag == (filter ?: "") && tabRow.getChildAt(it).isFocusable } ?: 1
+            val i = (0 until tabRow.childCount).firstOrNull { tabRow.getChildAt(it).tag == (filter ?: "") && tabRow.getChildAt(it).isFocusable } ?: 0
             tabRow.getChildAt(i)?.requestFocus()
         }
 
@@ -874,24 +953,15 @@ object TvSources {
                 // pick All, as tabs pick when focused).
                 val focusedTag = tabRow.findFocus()?.tag?.let { if (openingOnMain) filter ?: "" else it }
                 tabRow.removeAllViews()
-                fun add(v: View) = tabRow.addView(v, LinearLayout.LayoutParams(-2, ctx.dp(40)).apply { marginEnd = ctx.dp(6) })
-                add(tabView("", REFRESH, null, TabKind.REFRESH).apply {
-                    contentDescription = ctx.getString(R.string.refresh)
-                    // An icon, as big as the tab text reads (the "↻" glyph was tiny next to All).
-                    val icon = androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.tv_ic_refresh)?.mutate()?.apply { setBounds(0, 0, ctx.dp(22), ctx.dp(22)) }
-                    setCompoundDrawablesRelative(icon, null, null, null)
-                    compoundDrawablePadding = 0
-                    setPadding(ctx.dp(9), 0, ctx.dp(9), 0)
-                    compoundDrawableTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2)
-                })
+                fun add(v: View) = tabRow.addView(v, LinearLayout.LayoutParams(-2, ctx.dp(40)).apply { marginEnd = ctx.dp(8) })
                 add(tabView(ctx.getString(R.string.all_sources), null, counts.sumOf { it.second }.takeIf { it > 0 }, TabKind.NORMAL))
                 counts.forEach { (name, n) -> add(tabView(name, name, n, TabKind.NORMAL)) }
                 trouble.forEach { (name, phase) -> add(tabView(name, name, null, if (phase == Phase.RETRYING) TabKind.RETRYING else TabKind.FAILED)) }
                 pending.forEach { add(tabView(it, it, null, TabKind.PENDING)) }
                 if (focusedTag != null) {
-                    val again = (0 until tabRow.childCount).map { tabRow.getChildAt(it) }.firstOrNull { it.tag == focusedTag && it.isFocusable }
+                    val kept = (0 until tabRow.childCount).map { tabRow.getChildAt(it) }.firstOrNull { it.tag == focusedTag && it.isFocusable }
                     // Its tab went: All keeps the focus (it never falls out of the page).
-                    (again ?: tabRow.getChildAt(1))?.requestFocus()
+                    (kept ?: tabRow.getChildAt(0))?.requestFocus()
                 }
             }
 
@@ -1061,15 +1131,14 @@ object TvSources {
         overlay.onBack = { close() }
         overlay.open()
         root.animate().alpha(1f).setDuration(200).withEndAction { if (overlay.isOpen) overlay.hideBehind() }.start()
-        page.translationX = ctx.dp(32).toFloat()
-        page.animate().translationX(0f).setDuration(300).setInterpolator(Motion.DECELERATE).start()
+        again.setOnClickListener { askAnyway = true; load() }
+        panel.translationX = ctx.dp(48).toFloat()
+        panel.animate().translationX(0f).setDuration(300).setInterpolator(Motion.DECELERATE).start()
         // The tabs first (load builds them), then the focus on All: it used to start in the search
         // field, before the tabs even existed (T35).
         load()
-        tabRow.getChildAt(1)?.requestFocus()
+        tabRow.getChildAt(0)?.requestFocus()
     }
-
-    private const val REFRESH = "\u0000refresh"
 }
 
 /**
@@ -1174,5 +1243,32 @@ internal object TvSourcesRules {
     fun episodeShowId(type: String, id: String): String? {
         if (type != Stremio.TYPE_SERIES) return null
         return Stremio.showIdOf(id).takeIf { it != id }
+    }
+}
+
+/**
+ * What one source's row says, apart from its views: the quality in the tile, the size, what it is made of in one line
+ * (the picture's format, where it is from, sound, codec, languages: what matters most from the couch first, the end is
+ * what goes when there is no room), and the file's own name.
+ */
+internal object TvSourceLines {
+    class Lines(val badge: String?, val cam: Boolean, val size: String?, val facts: String?, val release: String?)
+
+    private const val DOT = " · "
+
+    fun of(s: StreamItem, info: StreamInfo): Lines {
+        val cam = info.release == 0
+        val facts = buildList {
+            addAll(info.tags.filterNot { it == "CAM" || (it == "DV" && info.dvUnsupported) })
+            // Atmos is in the tags: "TrueHD 7.1" beside it, never twice.
+            listOfNotNull(info.audio, info.channels).joinToString(" ").ifEmpty { null }?.let(::add)
+            info.codec?.let(::add)
+            info.languages.take(4).takeIf { it.isNotEmpty() }?.let { l -> add(l.joinToString(" ") { it.uppercase(Locale.ROOT) }) }
+            if (s.torrent) add("P2P")
+        }.distinct().joinToString(DOT).ifEmpty { null }
+        val name = tvPlainText(info.title).ifBlank { null }
+        // Nothing known but its name: that is the line.
+        return if (facts == null && info.size == null) Lines(if (cam) "CAM" else info.quality, cam, null, name, null)
+        else Lines(if (cam) "CAM" else info.quality, cam, info.size, facts, name)
     }
 }

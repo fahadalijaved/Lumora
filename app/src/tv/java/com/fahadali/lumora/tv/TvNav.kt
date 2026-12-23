@@ -69,17 +69,22 @@ object TvMenu {
     ) {
         val ctx = activity
         val root = FrameLayout(ctx).apply { setBackgroundColor(0x99000000.toInt()); alpha = 0f; isClickable = true }
-        val panel = LinearLayout(ctx).apply {
+        val panel = TvHaloRow(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(ctx.dp(40), ctx.dp(40), ctx.dp(40), ctx.dp(40))
-            setBackgroundColor(0xF2161618.toInt())
+            setPadding(ctx.dp(32), ctx.dp(32), ctx.dp(32), ctx.dp(32))
+        }
+        val scroll = ScrollView(ctx).apply {
+            isFillViewport = true
             clipChildren = false
             clipToPadding = false
+            // A panel of the page's own colour, standing off the screen's edges.
+            background = GradientDrawable().apply { cornerRadius = ctx.dp(28).toFloat(); setColor(TvLight.sheet) }
+            clipToOutline = true
+            addView(panel)
         }
-        val scroll = ScrollView(ctx).apply { isFillViewport = true; clipChildren = false; clipToPadding = false; addView(panel) }
-        root.addView(scroll, FrameLayout.LayoutParams(ctx.dp(PANEL_DP), -1, Gravity.END))
-        panel.addView(ctx.tvText(26f, bold = true, lines = 2).apply { text = title; typeface = TV_HEAVY })
+        root.addView(scroll, FrameLayout.LayoutParams(ctx.dp(PANEL_DP), -1, Gravity.END).apply { setMargins(0, ctx.dp(16), ctx.dp(16), ctx.dp(16)) })
+        panel.addView(ctx.tvText(26f, bold = true, lines = 2).apply { text = title; typeface = TV_TITLE })
         if (!subtitle.isNullOrBlank()) panel.addView(ctx.tvText(15f, TvColors.TEXT2, lines = 2).apply { text = subtitle },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(8) })
         val overlay = TvOverlay(activity as ComponentActivity, root)
@@ -129,7 +134,7 @@ object TvMenu {
                 compoundDrawableTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
             }
         }
-        TvFocus.row(row, 30f, TvColors.SURFACE) { has ->
+        TvFocus.row(row, 30f) { has ->
             row.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(if (has) TvColors.ON_FOCUS else TvColors.TEXT)
         }
         return row

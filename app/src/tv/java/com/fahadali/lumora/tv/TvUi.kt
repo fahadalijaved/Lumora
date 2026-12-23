@@ -102,6 +102,7 @@ object TvFocus {
     /** The glow of a card, a button and a row. */
     private const val CARD_REACH_DP = 20f
     private const val PILL_REACH_DP = 16f
+    private const val ROW_REACH_DP = 14f
 
     /** A tag's chip on a focused (white) row: soft dark, so the chip stays visible. */
     private const val TAG_ON_WHITE = 0x1F000000
@@ -211,14 +212,25 @@ object TvFocus {
         }
     }
 
-    /** A list row (settings, sources, groups): surface at rest, filled with the light when focused. */
-    fun row(v: View, radiusDp: Float = 16f, rest: Int = TvColors.SURFACE, onFocus: ((Boolean) -> Unit)? = null) {
+    /**
+     * A list row (settings, sources, groups): the page's own colour a step up at rest ([rest]: another), filled with the
+     * light when focused, glowing where its list draws it ([TvHaloList]).
+     */
+    fun row(v: View, radiusDp: Float = 16f, rest: Int? = null, onFocus: ((Boolean) -> Unit)? = null) {
         v.isFocusable = true
-        val bg = GradientDrawable().apply { cornerRadius = v.dp(radiusDp).toFloat(); setColor(rest) }
+        val bg = GradientDrawable().apply { cornerRadius = v.dp(radiusDp).toFloat(); setColor(rest ?: TvLight.card) }
         v.background = bg
+        TvHalo.attach(v, v.dp(radiusDp).toFloat(), v.dp(ROW_REACH_DP).toFloat())
+        TvLight.follow(v) {
+            val has = v.isFocused
+            bg.setColor(if (has) TvColors.FOCUS_FILL else rest ?: TvLight.card)
+            // Only then: at rest its words may have been bound since.
+            if (has) tint(v, TvColors.ON_FOCUS)
+        }
         v.setOnFocusChangeListener { _, has ->
-            bg.setColor(if (has) TvColors.FOCUS_FILL else rest)
+            bg.setColor(if (has) TvColors.FOCUS_FILL else rest ?: TvLight.card)
             tint(v, if (has) TvColors.ON_FOCUS else null)
+            glow(v, has)
             v.animate().scaleX(if (has) 1.02f else 1f).scaleY(if (has) 1.02f else 1f)
                 .setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
             onFocus?.invoke(has)

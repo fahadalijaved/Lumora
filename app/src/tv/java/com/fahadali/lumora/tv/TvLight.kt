@@ -7,15 +7,25 @@ import android.graphics.RectF
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.lumen.AppColour
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.lumen.LumoraPrefs
 import com.fahadali.lumora.ui.lumen.Oklch
+import com.fahadali.lumora.ui.lumen.PaletteStore
 import com.fahadali.lumora.ui.lumen.Roles
 import com.fahadali.lumora.ui.m3e.components.LUMORA_LIGHT_SEED
 import com.fahadali.lumora.ui.m3e.components.drawLumoraHalo
 import java.util.concurrent.CopyOnWriteArraySet
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * The light the TV wears now (2026-12-22, the owner: "similar to our phone app ... glow and M3E stuff"): the colours of
@@ -50,6 +60,15 @@ object TvLight {
     val glow: Int get() = roles.glow
     val deep: Int get() = roles.deep
 
+    /** A panel on the page, and a row on it or on the page: the page's own dark, a step and two steps up (opaque). */
+    val sheet: Int get() = lift(0.045f)
+    val card: Int get() = lift(0.10f)
+
+    /** What waits (a grey row's bars) on [card]. */
+    val bone: Int get() = lift(0.17f)
+
+    private fun lift(by: Float): Int = androidx.core.graphics.ColorUtils.blendARGB(roles.deep, 0xFFFFFFFF.toInt(), by)
+
     /** Whether [picture], blurred behind the page, is of [p]'s colour (or of none). */
     fun suits(p: ArtPalette, picture: android.graphics.Bitmap): Boolean {
         val tiny = android.graphics.Bitmap.createScaledBitmap(picture, 8, 6, true)
@@ -65,6 +84,12 @@ object TvLight {
 
     /** The light with no title. */
     val resting: ArtPalette get() = AppColour.palette ?: amber
+
+    /** A page of Lumora's own, no title behind it (the profile picker, signing in). */
+    fun restingPage(): android.graphics.drawable.Drawable = android.graphics.drawable.GradientDrawable(
+        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+        resting.page(true).let { intArrayOf(it.mid, it.deep, it.deep) },
+    )
 
     fun set(p: ArtPalette?) {
         if (p === palette) return
@@ -88,6 +113,57 @@ object TvLight {
             followers += changed
             changed()
         }
+    }
+}
+
+/**
+ * One screen's light: its title's colour, from art already here. Put back each time the screen comes up again: the light
+ * is the app's, and the screen that was over it had its own.
+ */
+class TvPageLight(private val act: ComponentActivity) : DefaultLifecycleObserver {
+    private var palette: ArtPalette? = null
+    private var asked: String? = null
+    private var job: Job? = null
+
+    init {
+        act.lifecycle.addObserver(this)
+    }
+
+    /** [url]'s title is what this screen is about now. Until its colour is found the light stays as it is. */
+    fun of(url: String, backdrop: String?, poster: String?) {
+        if (!LumoraPrefs.livingArt(act)) return
+        val key = PaletteStore.keyFor(url)
+        if (key == asked && (palette != null || job?.isActive == true)) return
+        asked = key
+        palette = null
+        job?.cancel()
+        PaletteStore.cached(key)?.let { return wear(it) }
+        job = act.lifecycleScope.launch {
+            // The picture may still be on its way: the store reads only what is already here.
+            repeat(TRIES) {
+                PaletteStore.of(act, key, backdrop, poster)?.let { p -> return@launch wear(p) }
+                delay(AGAIN_MS)
+            }
+        }
+    }
+
+    private fun wear(p: ArtPalette) {
+        palette = p
+        // Stopped: another screen is up, in its own light; ours comes back with onStart.
+        val state = act.lifecycle.currentState
+        if (state == Lifecycle.State.INITIALIZED || state.isAtLeast(Lifecycle.State.STARTED)) show()
+    }
+
+    private fun show() {
+        TvLight.set(palette?.let(TvLight::field) ?: return)
+        TvFocus.relight()
+    }
+
+    override fun onStart(owner: LifecycleOwner) = show()
+
+    private companion object {
+        const val TRIES = 8
+        const val AGAIN_MS = 500L
     }
 }
 
@@ -134,6 +210,20 @@ open class TvHaloRow(context: Context) : LinearLayout(context) {
         clipChildren = false
         clipToPadding = false
     }
+
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        TvHalo.draw(canvas, child)
+        return super.drawChild(canvas, child, drawingTime)
+    }
+}
+
+/** A list whose focused row glows, over its neighbours. */
+open class TvHaloList(context: Context) : RecyclerView(context) {
+    init {
+        isChildrenDrawingOrderEnabled = true
+    }
+
+    override fun getChildDrawingOrder(childCount: Int, i: Int): Int = focusedLast(childCount, i, focusedChild)
 
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
         TvHalo.draw(canvas, child)

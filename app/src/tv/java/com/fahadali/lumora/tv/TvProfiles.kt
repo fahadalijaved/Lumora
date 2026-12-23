@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
  */
 internal class TvProfiles(private val act: TvMainActivity) {
     val view = FrameLayout(act).apply {
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, TvLight.resting.page(true).let { intArrayOf(it.mid, it.deep, it.deep) })
+        background = TvLight.restingPage()
         isClickable = true
         isVisible = false
     }

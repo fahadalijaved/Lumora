@@ -3291,6 +3291,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** Track filled before the stream was set (the search, a torrent's opening); the buffer fills the rest. */
     private var coverBase = 0f
     private var coverArtJob: Job? = null
+    /** The controls and panels wear the playing title's colour (a channel: Lumora's own). */
+    private val light = com.fahadali.lumora.tv.TvPageLight(this)
     /** The art key [coverArtJob] looks for. */
     private var coverArtFor: String? = null
 
@@ -3374,6 +3376,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             val info = mc?.let { com.fahadali.lumora.tv.TvMeta.cached(it) ?: com.fahadali.lumora.tv.TvMeta.of(this@TvPlayerActivity, it) }
             // No meta (a plain IPTV film): its poster, washed into a backdrop by TvBackdrop.
             cover.setArt(key, info?.backdrop ?: poster, info?.logo)
+            current?.let { light.of(it.url, info?.backdrop, poster) }
         }
     }
 
