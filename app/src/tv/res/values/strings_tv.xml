@@ -86,4 +86,6 @@
     <!-- Settings > Pure black, on and off. -->
     <string name="tv_pure_black_on">On  ·  true black, for an OLED TV</string>
     <string name="tv_pure_black_off">Off  ·  the page takes the title\'s colour</string>
+    <!-- Beside the big card's Play: holding OK opens My List, details and the rest. -->
+    <string name="tv_hero_hold">Hold OK for more</string>
 </resources>

@@ -367,42 +367,50 @@ object TvNav {
             is TvCard.Resume -> {
                 val p = card.p
                 val look = ResumeLabels.of(activity, p)
-                val items = buildList {
-                    add(TvMenu.Item(activity.getString(R.string.action_resume), R.drawable.tv_ic_play) { resume(activity, p) })
-                    add(TvMenu.Item(activity.getString(R.string.start_over), R.drawable.tv_ic_refresh) {
-                        act.lifecycleScope.launch { repo.saveProgress(p.playlistId, p.url, 0, 0); resume(activity, p.copy(positionMs = 0)) }
-                    })
-                    // Every Stremio title has a page (an episode opens its show's); an IPTV one only
-                    // when the card knows its catalogue row.
-                    if (Stremio.parseKey(p.url) != null || p.detailsChannelId != null) {
-                        add(TvMenu.Item(activity.getString(R.string.action_details), R.drawable.tv_ic_info) {
-                            // The same head start as open(): the title's meta (an episode's show's).
-                            titleRow(p, look.title)?.let { Navigator.warm(activity, it.playlistId, it.url) }
-                            activity.startActivity(TvDetailsActivity.intent(activity, p))
+                val row = titleRow(p, look.title)
+                act.lifecycleScope.launch {
+                    val fav = row != null && repo.isFavorite(row.playlistId, row.url)
+                    val items = buildList {
+                        add(TvMenu.Item(activity.getString(R.string.action_resume), R.drawable.tv_ic_play) { resume(activity, p) })
+                        add(TvMenu.Item(activity.getString(R.string.start_over), R.drawable.tv_ic_refresh) {
+                            act.lifecycleScope.launch { repo.saveProgress(p.playlistId, p.url, 0, 0); resume(activity, p.copy(positionMs = 0)) }
+                        })
+                        // Every Stremio title has a page (an episode opens its show's); an IPTV one only
+                        // when the card knows its catalogue row.
+                        if (Stremio.parseKey(p.url) != null || p.detailsChannelId != null) {
+                            add(TvMenu.Item(activity.getString(R.string.action_details), R.drawable.tv_ic_info) {
+                                // The same head start as open(): the title's meta (an episode's show's).
+                                row?.let { Navigator.warm(activity, it.playlistId, it.url) }
+                                activity.startActivity(TvDetailsActivity.intent(activity, p))
+                            })
+                        }
+                        if (row != null) add(TvMenu.Item(activity.getString(if (fav) R.string.tv_r1_shell_remove_my_list else R.string.tv_r1_shell_add_my_list), if (fav) R.drawable.tv_ic_in_my_list else R.drawable.tv_ic_my_list) {
+                            act.lifecycleScope.launch { repo.setFavorite(row.playlistId, row.url, !fav, row) }
+                            Toast.makeText(activity, if (fav) R.string.tv_r1_shell_removed_my_list else R.string.tv_r1_shell_added_my_list, Toast.LENGTH_SHORT).show()
+                        })
+                        add(TvMenu.Item(activity.getString(R.string.action_remove_continue), R.drawable.tv_ic_close) {
+                            // A removal that sticks (B12): every resume point of the show in this profile
+                            // goes (clearing only this episode's let an older one take its place), the
+                            // title is remembered as removed so the Library pull doesn't bring it back, and
+                            // the account rewinds it too (Stremio's own removal, synced to your other
+                            // devices). The rows rebind from the progress flow. No Undo: a notice can't be
+                            // reached with a remote.
+                            act.lifecycleScope.launch {
+                                try {
+                                    // Finished even if the page goes meanwhile: half a removal would come back.
+                                    withContext(NonCancellable) { repo.dismissContinueWatching(p) }
+                                    Hud.show(activity, R.string.removed_continue)
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    android.util.Log.w("Lumora", "remove from Continue watching failed", e)
+                                    Hud.show(activity, R.string.tv_r3src_remove_failed)
+                                }
+                            }
                         })
                     }
-                    add(TvMenu.Item(activity.getString(R.string.action_remove_continue), R.drawable.tv_ic_close) {
-                        // A removal that sticks (B12): every resume point of the show in this profile
-                        // goes (clearing only this episode's let an older one take its place), the
-                        // title is remembered as removed so the Library pull doesn't bring it back, and
-                        // the account rewinds it too (Stremio's own removal, synced to your other
-                        // devices). The rows rebind from the progress flow. No Undo: a notice can't be
-                        // reached with a remote.
-                        act.lifecycleScope.launch {
-                            try {
-                                // Finished even if the page goes meanwhile: half a removal would come back.
-                                withContext(NonCancellable) { repo.dismissContinueWatching(p) }
-                                Hud.show(activity, R.string.removed_continue)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                android.util.Log.w("Lumora", "remove from Continue watching failed", e)
-                                Hud.show(activity, R.string.tv_r3src_remove_failed)
-                            }
-                        }
-                    })
+                    TvMenu.show(activity, Titles.clean(look.title), look.line, items)
                 }
-                TvMenu.show(activity, Titles.clean(look.title), look.line, items)
             }
             // Loading stand-ins, and tiles that aren't a title (a row's end tile).
             else -> Unit

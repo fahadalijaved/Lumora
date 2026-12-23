@@ -48,10 +48,11 @@ import kotlinx.coroutines.withContext
 
 /**
  * The top of the TV's Home, Movies and Series (2026-12-22): the phone's hero card, on its side. The title in the middle in its own
- * light (its halo around the card), a peek of the ones beside it, and its three buttons, which are where focus is.
+ * light (its halo around the card) and a peek of the ones beside it.
  *
- * Left from the first button is the title before, Right from the last the one after ([arrow]); it also turns by itself
- * after a while without a key. The buttons and the dashes stay where they are: only the picture and the words change.
+ * The card is ONE stop for the remote: Left / Right is always the title before / after ([arrow]), OK plays it, held OK has the
+ * rest (My List, details, not for me). It had three buttons to walk through before the next title came (the owner,
+ * 2026-12-23: "shouldnt it be something better?"). It also turns by itself after a while without a key. The buttons and the dashes stay where they are: only the picture and the words change.
  * The scrims are painted into the picture once, off the main thread: one opaque bitmap a
  * frame, no full-screen layer.
  */
@@ -82,7 +83,6 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     private var showJob: Job? = null
     private var turnJob: Job? = null
     private var listedJob: Job? = null
-    private var listed = false
     private var light: Triple<ArtPalette?, String?, String?>? = null
 
     private val haloPaint = Paint()
@@ -117,9 +117,19 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     private val meta = act.tvText(16f, TvColors.TEXT)
     private val about = act.tvText(15f, TvColors.TEXT2, lines = 3).apply { setLineSpacing(0f, 1.16f) }
     private val play = act.tvPill(act.getString(R.string.play), R.drawable.tv_ic_play)
-    private val list = act.tvIconButton(R.drawable.tv_ic_my_list, act.getString(R.string.tv_r1_shell_add_my_list))
-    private val details = act.tvIconButton(R.drawable.tv_ic_info, act.getString(R.string.action_details))
-    private val buttons = act.tvButtonRow(play, list, details)
+    /** It is in My List: only said here, held OK changes it. */
+    private val saved = ImageView(act).apply {
+        setImageResource(R.drawable.tv_ic_in_my_list)
+        imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT)
+        contentDescription = act.getString(R.string.my_list)
+        isVisible = false
+    }
+    private val hold = act.tvText(14f, TvColors.TEXT2).apply { setText(R.string.tv_hero_hold) }
+    private val buttons = act.tvButtonRow(play).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(saved, LinearLayout.LayoutParams(act.dp(22), act.dp(22)).apply { marginStart = act.dp(20) })
+        addView(hold, LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(20) })
+    }
     private val words = LinearLayout(act).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.BOTTOM
@@ -160,9 +170,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         // In the card, at its far foot: level with the buttons, over the dark the picture ends in.
         card.addView(dashes, LayoutParams(-2, act.dp(6), Gravity.BOTTOM or Gravity.END).apply { marginEnd = act.dp(30); bottomMargin = act.dp(26 + 23) })
         play.setOnClickListener { current?.let(::playNow) }
-        details.setOnClickListener { current?.let { TvNav.open(act, it.ch) } }
-        list.setOnClickListener { toggleListed() }
-        for (b in listOf(play, list, details)) b.setOnLongClickListener {
+        play.setOnLongClickListener {
             current?.let { TvNav.menu(act, if (it.resume != null) TvCard.Resume(it.resume) else TvCard.Title(it.ch)) }
             true
         }
@@ -215,26 +223,29 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
 
     /** An arrow while focus is in here. True: it was a turn to another title. */
     fun arrow(a: TvShellKeys.Arrow): Boolean {
-        turnLater()
-        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        val back = if (rtl) TvShellKeys.Arrow.RIGHT else TvShellKeys.Arrow.LEFT
-        val on = if (rtl) TvShellKeys.Arrow.LEFT else TvShellKeys.Arrow.RIGHT
+        val step = when (a) {
+            TvShellKeys.Arrow.LEFT -> -1
+            TvShellKeys.Arrow.RIGHT -> 1
+            else -> 0
+        }
         return when {
-            a == back && play.isFocused -> turn(-1)
-            a == on && details.isFocused -> turn(1)
-            // Between the buttons here, never by the focus finder: the rows lie under the hero as it counts them.
-            a == back -> (if (details.isFocused) list else play).requestFocus()
-            a == on -> (if (play.isFocused) list else details).requestFocus()
-            else -> false
+            step != 0 -> turn(if (layoutDirection == LAYOUT_DIRECTION_RTL) -step else step)
+            else -> {
+                turnLater()
+                false
+            }
         }
     }
 
+    private var turnedAt = 0L
+
     private fun turn(step: Int): Boolean {
-        if (items.size < 2) return true
+        val now = android.os.SystemClock.uptimeMillis()
+        // A held arrow goes at a pace each title can be seen at.
+        if (items.size < 2 || now - turnedAt < TURN_PACE_MS) return true
+        turnedAt = now
         index = (index + step).mod(items.size)
         show(step)
-        // Onwards from the last button starts at the next title's first.
-        if (hasFocus()) play.requestFocus()
         return true
     }
 
@@ -278,7 +289,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
             words.animate().alpha(1f).translationX(0f).setDuration(320).setInterpolator(Motion.EMPHASIZED).start()
         }
         listedJob?.cancel()
-        listedJob = act.lifecycleScope.launch { setListed(act.app.repository.isFavorite(item.ch.playlistId, item.ch.url)) }
+        listedJob = act.lifecycleScope.launch { act.app.repository.observeIsFavorite(item.ch.playlistId, item.ch.url).collect { saved.isVisible = it } }
         showJob?.cancel()
         showJob = act.lifecycleScope.launch {
             // Its picture from the address every title has, then its facts, then the ones beside it.
@@ -395,19 +406,6 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         title.isVisible = b == null
     }
 
-    private fun setListed(on: Boolean) {
-        listed = on
-        list.setImageResource(if (on) R.drawable.tv_ic_in_my_list else R.drawable.tv_ic_my_list)
-        list.contentDescription = act.getString(if (on) R.string.tv_r1_shell_remove_my_list else R.string.tv_r1_shell_add_my_list)
-    }
-
-    private fun toggleListed() {
-        val item = current ?: return
-        val on = !listed
-        setListed(on)
-        act.lifecycleScope.launch { act.app.repository.setFavorite(item.ch.playlistId, item.ch.url, on, item.ch) }
-    }
-
     private fun playNow(item: Item) {
         val p = item.resume
         when {
@@ -509,6 +507,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         private const val ABOUT_DP = 410
         private const val PEEK_ALPHA = 0x8C
         private const val TURN_MS = 14_000L
+        private const val TURN_PACE_MS = 220L
         private const val W = 1080
         private const val H = 489
     }
