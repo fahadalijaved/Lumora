@@ -171,6 +171,16 @@
     <string name="tv_set_still_watching">버튼을 누르지 않고 에피소드 3개(또는 1시간 30분)를 이어서 보면 다음 에피소드 전에 멈추고 물어봐요</string>
     <string name="tv_r3src_add_addon">이 작품의 소스를 찾아 주는 애드온이 없어요. OK를 눌러 추가하세요.</string>
     <string name="tv_set_level">모든 채널을 같은 음량으로</string>
+    <string name="tv_profiles_edit">프로필 수정</string>
+    <string name="tv_profiles_editing">수정할 프로필을 선택하세요</string>
+    <string name="tv_avatar">프로필 사진</string>
+    <string name="tv_avatar_line">색상, 아이콘, 영화 이미지 또는 내 사진</string>
+    <string name="tv_avatar_film">영화나 시리즈에서 선택</string>
+    <string name="tv_avatar_phone">휴대폰 사진</string>
+    <string name="tv_photo_steps">1. 휴대폰 카메라로 QR 코드를 스캔하세요\n2. 열린 페이지에서 사진을 선택하세요\n3. 보내면 이 프로필의 사진으로 설정돼요</string>
+    <string name="tv_photo_page">Lumora로 사진 보내기</string>
+    <string name="tv_photo_page_lead">사진 가운데를 원형으로 잘라요. 그 부분만 TV로 보내고 다른 곳으로는 보내지 않아요.</string>
+    <string name="tv_photo_page_pick">사진 선택</string>
     <string name="tv_peek_checking">소스를 확인하는 중…</string>
     <string name="tv_peek_ready">준비됨: %1$s</string>
     <string name="tv_peek_none">아직 찾은 소스가 없어요</string>

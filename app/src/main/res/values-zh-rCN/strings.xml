@@ -960,6 +960,7 @@
     <string name="lumora_player_seeds">做种者</string>
     <string name="lumora_player_origin">来自</string>
     <string name="m3p_editor_character">形象</string>
+    <string name="avatar_symbol">图标</string>
     <string name="m3p_editor_colour">颜色</string>
     <string name="m3p_editor_character_n">形象 %1$d</string>
     <string name="m3p_editor_colour_hex">颜色 %1$s</string>

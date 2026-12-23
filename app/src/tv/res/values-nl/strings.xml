@@ -174,6 +174,16 @@
     <string name="tv_set_still_watching">Na drie afleveringen op rij zonder toetsdruk (of anderhalf uur) pauzeren en vragen voor de volgende begint</string>
     <string name="tv_r3src_add_addon">Geen van je add-ons vindt bronnen voor deze titel. Druk op OK om er een toe te voegen die dat wel doet.</string>
     <string name="tv_set_level">Elke zender op hetzelfde volume</string>
+    <string name="tv_profiles_edit">Profielen bewerken</string>
+    <string name="tv_profiles_editing">Welk profiel wil je wijzigen?</string>
+    <string name="tv_avatar">Profielfoto</string>
+    <string name="tv_avatar_line">Kleur, symbool, een beeld uit een film of je eigen foto</string>
+    <string name="tv_avatar_film">Uit een film of serie</string>
+    <string name="tv_avatar_phone">Foto van je telefoon</string>
+    <string name="tv_photo_steps">1. Scan de QR-code met de camera van je telefoon\n2. Kies daar een foto\n3. Verstuur hem, dan is het de foto van dit profiel</string>
+    <string name="tv_photo_page">Een foto naar Lumora sturen</string>
+    <string name="tv_photo_page_lead">Het midden wordt als cirkel uitgesneden. Alleen dat deel gaat naar je tv, en nergens anders heen.</string>
+    <string name="tv_photo_page_pick">Kies een foto</string>
     <string name="tv_peek_checking">Bronnen controleren…</string>
     <string name="tv_peek_ready">Klaar: %1$s</string>
     <string name="tv_peek_none">Nog geen bronnen gevonden</string>

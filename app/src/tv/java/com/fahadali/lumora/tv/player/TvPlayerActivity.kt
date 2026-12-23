@@ -54,6 +54,7 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import com.fahadali.lumora.data.xtream.XtreamClient
 import com.fahadali.lumora.data.stremio.Stremio
+import com.fahadali.lumora.tv.TvMapRules.Spot
 import com.fahadali.lumora.data.stremio.StreamItem
 import com.fahadali.lumora.data.stremio.key
 import com.fahadali.lumora.data.stremio.sameAs
@@ -2312,6 +2313,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
         override fun onRenderedFirstFrame() {
             firstFrameShown = true
+            sayAge()
             binding.buffering.isVisible = false
             audioCard.hide()
         }
@@ -3478,7 +3480,52 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         }
     }
 
+    // ── The map over the film, and who it is for ──
+
+    private val backHold = com.fahadali.lumora.tv.TvBackHold { openMap() }
+
+    /** Hold Back: what is wanted most, an arrow away. Not while something else is up, nor before there is a film. */
+    private fun openMap(): Boolean {
+        if (!::binding.isInitialized || coverFor != null || focusOverlayOpen() || pauseShown || postHolding || current == null) return false
+        val has = currentActions()
+        fun place(a: TvPlayerActions.Action) = if (a in has) TvPlayerMap.Place(pillIcon(a), pillLabel(a)) { onAction(a) } else null
+        val live = liveChannel()
+        val places = LinkedHashMap<Spot, TvPlayerMap.Place>()
+        fun put(spot: Spot, p: TvPlayerMap.Place?) { if (p != null) places[spot] = p }
+        put(Spot.UP, place(TvPlayerActions.Action.CHANNELS) ?: place(TvPlayerActions.Action.SOURCES))
+        put(Spot.DOWN, place(TvPlayerActions.Action.AUDIO_SUBS))
+        put(Spot.LEFT, place(TvPlayerActions.Action.EPISODES) ?: place(TvPlayerActions.Action.LAST_CHANNEL)
+            ?: if (live) null else TvPlayerMap.Place(R.drawable.tv_ic_history, getString(R.string.start_over)) { player.seekTo(0); player.play() })
+        put(Spot.RIGHT, place(TvPlayerActions.Action.NEXT_EPISODE) ?: place(TvPlayerActions.Action.FAVOURITE) ?: place(TvPlayerActions.Action.MORE))
+        put(Spot.MIDDLE, TvPlayerMap.Place(R.drawable.tv_ic_play, getString(R.string.tv_r3pp_continue)) { if (!live) player.play() })
+        setControlsVisible(false)
+        TvPlayerMap(this, places).open()
+        return true
+    }
+
+    private val ageCard by lazy { TvAgeCard(root) }
+    private var ageJob: Job? = null
+    /** The film it has been said for. */
+    private var ageFor: String? = null
+
+    /** The film is up: who it is for, once, from its start or wherever it goes on. */
+    private fun sayAge() {
+        val url = current?.url ?: return
+        if (url == ageFor || !isStremio) return
+        ageFor = url
+        val (type, id) = Stremio.parseKey(url) ?: return
+        if (type != Stremio.TYPE_MOVIE || !id.startsWith("tt")) return
+        ageJob?.cancel()
+        ageJob = lifecycleScope.launch {
+            val rating = app.ageRatings.of(id.substringBefore(':')) ?: return@launch
+            val kinds = metaChannel()?.let { com.fahadali.lumora.tv.TvMeta.cached(it) }?.genres.orEmpty()
+            // Not into the controls, and not late: it belongs to the beginning.
+            if (current?.url == url && coverFor == null && !controlsShown && !isFinishing) ageCard.show(rating, kinds)
+        }
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (backHold.key(event)) return true
         if (event.action == KeyEvent.ACTION_DOWN && ::binding.isInitialized) {
             // Someone is there: "Are you still watching?" counts from the last key (any key).
             noteKey()

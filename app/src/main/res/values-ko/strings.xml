@@ -960,6 +960,7 @@
     <string name="lumora_player_seeds">시더</string>
     <string name="lumora_player_origin">출처</string>
     <string name="m3p_editor_character">캐릭터</string>
+    <string name="avatar_symbol">아이콘</string>
     <string name="m3p_editor_colour">색상</string>
     <string name="m3p_editor_character_n">캐릭터 %1$d</string>
     <string name="m3p_editor_colour_hex">색상 %1$s</string>

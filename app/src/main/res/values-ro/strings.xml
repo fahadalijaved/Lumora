@@ -1002,6 +1002,7 @@
     <string name="lumora_player_seeds">Seederi</string>
     <string name="lumora_player_origin">De la</string>
     <string name="m3p_editor_character">Personaj</string>
+    <string name="avatar_symbol">Simbol</string>
     <string name="m3p_editor_colour">Culoare</string>
     <string name="m3p_editor_character_n">Personajul %1$d</string>
     <string name="m3p_editor_colour_hex">Culoarea %1$s</string>

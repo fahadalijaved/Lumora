@@ -1023,6 +1023,7 @@
     <string name="lumora_player_seeds">Seedy</string>
     <string name="lumora_player_origin">Skąd</string>
     <string name="m3p_editor_character">Postać</string>
+    <string name="avatar_symbol">Symbol</string>
     <string name="m3p_editor_colour">Kolor</string>
     <string name="m3p_editor_character_n">Postać %1$d</string>
     <string name="m3p_editor_colour_hex">Kolor %1$s</string>

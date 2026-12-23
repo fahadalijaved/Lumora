@@ -177,6 +177,16 @@
     <string name="tv_set_still_watching">Depois de três episódios seguidos sem apertar nenhum botão (ou uma hora e meia), pausa e pergunta antes do próximo</string>
     <string name="tv_r3src_add_addon">Nenhum dos seus addons busca fontes para este título. Aperte OK para adicionar um que busque.</string>
     <string name="tv_set_level">Todos os canais no mesmo volume</string>
+    <string name="tv_profiles_edit">Editar perfis</string>
+    <string name="tv_profiles_editing">Qual perfil você quer editar?</string>
+    <string name="tv_avatar">Imagem</string>
+    <string name="tv_avatar_line">Cor, símbolo, imagem de um filme ou sua própria foto</string>
+    <string name="tv_avatar_film">De um filme ou série</string>
+    <string name="tv_avatar_phone">Foto do celular</string>
+    <string name="tv_photo_steps">1. Escaneie o código QR com a câmera do celular\n2. Escolha uma foto por lá\n3. Envie, e ela vira a imagem deste perfil</string>
+    <string name="tv_photo_page">Enviar uma foto para o Lumora</string>
+    <string name="tv_photo_page_lead">O centro é recortado em forma de círculo. Só essa parte vai para a sua TV, e para nenhum outro lugar.</string>
+    <string name="tv_photo_page_pick">Escolher uma foto</string>
     <string name="tv_peek_checking">Verificando fontes…</string>
     <string name="tv_peek_ready">Pronto: %1$s</string>
     <string name="tv_peek_none">Nenhuma fonte encontrada ainda</string>

@@ -192,16 +192,15 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     private val stremioRepos = java.util.concurrent.ConcurrentHashMap<Long, com.fahadali.lumora.data.stremio.StremioRepository>()
 
-    /** An actor's or director's titles (one for every profile). */
-    private val filmography by lazy {
-        com.fahadali.lumora.data.stremio.Filmography { url, read ->
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                val request = okhttp3.Request.Builder().url(url).header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME} (Android)").build()
-                http.newCall(request).execute().use { r ->
-                    if (!r.isSuccessful) throw java.io.IOException("Wikidata answered ${r.code}")
-                    read((r.body ?: throw java.io.IOException("empty")).charStream())
-                }
-            }
+    /** An actor's or director's titles, and what age a film is for (one of each for every profile). */
+    private val filmography by lazy { com.fahadali.lumora.data.stremio.Filmography(::askWikidata) }
+    val ageRatings by lazy { com.fahadali.lumora.data.stremio.AgeRating(::askWikidata) }
+
+    private suspend fun askWikidata(url: String, read: (java.io.Reader) -> Unit) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val request = okhttp3.Request.Builder().url(url).header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME} (Android)").build()
+        http.newCall(request).execute().use { r ->
+            if (!r.isSuccessful) throw java.io.IOException("Wikidata answered ${r.code}")
+            read((r.body ?: throw java.io.IOException("empty")).charStream())
         }
     }
 

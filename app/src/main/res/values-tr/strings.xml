@@ -981,6 +981,7 @@
     <string name="lumora_player_seeds">Seeder</string>
     <string name="lumora_player_origin">Nereden</string>
     <string name="m3p_editor_character">Karakter</string>
+    <string name="avatar_symbol">Simge</string>
     <string name="m3p_editor_colour">Renk</string>
     <string name="m3p_editor_character_n">Karakter %1$d</string>
     <string name="m3p_editor_colour_hex">Renk %1$s</string>

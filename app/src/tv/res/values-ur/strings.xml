@@ -174,6 +174,16 @@
     <string name="tv_set_still_watching">بغیر کوئی بٹن دبائے لگاتار تین قسطوں (یا ڈیڑھ گھنٹے) کے بعد رک جائے اور اگلی سے پہلے پوچھے</string>
     <string name="tv_r3src_add_addon">آپ کا کوئی ایڈ آن اس ٹائٹل کے سورسز نہیں دیتا۔ سورسز دینے والا ایڈ آن شامل کرنے کے لیے OK دبائیں۔</string>
     <string name="tv_set_level">ہر چینل کی آواز ایک جیسی</string>
+    <string name="tv_profiles_edit">پروفائلز میں ترمیم کریں</string>
+    <string name="tv_profiles_editing">کس کی پروفائل میں ترمیم کرنی ہے؟</string>
+    <string name="tv_avatar">پروفائل تصویر</string>
+    <string name="tv_avatar_line">رنگ، نشان، کسی فلم کی تصویر یا آپ کی اپنی تصویر</string>
+    <string name="tv_avatar_film">کسی فلم یا سیریز سے</string>
+    <string name="tv_avatar_phone">اپنے فون سے تصویر</string>
+    <string name="tv_photo_steps">1. اپنے فون کے کیمرے سے QR کوڈ اسکین کریں\n2. وہاں کوئی تصویر منتخب کریں\n3. بھیج دیں، اور وہ اس پروفائل کی تصویر بن جائے گی</string>
+    <string name="tv_photo_page">Lumora کو تصویر بھیجیں</string>
+    <string name="tv_photo_page_lead">تصویر کا درمیانی حصہ گول کاٹ لیا جاتا ہے۔ صرف وہی حصہ آپ کے TV پر جاتا ہے، اور کہیں نہیں۔</string>
+    <string name="tv_photo_page_pick">تصویر منتخب کریں</string>
     <string name="tv_peek_checking">سورسز چیک ہو رہے ہیں…</string>
     <string name="tv_peek_ready">تیار: %1$s</string>
     <string name="tv_peek_none">ابھی کوئی سورس نہیں ملا</string>
