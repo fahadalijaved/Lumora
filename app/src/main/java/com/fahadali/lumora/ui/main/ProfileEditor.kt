@@ -205,6 +205,7 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
         },
     )
     if (e.filmPicker) FilmPictureSheet(look.shape, picker::filmFaces, onPick = { e.filmPicker = false; picker.onFilmFace(it) }, onDismiss = { e.filmPicker = false })
+    e.placing?.let { PlacePictureDialog(look, it, onDone = picker::onPlaced, onDismiss = { e.placing = null }) }
     e.colorPicker?.let { start ->
         HsvColorDialog(
             start = start,

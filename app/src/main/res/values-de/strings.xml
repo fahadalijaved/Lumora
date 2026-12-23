@@ -986,6 +986,8 @@
     <string name="profile_follows_summary">Es nimmt wie die Tasten die Farbe von dem an, was du gerade ansiehst. Aus: immer die eigene Farbe.</string>
     <string name="avatar_shape">Form</string>
     <string name="avatar_film">Aus Film oder Serie</string>
+    <string name="avatar_place">Verschieben und zoomen</string>
+    <string name="avatar_place_hint">Zieh das Bild, oder zoome mit zwei Fingern.</string>
     <string name="m3p_editor_colour">Farbe</string>
     <string name="m3p_editor_character_n">Figur %1$d</string>
     <string name="m3p_editor_colour_hex">Farbe %1$s</string>

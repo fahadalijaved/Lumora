@@ -23,6 +23,9 @@ object ProfileLight {
 
     private fun of(c: Int): ArtPalette = palettes.getOrPut(c) { ArtPalette.fromSeed("profile:" + Integer.toHexString(c), c) }
 
+    /** [look] in the colour of its light: with a photo the rim round it was the colour chosen before, in another one's glow (a teal edge, an amber halo). */
+    fun worn(look: StremioProfiles.Look): StremioProfiles.Look = look.copy(color = colour(look))
+
     /** What its halo is drawn in: the glow a card of this colour has. */
     fun halo(look: StremioProfiles.Look): Int = palette(look).page(true).glow
 

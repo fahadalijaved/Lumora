@@ -559,7 +559,7 @@ internal fun ProfileAvatar(
     val photo by produceState<android.graphics.Bitmap?>(null, path, stamp) {
         value = if (path == null) null else withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
     }
-    val drawable = remember(look, photo) { AvatarDrawable.of(look, photo = photo) }
+    val drawable = remember(look, photo) { AvatarDrawable.of(ProfileLight.worn(look), photo = photo) }
     Box(
         modifier.drawBehind {
             drawIntoCanvas { c ->

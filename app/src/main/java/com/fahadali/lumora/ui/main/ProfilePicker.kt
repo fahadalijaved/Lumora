@@ -461,7 +461,7 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         val look = tile(p.id)?.look ?: looks.look(p.id, p.name)
         val photo: Bitmap? = look.photo?.let { path -> runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
         val s = state
-        return ProfileFlight.Start(Rect(r), AvatarDrawable.of(look, photo = photo)) { s.lifted = true }
+        return ProfileFlight.Start(Rect(r), AvatarDrawable.of(ProfileLight.worn(look), photo = photo)) { s.lifted = true }
     }
 
     // ── The editor ──
@@ -536,33 +536,53 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         activity.pickImage(::usePhoto)
     }
 
-    /** The picked photo, square and at most 512px, in a temp file until Done saves it as the profile's own. */
+    /** The picked photo, the part of it with a face on it ([wear]). */
     private fun usePhoto(uri: Uri?) {
         val e = state.editor ?: return
         e.picking = false
         if (uri == null) return
         activity.lifecycleScope.launch {
-            val path = withContext(Dispatchers.IO) {
+            val from = withContext(Dispatchers.IO) {
                 runCatching {
-                    val tmp = java.io.File(activity.cacheDir, "profile_pick.jpg")
                     val raw = decodeForAvatar(uri) ?: return@runCatching null
                     // A photo from the camera is stored the way the sensor read it, with a tag
                     // saying how to turn it; BitmapFactory ignores that tag, so a portrait photo
                     // went into the avatar on its side (the owner, 2026-12-20: a picked photo
                     // "rotates it to 270"). Turn it the way the tag says before anything is cut.
-                    val bmp = oriented(raw, uri)
-                    // Square, max 512px: avatars stay small and load instantly.
-                    val side = minOf(bmp.width, bmp.height)
-                    val sq = Bitmap.createBitmap(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side)
-                    val out = Bitmap.createScaledBitmap(sq, minOf(512, side), minOf(512, side), true)
-                    tmp.outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-                    tmp.path
+                    oriented(raw, uri)
                 }.getOrNull()
             } ?: return@launch
-            if (state.editor !== e) return@launch
-            e.look = e.look.copy(photo = path)
-            e.photoStamp++
+            wear(e, from)
         }
+    }
+
+    /** [from] as the picture: the part with a face on it at once, and "Move and zoom" over it for when that isn't the right one. */
+    private suspend fun wear(e: EditorState, from: Bitmap) {
+        val start = withContext(Dispatchers.Default) { FaceCrop.find(from) }
+        if (keepPhoto(e, from, start)) e.placing = Placing(from, start)
+    }
+
+    /** "Move and zoom" is done: [part] of the picture it is. */
+    internal fun onPlaced(part: FaceCrop.Square) {
+        val e = state.editor ?: return
+        val from = e.placing?.from ?: return
+        e.placing = null
+        activity.lifecycleScope.launch { keepPhoto(e, from, part) }
+    }
+
+    /** [part] of [from], at most 512px (avatars stay small and load at once), in a temp file until Done saves it as the profile's own. */
+    private suspend fun keepPhoto(e: EditorState, from: Bitmap, part: FaceCrop.Square): Boolean {
+        val path = withContext(Dispatchers.IO) {
+            runCatching {
+                val sq = part.of(from)
+                val out = if (sq.width > AVATAR_PX) Bitmap.createScaledBitmap(sq, AVATAR_PX, AVATAR_PX, true) else sq
+                java.io.File(activity.cacheDir, "profile_pick.jpg").also { t -> t.outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 90, it) } }.path
+            }.getOrNull()
+        }
+        if (path == null || state.editor !== e) return false
+        e.look = e.look.copy(photo = path)
+        e.photoStamp++
+        return true
     }
 
     /** What a picture can be taken out of: what this phone's profile watches and keeps, then what everybody watches. */
@@ -585,27 +605,19 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
         }
     }
 
-    /** [f]'s poster, the part people are on, as the picture (a temp file until Done, like a picked photo). */
+    /** [f]'s poster as the picture, like a picked photo. */
     internal fun onFilmFace(f: FilmFace) {
         val e = state.editor ?: return
         activity.lifecycleScope.launch {
-            val path = try {
+            val from = try {
                 val req = ImageRequest.Builder(activity).data(f.poster).size(780, 1170).allowHardware(false).build()
-                val from = (activity.imageLoader.execute(req) as? SuccessResult)?.image?.toBitmap() ?: return@launch
-                withContext(Dispatchers.IO) {
-                    val side = (minOf(from.width, from.height) * 0.84f).toInt()
-                    val sq = Bitmap.createBitmap(from, (from.width - side) / 2, ((from.height - side) * 0.2f).toInt(), side, side)
-                    val out = Bitmap.createScaledBitmap(sq, minOf(AVATAR_PX, side), minOf(AVATAR_PX, side), true)
-                    java.io.File(activity.cacheDir, "profile_pick.jpg").also { t -> t.outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 90, it) } }.path
-                }
+                (activity.imageLoader.execute(req) as? SuccessResult)?.image?.toBitmap() ?: return@launch
             } catch (x: CancellationException) {
                 throw x
             } catch (_: Exception) {
                 return@launch
             }
-            if (state.editor !== e) return@launch
-            e.look = e.look.copy(photo = path)
-            e.photoStamp++
+            wear(e, from)
         }
     }
 
@@ -866,6 +878,8 @@ internal class EditorState(val target: Long, name: String, look: StremioProfiles
     var photoStamp by mutableIntStateOf(0)
     /** "From a film or series" is up. */
     var filmPicker by mutableStateOf(false)
+    /** "Move and zoom" is up, on this picture. */
+    var placing by mutableStateOf<Placing?>(null)
     /** "Any colour" is open, from this colour. */
     var colorPicker by mutableStateOf<Int?>(null)
 }

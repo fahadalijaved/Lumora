@@ -1738,7 +1738,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             profilePhoto?.takeIf { it.first == file }?.second
                 ?: (android.graphics.BitmapFactory.decodeFile(path) ?: return null).also { profilePhoto = file to it }
         }
-        return AvatarDrawable.of(look.copy(color = profileLight(look.color)), size, photo).apply { setBounds(0, 0, size, size) }
+        return AvatarDrawable.of(look.copy(color = profileLight(ProfileLight.worn(look).color)), size, photo).apply { setBounds(0, 0, size, size) }
     }
 
     /** The profile's photo as last read, and which file it was. */

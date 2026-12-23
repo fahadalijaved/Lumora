@@ -1007,6 +1007,8 @@
     <string name="profile_follows_summary">Toma el color de lo que estás viendo, como los botones. Desactivado: siempre su propio color.</string>
     <string name="avatar_shape">Forma</string>
     <string name="avatar_film">De una película o serie</string>
+    <string name="avatar_place">Mover y ampliar</string>
+    <string name="avatar_place_hint">Arrastra la imagen, o pellizca para ampliarla.</string>
     <string name="m3p_editor_colour">Color</string>
     <string name="m3p_editor_character_n">Personaje %1$d</string>
     <string name="m3p_editor_colour_hex">Color %1$s</string>

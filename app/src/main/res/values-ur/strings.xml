@@ -986,6 +986,8 @@
     <string name="profile_follows_summary">یہ بٹنوں کی طرح اسی چیز کا رنگ لیتی ہے جو آپ دیکھ رہے ہیں۔ بند ہو تو: ہمیشہ اپنا رنگ۔</string>
     <string name="avatar_shape">شکل</string>
     <string name="avatar_film">کسی فلم یا سیریز سے</string>
+    <string name="avatar_place">ہلائیں اور زوم کریں</string>
+    <string name="avatar_place_hint">تصویر کو کھینچیں، یا دو انگلیوں سے زوم کریں۔</string>
     <string name="m3p_editor_colour">رنگ</string>
     <string name="m3p_editor_character_n">کردار %1$d</string>
     <string name="m3p_editor_colour_hex">رنگ %1$s</string>

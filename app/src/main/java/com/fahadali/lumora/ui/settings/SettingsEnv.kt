@@ -179,7 +179,7 @@ class SettingsEnv(
     private fun stremioAvatar(look: StremioProfiles.Look): ImageBitmap {
         val size = renderPx
         look.photo?.let { path ->
-            BitmapFactory.decodeFile(path)?.let { return draw(AvatarDrawable.of(look, size, photo = it)) }
+            BitmapFactory.decodeFile(path)?.let { return draw(AvatarDrawable.of(com.fahadali.lumora.ui.main.ProfileLight.worn(look), size, photo = it)) }
         }
         return draw(AvatarDrawable.of(look, size))
     }

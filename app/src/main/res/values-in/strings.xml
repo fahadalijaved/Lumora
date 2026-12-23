@@ -965,6 +965,8 @@
     <string name="profile_follows_summary">Warnanya mengikuti yang sedang kamu lihat, seperti tombol. Mati: selalu warnanya sendiri.</string>
     <string name="avatar_shape">Bentuk</string>
     <string name="avatar_film">Dari film atau serial</string>
+    <string name="avatar_place">Geser dan perbesar</string>
+    <string name="avatar_place_hint">Seret gambarnya, atau cubit untuk memperbesar.</string>
     <string name="m3p_editor_colour">Warna</string>
     <string name="m3p_editor_character_n">Karakter %1$d</string>
     <string name="m3p_editor_colour_hex">Warna %1$s</string>

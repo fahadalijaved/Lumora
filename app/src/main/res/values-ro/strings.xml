@@ -1007,6 +1007,8 @@
     <string name="profile_follows_summary">Ia culoarea a ceea ce privești, la fel ca butoanele. Dezactivat: mereu culoarea ei.</string>
     <string name="avatar_shape">Formă</string>
     <string name="avatar_film">Dintr-un film sau serial</string>
+    <string name="avatar_place">Mută și mărește</string>
+    <string name="avatar_place_hint">Trage imaginea sau mărește-o cu două degete.</string>
     <string name="m3p_editor_colour">Culoare</string>
     <string name="m3p_editor_character_n">Personajul %1$d</string>
     <string name="m3p_editor_colour_hex">Culoarea %1$s</string>

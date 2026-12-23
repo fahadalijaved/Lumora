@@ -11,6 +11,9 @@
     <string name="avatar_shape">Shape</string>
     <!-- A profile's picture out of a film's poster. -->
     <string name="avatar_film">From a film or series</string>
+    <!-- The picture just chosen, in the profile's shape: a title, and how. -->
+    <string name="avatar_place">Move and zoom</string>
+    <string name="avatar_place_hint">Drag the picture, or pinch it to zoom.</string>
     <string name="m3p_editor_colour">Colour</string>
     <string name="m3p_editor_character_n">Character %1$d</string>
     <string name="m3p_editor_colour_hex">Colour %1$s</string>

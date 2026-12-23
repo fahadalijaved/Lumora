@@ -1070,6 +1070,8 @@
     <string name="profile_follows_summary">تأخذ لون ما تشاهده، مثل الأزرار. عند الإيقاف: لونها الخاص دائمًا.</string>
     <string name="avatar_shape">الشكل</string>
     <string name="avatar_film">من فيلم أو مسلسل</string>
+    <string name="avatar_place">التحريك والتكبير</string>
+    <string name="avatar_place_hint">اسحب الصورة، أو قرّب إصبعيك وباعدهما للتكبير.</string>
     <string name="m3p_editor_colour">اللون</string>
     <string name="m3p_editor_character_n">الشخصية %1$d</string>
     <string name="m3p_editor_colour_hex">اللون %1$s</string>

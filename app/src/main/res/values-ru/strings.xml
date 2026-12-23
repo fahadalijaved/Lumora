@@ -1028,6 +1028,8 @@
     <string name="profile_follows_summary">Оно берёт цвет того, что вы смотрите, как и кнопки. Если выключено: всегда свой цвет.</string>
     <string name="avatar_shape">Форма</string>
     <string name="avatar_film">Из фильма или сериала</string>
+    <string name="avatar_place">Переместить и увеличить</string>
+    <string name="avatar_place_hint">Перетащите картинку или увеличьте её двумя пальцами.</string>
     <string name="m3p_editor_colour">Цвет</string>
     <string name="m3p_editor_character_n">Персонаж %1$d</string>
     <string name="m3p_editor_colour_hex">Цвет %1$s</string>

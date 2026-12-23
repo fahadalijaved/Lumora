@@ -986,6 +986,8 @@
     <string name="profile_follows_summary">Den tar färgen från det du tittar på, precis som knapparna. Av: alltid sin egen färg.</string>
     <string name="avatar_shape">Form</string>
     <string name="avatar_film">Från en film eller serie</string>
+    <string name="avatar_place">Flytta och zooma</string>
+    <string name="avatar_place_hint">Dra i bilden, eller nyp för att zooma.</string>
     <string name="m3p_editor_colour">Färg</string>
     <string name="m3p_editor_character_n">Figur %1$d</string>
     <string name="m3p_editor_colour_hex">Färg %1$s</string>
