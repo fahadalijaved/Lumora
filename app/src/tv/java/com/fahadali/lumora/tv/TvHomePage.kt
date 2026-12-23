@@ -77,7 +77,13 @@ class TvHomePage(
         override fun heroMayTurn() = act.currentPage === this@TvHomePage && !act.overlayOpen && !rows.hasFocus()
     })
     private val chips = TvHaloRow(act)
-    private val chipsScroll = HorizontalScrollView(act).apply {
+    private val chipsScroll = object : HorizontalScrollView(act) {
+        /** A chip the remote goes to stands in from the edges, with room for its light (the padding isn't counted by itself). */
+        override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect): Int {
+            val room = act.dp(TvHeroCards.PAGE_DP)
+            return super.computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect(rect.left - room, rect.top, rect.right + room, rect.bottom))
+        }
+    }.apply {
         fadesWhole()
         isHorizontalScrollBarEnabled = false
         clipChildren = false
