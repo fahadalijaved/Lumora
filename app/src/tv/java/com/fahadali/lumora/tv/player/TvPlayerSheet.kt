@@ -179,7 +179,7 @@ class TvPlayerSheet(
             addView(ImageView(ctx).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT2) }, LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginEnd = ctx.dp(14) })
         }
         addView(ctx.tvText(17f, TvColors.TEXT, bold = ticked).apply { text = c.label }, LinearLayout.LayoutParams(0, -2, 1f))
-        if (!c.value.isNullOrBlank()) addView(ctx.tvText(15f, TvColors.TEXT2).apply { text = c.value; maxWidth = ctx.dp(190) }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(12) })
+        if (!c.value.isNullOrBlank()) addView(ctx.tvText(15f, TvColors.TEXT2).apply { text = c.value; maxWidth = ctx.dp(250) }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(12) })
         if (ticked) addView(ImageView(ctx).apply { setImageResource(R.drawable.tv_ic_check); imageTintList = android.content.res.ColorStateList.valueOf(TvColors.TEXT) }, LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginStart = ctx.dp(12) })
         TvFocus.row(this, 18f, { if (ticked) picked() else 0 })
         if (ticked) androidx.core.view.ViewCompat.setStateDescription(this, ctx.getString(R.string.tv_on))

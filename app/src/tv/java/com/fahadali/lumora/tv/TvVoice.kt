@@ -143,7 +143,7 @@ private class Listening(private val act: ComponentActivity) : RecognitionListene
             addView(words, LinearLayout.LayoutParams(act.dp(780), -2).apply { topMargin = act.dp(34) })
             addView(line, LinearLayout.LayoutParams(act.dp(780), -2).apply { topMargin = act.dp(12) })
             addView(chips, LinearLayout.LayoutParams(-2, act.dp(40)).apply { topMargin = act.dp(30) })
-        }, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply { bottomMargin = act.dp(48) })
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply { bottomMargin = act.dp(48) })
     }
     private val overlay = TvOverlay(act, root)
     private var system: ActivityResultLauncher<Intent>? = null
