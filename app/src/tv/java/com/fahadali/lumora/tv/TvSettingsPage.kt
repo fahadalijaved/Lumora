@@ -248,7 +248,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             TvAbout.show(act)
         }
 
-        if (keep != null) focusKept()
+        if (keep != null && focusKept()) act.wantsPageFocus = false
     }
 
     /**

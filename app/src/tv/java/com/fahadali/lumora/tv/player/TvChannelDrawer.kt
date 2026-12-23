@@ -281,20 +281,15 @@ class TvChannelDrawer(
 
     private val groupsPane = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::deep)
-        // The TV crops its outer edge: the near side keeps 48dp.
-        setPadding(ctx.dp(44), ctx.dp(36), ctx.dp(12), 0)
+        setPadding(ctx.dp(14), ctx.dp(24), ctx.dp(10), 0)
         addView(groupsTitle, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(14) })
         addView(groupList, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = ctx.dp(16) })
     }
 
     private val channelsPane = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        val r = ctx.dp(24).toFloat()
-        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
-            cornerRadii = floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f)
-        }
-        setPadding(ctx.dp(12), ctx.dp(38), ctx.dp(20), ctx.dp(18))
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet)
+        setPadding(ctx.dp(10), ctx.dp(26), ctx.dp(10), ctx.dp(18))
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.BOTTOM
@@ -314,6 +309,9 @@ class TvChannelDrawer(
         override fun dispatchKeyEvent(event: KeyEvent): Boolean = twoKey(event) || super.dispatchKeyEvent(event)
     }.apply {
         orientation = LinearLayout.HORIZONTAL
+        // One sheet off the edges, like the player's other panels; the groups stand on its darker part.
+        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::deep).apply { cornerRadius = ctx.dp(32).toFloat() }
+        clipToOutline = true
         isClickable = true
         isFocusable = false
         visibility = View.GONE
@@ -323,7 +321,7 @@ class TvChannelDrawer(
     }
 
     init {
-        host.addView(twoPanel, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START))
+        host.addView(twoPanel, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START).apply { setMargins(ctx.dp(16), ctx.dp(16), 0, ctx.dp(16)) })
     }
 
     /**
@@ -634,14 +632,15 @@ class TvChannelDrawer(
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupHolder {
             val label = ctx.tvText(16f, TvColors.TEXT2)
             val count = ctx.tvText(14f, TvColors.TEXT2)
-            val lit = TvPanelKit.litRow(ctx, 24, ctx.dp(2))
+            val lit = TvPanelKit.litRow(ctx, 24, 0)
             // The group shown, marked in the light as on the Live TV page.
             val mark = com.fahadali.lumora.tv.TvLit { androidx.core.graphics.ColorUtils.blendARGB(com.fahadali.lumora.tv.TvLight.deep, com.fahadali.lumora.tv.TvLight.accent, 0.32f) }.apply { cornerRadius = ctx.dp(24).toFloat() }
             val root = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(ctx.dp(14), 0, ctx.dp(14), 0)
-                layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(52))
+                layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(48)).apply { bottomMargin = ctx.dp(4); marginStart = ctx.dp(6); marginEnd = ctx.dp(6) }
+                com.fahadali.lumora.tv.TvHalo.attach(this, ctx.dp(24).toFloat(), ctx.dp(20).toFloat())
                 addView(label, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(count, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ctx.dp(10) })
                 isFocusable = true
@@ -651,6 +650,7 @@ class TvChannelDrawer(
             val h = GroupHolder(root, label, count, lit, mark)
             root.setOnFocusChangeListener { _, has ->
                 paintGroup(h, has)
+                com.fahadali.lumora.tv.TvFocus.glow(root, has)
                 if (!has) return@setOnFocusChangeListener
                 // Resting here shows its channels after 260 ms (posted: focus never moves from here).
                 val g = h.group ?: return@setOnFocusChangeListener
@@ -726,7 +726,7 @@ class TvChannelDrawer(
             }
             val logo = ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(8).toFloat() }
+                background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(10).toFloat() }
                 setPadding(ctx.dp(4), ctx.dp(3), ctx.dp(4), ctx.dp(3))
             }
             val name = ctx.tvText(16f, TvColors.TEXT, bold = true)
@@ -745,12 +745,13 @@ class TvChannelDrawer(
                 setImageResource(R.drawable.tv_ic_favourite)
                 contentDescription = ctx.getString(R.string.tv_r3pnl_favourite)
             }
-            val lit = TvPanelKit.litRow(ctx, 20, ctx.dp(2))
+            val lit = TvPanelKit.litRow(ctx, 20, 0)
             val root = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(ctx.dp(6), 0, ctx.dp(14), 0)
-                layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(ROW_DP))
+                layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(ROW_DP)).apply { bottomMargin = ctx.dp(4); marginStart = ctx.dp(8); marginEnd = ctx.dp(8) }
+                com.fahadali.lumora.tv.TvHalo.attach(this, ctx.dp(20).toFloat(), ctx.dp(20).toFloat())
                 addView(bar, LinearLayout.LayoutParams(ctx.dp(4), ctx.dp(44)))
                 addView(number, LinearLayout.LayoutParams(ctx.dp(44), -2).apply { marginStart = ctx.dp(6) })
                 addView(logo, LinearLayout.LayoutParams(ctx.dp(64), ctx.dp(40)).apply { marginStart = ctx.dp(12) })
@@ -764,6 +765,7 @@ class TvChannelDrawer(
             val h = ChannelHolder(root, bar, number, logo, name, now, progress, next, heart, lit)
             root.setOnFocusChangeListener { _, has ->
                 paintChannel(h, has)
+                com.fahadali.lumora.tv.TvFocus.glow(root, has)
                 // State only: focus is never moved from here.
                 if (has) lastChannelId = h.channel?.id
             }

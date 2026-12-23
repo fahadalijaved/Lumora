@@ -241,7 +241,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         backTo?.let { nav ->
             backTo = null
             if (last != null) {
-                enter(last)
+                // Straight there: through Home, Home took the focus back a moment later.
+                useProfile(last)
+                rail.view.visibility = View.VISIBLE
+                profiles.hide()
                 select(nav)
                 return
             }
@@ -392,6 +395,8 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             next.onShown()
         }
         if (focus) next.view.post {
+            // Another page came up meanwhile: the focus is its.
+            if (currentPage !== next) return@post
             if (next.focusDefault()) {
                 wantsPageFocus = false
             } else {

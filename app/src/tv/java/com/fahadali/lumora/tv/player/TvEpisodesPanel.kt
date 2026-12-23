@@ -1,6 +1,5 @@
 package com.fahadali.lumora.tv.player
 
-import com.fahadali.lumora.tv.accent
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -28,6 +27,11 @@ import com.fahadali.lumora.tv.RemoteFocus
 import com.fahadali.lumora.tv.TV_BOLD
 import com.fahadali.lumora.tv.TvAlignedLayoutManager
 import com.fahadali.lumora.tv.TvColors
+import com.fahadali.lumora.tv.TvLight
+import com.fahadali.lumora.tv.TvHaloRow
+import com.fahadali.lumora.tv.TvHaloList
+import com.fahadali.lumora.tv.TvHalo
+import com.fahadali.lumora.tv.TvFocus
 import com.fahadali.lumora.tv.dp
 import com.fahadali.lumora.tv.tvText
 import com.fahadali.lumora.ui.common.Hud
@@ -38,9 +42,8 @@ import com.fahadali.lumora.ui.common.accentColor
  * The in-player Episodes panel (R3-09, T43; Netflix / NuvioTV): a drawer on the right over the
  * video, which keeps playing.
  *
- * LOOK (check on the emulator; R3-11 wires it): OPAQUE [TvColors.SURFACE], [PANEL_W_DP] dp wide (at
- * most 62% of the screen), full height, rounded on its inner side, no scrim, no shadow, no fading
- * edges; it slides in from the end edge by translation (220 ms) and out the same way. At the top
+ * LOOK: a sheet in the title's colour, [PANEL_W_DP] dp wide, floating [EDGE_DP] off the edges like the
+ * player's other panels (2026-12-23), rows that fill with the light and glow, no scrim, no shadow; it slides in from the end edge by translation (220 ms) and out the same way. At the top
  * "Episodes" in 22sp, then one pill per season that has episodes (Specials last; the season's
  * name instead of pills when there is only one). Rows: a 160 x 90 still (8dp corners; "E3" on
  * [TvColors.SURFACE_HI] when there is none), "E3 · Title" in 16sp, a line in 14sp TEXT2 (the air
@@ -85,7 +88,6 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
     )
 
     private val ctx = host.context
-    private val accent = ctx.accent()
     private var open = false
     private var all: List<Row> = emptyList()
     private var seasons: List<Int> = emptyList()
@@ -103,10 +105,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
     private val header = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.tv_r3pp_episodes); typeface = com.fahadali.lumora.tv.TV_TITLE }
     /** One season only: its name instead of a single pill. */
     private val seasonName = ctx.tvText(16f, TvColors.TEXT2)
-    private val pillRow = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL
-        clipChildren = false
-        clipToPadding = false
+    private val pillRow = TvHaloRow(ctx).apply {
         setPadding(ctx.dp(PAD_DP), ctx.dp(6), ctx.dp(PAD_DP), ctx.dp(6))
     }
     private val pills = HorizontalScrollView(ctx).apply {
@@ -120,7 +119,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
     }
 
     private val adapter = Adapter()
-    private val list = RecyclerView(ctx).apply {
+    private val list = TvHaloList(ctx).apply {
         layoutManager = TvAlignedLayoutManager(ctx, RecyclerView.VERTICAL)
         adapter = this@TvEpisodesPanel.adapter
         itemAnimator = null
@@ -130,18 +129,18 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
         // A list never takes focus itself (focus parked on a bare list and stayed there).
         isFocusable = false
         descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-        setPadding(ctx.dp(12), ctx.dp(8), ctx.dp(12), ctx.dp(28))
+        clipToPadding = false
+        setPadding(ctx.dp(16), ctx.dp(8), ctx.dp(16), ctx.dp(28))
     }
 
     private val panel = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        val r = ctx.dp(24).toFloat()
-        background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::sheet).apply {
-            cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
-        }
+        background = com.fahadali.lumora.tv.TvLit(TvLight::sheet).apply { cornerRadius = ctx.dp(RADIUS_DP).toFloat() }
+        // The list runs off its foot: its round corners are the list's too.
+        clipToOutline = true
         isClickable = true
         visibility = View.GONE
-        setPadding(0, ctx.dp(36), 0, 0)
+        setPadding(0, ctx.dp(22), 0, 0)
         addView(header, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(PAD_DP); marginEnd = ctx.dp(PAD_DP) })
         addView(seasonName, LinearLayout.LayoutParams(-1, -2).apply { marginStart = ctx.dp(PAD_DP); topMargin = ctx.dp(6) })
         addView(pills, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(12) })
@@ -149,7 +148,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
     }
 
     init {
-        host.addView(panel, FrameLayout.LayoutParams(ctx.dp(PANEL_W_DP), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END))
+        host.addView(panel, FrameLayout.LayoutParams(ctx.dp(PANEL_W_DP), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END).apply { setMargins(0, ctx.dp(EDGE_DP), ctx.dp(EDGE_DP), ctx.dp(EDGE_DP)) })
     }
 
     /**
@@ -185,7 +184,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
                 panel.layoutParams = lp
             }
             panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-            TvParts.slideIn(panel, w)
+            TvPanelKit.slideIn(panel, fromStart = false, fallbackWidth = w)
         }
         val at = adapter.indexOf(playingUrl).coerceAtLeast(0)
         (list.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(at, 0)
@@ -234,7 +233,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
         // where it was, or anywhere but here (a cleared focus is handed to the first focusable).
         panel.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         if (o != null && o.isShown) o.requestFocus() else panel.findFocus()?.clearFocus()
-        TvParts.slideOut(panel, stillWanted = { open }) {
+        TvPanelKit.slideOut(panel, toStart = false, stillWanted = { open }) {
             // Closed: the rows (and their stills) are let go.
             if (!open) adapter.submit(emptyList())
         }
@@ -269,8 +268,10 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
         isFocusable = true
         tag = n
         background = GradientDrawable().apply { cornerRadius = ctx.dp(20).toFloat() }
+        TvHalo.attach(this, ctx.dp(20).toFloat(), ctx.dp(20).toFloat())
         setOnFocusChangeListener { v, has ->
             style(v as TextView, has)
+            TvFocus.glow(v, has)
             v.animate().scaleX(if (has) 1.06f else 1f).scaleY(if (has) 1.06f else 1f)
                 .setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
         }
@@ -293,20 +294,22 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
         style(this, false)
     }
 
-    /** Selected: a soft white wash; focused: white with dark text; others: clear, TEXT2. */
+    /** Selected: marked in the light; focused: filled with it; others: a card. */
     private fun style(pill: TextView, focused: Boolean) {
         val selected = pill.tag == season
         (pill.background as? GradientDrawable)?.setColor(when {
-            focused -> TvColors.TEXT
-            selected -> 0x40FFFFFF
-            else -> 0x00000000
+            focused -> TvColors.FOCUS_FILL
+            selected -> marked()
+            else -> TvLight.card
         })
         pill.setTextColor(when {
-            focused -> TvColors.BG
+            focused -> TvColors.ON_FOCUS
             selected -> TvColors.TEXT
             else -> TvColors.TEXT2
         })
     }
+
+    private fun marked() = androidx.core.graphics.ColorUtils.blendARGB(TvLight.sheet, TvLight.accent, 0.26f)
 
     private fun restylePills() {
         for (i in 0 until pillRow.childCount) (pillRow.getChildAt(i) as? TextView)?.let { style(it, it.isFocused) }
@@ -378,18 +381,21 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
         val tick: ImageView,
     ) : RecyclerView.ViewHolder(root) {
         var row: Row? = null
-        val lit = com.fahadali.lumora.tv.TvLit(TvColors::FOCUS_FILL).apply { cornerRadius = root.dp(16).toFloat() }
+        val lit = com.fahadali.lumora.tv.TvLit(TvColors::FOCUS_FILL).apply { cornerRadius = root.dp(ROW_RADIUS_DP).toFloat() }
+        /** The one playing, marked in the light as what is on is in the other panels. */
+        val mark = com.fahadali.lumora.tv.TvLit(::marked).apply { cornerRadius = root.dp(ROW_RADIUS_DP).toFloat() }
 
         /** Rest or focused colours for what is bound now (the focused row is white with dark ink). */
         fun look(focused: Boolean) {
             val r = row
-            TvPanelKit.setBackgroundKeepPadding(itemView, if (focused) lit else null)
-            title.setTextColor(if (focused) TvColors.BG else if (r?.upcoming == true) TvColors.TEXT2 else TvColors.TEXT)
-            line.setTextColor(if (focused) TvColors.BG else if (r?.upcoming == true) accent else TvColors.TEXT2)
-            tick.imageTintList = ColorStateList.valueOf(if (focused) TvColors.BG else TvColors.TEXT2)
-            // White on white vanished (it pushed the time line right, unseen): the tag flips with the row.
-            (tag.background as? GradientDrawable)?.setColor(if (focused) TvColors.ON_FOCUS else TvColors.TEXT)
-            tag.setTextColor(if (focused) TvColors.TEXT else TvColors.ON_FOCUS)
+            TvPanelKit.setBackgroundKeepPadding(itemView, if (focused) lit else if (r?.url == playingUrl) mark else null)
+            fill.setBackgroundColor(TvLight.accent)
+            title.setTextColor(if (focused) TvColors.ON_FOCUS else if (r?.upcoming == true) TvColors.TEXT2 else TvColors.TEXT)
+            line.setTextColor(if (focused) TvColors.ON_FOCUS else if (r?.upcoming == true) TvLight.accent else TvColors.TEXT2)
+            tick.imageTintList = ColorStateList.valueOf(if (focused) TvColors.ON_FOCUS else TvColors.TEXT2)
+            // The light on the light vanished (it pushed the time line right, unseen): the tag flips with the row.
+            (tag.background as? GradientDrawable)?.setColor(if (focused) TvColors.ON_FOCUS else TvLight.accent)
+            tag.setTextColor(if (focused) TvColors.FOCUS_FILL else TvLight.onAccent)
         }
     }
 
@@ -432,9 +438,9 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
             }
             val standIn = ctx.tvText(22f, TvColors.TEXT2, bold = true).apply { gravity = Gravity.CENTER }
             val track = View(ctx).apply { setBackgroundColor(0x4DFFFFFF) }
-            val fill = View(ctx).apply { setBackgroundColor(accent) }
+            val fill = View(ctx)
             val frame = FrameLayout(ctx).apply {
-                background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(8).toFloat() }
+                background = com.fahadali.lumora.tv.TvLit(com.fahadali.lumora.tv.TvLight::card).apply { cornerRadius = ctx.dp(12).toFloat() }
                 clipToOutline = true
                 addView(standIn, FrameLayout.LayoutParams(-1, -1))
                 addView(still, FrameLayout.LayoutParams(-1, -1))
@@ -449,7 +455,7 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
             }
             val line = ctx.tvText(14f, TvColors.TEXT2)
             val tick = ImageView(ctx).apply {
-                setImageResource(R.drawable.ic_check)
+                setImageResource(R.drawable.tv_ic_check)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             val meta = LinearLayout(ctx).apply {
@@ -466,8 +472,9 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
             val root = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(ctx.dp(12), ctx.dp(12), ctx.dp(14), ctx.dp(12))
-                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                setPadding(ctx.dp(10), ctx.dp(10), ctx.dp(16), ctx.dp(10))
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = ctx.dp(4) }
+                TvHalo.attach(this, ctx.dp(ROW_RADIUS_DP).toFloat(), ctx.dp(22).toFloat())
                 isFocusable = true
                 isClickable = true
                 addView(frame, LinearLayout.LayoutParams(ctx.dp(STILL_W_DP), ctx.dp(STILL_H_DP)))
@@ -475,7 +482,10 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
                 addView(tick, LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginStart = ctx.dp(12) })
             }
             val h = Holder(root, still, standIn, track, fill, title, tag, line, tick)
-            root.setOnFocusChangeListener { _, has -> h.look(has) }
+            root.setOnFocusChangeListener { _, has ->
+                h.look(has)
+                TvFocus.glow(root, has)
+            }
             root.setOnClickListener { h.row?.let(::picked) }
             root.setOnKeyListener { _, code, e -> rowKey(h, code, e) }
             return h
@@ -572,6 +582,9 @@ class TvEpisodesPanel(private val activity: ComponentActivity, private val host:
     private companion object {
         const val PANEL_W_DP = 560
         const val PAD_DP = 28
+        const val EDGE_DP = 16
+        const val RADIUS_DP = 32
+        const val ROW_RADIUS_DP = 22
         const val STILL_W_DP = 160
         const val STILL_H_DP = 90
         const val STILL_W_PX = 320

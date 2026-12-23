@@ -150,7 +150,8 @@ object TvFocus {
     }
 
     /** [v]'s glow, coming and going with its focus (its parent draws it: [TvHalo]). */
-    private fun glow(v: View, has: Boolean) {
+    /** The glow alone, for a row that paints itself (TvHalo.attach first). */
+    fun glow(v: View, has: Boolean) {
         val from = TvHalo.level(v)
         val to = if (has) 1f else 0f
         if (from == to) return
