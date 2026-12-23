@@ -9,6 +9,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -59,7 +60,6 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     private var selected: Group? = null
     private var channelsJob: Job? = null
     private var lastChannel: View? = null
-    private var lastGroup: View? = null
 
     private val groupList = TvHaloList(act).apply {
         layoutManager = LinearLayoutManager(act)
@@ -108,7 +108,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             val h = object : RecyclerView.ViewHolder(row) {}
             TvFocus.row(row, 24f, { restOf(groups.getOrNull(h.bindingAdapterPosition)) }) { has ->
                 if (has) {
-                    lastGroup = row
+                    wantFirst = false
                     val g = groups.getOrNull(h.bindingAdapterPosition) ?: return@row
                     if (!g.sameAs(selected)) {
                         row.removeCallbacks(pending)
@@ -118,8 +118,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
                 }
             }
             row.setOnClickListener {
-                groups.getOrNull(h.bindingAdapterPosition)?.let { g -> select(g) }
-                channelList.post { channelList.getChildAt(0)?.requestFocus() }
+                enterChannels()
             }
             return h
         }
@@ -251,6 +250,11 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         channelList.adapter = channels
         channels.addLoadStateListener { emptyNote.isVisible = channels.itemCount == 0 && it.refresh is androidx.paging.LoadState.NotLoading }
         // Among the groups: the panel says what the first channel shows, so it is never empty.
+        channels.addOnPagesUpdatedListener {
+            if (!wantFirst || channels.itemCount == 0) return@addOnPagesUpdatedListener
+            wantFirst = false
+            channelList.post { channelList.layoutManager?.findViewByPosition(0)?.requestFocus() }
+        }
         channels.addOnPagesUpdatedListener { if (!channelList.hasFocus()) onNow.show(if (channels.itemCount > 0) channels.peek(0)?.channel else null) }
 
         act.lifecycleScope.launch {
@@ -301,12 +305,55 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
         channelList.animate().alpha(1f).translationX(0f).setDuration(260).setInterpolator(Motion.DECELERATE).start()
     }
 
-    override fun focusDefault(): Boolean {
-        lastChannel?.takeIf { it.isAttachedToWindow }?.let { if (it.requestFocus()) return true }
-        lastGroup?.takeIf { it.isAttachedToWindow }?.let { if (it.requestFocus()) return true }
+    /** The first channel takes the focus as soon as its group is in (its list was still another one's). */
+    private var wantFirst = false
+
+    /** Into the channels of the group in focus: where you were in them, else the first. */
+    private fun enterChannels() {
+        val row = groupList.focusedChild
+        val g = row?.let { groups.getOrNull(groupList.getChildAdapterPosition(it)) }
+        if (g != null && !g.sameAs(selected)) {
+            row.removeCallbacks(pending)
+            select(g)
+            wantFirst = true
+            return
+        }
+        if (lastChannel?.takeIf { it.isAttachedToWindow }?.requestFocus() == true) return
+        channelList.getChildAt(0)?.requestFocus()
+    }
+
+    /**
+     * Between the two lists by what they are, not by what is beside what: Left of a channel is ITS group (the nearest one
+     * on the screen was another, and it took over the list), Right of a group its channels. Right of a channel is nothing.
+     */
+    override fun onArrow(arrow: TvShellKeys.Arrow): Boolean {
+        val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val back = arrow == if (rtl) TvShellKeys.Arrow.RIGHT else TvShellKeys.Arrow.LEFT
+        val on = arrow == if (rtl) TvShellKeys.Arrow.LEFT else TvShellKeys.Arrow.RIGHT
+        return when {
+            channelList.hasFocus() -> {
+                if (back) focusGroup()
+                back || on
+            }
+            groupList.hasFocus() -> {
+                if (on) enterChannels()
+                back || on
+            }
+            else -> false
+        }
+    }
+
+    override fun focusDefault(): Boolean = lastChannel?.takeIf { it.isAttachedToWindow }?.requestFocus() == true || focusGroup()
+
+    /** The group whose channels are shown. */
+    private fun focusGroup(): Boolean {
+        if (groups.isEmpty()) return false
         val i = groups.indexOfFirst { it.sameAs(selected) }.coerceAtLeast(0)
+        groupList.findViewHolderForAdapterPosition(i)?.itemView?.let { return it.requestFocus() }
+        // Scrolled away: once it is back. Never another one meanwhile (a group in focus shows its channels).
         groupList.scrollToPosition(i)
-        return groupList.findViewHolderForAdapterPosition(i)?.itemView?.requestFocus() == true || groupList.getChildAt(0)?.requestFocus() == true
+        groupList.doOnNextLayout { groupList.post { groupList.findViewHolderForAdapterPosition(i)?.itemView?.requestFocus() } }
+        return !act.overlayOpen
     }
 
     override fun onShown() {
@@ -318,8 +365,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     /** Back from the channels goes to the groups first. */
     fun backToGroups(): Boolean {
         if (channelList.findFocus() == null) return false
-        lastChannel = null
-        return focusDefault()
+        return focusGroup()
     }
 
     override fun onBack(): Boolean = backToGroups()
@@ -328,7 +374,6 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
     override fun onReselect(): Boolean {
         val g = groups.firstOrNull() ?: return false
         lastChannel = null
-        lastGroup = null
         select(g)
         groupList.scrollToPosition(0)
         groupList.post { (groupList.findViewHolderForAdapterPosition(0)?.itemView ?: groupList.getChildAt(0))?.requestFocus() }

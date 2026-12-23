@@ -181,7 +181,7 @@ class TvHomePage(
         hasRows = list.isNotEmpty()
         rows.submit(list) { takeFocusIfWanted() }
         empty.isVisible = list.isEmpty()
-        chipsScroll.isVisible = list.isNotEmpty()
+        chipsScroll.isVisible = hasChips
         emptyTitle.text = when {
             busy -> act.getString(R.string.tv_setting_up, p.name)
             library -> act.getString(R.string.tv_r1_pages_library_empty)
@@ -198,11 +198,15 @@ class TvHomePage(
 
     // ── The hero and the rows share the screen ──
 
+    /** Pick for me and the moods: only where there are films or series to pick from (not for a playlist of channels). */
+    private val hasChips: Boolean get() = !library && hasRows && (hasHero || profile?.isStremio == true)
+
     /** How far the rows start below the bar with the hero up (px). */
     private fun heroRoom(): Int = when {
         library -> 0
         hasHero -> act.dp(TvHeroCards.HEIGHT_DP + CHIPS_H_DP)
-        else -> act.dp(CHIPS_H_DP)
+        hasChips -> act.dp(CHIPS_H_DP)
+        else -> 0
     }
 
     private fun follow(focused: View) {
@@ -221,6 +225,7 @@ class TvHomePage(
         val room = heroRoom()
         rows.translationY = room.toFloat()
         hero.isVisible = hasHero
+        chipsScroll.isVisible = hasChips
         chipsScroll.translationY = if (hasHero) 0f else -act.dp(TvHeroCards.HEIGHT_DP).toFloat()
         val to = if (down) -room.toFloat() else 0f
         stage.animate().cancel()
