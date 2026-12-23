@@ -108,7 +108,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
             put(act.tvButtonRow(done), 12)
         }, FrameLayout.LayoutParams(act.dp(RIGHT_DP), -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { marginEnd = act.dp(40) })
         StremioProfiles.PALETTE.forEach { c ->
-            disc(colours, chosen = { kept.color == c }, show = { AvatarDrawable(ProfileSigns.NONE, c, shape = ProfileShapes.CIRCLE) }, on = { kept.copy(color = c) })
+            disc(colours, chosen = { kept.color == c }, show = { swatch(c) }, on = { kept.copy(color = c) })
         }
         (0 until ProfileShapes.COUNT).forEach { i ->
             disc(shapes, chosen = { kept.shape == i }, show = { AvatarDrawable(ProfileSigns.NONE, kept.color, shape = i) }, on = { kept.copy(shape = i) })
@@ -137,11 +137,16 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
     }
 
     /** One thing to choose: [show] draws it, [on] is the look it would make, [chosen]: it is what is kept. */
-    private class Choice(val v: ImageView, val chosen: () -> Boolean, val show: () -> AvatarDrawable)
+    private class Choice(val v: ImageView, val chosen: () -> Boolean, val show: () -> android.graphics.drawable.Drawable)
+
+    /** A colour to choose, bright enough to be told from the next one across a room. */
+    private fun swatch(c: Int) = AvatarDrawable.tones(c).let { t ->
+        android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(t.rim, t.top)).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+    }
 
     private val choices = ArrayList<Choice>()
 
-    private fun disc(into: ViewGroup, chosen: () -> Boolean, show: () -> AvatarDrawable, on: () -> StremioProfiles.Look) {
+    private fun disc(into: ViewGroup, chosen: () -> Boolean, show: () -> android.graphics.drawable.Drawable, on: () -> StremioProfiles.Look) {
         val size = act.dp(DISC_DP)
         val v = ImageView(act).apply { isFocusable = true; scaleType = ImageView.ScaleType.FIT_XY; fadesWhole() }
         TvHalo.attach(v, size * 0.4f, act.dp(16).toFloat(), size * 0.1f)
@@ -161,7 +166,7 @@ internal class TvLookEditor(private val act: TvMainActivity, private val p: Play
     /** The chosen one is lit, the others stand back; the one the remote is on is whole and in full light. */
     private fun dress(c: Choice) {
         val on = c.chosen()
-        c.v.alpha = if (on || c.v.isFocused) 1f else 0.55f
+        c.v.alpha = if (on || c.v.isFocused) 1f else if (c.v.parent === colours) 0.8f else 0.62f
         TvHalo.light(c.v, if (c.v.isFocused) 1f else if (on) 0.7f else 0f, ProfileLight.halo(kept.copy(photo = null)))
     }
 
