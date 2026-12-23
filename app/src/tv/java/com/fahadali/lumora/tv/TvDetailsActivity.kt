@@ -50,6 +50,8 @@ import com.fahadali.lumora.data.xtream.SeriesInfo
 import com.fahadali.lumora.data.xtream.XtreamClient
 import com.fahadali.lumora.tv.player.TvPlayerActivity
 import com.fahadali.lumora.ui.common.FocusRing
+import com.fahadali.lumora.ui.details.PersonRole
+import com.fahadali.lumora.ui.details.PersonRows
 import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.common.Titles
 import kotlinx.coroutines.CancellationException
@@ -91,6 +93,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private lateinit var episodesTitle: TextView
     private lateinit var episodes: RecyclerView
     private lateinit var episodeInfo: TextView
+    private lateinit var cast: TvCastRow
     private lateinit var more: TvDetailsSection
     private lateinit var railAnchor: TvRowAnchor
 
@@ -288,6 +291,10 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         }
         episodesSection.addView(episodeInfo, LinearLayout.LayoutParams(dp(720), -2).apply { topMargin = dp(6); marginStart = start })
 
+        // ── The cast ──
+        cast = TvCastRow(this, start) { p -> TvPersonPanel.show(this, channel.playlistId, p, stremioMeta?.preview?.let { Stremio.key(it.type, it.id) }) }
+        col.addView(cast, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(SECTION_GAP_DP) })
+
         // ── More like this / More in <category> ──
         more = TvDetailsSection(this, start, object : TvDetailsSection.Listener {
             // A new title page on top; Back comes back to this card.
@@ -306,6 +313,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             if (now.parent === buttons) lastButton = buttons.indexOfChild(now)
             if (isInside(now, episodes)) railAnchor.remember(now)
             if (isInside(now, more.list)) more.anchor.remember(now)
+            if (isInside(now, cast.list)) cast.anchor.remember(now)
             val section = sectionOf(now) ?: return@addOnGlobalFocusChangeListener
             backToTop.isEnabled = section !== hero
             if (section !== snapped) {
@@ -359,6 +367,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             buttons -> buttons.getChildAt(lastButton)?.takeIf { it.isShown && it.isFocusable } ?: found
             episodes -> railAnchor.card() ?: found
             more.list -> more.anchor.card() ?: found
+            cast.list -> cast.anchor.card() ?: found
             else -> found
         }
     }
@@ -367,7 +376,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private fun stripOf(v: View): View? {
         var p: View? = v
         while (p != null && p !== col) {
-            if (p === buttons || p === seasonsBar || p === episodes || p === more.list) return p
+            if (p === buttons || p === seasonsBar || p === episodes || p === cast.list || p === more.list) return p
             p = p.parent as? View
         }
         return null
@@ -376,6 +385,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private fun sectionOf(v: View): View? = when {
         isInside(v, hero) -> hero
         isInside(v, episodesSection) -> episodesSection
+        isInside(v, cast) -> cast
         isInside(v, more) -> more
         else -> null
     }
@@ -492,7 +502,11 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         stremioMeta = meta
         trailer = meta.trailer
         val m = meta.preview
-        showInfo(TvMeta.of(this, channel) ?: metaInfo, meta.director.joinToString(", "), meta.cast.take(6).joinToString(", "))
+        // The people have a row of their own here (an IPTV title, whose panel only sends names, keeps its line of credits).
+        val people = meta.castMembers.filter { it.name.isNotBlank() }.take(CAST_MAX).map { TvPerson(PersonRows.clean(it.name), PersonRole.CAST, it.character, it.photo) }
+            .ifEmpty { meta.cast.map(PersonRows::clean).filter { it.isNotEmpty() }.distinct().take(CAST_NAMES_MAX).map { TvPerson(it, PersonRole.CAST, null, null) } }
+        cast.show(people + meta.director.map(PersonRows::clean).filter { it.isNotEmpty() }.distinct().map { TvPerson(it, PersonRole.DIRECTOR, null, null) })
+        showInfo(TvMeta.of(this, channel) ?: metaInfo, null, null)
         if (channel.kind != Kind.SERIES) return true
         if (meta.videos.isEmpty()) {
             status.setText(R.string.no_episodes)
@@ -1123,6 +1137,8 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
 
         /** Left edge of the page's content (hero text, headers, the rows' anchored cards). */
         private const val CONTENT_START_DP = 72
+        private const val CAST_MAX = 24
+        private const val CAST_NAMES_MAX = 12
         private const val SECTION_GAP_DP = 36
         /** A section in focus sits this far under the top of the screen. */
         private const val SECTION_TOP_DP = 40
