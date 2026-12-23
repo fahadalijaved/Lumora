@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Long?) {
     private val logo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
     private val name = act.tvText(20f, bold = true, lines = 2).apply { typeface = TV_TITLE }
-    private val left = act.tvText(13f, TvLight.accent, bold = true)
+    private val remaining = act.tvText(13f, TvLight.accent, bold = true)
     private val title = act.tvText(18f, bold = true, lines = 2)
     private val line = TvProgressLine(act)
     private val times = act.tvText(13f, TvColors.TEXT2)
@@ -47,7 +47,7 @@ class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Lon
         plate.addView(logo, FrameLayout.LayoutParams(act.dp(140), act.dp(72), Gravity.CENTER))
         put(plate, 0, act.dp(104))
         put(name, 16)
-        put(left, 14)
+        put(remaining, 14)
         put(title, 4)
         put(line, 10, act.dp(4))
         put(times, 8)
@@ -61,7 +61,7 @@ class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Lon
 
     init {
         TvLight.follow(view) {
-            left.setTextColor(TvLight.accent)
+            remaining.setTextColor(TvLight.accent)
             line.fillColor = TvLight.accent
         }
     }
@@ -94,7 +94,7 @@ class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Lon
 
     private fun fill(list: List<ProgrammeEntity>, now: Long) {
         val on = list.firstOrNull { it.startMs <= now && it.endMs > now }
-        left.isVisible = on != null
+        remaining.isVisible = on != null
         line.isVisible = on != null
         times.isVisible = on != null
         about.isVisible = !on?.description.isNullOrBlank()
@@ -102,7 +102,7 @@ class LiveNow(private val act: TvMainActivity, private val playlistId: () -> Lon
         title.setTextColor(if (on != null) TvColors.TEXT else TvColors.TEXT3)
         if (on != null) {
             val minutes = LiveTimes.minutesLeft(on.endMs, now)
-            left.text = act.resources.getQuantityString(R.plurals.m3e_guide_on_now_left, minutes, minutes)
+            remaining.text = act.resources.getQuantityString(R.plurals.m3e_guide_on_now_left, minutes, minutes)
             line.fraction = LiveTimes.fraction(on.startMs, on.endMs, now)
             times.text = "${clock.format(Date(on.startMs))} – ${clock.format(Date(on.endMs))}"
             about.text = on.description.orEmpty().trim()
