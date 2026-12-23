@@ -188,6 +188,7 @@ object PickSheet {
     fun show(activity: AppCompatActivity, playlistId: Long, stremio: Boolean, kind: String? = null) {
         if (showing || activity.isFinishing || activity.isDestroyed) return
         showing = true
+        com.fahadali.lumora.data.StallLog.watch("pick")
         warming?.cancel()
         val first = ready?.takeIf { it.playlistId == playlistId && fresh(it) && PickFilter(kind).allows(it.item.series, null) }
         ready = null

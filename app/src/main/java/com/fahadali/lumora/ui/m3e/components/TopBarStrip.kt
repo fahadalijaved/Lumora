@@ -524,7 +524,8 @@ fun ProfileFace(
     val own = remember(drawable) { ownPicture(drawable) }
     if (own != null) {
         // A profile's picture draws its whole self: nothing is painted under it, and nothing cuts it.
-        Box(modifier, contentAlignment = Alignment.Center) {
+        // With its light it stands a little in: a clover fills its whole box, and touched the button beside it.
+        Box(if (glow) modifier.padding(3.dp) else modifier, contentAlignment = Alignment.Center) {
             if (glow) Box(
                 Modifier.fillMaxSize().padding(5.dp).lumoraGlow(androidx.compose.foundation.shape.CircleShape, rest = 0.8f, halo = 13.dp, rim = false),
             )

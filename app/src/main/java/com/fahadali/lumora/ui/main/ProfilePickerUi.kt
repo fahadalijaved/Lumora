@@ -304,8 +304,8 @@ private fun ProfileTile(picker: ProfilePicker, state: PickerState, t: PickerTile
                         interaction,
                         color = Color(remember(t.look, t.photoStamp) { ProfileLight.halo(t.look) }),
                         selected = picked || (t.lastUsed && opening == null),
-                        rest = 0.55f,
-                        halo = 18.dp,
+                        rest = 0.6f,
+                        halo = 26.dp,
                         rim = false,
                     ),
             )
