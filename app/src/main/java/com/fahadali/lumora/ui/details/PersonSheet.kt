@@ -139,6 +139,8 @@ private fun PersonContent(
     val snackbar = remember { SnackbarHostState() }
     var state by remember { mutableStateOf<PersonState>(PersonState.Loading) }
     var attempt by remember { mutableIntStateOf(0) }
+    /** The list is Wikidata's, not the addons'. */
+    var wiki by remember { mutableStateOf(false) }
     var myList by remember { mutableStateOf<Set<String>>(emptySet()) }
     val ticks by app.watchedStores.version.collectAsState()
     var menuFor by remember { mutableStateOf<String?>(null) }
@@ -146,7 +148,7 @@ private fun PersonContent(
     LaunchedEffect(attempt) {
         state = PersonState.Loading
         val found: PersonTitles? = try {
-            app.stremioFor(playlistId).titlesWith(name, excludeKey)
+            app.stremioFor(playlistId).titlesWith(name, excludeKey, look = true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -154,6 +156,7 @@ private fun PersonContent(
             null
         }
         val next = found?.let { PersonRows.rows(it, role) }.orEmpty()
+        wiki = found?.wiki == true
         state = when {
             next.isNotEmpty() -> PersonState.Shown(next)
             // Nothing, and not every catalog answered: that is no answer, so Try again.
@@ -281,7 +284,7 @@ private fun PersonContent(
                     }
                     item("foot") {
                         Text(
-                            stringResource(R.string.r2t_person_from_addons),
+                            stringResource(if (wiki) R.string.person_from_wikidata else R.string.r2t_person_from_addons),
                             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = inset, vertical = 8.dp),
                         )

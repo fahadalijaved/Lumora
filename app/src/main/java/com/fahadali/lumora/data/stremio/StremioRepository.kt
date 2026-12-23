@@ -66,6 +66,8 @@ class StremioRepository(
     private val addonPrefs: SharedPreferences = prefs,
     /** Where the sources remembered per title live ([StremioStores.STREAMS_FILE]); same rules. */
     private val streamPrefs: SharedPreferences = prefs,
+    /** What someone is known for ([titlesWith]); null: only the addons are asked (unit tests). */
+    private val filmography: Filmography? = null,
 ) {
     private val keys: SharedPreferences = secrets ?: prefs
     // Per-profile keys. The first profile adopts what was saved before profiles existed.
@@ -1366,6 +1368,10 @@ class StremioRepository(
      * OWN people include that person (People.same: the whole name, never a part of one).
      * Merged on the IMDb id like [searchOutcome]; placeholders dropped.
      *
+     * [look]: someone was picked. Cinemeta's search still finds a person's titles but stopped saying who is in them (seen
+     * 2026-12-23: Keanu Reeves had "no other titles"), so the ones that name nobody are looked up, [PEOPLE_LOOK] per type at
+     * most, and their own people decide. Not for a page's own rows: that would be a page of requests for each title opened.
+     *
      * Honest limits, for the UI (measured 2026-10-24): Cinemeta's search gives about 20 titles per
      * type and ignores skip, and its items list only the top-3 billed cast (some none: The Last of
      * Us has no cast in search). Directors and writers come out near complete (Villeneuve 14 of
@@ -1376,30 +1382,70 @@ class StremioRepository(
      * Null when no catalog answered (offline, every addon down, or no search catalog at all); a
      * [PersonTitles] with empty lists when they answered and none of their titles has the person.
      */
-    suspend fun titlesWith(name: String, excludeKey: String? = null): PersonTitles? {
+    suspend fun titlesWith(name: String, excludeKey: String? = null, look: Boolean = false): PersonTitles? {
         val query = Stremio.decodeEntities(name).trim().replace(SPACES, " ")
         val norm = People.norm(query)
         if (norm.isEmpty()) return null
         val excluded = excludedIds(excludeKey)
-        synchronized(peopleMemory) { peopleMemory[norm] }?.let { return it.without(excluded) }
+        val kept = if (look) "look:$norm" else norm
+        synchronized(peopleMemory) { peopleMemory[kept] }?.let { return it.without(excluded) }
+        // Someone was picked: what they are known for, whatever the addons' searches make of the name.
+        if (look) filmography?.of(query, TitleArt.imdbId(excludeKey))?.takeIf { !it.isEmpty }?.let { all ->
+            synchronized(peopleMemory) { peopleMemory[kept] = all }
+            return all.without(excluded)
+        }
         val catalogs = searchCatalogs().filter { (_, c) -> c.type == Stremio.TYPE_MOVIE || c.type == Stremio.TYPE_SERIES }
         if (catalogs.isEmpty()) return null
         val t = com.fahadali.lumora.data.PerfLog.now()
         val answers = coroutineScope {
-            catalogs.map { (a, c) -> async { searchCatalog(a, c, query) } }.awaitAll()
+            // One slow addon doesn't hold up the others' answers.
+            catalogs.map { (a, c) -> async { kotlinx.coroutines.withTimeoutOrNull(PEOPLE_WAIT_MS) { searchCatalog(a, c, query) } } }.awaitAll()
         }
         val failed = answers.count { it == null }
         if (failed == answers.size) {
             com.fahadali.lumora.data.PerfLog.log("people \"$query\": no catalog answered (${answers.size}), +${com.fahadali.lumora.data.PerfLog.now() - t}ms")
             return null
         }
-        val found = personTitles(answers.filterNotNull(), norm, asked = answers.size, failed = failed)
+        val items = answers.filterNotNull().let { if (look) withTheirPeople(it) else it }
+        val found = personTitles(items, norm, asked = answers.size, failed = failed)
         com.fahadali.lumora.data.PerfLog.log(
             "people \"$query\": ${found.directed.size} directed, ${found.written.size} written, ${found.starring.size} starring " +
                 "from ${answers.size - failed} of ${answers.size} catalogs, +${com.fahadali.lumora.data.PerfLog.now() - t}ms",
         )
-        if (failed == 0 && !found.isEmpty) synchronized(peopleMemory) { peopleMemory[norm] = found }
+        if (failed == 0 && !found.isEmpty) synchronized(peopleMemory) { peopleMemory[kept] = found }
         return found.without(excluded)
+    }
+
+    /** [answers] with the people of the titles that came without any, from their own pages (kept copies first). */
+    private suspend fun withTheirPeople(answers: List<List<MetaPreview>>): List<List<MetaPreview>> {
+        fun nobody(m: MetaPreview) = m.cast.isEmpty() && m.director.isEmpty() && m.writers.isEmpty() && !Stremio.isPlaceholder(m)
+        val asked = answers.flatten().filter(::nobody).distinctBy { it.type to it.id }.groupBy { it.type }.values.flatMap { it.take(PEOPLE_LOOK) }
+        if (asked.isEmpty()) return answers
+        val gate = kotlinx.coroutines.sync.Semaphore(PEOPLE_LOOK_AT_ONCE)
+        val people = coroutineScope {
+            asked.map { m ->
+                async {
+                    gate.acquire()
+                    val full = try {
+                        meta(m.type, m.id, saved = true)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null
+                    } finally {
+                        gate.release()
+                    }
+                    (m.type to m.id) to full
+                }
+            }.awaitAll().toMap()
+        }
+        return answers.map { list ->
+            list.map { m ->
+                val full = people[m.type to m.id]
+                if (full == null || !nobody(m)) m
+                else m.copy(cast = full.castMembers.map { it.name }.ifEmpty { full.cast }, director = full.director, writers = full.writers)
+            }
+        }
     }
 
     /** The catalogs' items that name the person ([norm]: People.norm of the name), by role, newest first. */
@@ -1551,6 +1597,10 @@ class StremioRepository(
         private val SPACES = Regex("\\s+")
         /** Names whose [titlesWith] answer is kept in memory. */
         private const val PEOPLE_MEMORY = 32
+        /** [titlesWith]'s look-ups: titles per type, and how many at once. */
+        private const val PEOPLE_LOOK = 16
+        private const val PEOPLE_LOOK_AT_ONCE = 6
+        private const val PEOPLE_WAIT_MS = 8_000L
         /** Cinemeta's popularity catalog ("Popular"), the one ranking [rankedGroup] trusts. */
         private const val RANKED_CATALOG_ID = "top"
 

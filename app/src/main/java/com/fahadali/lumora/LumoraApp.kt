@@ -192,6 +192,23 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     private val stremioRepos = java.util.concurrent.ConcurrentHashMap<Long, com.fahadali.lumora.data.stremio.StremioRepository>()
 
+    /** An actor's or director's titles, and what age a film is for (one of each for every profile). */
+    private val filmography by lazy { com.fahadali.lumora.data.stremio.Filmography(::askWikidata) }
+    val ageRatings by lazy { com.fahadali.lumora.data.stremio.AgeRating(::askWikidata) }
+
+    private suspend fun askWikidata(url: String, read: (java.io.Reader) -> Unit) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val request = okhttp3.Request.Builder().url(url).header("User-Agent", "Lumora/${BuildConfig.VERSION_NAME} (Android)").build()
+        try {
+            http.newCall(request).execute().use { r ->
+                if (!r.isSuccessful) throw java.io.IOException("Wikidata answered ${r.code}")
+                read((r.body ?: throw java.io.IOException("empty")).charStream())
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("Lumora", "Wikidata: no answer", e)
+            throw e
+        }
+    }
+
     /**
      * One Stremio repository per profile (its addons, sign-in and remembered sources). Built once:
      * computeIfAbsent makes a second asker (the main thread, while [onCreate]'s warm-up builds the
@@ -223,6 +240,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
                 },
                 addonPrefs = stremioAddonPrefs,
                 streamPrefs = stremioStreamPrefs,
+                filmography = filmography,
             )
         }
 
@@ -256,6 +274,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        com.fahadali.lumora.ui.main.AvatarDrawable.roundFace = { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.google_sans_rounded_bold) }
         // Light / dark choice before the first screen is created.
         com.fahadali.lumora.data.ThemePrefs.apply(this)
         // Where each TMDB-keyed title's logo lives, so it is known before its meta loads.
