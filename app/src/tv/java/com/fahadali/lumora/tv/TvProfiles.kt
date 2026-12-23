@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
  */
 internal class TvProfiles(private val act: TvMainActivity) {
     val view = FrameLayout(act).apply {
+        clipChildren = false
         isClickable = true
         isVisible = false
     }
