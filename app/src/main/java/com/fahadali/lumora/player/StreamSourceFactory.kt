@@ -28,6 +28,18 @@ class StreamSourceFactory(
     private val http: OkHttpClient,
 ) {
 
+    /** Everything a stream's host is asked with, for whoever else reads the same link. */
+    fun headersOf(channel: ChannelEntity, playlistUserAgent: String?): Map<String, String> =
+        ownHeaders(channel) + ("User-Agent" to (channel.userAgent ?: playlistUserAgent ?: PlaylistRepository.DEFAULT_USER_AGENT))
+
+    private fun ownHeaders(channel: ChannelEntity): Map<String, String> = buildMap {
+        channel.headers?.lineSequence()?.forEach { line ->
+            val i = line.indexOf(':')
+            if (i > 0) put(line.substring(0, i).trim(), line.substring(i + 1).trim())
+        }
+        channel.referrer?.let { put("Referer", it) }
+    }
+
     fun create(
         channel: ChannelEntity,
         playlistUserAgent: String?,
@@ -35,13 +47,7 @@ class StreamSourceFactory(
         /** Side-loaded subtitle files; parsed during extraction (Media3's supported path). */
         subtitles: List<MediaItem.SubtitleConfiguration> = emptyList(),
     ): MediaSource {
-        val headers = buildMap {
-            channel.headers?.lineSequence()?.forEach { line ->
-                val i = line.indexOf(':')
-                if (i > 0) put(line.substring(0, i).trim(), line.substring(i + 1).trim())
-            }
-            channel.referrer?.let { put("Referer", it) }
-        }
+        val headers = ownHeaders(channel)
         val httpFactory = OkHttpDataSource.Factory(http)
             .setUserAgent(channel.userAgent ?: playlistUserAgent ?: PlaylistRepository.DEFAULT_USER_AGENT)
             .setDefaultRequestProperties(headers)

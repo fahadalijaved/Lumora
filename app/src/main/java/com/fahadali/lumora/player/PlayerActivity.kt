@@ -944,8 +944,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             }
             if (token != playToken) return@launch
             resolved = target
-            // The scrub bubble's frames: a file on the phone only (no extra traffic on a link).
-            scrubFrames(target.url)
+            // The scrub bubble's frames: a file's, or a Stremio title's own link (never an IPTV account's: it may allow one connection).
+            scrubFrames(target, link = Stremio.parseKey(channel.url) != null)
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
             val source = sources.create(target, playlistUserAgent, forceHls, side)
@@ -4154,22 +4154,27 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // The tick writes the position again once the finger lets go.
         shownPositionS = -2L
         val frames = framePreviews?.available == true
-        controlsUi.scrubFrames = frames
+        controlsUi.scrubFrames = framePreviews?.shows == true
         controlsUi.scrubTime = ScrubText.clock(target)
         controlsUi.scrubJump = ScrubText.jump(target - scrubFromMs)
         if (frames) framePreviews?.request(target) { slot, bitmap ->
-            if (controlsUi.seek.scrubbing && ScrubText.bucket(scrubAtMs) == slot) controlsUi.scrubFrame = bitmap.asImageBitmap()
+            if (controlsUi.seek.scrubbing && ScrubText.bucket(scrubAtMs) == slot) {
+                controlsUi.scrubFrames = true
+                controlsUi.scrubFrame = bitmap.asImageBitmap()
+            }
         }
     }
 
-    /** What plays now is [url]: frame previews when it's a file on the phone, none for a link. */
-    private fun scrubFrames(url: String) {
-        val local = url.takeIf { it.startsWith("/") || it.startsWith("file:") || it.startsWith("content:") }
-        if (local == null) {
+    /** What plays now is [target]: frame previews when it's a file on the phone or ([link]) a direct link. */
+    private fun scrubFrames(target: ChannelEntity, link: Boolean) {
+        val url = target.url
+        val local = url.startsWith("/") || url.startsWith("file:") || url.startsWith("content:")
+        if (!local && !(link && ScrubText.framesFrom(url))) {
             framePreviews?.open(null)
             return
         }
-        (framePreviews ?: FramePreviews(applicationContext, lifecycleScope, app.appScope).also { framePreviews = it }).open(local)
+        val headers = if (local) emptyMap() else sources.headersOf(target, playlistUserAgent)
+        (framePreviews ?: FramePreviews(applicationContext, lifecycleScope, app.appScope) { !app.isMetered() }.also { framePreviews = it }).open(url, headers)
     }
 
     /**
