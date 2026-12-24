@@ -3270,13 +3270,13 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
     }
 
+    /** What ran here, for "Your year"; an addon's error clip is no film. */
+    private val tallyClock by lazy { repo.tallyClock { current?.takeIf { !playingErrorClip() }?.let { owner(it) to isLive() } } }
+
     /**
      * Whose resume point and tick an item is: its playlist / Stremio profile (each keeps its own),
      * else the one this player was opened for. 0: not known.
      */
-    /** What ran here, for "Your year"; an addon's error clip is no film. */
-    private val tallyClock by lazy { repo.tallyClock { current?.takeIf { !playingErrorClip() }?.let { owner(it) to isLive() } } }
-
     private fun owner(ch: ChannelEntity): Long = ch.playlistId.takeIf { it > 0 } ?: playlistId.coerceAtLeast(0)
 
     /** What a resume point of [ch] shows in Continue watching (its card, and what a tap opens). */
