@@ -345,6 +345,7 @@ class SubtitleController(
     }
 
     /** A line of the app's own while the film has none to show the look on (null: what the film says now). */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     fun sample(text: String?) {
         subtitleView?.setCues(if (text != null) listOf(androidx.media3.common.text.Cue.Builder().setText(text).build()) else player.currentCues.cues)
     }
