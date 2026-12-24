@@ -188,6 +188,7 @@
     <string name="subs_color">Yazı rengi</string>
     <string name="subs_size">Boyut</string>
     <string name="subs_style">Altyazı stili</string>
+    <string name="subs_second">İkinci dil</string>
     <string name="subs_load_file">Dosyadan yükle</string>
     <string name="subs_search_online">İnternette ara (OpenSubtitles)</string>
     <string name="subs_loaded">Altyazı yüklendi</string>

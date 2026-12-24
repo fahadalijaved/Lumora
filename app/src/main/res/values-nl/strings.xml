@@ -188,6 +188,7 @@
     <string name="subs_color">Tekstkleur</string>
     <string name="subs_size">Grootte</string>
     <string name="subs_style">Stijl van ondertiteling</string>
+    <string name="subs_second">Tweede taal</string>
     <string name="subs_load_file">Uit bestand laden</string>
     <string name="subs_search_online">Online zoeken (OpenSubtitles)</string>
     <string name="subs_loaded">Ondertiteling geladen</string>

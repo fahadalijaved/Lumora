@@ -185,6 +185,7 @@
     <string name="subs_color">Warna teks</string>
     <string name="subs_size">Ukuran</string>
     <string name="subs_style">Gaya subtitle</string>
+    <string name="subs_second">Bahasa kedua</string>
     <string name="subs_load_file">Muat dari file</string>
     <string name="subs_search_online">Cari online (OpenSubtitles)</string>
     <string name="subs_loaded">Subtitle dimuat</string>

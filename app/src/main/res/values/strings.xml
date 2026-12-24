@@ -180,6 +180,8 @@
     <string name="subs_color">Text colour</string>
     <string name="subs_size">Size</string>
     <string name="subs_style">Subtitle style</string>
+    <!-- In the player's Subtitles: another language shown over the first one. -->
+    <string name="subs_second">Second language</string>
     <string name="subs_load_file">Load from file</string>
     <string name="subs_search_online">Search online (OpenSubtitles)</string>
     <string name="subs_loaded">Subtitles loaded</string>

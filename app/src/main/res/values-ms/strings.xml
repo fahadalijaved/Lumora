@@ -185,6 +185,7 @@
     <string name="subs_color">Warna teks</string>
     <string name="subs_size">Saiz</string>
     <string name="subs_style">Gaya sari kata</string>
+    <string name="subs_second">Bahasa kedua</string>
     <string name="subs_load_file">Muatkan daripada fail</string>
     <string name="subs_search_online">Cari dalam talian (OpenSubtitles)</string>
     <string name="subs_loaded">Sari kata dimuatkan</string>

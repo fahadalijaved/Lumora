@@ -188,6 +188,7 @@
     <string name="subs_color">टेक्स्ट का रंग</string>
     <string name="subs_size">साइज़</string>
     <string name="subs_style">सबटाइटल का स्टाइल</string>
+    <string name="subs_second">दूसरी भाषा</string>
     <string name="subs_load_file">फ़ाइल से लोड करें</string>
     <string name="subs_search_online">ऑनलाइन खोजें (OpenSubtitles)</string>
     <string name="subs_loaded">सबटाइटल लोड हो गए</string>
