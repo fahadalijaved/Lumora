@@ -82,6 +82,7 @@ internal class TvSecondSubtitles(
         val at = playerView.subtitleView?.let { playerView.indexOfChild(it) } ?: 0
         playerView.addView(l.view, at + 1, FrameLayout.LayoutParams(-1, -1))
         subtitles.second = l
+        l.over(player.currentCues)
         l.run(act.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
     }
 
