@@ -335,7 +335,8 @@ internal interface HomeHost {
     fun longPress(card: HomeCard, bounds: Rect?)
     fun seeAll(row: HomeRow)
     fun rowMenu(row: HomeRow, bounds: Rect?)
-    fun retryMood(key: String)
+    /** [quiet]: the row asking by itself, not a tap. */
+    fun retryMood(key: String, quiet: Boolean = false)
     fun refresh()
     fun pullArmed()
     fun noticeDetails()
@@ -1079,6 +1080,10 @@ private fun RowHeader(row: HomeRow, heading: RowTitles.Heading, loading: Boolean
 private fun MoodRowError(row: HomeRow, ui: HomeUi, host: HomeHost, tile: DpSize) {
     val ctx = LocalContext.current
     val mood = ui.mood.selected
+    LaunchedEffect(row.cacheKey) {
+        delay(ui.model.moodWait(row.cacheKey) ?: return@LaunchedEffect)
+        host.retryMood(row.cacheKey, quiet = true)
+    }
     val title = ctx.getString(R.string.lumora_mood_failed, mood?.let { ctx.getString(it.label) } ?: row.title)
     Box(
         Modifier.fillMaxWidth().height(tile.height).padding(horizontal = ui.insetDp.dp),

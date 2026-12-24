@@ -437,6 +437,26 @@ class RelatedTest {
         assertTrue(asked.any { it.startsWith("https://other.example/") })
     }
 
+    @Test fun popularInAsksARestingAddonWhenNobodyElseAnswers() = runBlocking<Unit> {
+        val other = addon("https://other.example", otherJson)
+        val cinemetaUp = AtomicBoolean(true)
+        val otherUp = AtomicBoolean(false)
+        val e = RelatedEngine(1L, { listOf(other) }, fetchText = { url: String ->
+            when {
+                url.startsWith("https://other.example/") -> if (otherUp.get()) page(item("tt2", listOf("Drama"))) else null
+                !cinemetaUp.get() -> null
+                url == "https://v3-cinemeta.strem.io/manifest.json" -> cinemetaJson
+                else -> page(item("tt1", listOf("Sci-Fi")))
+            }
+        }, dir = null)
+        // The addon fails once and rests; Cinemeta stands in.
+        assertEquals(listOf("tt1"), ids(e.popularIn(Stremio.TYPE_MOVIE, "Sci-Fi", emptySet())))
+        // Now Cinemeta is the one that doesn't answer (another genre: nothing kept), and the addon is back.
+        cinemetaUp.set(false)
+        otherUp.set(true)
+        assertEquals(listOf("tt2"), ids(e.popularIn(Stremio.TYPE_MOVIE, "Drama", emptySet())))
+    }
+
     // ── 0. The addon's own similar list ──
 
     @Test fun theAddonsSimilarListComesFirstInItsOrder() = runBlocking<Unit> {

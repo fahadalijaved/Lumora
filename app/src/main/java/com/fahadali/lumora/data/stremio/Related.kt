@@ -258,12 +258,16 @@ class RelatedEngine internal constructor(
         var known = false
         var answer: Pair<String, List<Meta>>? = null
         val failed = ArrayList<String>()
-        suspend fun tryAll(sources: List<GenreCatalogs.Source>) {
+        val resting = ArrayList<GenreCatalogs.Source>()
+        suspend fun tryAll(sources: List<GenreCatalogs.Source>, rested: Boolean = true) {
             for (src in sources) {
                 if (answer != null) return
                 val name = GenreCatalogs.match(genre, src.options) ?: continue
                 known = true
-                if (isDown(src.addon.base)) continue
+                if (rested && isDown(src.addon.base)) {
+                    resting += src
+                    continue
+                }
                 val page = genrePage(src, type, name)
                 if (page != null) {
                     answer = name to page.metas
@@ -279,8 +283,11 @@ class RelatedEngine internal constructor(
         if (answer == null && own.none { it.addon.manifest.id == GenreCatalogs.CINEMETA_ID }) {
             publicCinemeta()?.let { tryAll(GenreCatalogs.sources(listOf(it), type)) }
         }
+        // Only sources that are resting after a failure are left: asked after all. Without this one lost request
+        // failed every mood for 15 minutes, Try again included, on a connection that was long back.
+        if (answer == null && resting.isNotEmpty()) tryAll(resting.toList(), rested = false)
         // Nobody answered: most likely offline, so don't hold it against them.
-        if (answer == null) failed.forEach { down.remove(it) }
+        if (answer == null) failed.forEach { down.remove(it) } else resting.filter { it.addon.base !in failed }.forEach { down.remove(it.addon.base) }
         // answer is written by tryAll (a closure), so no smart cast: take it into a val.
         val got = answer ?: return@withContext if (known) null else emptyList()
         val (name, page) = got

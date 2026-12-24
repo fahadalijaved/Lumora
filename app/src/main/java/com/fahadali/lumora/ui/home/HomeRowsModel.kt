@@ -867,6 +867,12 @@ internal class HomeRowsModel(
     /** The mood row failed: its error in its tiles' place. */
     fun moodFailed(row: HomeRow): Boolean = row.key == ROW_MOOD && cache[row.cacheKey] == null && cache.moodFailed[row.cacheKey] == true
 
+    /** How often a failed mood row was asked again by itself, by its key. */
+    private val moodAsks = HashMap<String, Int>()
+
+    /** How long to wait before a failed mood row asks again by itself; null: enough, Try again is there. */
+    fun moodWait(key: String): Long? = MOOD_WAITS.getOrNull(moodAsks[key] ?: 0)?.also { moodAsks[key] = (moodAsks[key] ?: 0) + 1 }
+
     /** Try again on the mood row (or a pull): asked again. */
     fun retry(key: String) {
         cache.moodFailed.remove(key)
@@ -964,6 +970,9 @@ internal class HomeRowsModel(
         /** What this profile would like (data/taste). */
         const val ROW_FOR_YOU = "forYou"
         /** The mood row (F.8 item 7): not in Edit rows, placed by the remote's order. */
+        /** A failed mood row asks again by itself after these (the connection was only just back). */
+        val MOOD_WAITS = listOf(4_000L, 15_000L, 60_000L)
+
         const val ROW_MOOD = "lumora_mood"
         /** A tab's Continue watching (P13): at most this many, as Home's. */
         const val TAB_RESUME_MAX = 24

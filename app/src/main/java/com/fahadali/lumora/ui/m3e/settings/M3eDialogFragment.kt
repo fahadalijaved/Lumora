@@ -39,7 +39,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import com.fahadali.lumora.LumoraApp
 import com.fahadali.lumora.ui.m3e.LumoraLightTheme
+import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.m3e.LumoraTheme
+import com.fahadali.lumora.ui.m3e.LumoraTitleTheme
 import com.fahadali.lumora.ui.m3e.isNight
 import com.fahadali.lumora.ui.m3e.components.LumoraDialogScrim
 
@@ -84,7 +86,12 @@ abstract class M3eDialogFragment : Fragment() {
             // (Qualified: inside apply, a bare Content() is the ComposeView's own and recurses.)
             // Over a video it is dark whatever the app's theme ([OverVideo]).
             setContent {
-                LumoraTheme(dark = isNight() || requireActivity() is OverVideo) { LumoraLightTheme { this@M3eDialogFragment.Content() } }
+                LumoraTheme(dark = isNight() || requireActivity() is OverVideo) {
+                    LumoraLightTheme {
+                        val light = pageLight
+                        if (light == null) this@M3eDialogFragment.Content() else LumoraTitleTheme(light()) { this@M3eDialogFragment.Content() }
+                    }
+                }
             }
         }
 
@@ -101,6 +108,9 @@ abstract class M3eDialogFragment : Fragment() {
     protected fun result(key: String, data: Bundle = Bundle()) = parentFragmentManager.setFragmentResult(key, data)
 
     companion object {
+        /** The TV: the colour its page has now (it isn't on the activity's Lumen host, so a dialog stayed amber). Null: the phone. */
+        var pageLight: (() -> ArtPalette?)? = null
+
         /**
          * Where a dialog for [context] goes: its activity's FragmentManager, or null when there is
          * none to use (not a FragmentActivity, or its state is already saved).
