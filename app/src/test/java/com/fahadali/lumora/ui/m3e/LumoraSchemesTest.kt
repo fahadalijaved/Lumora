@@ -231,4 +231,56 @@ class LumoraSchemesTest {
         assertTrue("graphite primary is light in the dark theme (tone ${hct(cs.primary).tone})", hct(cs.primary).tone >= 60.0)
         assertTrue("graphite surface is dark (tone ${hct(cs.surface).tone})", hct(cs.surface).tone <= 12.0)
     }
+
+    /**
+     * M3E audit (2026-12-24): every pair M3's own components draw, in every scheme (dark, light, pure black, a fixed
+     * colour on the neutral pages), not only the main buttons. Words need 4.5:1, a glyph or an edge that carries meaning
+     * 3:1. All the failures are told at once, the worst of each pair.
+     */
+    @Test fun everyPairTheComponentsDrawIsLegible() {
+        class Pair3(val what: String, val need: Double, val on: (ColorScheme) -> Color, val under: (ColorScheme) -> Color)
+        val pages = listOf<Pair<String, (ColorScheme) -> Color>>(
+            "surface" to { it.surface }, "surfaceContainerLow" to { it.surfaceContainerLow }, "surfaceContainer" to { it.surfaceContainer },
+            "surfaceContainerHigh" to { it.surfaceContainerHigh }, "surfaceContainerHighest" to { it.surfaceContainerHighest }, "surfaceBright" to { it.surfaceBright },
+        )
+        val words = listOf<Pair<String, (ColorScheme) -> Color>>(
+            "onSurface" to { it.onSurface }, "onSurfaceVariant" to { it.onSurfaceVariant },
+            "primary (a text button, a heading)" to { it.primary }, "error (a destructive choice)" to { it.error },
+        )
+        val pairs = buildList {
+            for ((w, on) in words) for ((g, under) in pages) add(Pair3("$w on $g", 4.5, on, under))
+            add(Pair3("onError on error", 4.5, { it.onError }, { it.error }))
+            add(Pair3("onErrorContainer on errorContainer", 4.5, { it.onErrorContainer }, { it.errorContainer }))
+            add(Pair3("onSecondary on secondary (a picked tonal toggle)", 4.5, { it.onSecondary }, { it.secondary }))
+            add(Pair3("onTertiary on tertiary", 4.5, { it.onTertiary }, { it.tertiary }))
+            add(Pair3("inverseOnSurface on inverseSurface (a snackbar)", 4.5, { it.inverseOnSurface }, { it.inverseSurface }))
+            add(Pair3("inversePrimary on inverseSurface (its action)", 4.5, { it.inversePrimary }, { it.inverseSurface }))
+            add(Pair3("onPrimaryContainer on onPrimary (a switch's tick)", 3.0, { it.onPrimaryContainer }, { it.onPrimary }))
+            add(Pair3("surfaceContainerHighest on outline (a switch that is off)", 3.0, { it.surfaceContainerHighest }, { it.outline }))
+            for ((g, under) in pages) add(Pair3("outline on $g", 3.0, { it.outline }, under))
+            add(Pair3("primary on secondaryContainer (a slider's track)", 3.0, { it.primary }, { it.secondaryContainer }))
+            add(Pair3("primary on primaryContainer", 3.0, { it.primary }, { it.primaryContainer }))
+        }
+        val all = buildList {
+            for (dark in listOf(true, false)) {
+                val mode = if (dark) "dark" else "light"
+                for (seed in seeds) {
+                    val key = LumoraSchemes.keyFor(seed, dark)
+                    val name = "$mode #%08X".format(seed.toArgb())
+                    add(name to LumoraSchemes.scheme(key))
+                    if (dark) add("$name pure black" to LumoraSchemes.scheme(key.copy(pure = true)))
+                    add("$name plain" to LumoraSchemes.scheme(key.copy(plain = true)))
+                }
+                add("$mode neutral" to LumoraSchemes.scheme(LumoraSchemes.neutralKey(dark)))
+                add("$mode Lumora's light" to LumoraSchemes.scheme(LumoraSchemes.lightKey(dark)))
+            }
+        }
+        val told = pairs.mapNotNull { p ->
+            val bad = all.map { (n, cs) -> Triple(contrast(p.on(cs), p.under(cs)), n, cs) }.filter { it.first < p.need }
+            bad.minByOrNull { it.first }?.let { (c, n, cs) ->
+                "${p.what}: %.2f of ${p.need} at worst ($n, %08X on %08X), ${bad.size} of ${all.size} schemes: ${bad.map { it.second.substringBefore(' ') }.toSet()}".format(c, opaque(p.on(cs)), opaque(p.under(cs)))
+            }
+        }
+        assertTrue("\n" + told.joinToString("\n"), told.isEmpty())
+    }
 }
