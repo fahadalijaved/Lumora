@@ -51,6 +51,10 @@ object SectionMotion {
     const val SPATIAL_DAMPING = 0.8f
     const val SPATIAL_STIFFNESS = 380f
 
+    /** The expressive scheme's FAST spatial spring, for small things that snap back (a picture after a pinch), and its time to rest. */
+    const val FAST_DURATION_MS = 420L
+    val FAST_SPATIAL: Interpolator = SpringInterpolator(0.6f, 800f, FAST_DURATION_MS)
+
     /** The expressive scheme's FAST effects spring (critically damped): the quick rise's curve. */
     const val FAST_EFFECTS_STIFFNESS = 3800f
 

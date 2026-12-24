@@ -4982,8 +4982,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         card.setCompact(room < UP_NEXT_FULL_H_DP * d)
         if (upNextLift != lift) {
             upNextLift = lift
-            if (card.isShown) card.animate().translationY(lift).setDuration(380)
-                .setInterpolator(com.fahadali.lumora.ui.common.Motion.DECELERATE).start()
+            if (card.isShown) card.animate().translationY(lift).setDuration(com.fahadali.lumora.ui.main.SectionMotion.DURATION_MS)
+                .setInterpolator(com.fahadali.lumora.ui.main.SectionMotion.SPATIAL).start()
             else card.translationY = lift
         }
     }
@@ -5716,8 +5716,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // Picture breathes into its new shape.
         binding.playerView.scaleX = if (zoomIn) 0.94f else 1.06f
         binding.playerView.scaleY = binding.playerView.scaleX
-        binding.playerView.animate().scaleX(1f).scaleY(1f).setDuration(320)
-            .setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
+        binding.playerView.animate().scaleX(1f).scaleY(1f).setDuration(com.fahadali.lumora.ui.main.SectionMotion.FAST_DURATION_MS)
+            .setInterpolator(com.fahadali.lumora.ui.main.SectionMotion.FAST_SPATIAL).start()
         showBanner(getString(target.label))
     }
 

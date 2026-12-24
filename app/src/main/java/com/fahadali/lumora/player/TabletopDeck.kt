@@ -12,7 +12,6 @@ import androidx.core.view.isVisible
 import com.fahadali.lumora.data.Transcript
 import com.fahadali.lumora.player.controls.DeckContent
 import com.fahadali.lumora.player.controls.DeckState
-import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.lumen.Roles
 import com.fahadali.lumora.ui.m3e.LumoraLightTheme
@@ -97,7 +96,8 @@ class TabletopDeck(private val host: FrameLayout) {
         view.alpha = 0f
         view.translationY = 24 * d
         view.isVisible = true
-        view.animate().alpha(1f).translationY(0f).setDuration(320).setInterpolator(Motion.DECELERATE).start()
+        view.animate().alpha(1f).translationY(0f).setDuration(com.fahadali.lumora.ui.main.SectionMotion.DURATION_MS)
+            .setInterpolator(com.fahadali.lumora.ui.main.SectionMotion.SPATIAL).start()
     }
 
     fun hide() {
