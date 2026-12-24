@@ -1596,6 +1596,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 updateSessionMetadata(channel)
                 if (resumeAt != null) player.setMediaSource(source, resumeAt) else player.setMediaSource(source)
                 sourceSetFor = channel.url
+                wasReady = false
+                watchForStall()
                 player.prepare()
                 // A held start ("Are you still watching?" is up): only an answer starts it, never
                 // this (CLAUDE.md's holds rule).
@@ -1710,6 +1712,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             showBanner(
                 when {
                     clipFor == ch.url -> getString(R.string.player_source_clip, label)
+                    stallFor == ch.url -> getString(R.string.player_source_stalled, label)
+                    expiredFor == ch.url -> getString(R.string.player_last_expired, label)
                     coverFor == ch.url -> label
                     else -> getString(R.string.source_auto_picked, label)
                 }
@@ -1717,6 +1721,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             if (coverFor == ch.url) cover.progress(COVER_PICKED)
         }
         if (clipFor == ch.url) clipFor = null
+        if (stallFor == ch.url) stallFor = null
+        if (expiredFor == ch.url) expiredFor = null
         if (s.direct) app.torrentsIfStarted?.stop()
         val url = if (s.direct) s.url!! else streamTorrent(s, token) ?: return null
         if (token != playToken) return null
@@ -2269,6 +2275,11 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             if (state == Player.STATE_READY) firstFrameShown = true // audio-only streams never render a frame
             if (state == Player.STATE_READY) maybeAutoSubtitles()
             // Live and stuck buffering for a while after it had played: another feed (LiveRescue).
+            when (state) {
+                Player.STATE_READY, Player.STATE_ENDED -> { handler.removeCallbacks(stallTick); stall.reset(); wasReady = state == Player.STATE_READY }
+                // Ran dry while playing. One that is being tried again after an error keeps its count.
+                Player.STATE_BUFFERING -> if (wasReady) { wasReady = false; watchForStall() }
+            }
             handler.removeCallbacks(stallCheck)
             if (state == Player.STATE_BUFFERING && isLive() && firstFrameShown) handler.postDelayed(stallCheck, STALL_MS)
             handler.removeCallbacks(forgetTried)
@@ -2375,6 +2386,15 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     player.seekToDefaultPosition()
                     player.prepare()
                 }
+                // A Stremio link the server refuses or no longer has (debrid links expire): three more tries never
+                // helped. The next source at once, from the same place, as on the phone.
+                isStremio && httpCodeOf(error) in EXPIRED_CODES && current?.let { pickedStreams[it.url] } != null -> {
+                    val ch = current!!
+                    pickedStreams.remove(ch.url)?.let { markDead(ch, it) }
+                    expiredFor = ch.url
+                    pendingSeekMs = player.currentPosition.takeIf { it > 0 && !isLive() }
+                    play()
+                }
                 // Extension-less HLS URLs (common with tokens) get sniffed as progressive and fail.
                 !triedHlsFallback && error.errorCode in HLS_FALLBACK_ERRORS -> {
                     triedHlsFallback = true
@@ -2405,6 +2425,57 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 }
             }
         }
+    }
+
+    // ── A source that stops sending ──
+
+    private val stall = com.fahadali.lumora.player.StallWatch()
+    private var stallFor: String? = null
+    /** This title's last source had expired: the next pick says so. */
+    private var expiredFor: String? = null
+    /** It has been ready since its source was set. */
+    private var wasReady = false
+    private var stallSkips: Pair<String, Int>? = null
+
+    private val stallTick: Runnable = object : Runnable {
+        override fun run() {
+            val ch = current ?: return
+            // Direct links of a film or an episode only: a torrent says how it is doing, live has its own rescue.
+            val s = pickedStreams[ch.url]?.takeIf { it.direct } ?: return
+            if (!isStremio || isLive() || sourceSetFor != ch.url || binding.error.isVisible) return
+            val waiting = player.playWhenReady && !offline() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+            val received = android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid())
+            if (stall.tick(android.os.SystemClock.elapsedRealtime(), player.bufferedPosition, received, waiting, firstFrameShown)) moveOn(ch, s)
+            else handler.postDelayed(this, 1000)
+        }
+    }
+
+    /** From nothing: a new source was set, or a playing one ran dry. */
+    private fun watchForStall() {
+        stall.reset()
+        handler.removeCallbacks(stallTick)
+        handler.postDelayed(stallTick, 1000)
+    }
+
+    /** Nothing came from [s] for too long: the next source, from the same place. After a few in a row, the list. */
+    private fun moveOn(ch: ChannelEntity, s: StreamItem) {
+        val at = player.currentPosition.takeIf { it > 0 } ?: startedAtMs
+        com.fahadali.lumora.data.PerfLog.log("source stalled at ${at ?: 0} ms: the next one")
+        player.stop()
+        pickedStreams.remove(ch.url)
+        markDead(ch, s)
+        pendingSeekMs = at?.takeIf { it > 0 }
+        val skips = (stallSkips?.takeIf { it.first == ch.url }?.second ?: 0) + 1
+        stallSkips = ch.url to skips
+        if (skips >= MAX_CLIP_SKIPS) {
+            binding.errorText.text = getString(R.string.player_err_video)
+            setErrorCaption(null)
+            setErrorShown(true, errorActions())
+            showSources()
+            return
+        }
+        stallFor = ch.url
+        play()
     }
 
     /** The server's HTTP status behind a playback error (401 / 403 / 404 / 410…), if any. */
@@ -4891,6 +4962,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         private const val MAX_RETRIES = 3
         /** Error clips in a row before the error card and the sources instead of the next try. */
         private const val MAX_CLIP_SKIPS = 3
+        private val EXPIRED_CODES = setOf(401, 403, 404, 410)
         /** Live and buffering this long after it had played: another feed (LiveRescue). */
         private const val STALL_MS = 8_000L
         /** Playing well this long: every feed may be tried again by a later rescue. */
