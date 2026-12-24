@@ -1723,6 +1723,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             referrer = s.headers.entries.firstOrNull { it.key.equals("Referer", true) }?.value,
             headers = s.headers.filterKeys { !it.equals("User-Agent", true) && !it.equals("Referer", true) }
                 .entries.joinToString("\n") { "${it.key}: ${it.value}" }.ifEmpty { null },
+            manifestType = s.manifestType,
         )
     }
 
