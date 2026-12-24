@@ -143,6 +143,9 @@
     <string name="pick_offline">Je add-ons zijn niet bereikbaar</string>
     <string name="pick_offline_hint">Controleer je verbinding en probeer het opnieuw.</string>
     <string name="not_for_me">Niets voor mij</string>
+    <string name="rate_how">Hoe was het?</string>
+    <string name="rate_loved">Geweldig</string>
+    <string name="rate_fine">Prima</string>
     <string name="not_for_me_done">%1$s wordt niet meer voorgesteld</string>
     <string name="home_fav_channels">Favoriete zenders</string>
     <string name="home_new_movies">Nieuwe films</string>

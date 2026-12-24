@@ -145,6 +145,9 @@
     <string name="pick_offline">No se pudo conectar con tus addons</string>
     <string name="pick_offline_hint">Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="not_for_me">No es para mí</string>
+    <string name="rate_how">¿Qué tal?</string>
+    <string name="rate_loved">Me encantó</string>
+    <string name="rate_fine">Bien</string>
     <string name="not_for_me_done">Ya no te sugeriremos %1$s</string>
     <string name="home_fav_channels">Canales favoritos</string>
     <string name="home_new_movies">Películas nuevas</string>

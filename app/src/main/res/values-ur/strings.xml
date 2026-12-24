@@ -143,6 +143,9 @@
     <string name="pick_offline">آپ کے ایڈ آنز تک رسائی نہیں ہو سکی</string>
     <string name="pick_offline_hint">اپنا کنکشن چیک کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="not_for_me">میرے لیے نہیں</string>
+    <string name="rate_how">کیسی لگی؟</string>
+    <string name="rate_loved">بہت پسند آئی</string>
+    <string name="rate_fine">ٹھیک تھی</string>
     <string name="not_for_me_done">%1$s دوبارہ تجویز نہیں کی جائے گی</string>
     <string name="home_fav_channels">پسندیدہ چینلز</string>
     <string name="home_new_movies">نئی فلمیں</string>

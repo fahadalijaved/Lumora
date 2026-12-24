@@ -2,7 +2,10 @@
 
 package com.fahadali.lumora.player.cards
 
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.Icons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
@@ -28,6 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +64,7 @@ import com.fahadali.lumora.player.PostPlayLayout
 import com.fahadali.lumora.player.panelContainerColor
 import com.fahadali.lumora.ui.common.Motion
 import com.fahadali.lumora.ui.lumen.PaletteStore
+import com.fahadali.lumora.data.taste.Rating
 import com.fahadali.lumora.ui.m3e.components.LumoraGlowDefaults
 import com.fahadali.lumora.ui.m3e.components.LumoraIcons
 import com.fahadali.lumora.ui.m3e.components.LumoraLoading
@@ -89,6 +94,9 @@ internal class PostPlayUi {
     /** The title's glow (setPalette); unspecified: the page's. */
     var glow by mutableStateOf(Color.Unspecified)
 
+    /** What the user said of it. */
+    var rating by mutableStateOf<Rating?>(null)
+
     val shown = MutableTransitionState(false)
     var instantExit by mutableStateOf(false)
 
@@ -113,6 +121,7 @@ internal fun PostPlayCardContent(
     onClose: () -> Unit,
     onPick: (Int, LayoutCoordinates?) -> Unit,
     onExited: () -> Unit,
+    onRate: (Rating?) -> Unit,
 ) {
     LaunchedEffect(Unit) {
         snapshotFlow { !ui.shown.targetState && !ui.shown.currentState && ui.shown.isIdle }.collect { done ->
@@ -129,12 +138,12 @@ internal fun PostPlayCardContent(
         exit = if (ui.instantExit) ExitTransition.None
         else fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { sink },
     ) {
-        PostPlayBody(ui, onBack, onClose, onPick)
+        PostPlayBody(ui, onBack, onClose, onPick, onRate)
     }
 }
 
 @Composable
-private fun PostPlayBody(ui: PostPlayUi, onBack: () -> Unit, onClose: () -> Unit, onPick: (Int, LayoutCoordinates?) -> Unit) {
+private fun PostPlayBody(ui: PostPlayUi, onBack: () -> Unit, onClose: () -> Unit, onPick: (Int, LayoutCoordinates?) -> Unit, onRate: (Rating?) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val view = LocalView.current
     val note = ui.note
@@ -205,11 +214,47 @@ private fun PostPlayBody(ui: PostPlayUi, onBack: () -> Unit, onClose: () -> Unit
                     Icon(LumoraIcons.close, contentDescription = stringResource(R.string.r2p_post_play_close))
                 }
             }
+            HowWasIt(ui.rating, onRate)
             if (ui.hasPosters) {
                 Posters(ui, onPick)
             } else {
                 // No posters (no room, no picks): the small card, its action under the header.
                 BackToDetails(ui, onBack, Modifier.padding(top = PostPlayLayout.ROW_BOTTOM_DP.dp))
+            }
+        }
+    }
+}
+
+/** "How was it?" and its three answers; the one given takes the question's place, and a second tap takes it back. */
+@Composable
+private fun HowWasIt(rating: Rating?, onRate: (Rating?) -> Unit) {
+    val view = LocalView.current
+    val answers = listOf(
+        Triple(Rating.LOVED, Icons.Rounded.Favorite, R.string.rate_loved),
+        Triple(Rating.FINE, Icons.Rounded.ThumbUp, R.string.rate_fine),
+        Triple(Rating.NOT_FOR_ME, Icons.Rounded.ThumbDown, R.string.not_for_me),
+    )
+    Row(Modifier.fillMaxWidth().height(PostPlayLayout.RATE_DP.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(answers.firstOrNull { it.first == rating }?.third ?: R.string.rate_how),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Spacer(Modifier.width(12.dp))
+        answers.forEach { (r, icon, label) ->
+            FilledTonalIconToggleButton(
+                checked = rating == r,
+                onCheckedChange = {
+                    Motion.tick(view)
+                    onRate(if (it) r else null)
+                },
+                shapes = IconButtonDefaults.toggleableShapes(),
+                modifier = Modifier.padding(end = 8.dp).size(BUTTON_H),
+            ) {
+                Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(20.dp))
             }
         }
     }

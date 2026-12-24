@@ -143,6 +143,9 @@
     <string name="pick_offline">Eklentilerinize ulaşılamadı</string>
     <string name="pick_offline_hint">Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="not_for_me">Bana göre değil</string>
+    <string name="rate_how">Nasıldı?</string>
+    <string name="rate_loved">Bayıldım</string>
+    <string name="rate_fine">Fena değil</string>
     <string name="not_for_me_done">%1$s bir daha önerilmeyecek</string>
     <string name="home_fav_channels">Favori kanallar</string>
     <string name="home_new_movies">Yeni filmler</string>

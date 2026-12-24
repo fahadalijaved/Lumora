@@ -190,6 +190,10 @@ class PlayerCardsScreenTest {
             Screens.captureNow(a, "player_cards_postplay_loaded_lit_${size}_dark")
             LumoraGlowDebug.lit = false
 
+            card.setRating(com.fahadali.lumora.data.taste.Rating.LOVED)
+            Screens.settle(600)
+            Screens.captureNow(a, "player_cards_postplay_loved_${size}_dark")
+
             // A poster's tap: a view at that poster's spot (the zoom-out), its place in the list.
             var picked: Pair<Int, View>? = null
             card.onPick = { i, v -> picked = i to v }

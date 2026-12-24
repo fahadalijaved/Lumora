@@ -143,6 +143,9 @@
     <string name="pick_offline">Deine Add-ons sind nicht erreichbar</string>
     <string name="pick_offline_hint">Prüfe deine Verbindung und versuch es noch mal.</string>
     <string name="not_for_me">Nichts für mich</string>
+    <string name="rate_how">Wie war’s?</string>
+    <string name="rate_loved">Großartig</string>
+    <string name="rate_fine">Ganz okay</string>
     <string name="not_for_me_done">%1$s wird nicht mehr vorgeschlagen</string>
     <string name="home_fav_channels">Lieblingssender</string>
     <string name="home_new_movies">Neue Filme</string>

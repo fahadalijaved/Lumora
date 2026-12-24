@@ -143,6 +143,9 @@
     <string name="pick_offline">আপনার অ্যাড-অনের সঙ্গে যোগাযোগ করা যায়নি</string>
     <string name="pick_offline_hint">কানেকশন দেখে আবার চেষ্টা করুন।</string>
     <string name="not_for_me">আমার জন্য নয়</string>
+    <string name="rate_how">কেমন লাগল?</string>
+    <string name="rate_loved">দারুণ লেগেছে</string>
+    <string name="rate_fine">মোটামুটি</string>
     <string name="not_for_me_done">%1$s আর সাজেস্ট করা হবে না</string>
     <string name="home_fav_channels">ফেভারিট চ্যানেল</string>
     <string name="home_new_movies">নতুন মুভি</string>

@@ -41,6 +41,12 @@ object SignalRules {
     /** Saved for later: a wish, not a verdict. */
     const val SAVED = 0.35
 
+    /** "Loved it", said as it ended: more than finishing it, and it doesn't fade. */
+    const val LOVED = 1.5
+
+    /** "Fine": watched to the end, and no more of it needed. */
+    const val FINE = 0.3
+
     /** "Not for me". */
     const val DISMISSED = -0.9
 
