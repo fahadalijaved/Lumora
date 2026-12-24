@@ -538,7 +538,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
          * per item, keyed by its url, "English 2" when a language has several, its addon in the
          * detail line. Duplicate urls are dropped.
          */
-        fun addonGroups(context: Context, subs: List<SubtitleItem>, want: String?): List<Group> =
+        fun addonGroups(context: Context, subs: List<SubtitleItem>, want: String?, detail: (SubtitleItem) -> String? = { it.source }): List<Group> =
             TvPanelRules.byLanguage(subs.distinctBy { it.url }, want, { it.lang }, { languageName(it) }).map { g ->
                 val name = if (g.language.isEmpty()) context.getString(R.string.tv_r3pnl_other_language) else languageName(g.language)
                 Group(
@@ -548,7 +548,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
                         Item(
                             key = s.url,
                             label = if (g.items.size > 1) context.getString(R.string.tv_r3pnl_numbered, name, i + 1) else name,
-                            detail = s.source,
+                            detail = detail(s),
                         )
                     },
                 )

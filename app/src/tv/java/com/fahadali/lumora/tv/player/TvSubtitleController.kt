@@ -129,6 +129,9 @@ class TvSubtitleController(
         config.id?.let { origins[it] = config.uri.toString() }
     }
 
+    /** Another source of the same title: the addons' pick was made for the other file. One moved by hand stays. */
+    fun dropAuto() { if (delayMs == 0L) auto = null }
+
     /** Where each file of ours came from (its track plays a copy), by config id. */
     private val origins = HashMap<String, String>()
 

@@ -1575,7 +1575,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             if (token != playToken) return@launch
             resolved = target
             // What the user added for this title, plus the addons' match if it's back in time.
-            val side = sideSubtitles(channel)
+            val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
             val source = sources.create(target, playlistUserAgent, forceHls, side)
             // Only on screen: a source found after Home played its sound over the TV's home.
@@ -2616,6 +2616,19 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private var addonSubs: kotlinx.coroutines.Deferred<List<com.fahadali.lumora.data.stremio.SubtitleItem>>? = null
     private var addonSubsFor: String? = null
 
+    /** The same, held against the file that plays: what was made for exactly it comes first. */
+    private val fileSubs by lazy { com.fahadali.lumora.player.FileSubtitles(lifecycleScope, app.http) { stremioRepo } }
+
+    /** Beside a subtitle: why it fits this file and the release it was made for, else the addon it is from. */
+    private fun subtitleDetail(s: com.fahadali.lumora.data.stremio.SubtitleItem): String? {
+        val why = when (fileSubs.fit(s)) {
+            com.fahadali.lumora.data.stremio.SubtitleMatch.Fit.EXACT -> getString(R.string.subs_fit_exact)
+            com.fahadali.lumora.data.stremio.SubtitleMatch.Fit.RELEASE -> getString(R.string.subs_fit_release)
+            else -> null
+        }
+        return listOfNotNull(why, s.release).joinToString(" \u00B7 ").ifEmpty { s.source }
+    }
+
     private fun startAddonSubs(ch: ChannelEntity) {
         if (addonSubsFor == ch.url && addonSubs != null) return
         val (type, id) = Stremio.parseKey(ch.url) ?: return
@@ -2637,19 +2650,15 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      * it's back within [AUTO_SUBS_WAIT_MS] (usually long before the source is). Not marked default:
      * [maybeAutoSubtitles] decides at READY, when the video's own tracks are known.
      */
-    private suspend fun sideSubtitles(ch: ChannelEntity): List<androidx.media3.common.MediaItem.SubtitleConfiguration> {
+    private suspend fun sideSubtitles(ch: ChannelEntity, target: ChannelEntity): List<androidx.media3.common.MediaItem.SubtitleConfiguration> {
         subtitles.keepFor(ch.url)
+        val title = Stremio.parseKey(ch.url)
+        if (title == null) fileSubs.clear()
+        else if (fileSubs.playing(target, pickedStreams[ch.url] ?: lastStream, title.first, title.second, ask = wantsAutoSubs(ch))) subtitles.dropAuto()
         val waiting = addonSubs?.takeIf { addonSubsFor == ch.url }
         if (subtitles.auto == null && waiting != null && wantsAutoSubs(ch)) {
             val want = textLanguage()
-            val list = try {
-                kotlinx.coroutines.withTimeoutOrNull(AUTO_SUBS_WAIT_MS) { waiting.await() }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
-            }
-            list?.firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) }?.let { best ->
+            fileSubs.best(waiting, AUTO_SUBS_WAIT_MS) { com.fahadali.lumora.data.Lang.same(it.lang, want) }?.let { best ->
                 subtitles.setAuto(
                     subtitles.configFor(android.net.Uri.parse(best.url), best.lang, TvSubtitleController.AUTO + best.lang, default = false)
                 )
@@ -2703,7 +2712,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     emptyList()
                 }
                 if (current !== ch || sourceSetFor != ch.url) return@launch
-                val best = subs.firstOrNull { same(it.lang) } ?: return@launch
+                val best = fileSubs.ranked(subs).firstOrNull { same(it.lang) } ?: return@launch
                 subtitles.attach(android.net.Uri.parse(best.url), best.lang, quiet = true)
                 showBanner(getString(R.string.subs_auto_loaded, languageName(best.lang)))
             }
@@ -3639,8 +3648,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 emptyList()
             }
             if (current !== ch || tracksPanel?.isOpen != true) return@launch
-            addonSubList = list
-            tracks().setAddonSubtitles(TvTracksPanel.addonGroups(this@TvPlayerActivity, list, textLanguage())) { item -> pickAddonSub(item) }
+            resolved?.takeIf { sourceSetFor == ch.url }?.let { fileSubs.playing(it, pickedStreams[ch.url] ?: lastStream, type, id, ask = true) }
+            addonSubList = fileSubs.ranked(list)
+            tracks().setAddonSubtitles(TvTracksPanel.addonGroups(this@TvPlayerActivity, addonSubList, textLanguage(), ::subtitleDetail)) { item -> pickAddonSub(item) }
         }
     }
 
