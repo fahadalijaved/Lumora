@@ -189,6 +189,8 @@
     <string name="subs_search_online">آن لائن تلاش کریں (OpenSubtitles)</string>
     <string name="subs_loaded">سب ٹائٹلز لوڈ ہو گئے</string>
     <string name="subs_pick">سب ٹائٹلز منتخب کریں</string>
+    <string name="subs_fit_exact">اسی فائل کے لیے بنے</string>
+    <string name="subs_fit_release">وہی ریلیز</string>
     <string name="subs_error">سب ٹائٹلز: %1$s</string>
     <string name="subs_none">اس ٹائٹل کے سب ٹائٹلز نہیں ملے</string>
     <string name="subs_searching">سب ٹائٹلز تلاش ہو رہے ہیں…</string>

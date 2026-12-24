@@ -189,6 +189,8 @@
     <string name="subs_search_online">İnternette ara (OpenSubtitles)</string>
     <string name="subs_loaded">Altyazı yüklendi</string>
     <string name="subs_pick">Altyazı seç</string>
+    <string name="subs_fit_exact">Tam bu dosya için</string>
+    <string name="subs_fit_release">Aynı sürüm</string>
     <string name="subs_error">Altyazı: %1$s</string>
     <string name="subs_none">Bu içerik için altyazı bulunamadı</string>
     <string name="subs_searching">Altyazı aranıyor…</string>

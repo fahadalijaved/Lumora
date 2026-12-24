@@ -189,6 +189,8 @@
     <string name="subs_search_online">অনলাইনে খুঁজুন (OpenSubtitles)</string>
     <string name="subs_loaded">সাবটাইটেল লোড হয়েছে</string>
     <string name="subs_pick">সাবটাইটেল বেছে নিন</string>
+    <string name="subs_fit_exact">এই ফাইলের জন্যই তৈরি</string>
+    <string name="subs_fit_release">একই রিলিজ</string>
     <string name="subs_error">সাবটাইটেল: %1$s</string>
     <string name="subs_none">এই টাইটেলের কোনো সাবটাইটেল পাওয়া যায়নি</string>
     <string name="subs_searching">সাবটাইটেল খোঁজা হচ্ছে…</string>

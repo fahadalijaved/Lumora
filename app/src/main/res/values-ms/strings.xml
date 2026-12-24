@@ -186,6 +186,8 @@
     <string name="subs_search_online">Cari dalam talian (OpenSubtitles)</string>
     <string name="subs_loaded">Sari kata dimuatkan</string>
     <string name="subs_pick">Pilih sari kata</string>
+    <string name="subs_fit_exact">Dibuat untuk fail ini</string>
+    <string name="subs_fit_release">Keluaran yang sama</string>
     <string name="subs_error">Sari kata: %1$s</string>
     <string name="subs_none">Tiada sari kata untuk tajuk ini</string>
     <string name="subs_searching">Mencari sari kata…</string>

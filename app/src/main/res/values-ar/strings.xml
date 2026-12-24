@@ -201,6 +201,8 @@
     <string name="subs_search_online">البحث على الإنترنت (OpenSubtitles)</string>
     <string name="subs_loaded">تم تحميل الترجمة</string>
     <string name="subs_pick">اختيار الترجمة</string>
+    <string name="subs_fit_exact">مُعدّة لهذا الملف</string>
+    <string name="subs_fit_release">الإصدار نفسه</string>
     <string name="subs_error">الترجمة: %1$s</string>
     <string name="subs_none">لم نجد ترجمة لهذا العنوان</string>
     <string name="subs_searching">جارٍ البحث عن ترجمة…</string>

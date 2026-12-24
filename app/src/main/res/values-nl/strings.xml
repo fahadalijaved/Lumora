@@ -189,6 +189,8 @@
     <string name="subs_search_online">Online zoeken (OpenSubtitles)</string>
     <string name="subs_loaded">Ondertiteling geladen</string>
     <string name="subs_pick">Kies ondertiteling</string>
+    <string name="subs_fit_exact">Gemaakt voor dit bestand</string>
+    <string name="subs_fit_release">Zelfde release</string>
     <string name="subs_error">Ondertiteling: %1$s</string>
     <string name="subs_none">Geen ondertiteling voor deze titel gevonden</string>
     <string name="subs_searching">Ondertiteling zoeken…</string>

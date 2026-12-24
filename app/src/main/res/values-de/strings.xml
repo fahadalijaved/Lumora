@@ -189,6 +189,8 @@
     <string name="subs_search_online">Online suchen (OpenSubtitles)</string>
     <string name="subs_loaded">Untertitel geladen</string>
     <string name="subs_pick">Untertitel auswählen</string>
+    <string name="subs_fit_exact">Für genau diese Datei</string>
+    <string name="subs_fit_release">Gleiche Version</string>
     <string name="subs_error">Untertitel: %1$s</string>
     <string name="subs_none">Keine Untertitel für diesen Titel gefunden</string>
     <string name="subs_searching">Untertitel werden gesucht…</string>

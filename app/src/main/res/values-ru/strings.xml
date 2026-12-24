@@ -195,6 +195,8 @@
     <string name="subs_search_online">Искать в сети (OpenSubtitles)</string>
     <string name="subs_loaded">Субтитры загружены</string>
     <string name="subs_pick">Выберите субтитры</string>
+    <string name="subs_fit_exact">Точно для этого файла</string>
+    <string name="subs_fit_release">Тот же релиз</string>
     <string name="subs_error">Субтитры: %1$s</string>
     <string name="subs_none">Субтитров к этому видео не нашлось</string>
     <string name="subs_searching">Поиск субтитров…</string>

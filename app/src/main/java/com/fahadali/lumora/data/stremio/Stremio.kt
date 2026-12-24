@@ -305,6 +305,8 @@ data class StreamItem(
     val trackers: List<String>? = null,
     /** behaviorHints.videoSize: the file's size in bytes, as the addon says (W6-DLFIX: a download's expected size). */
     val videoSize: Long? = null,
+    /** behaviorHints.videoHash: the file's fingerprint ([VideoHash]), for subtitles made for exactly it. */
+    val videoHash: String? = null,
 ) {
     /** A direct link the player opens as-is. */
     val direct: Boolean get() = !url.isNullOrBlank() && !url.startsWith("magnet:")
@@ -347,6 +349,14 @@ data class SubtitleItem(
     val lang: String,
     /** The addon it came from ("OpenSubtitles v3"), for the list's labels. */
     val source: String? = null,
+    /** The release it was made for, as the addon names it ("BluRay.1080p.x264.DTS-WiKi"), its group and its kind ("BluRay"). */
+    val release: String? = null,
+    val group: String? = null,
+    val format: String? = null,
+    /** The picture speed it is timed to, in thousandths (23976, 25000). */
+    val fpsMilli: Int? = null,
+    /** The addon matched it by the file's own fingerprint. */
+    val exact: Boolean = false,
 )
 
 /** [code]: the HTTP status when an addon answered with an error (5xx is worth asking again, 4xx not). */
@@ -468,15 +478,30 @@ class StremioClient(private val http: OkHttpClient, private val cache: Cache? = 
                 fileIdx = s.get("fileIdx")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() },
                 trackers = (sourceTrackers + magnet?.let(::magnetTrackers).orEmpty()).distinct().ifEmpty { null },
                 videoSize = hints?.get("videoSize")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asLong }.getOrNull() }?.takeIf { it > 0 },
+                videoHash = hints?.str("videoHash")?.takeIf { it.isNotBlank() },
             )
         }
     }
 
-    suspend fun subtitles(addon: Addon, type: String, id: String): List<SubtitleItem> = withContext(Dispatchers.IO) {
-        getJson(addon.url("subtitles", type, id)).asJsonObject.arr("subtitles").mapNotNull { e ->
+    /** [file]: what plays, so the addon can say which subtitles are made for exactly it. */
+    suspend fun subtitles(addon: Addon, type: String, id: String, file: VideoFile? = null): List<SubtitleItem> = withContext(Dispatchers.IO) {
+        val extra = buildMap {
+            file?.hash?.let { put("videoHash", it) }
+            file?.size?.let { put("videoSize", it.toString()) }
+            if (isNotEmpty()) file?.name?.let { put("filename", it.take(200)) }
+        }
+        getJson(addon.url("subtitles", type, id, extra)).asJsonObject.arr("subtitles").mapNotNull { e ->
             val s = e as? JsonObject ?: return@mapNotNull null
             val url = s.str("url") ?: return@mapNotNull null
-            SubtitleItem(s.str("id") ?: url, url, s.str("lang") ?: "und", addon.manifest.name)
+            SubtitleItem(
+                s.str("id") ?: url, url, s.str("lang") ?: "und", addon.manifest.name,
+                release = (s.str("movieReleaseName") ?: s.str("subtitleFileName"))?.takeIf { it.isNotBlank() },
+                group = s.str("releaseGroup")?.takeIf { it.isNotBlank() },
+                format = s.str("releaseFormat")?.takeIf { it.isNotBlank() },
+                fpsMilli = s.str("fpsMilli")?.toIntOrNull()?.takeIf { it > 0 },
+                // "h": found by the file's hash; "i": by the title only.
+                exact = s.str("m")?.startsWith("h", ignoreCase = true) == true,
+            )
         }
     }
 

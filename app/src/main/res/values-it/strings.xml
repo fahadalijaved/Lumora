@@ -192,6 +192,8 @@
     <string name="subs_search_online">Cerca online (OpenSubtitles)</string>
     <string name="subs_loaded">Sottotitoli caricati</string>
     <string name="subs_pick">Scegli i sottotitoli</string>
+    <string name="subs_fit_exact">Fatti per questo file</string>
+    <string name="subs_fit_release">Stessa versione</string>
     <string name="subs_error">Sottotitoli: %1$s</string>
     <string name="subs_none">Nessun sottotitolo trovato per questo titolo</string>
     <string name="subs_searching">Ricerca dei sottotitoli…</string>

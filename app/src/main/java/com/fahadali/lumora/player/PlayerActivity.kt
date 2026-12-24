@@ -936,7 +936,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             resolved = target
             // The scrub bubble's frames: a file on the phone only (no extra traffic on a link).
             scrubFrames(target.url)
-            val side = sideSubtitles(channel)
+            val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
             val source = sources.create(target, playlistUserAgent, forceHls, side)
             // Only once the player is actually on screen (PiP counts as started). Resolving a source
@@ -2462,6 +2462,19 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     /** [addonSubs]' answer once it's in, for the title it's for (the Subtitles list reads it at once). */
     private var addonSubsReady: Pair<String, List<com.fahadali.lumora.data.stremio.SubtitleItem>>? = null
 
+    /** The same, held against the file that plays: what was made for exactly it comes first. */
+    private val fileSubs by lazy { FileSubtitles(lifecycleScope, app.http) { stremioRepo } }
+
+    /** Under a subtitle's name: why it fits this file, and the release it was made for. */
+    private fun subtitleLine(s: com.fahadali.lumora.data.stremio.SubtitleItem): String {
+        val why = when (fileSubs.fit(s)) {
+            com.fahadali.lumora.data.stremio.SubtitleMatch.Fit.EXACT -> getString(R.string.subs_fit_exact)
+            com.fahadali.lumora.data.stremio.SubtitleMatch.Fit.RELEASE -> getString(R.string.subs_fit_release)
+            else -> null
+        }
+        return listOfNotNull(why, s.release).joinToString(" \u00B7 ").let { if (it.isEmpty()) "" else "\n$it" }
+    }
+
     private fun startAddonSubs(ch: ChannelEntity) {
         if (addonSubsFor == ch.url && addonSubs != null) return
         val (type, id) = Stremio.parseKey(ch.url) ?: return
@@ -2483,7 +2496,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     /** The addons' subtitles for [url] when they're in; null while they're asked for (or never were). */
     private fun readyAddonSubs(url: String): List<com.fahadali.lumora.data.stremio.SubtitleItem>? =
-        addonSubsReady?.takeIf { it.first == url }?.second
+        addonSubsReady?.takeIf { it.first == url }?.second?.let(fileSubs::ranked)
 
     /**
      * The subtitle files that go in with [ch]'s stream: the ones the user added (they survive a
@@ -2491,13 +2504,15 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
      * it's back within [AUTO_SUBS_WAIT_MS] (usually long before the source is). Not marked default:
      * [maybeAutoSubtitles] decides at READY, when the video's own tracks are known.
      */
-    private suspend fun sideSubtitles(ch: ChannelEntity): List<androidx.media3.common.MediaItem.SubtitleConfiguration> {
+    private suspend fun sideSubtitles(ch: ChannelEntity, target: ChannelEntity): List<androidx.media3.common.MediaItem.SubtitleConfiguration> {
         subtitles.keepFor(ch.url)
+        val title = Stremio.parseKey(ch.url)
+        if (title == null) fileSubs.clear()
+        else if (fileSubs.playing(target, pickedStreams[ch.url] ?: lastStream, title.first, title.second, ask = wantsAutoSubs(ch))) subtitles.dropAuto()
         val waiting = addonSubs?.takeIf { addonSubsFor == ch.url }
         if (subtitles.auto == null && waiting != null && wantsAutoSubs(ch)) {
             val want = textLanguage()
-            kotlinx.coroutines.withTimeoutOrNull(AUTO_SUBS_WAIT_MS) { waiting.await() }
-                ?.firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) }
+            fileSubs.best(waiting, AUTO_SUBS_WAIT_MS) { com.fahadali.lumora.data.Lang.same(it.lang, want) }
                 ?.let { best ->
                     subtitles.setAuto(subtitles.configFor(android.net.Uri.parse(best.url), best.lang, SubtitleController.AUTO + best.lang, default = false))
                 }
@@ -2543,7 +2558,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 val subs = addonSubs?.takeIf { addonSubsFor == ch.url }?.await()
                     ?: try { stremioRepo.subtitles(type, id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
                 if (current !== ch) return@launch
-                val best = subs.firstOrNull { same(it.lang) } ?: return@launch
+                val best = fileSubs.ranked(subs).firstOrNull { same(it.lang) } ?: return@launch
                 subtitles.attach(android.net.Uri.parse(best.url), best.lang, quiet = true)
                 showBanner(getString(R.string.subs_auto_loaded, languageName(best.lang)))
             }
@@ -2566,7 +2581,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val labels = items.map { s ->
             val base = listOfNotNull(shown, s.source).joinToString(" \u00B7 ")
             val n = counts.merge(base, 1, Int::plus)!!
-            if (items.count { listOfNotNull(shown, it.source).joinToString(" \u00B7 ") == base } > 1) "$base $n" else base
+            (if (items.count { listOfNotNull(shown, it.source).joinToString(" \u00B7 ") == base } > 1) "$base $n" else base) + subtitleLine(s)
         }
         sheet.list(
             getString(R.string.subs_pick), labels,
@@ -6063,7 +6078,12 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // The addons' subtitles: Stremio titles only (an IPTV film's cover doesn't make them online).
         val online = stremioCover(ch)
         // Asked once per title (with the stream, usually long done); never again from here.
-        if (online) startAddonSubs(ch)
+        if (online) {
+            startAddonSubs(ch)
+            val at = resolved?.takeIf { sourceSetFor == ch.url }
+            val (type, id) = Stremio.parseKey(ch.url) ?: ("" to "")
+            if (at != null && id.isNotEmpty()) fileSubs.playing(at, pickedStreams[ch.url] ?: lastStream, type, id, ask = true)
+        }
         val tabs = buildList {
             add(SUBS_VIDEO)
             if (online) add(SUBS_ONLINE)
@@ -6169,7 +6189,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                     val base = bases[i]
                     val n = seen.merge(base, 1, Int::plus) ?: 1
                     if (item.url == showing) checked = rows.size
-                    rows += (if (bases.count { it == base } > 1) "$base $n" else base) to { attachOnlineSubtitles(item) }
+                    rows += (if (bases.count { it == base } > 1) "$base $n" else base) + subtitleLine(item) to { attachOnlineSubtitles(item) }
                 }
                 val langs = subs.map { languageName(it.lang).ifEmpty { it.lang.uppercase() } }.distinct().size
                 rows += resources.getQuantityString(R.plurals.r2p_subs_all_languages, langs, langs) to { showAddonSubtitleList(subs, null) }
