@@ -677,6 +677,9 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
                 releaseSplashNow()
             }
             handleLink(intent)
+            takeShortcut(intent)
+            // Off the start's own work: the launcher's list can wait.
+            binding.root.postDelayed({ if (!isDestroyed) lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) { IconShortcuts.publish(this@MainActivity) } }, 4_000)
         } else {
             restoreOverlays(savedInstanceState)
             // Back after the process was killed: the same gate as a cold start. Never on a fold.
@@ -1124,6 +1127,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             } else relockAsked = true
         }
         handleLink(intent)
+        takeShortcut(intent)
         // From a Settings page: switch source / go Home (the settings pages above are closed).
         if (intent.hasExtra(EXTRA_USE_SOURCE)) useSource(stremio = intent.getBooleanExtra(EXTRA_USE_SOURCE, false))
         else if (intent.getBooleanExtra(EXTRA_GO_HOME, false)) select(R.id.nav_home, fromUser = false)
@@ -1209,10 +1213,50 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         tabBar.onSelect = { select(it) }
         tabBar.pager = barPages
         // Search tapped again: to typing (the first tap only shows the page); the others scroll up.
+        tabBar.onHold = { id, at -> TabPlaces.show(this, id, at, !tabBar.isRail, activePlaylist.value, places) }
         tabBar.onReselect = { if (it == R.id.nav_search) startSearch(typing = true) else reselected() }
         // Seated on the bottom edge: the bar grows by the gesture bar (the activity's insets, handed
         // to the bar's Compose state: no insets listener on its ComposeView).
         edge.onBottomInset { inset -> tabBar.setBottomInset(inset) }
+    }
+
+    /** Where a held tab's places lead ([TabPlaces]). */
+    private val places = object : TabPlaces.Shell {
+        override fun mood(m: com.fahadali.lumora.data.moods.Mood) = onHome { it.showMood(m) }
+        override fun pickForMe() = onHome { it.openPickForMe() }
+        override fun type() = startSearch(typing = true)
+        override fun guide() = select(R.id.nav_guide)
+        override fun speak() {
+            startSearch(typing = false)
+            binding.root.post { searchPill.speak() }
+        }
+    }
+
+    /** Home on screen, then [run] on it. */
+    private fun onHome(run: (com.fahadali.lumora.ui.home.HomeFragment) -> Unit) {
+        select(R.id.nav_home)
+        binding.root.post {
+            if (!supportFragmentManager.isStateSaved) supportFragmentManager.executePendingTransactions()
+            (supportFragmentManager.findFragmentByTag("section_${R.id.nav_home}") as? com.fahadali.lumora.ui.home.HomeFragment)?.takeIf { it.view != null }?.let(run)
+        }
+    }
+
+    /** The app icon's shortcut: once nothing is over the page (the profile picker, a PIN, the loading curtain). */
+    private fun takeShortcut(intent: Intent) {
+        val to = intent.getStringExtra(IconShortcuts.EXTRA) ?: return
+        intent.removeExtra(IconShortcuts.EXTRA)
+        lifecycleScope.launch {
+            // Something opens over the page a moment after the start: covered or not is only known then.
+            kotlinx.coroutines.delay(400)
+            while (pageCovered) kotlinx.coroutines.delay(200)
+            lifecycle.withStarted {
+                when (to) {
+                    IconShortcuts.WATCHING -> select(R.id.nav_library)
+                    IconShortcuts.PICK -> places.pickForMe()
+                    IconShortcuts.SEARCH -> places.type()
+                }
+            }
+        }
     }
 
     private fun tabFor(id: Int) = when (id) {

@@ -307,6 +307,8 @@ data class StreamItem(
     val videoSize: Long? = null,
     /** behaviorHints.videoHash: the file's fingerprint ([VideoHash]), for subtitles made for exactly it. */
     val videoHash: String? = null,
+    /** "hls" / "dash" for an address that doesn't show it (a plugin's); null: the player finds out. */
+    val manifestType: String? = null,
 ) {
     /** A direct link the player opens as-is. */
     val direct: Boolean get() = !url.isNullOrBlank() && !url.startsWith("magnet:")

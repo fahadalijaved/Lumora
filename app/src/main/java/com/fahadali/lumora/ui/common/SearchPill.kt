@@ -531,6 +531,11 @@ class SearchPill(
         android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .resolveActivity(activity.packageManager) != null
 
+    /** Listens at once, where the phone can (else: to typing). */
+    fun speak() {
+        if (voiceAvailable()) listen() else focus()
+    }
+
     /** The phone's own speech recogniser; what it heard goes in the field and is searched. */
     private fun listen() {
         val host = activity as? androidx.activity.ComponentActivity ?: return

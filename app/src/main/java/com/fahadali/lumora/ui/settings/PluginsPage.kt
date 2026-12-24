@@ -91,6 +91,13 @@ internal fun PluginsPage(env: SettingsEnv, host: SettingsHost) {
                         enabled = state.enabled,
                     ) { on -> scope.launch { store.setOn(s, on) } }
                 }
+                val failing = repo.scrapers.filter { state.isOn(it) && Plugins.failing(it) }
+                if (failing.isNotEmpty()) action("failing:${repo.url}", env.s(R.string.plugins_off_failing), failing.joinToString(", ") { it.name }) {
+                    scope.launch {
+                        failing.forEach { store.setOn(it, false) }
+                        notice(env.activity, env.s(R.string.plugins_turned_off, failing.size))
+                    }
+                }
                 action(
                     "refresh:${repo.url}",
                     env.s(R.string.plugins_refresh),
@@ -148,9 +155,17 @@ private fun scraperSummary(env: SettingsEnv, s: PluginScraper): String {
         PluginScraper.TYPE_TV in s.types -> env.s(R.string.plugins_kind_series)
         else -> env.s(R.string.plugins_kind_movies)
     }
-    val last = Plugins.lastRun[s.key]
-        ?.let { o -> o.error ?: if (o.timedOut) env.s(R.string.plugins_timed_out, PluginRuntime.TIMEOUT_MS / 1000) else null }
-        ?.let { env.s(R.string.plugins_last_error, it) }
+    // How it does here: what it found last time, or why it didn't and how often in a row.
+    val run = Plugins.lastRun[s.key]
+    val fails = Plugins.failsOf(s.key)
+    val why = run?.let { o -> o.error ?: if (o.timedOut) env.s(R.string.plugins_timed_out, o.limitMs / 1000) else null }
+    val last = when {
+        fails > 1 -> listOfNotNull(env.s(R.string.plugins_fails, fails), why).joinToString(" \u00B7 ")
+        why != null -> env.s(R.string.plugins_last_error, why)
+        run == null -> null
+        run.streams.isEmpty() -> env.s(R.string.plugins_found_none)
+        else -> env.s(R.string.plugins_works, run.streams.size)
+    }
     return listOfNotNull(
         listOfNotNull(kinds, s.languages.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(" · "),
         s.description,

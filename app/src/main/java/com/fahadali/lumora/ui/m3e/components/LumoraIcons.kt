@@ -75,6 +75,7 @@ import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -133,6 +134,8 @@ object LumoraIcons {
     /** A favourite channel (IPTV). */
     val favouriteFilled: ImageVector get() = Icons.Rounded.Favorite
     val download: ImageVector get() = Icons.Rounded.Download
+    /** The videos on the phone itself. */
+    val onThisPhone: ImageVector get() = Icons.Rounded.VideoLibrary
     val movie: ImageVector get() = Icons.Rounded.Movie
     val series: ImageVector get() = Icons.Rounded.Tv
 

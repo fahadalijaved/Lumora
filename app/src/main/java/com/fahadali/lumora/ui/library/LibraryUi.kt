@@ -98,6 +98,8 @@ internal interface LibraryHost {
     fun openDownloads()
     /** A chip under the title: the page with that list open. */
     fun openHub(tab: HubTab) {}
+    /** The videos on the phone itself. */
+    fun openLocal() {}
     /** A Downloads row tapped (W6-DLVISIBLE): a finished one plays, any other opens Downloads at it. */
     fun downloadTap(id: String)
     /** A Downloads row's button: pause / resume / Download now / Retry / Choose another source / Play. */

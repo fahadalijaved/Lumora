@@ -40,7 +40,7 @@ jobs:
           - name: titles
             tests: DetailsScreenTest DiscoverScreenTest TilesScreenTest TileLaunchScreenTest MenusScreenTest ExploreAddonsScreenTest SourcesScreenTest
           - name: live
-            tests: LiveScreenTest ChannelsScreenTest GuideScreenTest CastMultiViewScreenTest ListPagesScreenTest OnNowWidgetThemeScreenTest
+            tests: LiveScreenTest ChannelsScreenTest GuideScreenTest CastMultiViewScreenTest ListPagesScreenTest LocalVideosScreenTest OnNowWidgetThemeScreenTest
           - name: settings
             tests: SettingsScreenTest ShellDialogsScreenTest DownloadsScreenTest LibraryDownloadsScreenTest DownloadFacesScreenTest DownloadPillScreenTest PlaylistWarningScreenTest BedtimeScreenTest
           - name: player

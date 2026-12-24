@@ -193,6 +193,11 @@ class PluginHost(
 
     companion object {
         private const val MAX_LOG_LINES = 60
+
+        /** What a scraper's requests say they are when it doesn't say; the film it finds is opened as the same one. */
+        internal const val BROWSER_UA =
+            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+
         private const val MAX_LOG_LINE = 400
         /** One run may pull this much in all (pages, API answers): past it, its next fetch fails. */
         private const val MAX_BODY_BYTES_PER_RUN = 32L * 1024 * 1024
@@ -292,8 +297,6 @@ class PluginHost(
 
         private companion object {
             const val MAX_BODY = 16L * 1024 * 1024
-            const val BROWSER_UA =
-                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
         }
     }
 }

@@ -198,6 +198,8 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
     private val shownNow = MutableStateFlow(false)
 
     private val host = object : LibraryHost {
+        override fun openLocal() = startActivity(com.fahadali.lumora.ui.local.LocalVideosActivity.intent(requireContext()))
+
         override fun openHub(tab: HubTab) {
             val pid = shownProfile?.id ?: return
             startActivity(HistoryActivity.intent(requireContext(), pid, tab))

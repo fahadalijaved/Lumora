@@ -875,6 +875,24 @@ class HomeFragment : Fragment(), MainActivity.Section {
         submitShown()
     }
 
+    /** From a held tab or the app icon ([com.fahadali.lumora.ui.main.TabPlaces]). */
+    internal fun showMood(mood: Mood) {
+        scrollToTop()
+        pickMood(mood)
+    }
+
+    internal fun openPickForMe() = openPick()
+
+    private fun openPick() {
+        val act = activity as? androidx.appcompat.app.AppCompatActivity ?: return
+        val p = shell.activePlaylist.value ?: return
+        // The page holds still under the sheet: its field, its glows and the bar's frost were all drawn again for every frame of the
+        // sheet's way up (2026-12-23, "it gets stuck for a sec").
+        setCovered(true)
+        val up = com.fahadali.lumora.ui.pick.PickSheet.show(act, p.id, p.isStremio, model?.kind) { setCovered(false) }
+        if (!up) setCovered(false)
+    }
+
     private fun restoreMood(state: Bundle) {
         val mood = Mood.of(state.getString(STATE_MOOD)) ?: return
         moodPick = state.getLong(STATE_MOOD_PROFILE, -1L) to mood
@@ -2362,15 +2380,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
 
         override fun pickMood(mood: Mood?) = this@HomeFragment.pickMood(mood)
 
-        override fun pickForMe() {
-            val act = activity as? androidx.appcompat.app.AppCompatActivity ?: return
-            val p = shell.activePlaylist.value ?: return
-            // The page holds still under the sheet: its field, its glows and the bar's frost were all drawn again for every frame of the
-            // sheet's way up (2026-12-23, "it gets stuck for a sec").
-            setCovered(true)
-            val up = com.fahadali.lumora.ui.pick.PickSheet.show(act, p.id, p.isStremio, model?.kind) { setCovered(false) }
-            if (!up) setCovered(false)
-        }
+        override fun pickForMe() = openPick()
 
         override fun tonightPlay() {
             val plan = tonightPlan ?: return

@@ -625,6 +625,14 @@
     <string name="plugins_read_when">read %1$s</string>
     <string name="plugins_read_now">read just now</string>
     <string name="plugins_last_error">Last time: %1$s</string>
+    <!-- Under a plugin: it works, and how many sources it found last time. -->
+    <string name="plugins_works">Works · found %1$d last time</string>
+    <string name="plugins_found_none">Found nothing last time</string>
+    <!-- Under a plugin that keeps failing: how many times in a row (may be followed by why). -->
+    <string name="plugins_fails">Failed %1$d× in a row</string>
+    <string name="plugins_off_failing">Turn off the ones that keep failing</string>
+    <!-- %1$d: how many plugins. -->
+    <string name="plugins_turned_off">Turned off: %1$d</string>
     <string name="plugins_kind_both">Films and series</string>
     <string name="plugins_kind_movies">Films</string>
     <string name="plugins_kind_series">Series</string>
@@ -749,4 +757,21 @@
     <string name="other_sound_hint">Sound too early? Press +. Too late? Press \u2212.</string>
     <string name="other_sound_off">Use this channel\'s own sound</string>
     <string name="other_sound_lost">Couldn\'t get the sound of %1$s</string>
+
+    <!-- The videos stored on the phone itself, by folder. -->
+    <string name="local_title">Videos on this phone</string>
+    <string name="local_allow_title">Play the videos on this phone</string>
+    <string name="local_allow_hint">Android asks for your OK first. The list never leaves this phone.</string>
+    <string name="local_allow">Allow</string>
+    <!-- Only some videos were allowed: the button that opens Android\'s choice again. -->
+    <string name="local_choose_more">Choose more</string>
+    <string name="local_none">No videos found</string>
+    <string name="local_none_hint">Videos you save or record show up here.</string>
+    <string name="local_open_failed">Couldn\'t open this video</string>
+
+    <!-- For TalkBack: what holding a tab of the bottom bar does. -->
+    <string name="place_hold">Show its shortcuts</string>
+    <!-- Hold the Search tab: search by speaking, or by typing. -->
+    <string name="place_speak">Speak</string>
+    <string name="place_type">Type</string>
 </resources>

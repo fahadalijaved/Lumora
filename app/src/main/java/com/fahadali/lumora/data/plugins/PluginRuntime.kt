@@ -23,7 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * wrapped as a CommonJS module, then `getStreams(tmdbId, mediaType, season, episode)`.
  *
  * Bounded every way it can be: [TIMEOUT_MS] for the whole run (the scraper's own awaits included),
- * [MEMORY_LIMIT] of heap, [AT_ONCE] runs at a time across the app, and the host's own limits on what
+ * [MEMORY_LIMIT] of heap, [atOnce] runs at a time across the app, and the host's own limits on what
  * it downloads ([PluginHost]). A scraper that throws, hangs or returns garbage answers with nothing
  * and its reason; it never takes the sources list down with it.
  */
@@ -31,10 +31,16 @@ object PluginRuntime {
 
     const val TIMEOUT_MS = 30_000L
     private const val MEMORY_LIMIT = 96L * 1024 * 1024
-    private const val AT_ONCE = 4
+    private const val THREADS = 4
 
-    private val gate = Semaphore(AT_ONCE)
-    private val engines = Dispatchers.IO.limitedParallelism(AT_ONCE)
+    /**
+     * Runs at a time. A scraper mostly waits for a web page, so many can wait side by side on [THREADS] threads; with
+     * four in all, one dead site held a quarter of the line for 30 seconds. Set once, before the first run.
+     */
+    @Volatile var atOnce = 10
+
+    private val gate by lazy { Semaphore(atOnce) }
+    private val engines = Dispatchers.IO.limitedParallelism(THREADS)
 
     /** What getStreams is called with. [mediaType]: "movie" or "tv". */
     data class Call(val tmdbId: String, val mediaType: String, val season: Int?, val episode: Int?)
@@ -44,7 +50,7 @@ object PluginRuntime {
      * scraper's own words, or Lumora's), whether it ran out of time ([timedOut]: the page says so
      * in the app's language, so no English is made here), and its console.
      */
-    class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>, val timedOut: Boolean = false) {
+    class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>, val timedOut: Boolean = false, val limitMs: Long = TIMEOUT_MS) {
         val failed: Boolean get() = error != null || timedOut
     }
 
@@ -107,7 +113,7 @@ object PluginRuntime {
                 }
             }
             val log = synchronized(host.log) { host.log.toList() }
-            if (result == null) return@withPermit Outcome(emptyList(), null, log, timedOut = true)
+            if (result == null) return@withPermit Outcome(emptyList(), null, log, timedOut = true, limitMs = timeoutMs)
             val (json, error) = result
             Outcome(PluginStream.parseAll(json), error.takeIf { it.isNotBlank() }, log)
         }
@@ -173,6 +179,8 @@ data class PluginStream(
     val headers: Map<String, String>,
     val infoHash: String?,
     val fileIdx: Int?,
+    /** "hls" / "dash" when the scraper or the address says so and the address's ending doesn't (null: the player finds out). */
+    val manifestType: String? = null,
 ) {
     companion object {
         /** A scraper never returns more than this many streams (past it, the rest are dropped). */
@@ -195,8 +203,10 @@ data class PluginStream(
             val usable = url != null && (url.startsWith("https://") || url.startsWith("http://") || url.startsWith("magnet:"))
             if (!usable && hash == null) return null
             val headers = LinkedHashMap<String, String>()
-            o.get("headers")?.takeIf { it.isJsonObject }?.asJsonObject?.entrySet()?.forEach { (k, v) ->
-                if (v.isJsonPrimitive && k.isNotBlank()) headers[k] = v.asString
+            // Its own, or the way Stremio's addons nest them.
+            val nested = o.obj("behaviorHints")?.obj("proxyHeaders")?.obj("request")
+            for (from in listOfNotNull(nested, o.obj("headers"))) from.entrySet().forEach { (k, v) ->
+                if (v.isJsonPrimitive && k.isNotBlank() && k.trim().lowercase() !in PLAYERS_OWN) headers[k.trim()] = v.asString
             }
             // A bare referer is how several scrapers say what the host needs.
             if (headers.keys.none { it.equals("referer", true) }) s("referer")?.let { headers["Referer"] = it }
@@ -212,8 +222,24 @@ data class PluginStream(
                 language = s("language") ?: s("lang"),
                 headers = headers,
                 infoHash = hash,
+                manifestType = manifestOf(s("type") ?: s("format"), url),
                 fileIdx = o.get("fileIdx")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asInt,
             )
+        }
+
+        private fun JsonObject.obj(k: String): JsonObject? = get(k)?.takeIf { it.isJsonObject }?.asJsonObject
+
+        /** What belongs to one request, not to the film: copied from a scraper's own fetch they break the playing. */
+        private val PLAYERS_OWN = setOf("range", "host", "connection", "content-length", "accept-encoding", "transfer-encoding", "content-type")
+
+        internal fun manifestOf(said: String?, url: String?): String? {
+            val t = said?.lowercase().orEmpty()
+            val u = url?.lowercase().orEmpty()
+            return when {
+                t == "hls" || "m3u8" in t || "mpegurl" in t || ".m3u8" in u -> "hls"
+                t == "dash" || t == "mpd" || "dash+xml" in t || ".mpd" in u -> "dash"
+                else -> null
+            }
         }
 
         private fun human(bytes: Long): String? = when {

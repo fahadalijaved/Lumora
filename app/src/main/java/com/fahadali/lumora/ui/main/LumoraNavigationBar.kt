@@ -2,6 +2,14 @@
 
 package com.fahadali.lumora.ui.main
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.combinedClickable
 import android.os.Build
 import android.content.Context
 import android.content.ContextWrapper
@@ -19,7 +27,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -186,6 +193,9 @@ class LumoraNavigationBar(
 
     var onSelect: ((Int) -> Unit)? = null
     var onReselect: ((Int) -> Unit)? = null
+
+    /** A tab held: its id and its box in window pixels ([TabPlaces]). */
+    var onHold: ((Int, android.graphics.Rect) -> Unit)? = null
 
     /** The pages a glide carries (MainActivity). None: the bar only takes taps. */
     interface Pager {
@@ -777,6 +787,8 @@ class LumoraNavigationBar(
         val scope = rememberCoroutineScope()
         val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
         val selected = item.id == selectedId
+        var box by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null, androidx.compose.runtime.neverEqualPolicy()) }
+        val holdLabel = stringResource(R.string.place_hold)
         // An icon with no solid twin (Material's Search) goes to full strength itself.
         val rest = iconOf(item, false)
         val solid = iconOf(item, true)
@@ -797,7 +809,9 @@ class LumoraNavigationBar(
                 )
                 .padding(vertical = NavMetrics.PAD_DP.dp)
                 .clip(TAB_SHAPE)
-                .selectable(selected = selected, role = Role.Tab) {
+                .onGloballyPositioned { box = it }
+                .semantics { this.selected = selected }
+                .combinedClickable(role = Role.Tab, onLongClickLabel = holdLabel, onLongClick = { held(item, box) }) {
                     scope.launch {
                         bounce.snapTo(BOUNCE_FROM)
                         bounce.animateTo(1f, spring)
@@ -1090,6 +1104,7 @@ class LumoraNavigationBar(
             for (item in items) {
                 if (item.id in hidden) continue
                 val on = item.id == selectedId
+                var box by remember(item.id) { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null, androidx.compose.runtime.neverEqualPolicy()) }
                 val bounce = remember(item.id) { Animatable(1f) }
                 val scope = rememberCoroutineScope()
                 val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
@@ -1113,6 +1128,22 @@ class LumoraNavigationBar(
                         )
                     },
                     railExpanded = false,
+                    // The rail's item knows only a tap: the hold is watched before it, and the tap it would end in is taken away.
+                    modifier = Modifier.onGloballyPositioned { box = it }.pointerInput(item.id) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            var gone = false
+                            withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                while (!gone) gone = awaitPointerEvent(PointerEventPass.Initial).changes.none { it.pressed }
+                            }
+                            if (gone) return@awaitEachGesture
+                            held(item, box)
+                            do {
+                                val e = awaitPointerEvent(PointerEventPass.Initial)
+                                e.changes.forEach { it.consume() }
+                            } while (e.changes.any { it.pressed })
+                        }
+                    },
                     colors = WideNavigationRailItemDefaults.colors(
                         selectedIconColor = ink,
                         selectedTextColorTopIconPosition = ink,
@@ -1124,6 +1155,13 @@ class LumoraNavigationBar(
                 )
             }
         }
+    }
+
+    private fun held(item: Item, at: androidx.compose.ui.layout.LayoutCoordinates?) {
+        val b = at?.takeIf { it.isAttached }?.boundsInWindow() ?: return
+        val hold = onHold ?: return
+        BarHaptics.opened(compose)
+        hold(item.id, android.graphics.Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()))
     }
 
     private fun tap(item: Item) {
