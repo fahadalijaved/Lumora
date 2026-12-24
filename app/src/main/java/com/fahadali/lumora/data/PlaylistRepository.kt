@@ -928,6 +928,7 @@ class PlaylistRepository(
             if (entry.title.isBlank()) return
             // The watch history: once per title and episode (the credits save every few seconds).
             val series = slot == "series"
+            app.tally.finished(owner, url, series)
             history(owner).record(
                 HistoryEntry(
                     key = entry.key,
@@ -955,6 +956,11 @@ class PlaylistRepository(
             // Only Home's fallback seed is missed; the resume point is still saved / cleared.
             android.util.Log.w("Lumora", "last finished: not recorded", e)
         }
+    }
+
+    /** Counts what runs in a player for the profile it belongs to ([WatchTally]); add it as a listener, [WatchTally.Clock.stop] at the end. */
+    fun tallyClock(who: () -> Pair<Long, Boolean>?) = WatchTally.Clock(app.tally, android.os.SystemClock::elapsedRealtime) {
+        who()?.takeIf { it.first > 0 }?.let { (id, live) -> ownerOf(id) to live }
     }
 
     // ── Watch history (P41) ──
@@ -1260,6 +1266,7 @@ class PlaylistRepository(
             if (history != null) history.delete() else historyFile(id).delete()
             val gaveUp = droppedLists.remove(id)
             if (gaveUp != null) gaveUp.delete() else droppedFile(id).delete()
+            app.tally.forget(id)
         }
     }
 
