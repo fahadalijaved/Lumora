@@ -497,6 +497,7 @@
     <string name="in_my_list">В моём списке</string>
     <string name="trailer">Трейлер</string>
     <string name="share">Поделиться</string>
+    <string name="any_episode">Случайная серия</string>
     <string name="importing_playlist">Подготовка: %1$s…</string>
     <string name="importing_hint">Загружаем каналы, фильмы и сериалы. Это нужно только один раз.</string>
     <string name="chooser_welcome">Добро пожаловать в Lumora</string>

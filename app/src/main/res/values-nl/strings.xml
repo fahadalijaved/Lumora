@@ -487,6 +487,7 @@
     <string name="in_my_list">In mijn lijst</string>
     <string name="trailer">Trailer</string>
     <string name="share">Delen</string>
+    <string name="any_episode">Willekeurige aflevering</string>
     <string name="importing_playlist">%1$s instellen…</string>
     <string name="importing_hint">Zenders, films en series worden geladen. Dit gebeurt maar één keer.</string>
     <string name="chooser_welcome">Welkom bij Lumora</string>

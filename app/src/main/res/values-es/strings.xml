@@ -492,6 +492,7 @@
     <string name="in_my_list">En Mi lista</string>
     <string name="trailer">Tráiler</string>
     <string name="share">Compartir</string>
+    <string name="any_episode">Cualquier episodio</string>
     <string name="importing_playlist">Preparando %1$s…</string>
     <string name="importing_hint">Cargando canales, películas y series. Solo pasa una vez.</string>
     <string name="chooser_welcome">Te damos la bienvenida a Lumora</string>

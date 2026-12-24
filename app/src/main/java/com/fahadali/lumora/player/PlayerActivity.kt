@@ -130,6 +130,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     )
 
     private var queueItems: List<QueueItem> = emptyList()
+    /** The queue is in a random order ("Any episode"): what follows is by chance, never the show's Up next. */
+    private var shuffled = false
     /** False from (re)starting playback until a picture is on screen. */
     private var firstFrameShown = false
 
@@ -755,6 +757,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 // Movie / episodes: an ad-hoc queue, not a channel list from the DB.
                 queueMode = true
                 zapKey = null
+                shuffled = intent.getBooleanExtra(EXTRA_SHUFFLED, false)
                 val titles = intent.getStringArrayExtra(EXTRA_QUEUE_TITLES).orEmpty()
                 val subtitles = intent.getStringArrayExtra(EXTRA_QUEUE_SUBTITLES).orEmpty()
                 val posters = intent.getStringArrayExtra(EXTRA_QUEUE_POSTERS).orEmpty()
@@ -2883,9 +2886,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     private fun showEpisodes(season: Int = -1) {
         // Queue items say "Show · Season 2" under the title.
         val seasonOf = channels.map { it.groupTitle?.substringAfterLast(" · ", "").orEmpty() }
-        val seasons = seasonOf.distinct()
+        // A random queue is still listed as the show runs.
+        val seasons = seasonOf.distinct().let { s -> if (shuffled) s.sortedBy(com.fahadali.lumora.data.EpisodeOrder::numberIn) else s }
         val shown = seasons.getOrNull(season) ?: seasonOf.getOrNull(index) ?: return
         val picks = channels.indices.filter { seasonOf[it] == shown }
+            .let { p -> if (shuffled) p.sortedBy { com.fahadali.lumora.data.EpisodeOrder.numberIn(channels[it].name) } else p }
         val owner = current?.let(::owner) ?: playlistId.coerceAtLeast(0)
         val queue = channels
         lifecycleScope.launch {
@@ -3287,7 +3292,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val credits = if (dozing) null else knownCredits(dur)
         val atCredits = credits != null && pos >= credits.startMs && pos <= dur * 0.95
         // Finished an episode with another one queued after it: that one becomes "Up next".
-        val next = if (queueMode && (pos > dur * 0.95 || atCredits)) queueItems.getOrNull(index + 1) else null
+        val next = if (queueMode && !shuffled && (pos > dur * 0.95 || atCredits)) queueItems.getOrNull(index + 1) else null
         // App scope: this often runs while the activity is finishing.
         val save = app.appScope.launch {
             // At the credits: saved as played to its end, so the repository ticks it, forgets its
@@ -4711,7 +4716,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
      * queue finds that out as it's built (expandStremioSeason).
      */
     private fun lookUpNextAiring(ch: ChannelEntity) {
-        if (!queueMode || index != channels.lastIndex || queueItems.size < 2 || nextAiring != null || nextAiringFor == ch.url) return
+        if (!queueMode || shuffled || index != channels.lastIndex || queueItems.size < 2 || nextAiring != null || nextAiringFor == ch.url) return
         val (type, videoId) = Stremio.parseKey(ch.url) ?: return
         if (type != Stremio.TYPE_SERIES) return
         val detailsId = queueItems.getOrNull(index)?.takeIf { it.url == ch.url }?.detailsChannelId ?: return
@@ -6975,6 +6980,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val EXTRA_LINK_MANIFEST = "link_manifest"
         private const val EXTRA_QUEUE_TITLES = "queue_titles"
         private const val EXTRA_QUEUE_SUBTITLES = "queue_subtitles"
+        private const val EXTRA_SHUFFLED = "queue_shuffled"
         private const val EXTRA_RESUME = "explicit_resume"
         private const val EXTRA_START_INDEX = "start_index"
         private const val EXTRA_FRESH = "fresh_pick"
@@ -7077,7 +7083,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             /** Pick the start item's source afresh (ignore the one remembered for it). */
             fresh: Boolean = false,
             resume: Boolean = false,
+            /** [items] are in a random order ("Any episode"). */
+            shuffled: Boolean = false,
         ) = Intent(context, PlayerActivity::class.java)
+                .putExtra(EXTRA_SHUFFLED, shuffled)
                 .putExtra(EXTRA_FRESH, fresh)
                 .putExtra(EXTRA_RESUME, resume)
                 .putExtra(EXTRA_QUEUE_STREAMS, items.map { q -> streams[q.url]?.let { com.google.gson.Gson().toJson(it) }.orEmpty() }.toTypedArray())

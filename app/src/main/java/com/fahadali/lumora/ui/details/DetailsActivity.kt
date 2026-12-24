@@ -1233,6 +1233,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
     private fun updateSeriesButton(all: List<Episode>) {
         updateCallout()
         val aired = all.filter { !AirDates.upcoming(it.airDate) }
+        ui.showAny = aired.count { it.season > 0 } >= EpisodeOrder.ANY_FROM
         val order = aired.filter { it.season != 0 }.sortedWith(compareBy({ it.season }, { it.number }))
             .ifEmpty { aired.sortedWith(compareBy({ it.season }, { it.number })) }
         if (order.isEmpty()) {
@@ -1352,6 +1353,22 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             return
         }
         beforeXtreamPlay { startActivity(PlayerActivity.queueIntent(this, channel.playlistId, queue, at, resume = resume)) }
+    }
+
+    /** One of its episodes by chance, and by chance again after it. */
+    override fun onAnyEpisode() {
+        val eps = EpisodeOrder.any(series?.episodes?.values?.flatten().orEmpty(), { it.season }, { it.airDate })
+        val ep = eps.firstOrNull() ?: return
+        val queue = queueItems(eps)
+        if (stremio == null) {
+            beforeXtreamPlay { startActivity(PlayerActivity.queueIntent(this, channel.playlistId, queue, 0, shuffled = true)) }
+            return
+        }
+        val short = getString(R.string.episode_short, ep.season, ep.number)
+        ResumeChoice.pick(this, ResumeChoice.Play(
+            channel.playlistId, queue, 0, Stremio.TYPE_SERIES, stremioVideoIds[ep.id].orEmpty(), short,
+            downloadTitle = "${Titles.clean(channel.name)} · $short", downloadSubtitle = queue[0].title, shuffled = true,
+        ))
     }
 
     /** Playing from an Xtream account while its one-connection download runs: ask first. */

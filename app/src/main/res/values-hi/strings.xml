@@ -487,6 +487,7 @@
     <string name="in_my_list">मेरी लिस्ट में है</string>
     <string name="trailer">ट्रेलर</string>
     <string name="share">शेयर करें</string>
+    <string name="any_episode">कोई भी एपिसोड</string>
     <string name="importing_playlist">%1$s सेट अप हो रही है…</string>
     <string name="importing_hint">चैनल, फ़िल्में और सीरीज़ लोड हो रही हैं। ऐसा सिर्फ़ एक बार होता है।</string>
     <string name="chooser_welcome">Lumora में आपका स्वागत है</string>

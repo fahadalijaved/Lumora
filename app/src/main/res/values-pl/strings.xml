@@ -497,6 +497,7 @@
     <string name="in_my_list">Na Mojej liście</string>
     <string name="trailer">Zwiastun</string>
     <string name="share">Udostępnij</string>
+    <string name="any_episode">Losowy odcinek</string>
     <string name="importing_playlist">Przygotowywanie: %1$s…</string>
     <string name="importing_hint">Wczytujemy kanały, filmy i seriale. To jednorazowe.</string>
     <string name="chooser_welcome">Witaj w aplikacji Lumora</string>

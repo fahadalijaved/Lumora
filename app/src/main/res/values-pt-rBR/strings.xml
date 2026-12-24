@@ -492,6 +492,7 @@
     <string name="in_my_list">Na Minha lista</string>
     <string name="trailer">Trailer</string>
     <string name="share">Compartilhar</string>
+    <string name="any_episode">Qualquer episódio</string>
     <string name="importing_playlist">Preparando %1$s…</string>
     <string name="importing_hint">Carregando canais, filmes e séries. Isso só acontece uma vez.</string>
     <string name="chooser_welcome">Boas-vindas ao Lumora</string>

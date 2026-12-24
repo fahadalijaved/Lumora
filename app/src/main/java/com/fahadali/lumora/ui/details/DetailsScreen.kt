@@ -69,6 +69,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
@@ -1644,6 +1645,9 @@ private fun ActionGroup(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place:
                 short = d.short.ifEmpty { null },
             ))
         }
+        if (ui.showAny) add(Action(
+            "any", stringResource(R.string.any_episode), stringResource(R.string.any_episode), Icons.Rounded.Casino, false, false, host::onAnyEpisode,
+        ))
         if (ui.showShare) add(Action(
             "share", stringResource(R.string.share), stringResource(R.string.share), Icons.Rounded.Share, false, false, host::onShare,
         ))
@@ -1680,7 +1684,7 @@ private fun ActionRow(available: List<Action>, h: Dp, ui: DetailsUi) {
         var open by remember { mutableStateOf(false) }
         val capacity = (maxWidth.value / (82f * density.fontScale.coerceAtLeast(1f))).toInt().coerceAtLeast(2)
         val overflow = if (available.size <= capacity) emptyList() else
-            available.sortedBy { listOf("share", "trailer", "watched", "list", "download").indexOf(it.key) }
+            available.sortedBy { listOf("share", "any", "trailer", "watched", "list", "download").indexOf(it.key) }
                 .take(available.size - capacity + 1)
         val actions = if (overflow.isEmpty()) available else {
             val more = Action("more", stringResource(R.string.cine_title_more), stringResource(R.string.more_options),
