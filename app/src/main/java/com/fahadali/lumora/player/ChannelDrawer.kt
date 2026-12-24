@@ -198,6 +198,7 @@ class ChannelDrawer(
     private class ScrollAsk(val mode: Int, val position: Int)
 
     private val ctx = host.context
+    private var heading by mutableStateOf<String?>(null)
     private val mainHandler = Handler(Looper.getMainLooper())
 
     // ── State (Compose snapshot state: the overlay and the docked view both draw it) ──
@@ -401,7 +402,9 @@ class ChannelDrawer(
     }
 
     /** Slides in with the zapping list, unfiltered, the channel on in view (and focused, with keys). */
-    fun open(items: List<ChannelEntity>, current: Int, key: ListKey?) {
+    /** [title]: what a pick is for, when it isn't to watch it (null: "Channels"). */
+    fun open(items: List<ChannelEntity>, current: Int, key: ListKey?, title: String? = null) {
+        heading = title
         // Docked: it's on the deck already.
         if (docked != null) {
             setList(items, current, key)
@@ -854,7 +857,7 @@ class ChannelDrawer(
                 // inset: under the handle on the deck's sheet, at the top of the floating card
                 // (round 2 critics: a thin titleLarge on the deck, no title at all on the card).
                 LumoraSheetTitle(
-                    stringResource(R.string.channels),
+                    heading ?: stringResource(R.string.channels),
                     Modifier.padding(start = PANEL_INSET, end = PANEL_INSET, top = if (dockedNow) 4.dp else 20.dp, bottom = 4.dp),
                 )
                 val header = chipShown() || searchShown()
