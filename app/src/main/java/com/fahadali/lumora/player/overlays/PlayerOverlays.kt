@@ -26,6 +26,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -915,7 +916,7 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
             // One width for 7 and 100: nothing moves while the number changes.
             Text(
                 l.percent.toString(),
-                style = MaterialTheme.typography.titleLargeEmphasized.merge(Tabular)
+                style = MaterialTheme.typography.headlineSmall.merge(Tabular)
                     .copy(shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 12f)),
                 color = Color.White,
                 textAlign = TextAlign.Center,
@@ -931,7 +932,9 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
                     .drawBehind {
                         val h = size.height * fill.value
                         drawRect(cs.primary, topLeft = Offset(0f, size.height - h), size = Size(size.width, h))
-                    },
+                    }
+                    // The lit edge, as a hero card's: also where the level hasn't come.
+                    .border(1.5.dp, cs.primary, CircleShape),
                 contentAlignment = Alignment.BottomCenter,
             ) {
                 Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.padding(bottom = 16.dp).size(24.dp))
