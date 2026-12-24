@@ -59,7 +59,9 @@ object TileMoments {
     private suspend fun trailerOf(app: LumoraApp, ctx: Context, playlistId: Long, type: String, id: String): String? = try {
         val repo = app.stremioFor(playlistId)
         val saved = repo.savedMeta(type, id)
-        val meta = saved ?: if (MomentPolicy.checkDevice(ctx) == null) repo.meta(type, id, saved = true) else null
+        // A copy saved without a trailer (an addon that had none that day) is asked again, not believed for good.
+        val meta = saved?.takeIf { m -> m.trailers.any { it.isNotBlank() } }
+            ?: if (MomentPolicy.checkDevice(ctx) == null) repo.meta(type, id) else saved
         // The first one that hasn't been refused here; when all were, the first (its still, and YouTube on a tap).
         val all = meta?.trailers.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
         all.firstOrNull { !MomentPolicy.hasFailed(it) } ?: all.firstOrNull()

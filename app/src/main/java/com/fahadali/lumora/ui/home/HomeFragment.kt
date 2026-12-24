@@ -2321,8 +2321,8 @@ class HomeFragment : Fragment(), MainActivity.Section {
             lp.open(key, bounds)
         }
 
-        override fun retryMood(key: String) {
-            compose?.let { Motion.tick(it) }
+        override fun retryMood(key: String, quiet: Boolean) {
+            if (!quiet) compose?.let { Motion.tick(it) }
             model?.retry(key)
             ui?.let { it.retries++ }
         }

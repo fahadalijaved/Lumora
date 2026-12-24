@@ -115,6 +115,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         // The TV app is always dark (and so are the shared dialogs it opens).
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
+        com.fahadali.lumora.ui.m3e.settings.M3eDialogFragment.pageLight = { TvLight.now }
         super.onCreate(savedInstanceState)
         if (com.fahadali.lumora.BuildConfig.DEBUG) { TvNits.watch(application); TvNits.look(this) }
         pageColour()
