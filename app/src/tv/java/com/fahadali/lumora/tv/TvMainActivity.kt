@@ -496,10 +496,25 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     /** The light is the app's: a title page or the player over this one had its own. */
     override fun onStart() {
         super.onStart()
-        if (currentPage != null) wearLight()
+        if (currentPage != null) putLight()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (currentPage != null) putLight()
+    }
+
+    /**
+     * Only while this page is the one on screen: the sources close a moment after the player is up, and gave the film's
+     * colour back to Home's. What is skipped here is put on when the page comes back.
+     */
     fun wearLight() {
+        if (onTop()) putLight()
+    }
+
+    private fun onTop() = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+
+    private fun putLight() {
         // The people's page is up: its light, whatever the page under it wears.
         if (profiles.isShowing) return profiles.wearAgain()
         TvLight.set(lightShown)
@@ -516,7 +531,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             lightShown = p?.takeIf { com.fahadali.lumora.ui.lumen.LumoraPrefs.livingArt(this) }?.let(TvLight::field)
         }
         val shown = lightShown
-        if (!profiles.isShowing) {
+        if (!profiles.isShowing && onTop()) {
             TvLight.set(shown)
             TvFocus.relight()
         }
