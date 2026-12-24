@@ -206,6 +206,8 @@
     <string name="tv_photo_page_pick">اختيار صورة</string>
     <string name="tv_sounds">أصوات جهاز التحكم</string>
     <string name="tv_sounds_summary">نقرة خفيفة عند التنقل أو الضغط على OK</string>
+    <string name="tv_rest">شاشة التوقف</string>
+    <string name="tv_rest_summary">صور من عناوينك والوقت، بعد 4 دقائق دون الضغط على أي زر</string>
     <string name="tv_peek_checking">جارٍ التحقق من المصادر…</string>
     <string name="tv_peek_ready">جاهز: %1$s</string>
     <string name="tv_peek_none">لم نجد مصادر بعد</string>

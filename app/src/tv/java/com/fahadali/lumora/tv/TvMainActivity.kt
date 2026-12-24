@@ -502,6 +502,12 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
     override fun onResume() {
         super.onResume()
         if (currentPage != null) putLight()
+        rest.start()
+    }
+
+    override fun onPause() {
+        rest.stop()
+        super.onPause()
     }
 
     /**
@@ -765,7 +771,16 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = com.fahadali.lumora.tv.TvSound.key(this, event) { keys(event) }
 
+    /** The titles of the page in front, else Home's. */
+    private val rest by lazy {
+        TvRest(this) { (currentPage as? TvHomePage)?.titles?.ifEmpty { null } ?: (pages[NAV_HOME] as? TvHomePage)?.titles.orEmpty() }
+    }
+
+    /** Nothing is open that waits for an answer, and this page is the one on screen. */
+    fun mayRest(): Boolean = onTop() && currentPage != null && !profiles.isShowing && !overlayOpen && hasWindowFocus()
+
     private fun keys(event: KeyEvent): Boolean {
+        if (rest.key(event)) return true
         if (backHold.key(event)) return true
         val code = event.keyCode
         if (event.action == KeyEvent.ACTION_DOWN) {

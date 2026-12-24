@@ -191,6 +191,8 @@
     <string name="tv_photo_page_pick">사진 선택</string>
     <string name="tv_sounds">리모컨 소리</string>
     <string name="tv_sounds_summary">이동하거나 OK를 누를 때 나는 가벼운 클릭음</string>
+    <string name="tv_rest">화면 보호기</string>
+    <string name="tv_rest_summary">4분 동안 버튼을 누르지 않으면 내 작품의 사진과 시간을 보여 줍니다</string>
     <string name="tv_peek_checking">소스를 확인하는 중…</string>
     <string name="tv_peek_ready">준비됨: %1$s</string>
     <string name="tv_peek_none">아직 찾은 소스가 없어요</string>

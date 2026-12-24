@@ -200,6 +200,8 @@
     <string name="tv_photo_page_pick">Wybierz zdjęcie</string>
     <string name="tv_sounds">Dźwięki pilota</string>
     <string name="tv_sounds_summary">Ciche kliknięcie przy ruchu i po naciśnięciu OK</string>
+    <string name="tv_rest">Wygaszacz ekranu</string>
+    <string name="tv_rest_summary">Obrazy z Twoich tytułów i godzina, po 4 minutach bez naciśnięcia przycisku</string>
     <string name="tv_peek_checking">Sprawdzanie źródeł…</string>
     <string name="tv_peek_ready">Gotowe: %1$s</string>
     <string name="tv_peek_none">Nie znaleziono jeszcze źródeł</string>

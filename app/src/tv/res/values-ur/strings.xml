@@ -194,6 +194,8 @@
     <string name="tv_photo_page_pick">تصویر منتخب کریں</string>
     <string name="tv_sounds">ریموٹ کی آوازیں</string>
     <string name="tv_sounds_summary">آگے بڑھنے یا OK دبانے پر ہلکی سی کلک</string>
+    <string name="tv_rest">اسکرین سیور</string>
+    <string name="tv_rest_summary">4 منٹ تک کوئی بٹن نہ دبانے پر آپ کے ٹائٹلز کی تصاویر اور وقت</string>
     <string name="tv_peek_checking">سورسز چیک ہو رہے ہیں…</string>
     <string name="tv_peek_ready">تیار: %1$s</string>
     <string name="tv_peek_none">ابھی کوئی سورس نہیں ملا</string>

@@ -194,6 +194,8 @@
     <string name="tv_photo_page_pick">Kies een foto</string>
     <string name="tv_sounds">Geluiden van de afstandsbediening</string>
     <string name="tv_sounds_summary">Een zachte klik als je beweegt of op OK drukt</string>
+    <string name="tv_rest">Screensaver</string>
+    <string name="tv_rest_summary">Beelden uit je titels en de tijd, na 4 minuten zonder een knop in te drukken</string>
     <string name="tv_peek_checking">Bronnen controleren…</string>
     <string name="tv_peek_ready">Klaar: %1$s</string>
     <string name="tv_peek_none">Nog geen bronnen gevonden</string>

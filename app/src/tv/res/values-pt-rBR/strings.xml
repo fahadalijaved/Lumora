@@ -197,6 +197,8 @@
     <string name="tv_photo_page_pick">Escolher uma foto</string>
     <string name="tv_sounds">Sons do controle remoto</string>
     <string name="tv_sounds_summary">Um clique suave ao mover ou apertar OK</string>
+    <string name="tv_rest">Protetor de tela</string>
+    <string name="tv_rest_summary">Imagens dos seus títulos e a hora, após 4 minutos sem apertar nenhum botão</string>
     <string name="tv_peek_checking">Verificando fontes…</string>
     <string name="tv_peek_ready">Pronto: %1$s</string>
     <string name="tv_peek_none">Nenhuma fonte encontrada ainda</string>

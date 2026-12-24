@@ -93,6 +93,9 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
     private val current: Item? get() = items.getOrNull(index)
     val isEmpty: Boolean get() = items.isEmpty()
 
+    /** What it turns through (the screensaver shows the same). */
+    val titles: List<Item> get() = items
+
     /** Where the strip stands, in titles: [at] at rest, in between while it slides. */
     private var place = 0f
 

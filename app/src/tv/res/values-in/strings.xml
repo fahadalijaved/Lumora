@@ -191,6 +191,8 @@
     <string name="tv_photo_page_pick">Pilih foto</string>
     <string name="tv_sounds">Suara remote</string>
     <string name="tv_sounds_summary">Klik lembut saat berpindah atau menekan OK</string>
+    <string name="tv_rest">Screensaver</string>
+    <string name="tv_rest_summary">Gambar dari judul Anda dan jam, setelah 4 menit tanpa menekan tombol</string>
     <string name="tv_peek_checking">Memeriksa sumber…</string>
     <string name="tv_peek_ready">Siap: %1$s</string>
     <string name="tv_peek_none">Belum ada sumber</string>

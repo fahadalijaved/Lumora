@@ -191,6 +191,8 @@
     <string name="tv_photo_page_pick">Pilih foto</string>
     <string name="tv_sounds">Bunyi alat kawalan</string>
     <string name="tv_sounds_summary">Klik lembut apabila bergerak atau menekan OK</string>
+    <string name="tv_rest">Penyelamat skrin</string>
+    <string name="tv_rest_summary">Gambar daripada tajuk anda dan waktu, selepas 4 minit tanpa menekan butang</string>
     <string name="tv_peek_checking">Menyemak sumber…</string>
     <string name="tv_peek_ready">Sedia: %1$s</string>
     <string name="tv_peek_none">Belum ada sumber</string>

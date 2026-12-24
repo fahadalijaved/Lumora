@@ -194,6 +194,8 @@
     <string name="tv_photo_page_pick">फ़ोटो चुनें</string>
     <string name="tv_sounds">रिमोट की आवाज़ें</string>
     <string name="tv_sounds_summary">आगे बढ़ने या OK दबाने पर हल्की क्लिक</string>
+    <string name="tv_rest">स्क्रीनसेवर</string>
+    <string name="tv_rest_summary">4 मिनट तक कोई बटन न दबाने पर आपके टाइटल की तस्वीरें और समय</string>
     <string name="tv_peek_checking">सोर्स देखे जा रहे हैं…</string>
     <string name="tv_peek_ready">तैयार: %1$s</string>
     <string name="tv_peek_none">अभी कोई सोर्स नहीं मिला</string>

@@ -194,6 +194,8 @@
     <string name="tv_photo_page_pick">Foto auswählen</string>
     <string name="tv_sounds">Töne der Fernbedienung</string>
     <string name="tv_sounds_summary">Ein leises Klicken beim Bewegen und bei OK</string>
+    <string name="tv_rest">Bildschirmschoner</string>
+    <string name="tv_rest_summary">Bilder aus deinen Titeln und die Uhrzeit, nach 4 Minuten ohne Tastendruck</string>
     <string name="tv_peek_checking">Quellen werden geprüft…</string>
     <string name="tv_peek_ready">Bereit: %1$s</string>
     <string name="tv_peek_none">Noch keine Quellen gefunden</string>

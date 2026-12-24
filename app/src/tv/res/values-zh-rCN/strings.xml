@@ -191,6 +191,8 @@
     <string name="tv_photo_page_pick">选择照片</string>
     <string name="tv_sounds">遥控器声音</string>
     <string name="tv_sounds_summary">移动或按 OK 时的轻微点击声</string>
+    <string name="tv_rest">屏幕保护</string>
+    <string name="tv_rest_summary">4 分钟没有按键后，显示您的影片画面和时间</string>
     <string name="tv_peek_checking">正在检查片源…</string>
     <string name="tv_peek_ready">已就绪：%1$s</string>
     <string name="tv_peek_none">暂未找到片源</string>

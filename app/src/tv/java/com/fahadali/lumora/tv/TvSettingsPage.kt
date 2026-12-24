@@ -377,6 +377,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             TvSound.set(act, !sounds)
             refresh()
         }
+        val rest = TvRest.on(act)
+        row(act.getString(R.string.tv_rest), act.getString(R.string.tv_rest_summary), R.drawable.tv_ic_night, rest) {
+            TvRest.set(act, !rest)
+            refresh()
+        }
         val trailers = LumoraPrefs.trailers(act)
         row(act.getString(R.string.lumora_pref_trailers), null, R.drawable.tv_ic_video, trailers) {
             prefs.edit().putString(LumoraPrefs.KEY_TRAILERS, if (trailers) LumoraPrefs.TRAILERS_NEVER else LumoraPrefs.TRAILERS_WIFI).apply()

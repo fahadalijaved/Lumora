@@ -197,6 +197,8 @@
     <string name="tv_photo_page_pick">Elegir una foto</string>
     <string name="tv_sounds">Sonidos del mando</string>
     <string name="tv_sounds_summary">Un clic suave al moverte o pulsar OK</string>
+    <string name="tv_rest">Salvapantallas</string>
+    <string name="tv_rest_summary">Imágenes de tus títulos y la hora, tras 4 minutos sin pulsar ningún botón</string>
     <string name="tv_peek_checking">Consultando fuentes…</string>
     <string name="tv_peek_ready">Listo: %1$s</string>
     <string name="tv_peek_none">Aún no se encontraron fuentes</string>

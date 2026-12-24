@@ -76,6 +76,7 @@ class TvHomePage(
         override fun onHeroLight(palette: ArtPalette?, backdrop: String?, poster: String?) = act.light(palette, backdrop, poster)
         override fun heroMayTurn() = act.currentPage === this@TvHomePage && !act.overlayOpen && !rows.hasFocus()
     })
+    val titles: List<TvHeroCards.Item> get() = hero.titles
     private val chips = TvHaloRow(act)
     private val chipsScroll = object : HorizontalScrollView(act) {
         /** A chip the remote goes to stands in from the edges, with room for its light (the padding isn't counted by itself). */

@@ -197,6 +197,8 @@
     <string name="tv_photo_page_pick">Alege o poză</string>
     <string name="tv_sounds">Sunetele telecomenzii</string>
     <string name="tv_sounds_summary">Un clic discret când te miști sau apeși OK</string>
+    <string name="tv_rest">Economizor de ecran</string>
+    <string name="tv_rest_summary">Imagini din titlurile tale și ora, după 4 minute fără să apeși un buton</string>
     <string name="tv_peek_checking">Se verifică sursele…</string>
     <string name="tv_peek_ready">Gata: %1$s</string>
     <string name="tv_peek_none">Nicio sursă găsită deocamdată</string>

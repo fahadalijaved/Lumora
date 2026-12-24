@@ -200,6 +200,8 @@
     <string name="tv_photo_page_pick">Выбрать фото</string>
     <string name="tv_sounds">Звуки пульта</string>
     <string name="tv_sounds_summary">Тихий щелчок при перемещении и нажатии OK</string>
+    <string name="tv_rest">Заставка</string>
+    <string name="tv_rest_summary">Кадры из ваших фильмов и сериалов и время, если 4 минуты не нажимать кнопки</string>
     <string name="tv_peek_checking">Проверяем источники…</string>
     <string name="tv_peek_ready">Готово: %1$s</string>
     <string name="tv_peek_none">Источников пока не нашлось</string>

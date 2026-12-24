@@ -194,6 +194,8 @@
     <string name="tv_photo_page_pick">Välj ett foto</string>
     <string name="tv_sounds">Fjärrkontrollens ljud</string>
     <string name="tv_sounds_summary">Ett mjukt klick när du flyttar dig eller trycker på OK</string>
+    <string name="tv_rest">Skärmsläckare</string>
+    <string name="tv_rest_summary">Bilder från dina titlar och klockan, efter 4 minuter utan knapptryckning</string>
     <string name="tv_peek_checking">Kontrollerar källor…</string>
     <string name="tv_peek_ready">Redo: %1$s</string>
     <string name="tv_peek_none">Inga källor hittades än</string>
