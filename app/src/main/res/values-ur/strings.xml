@@ -421,6 +421,7 @@
     <string name="torrent_failed">یہ ٹورنٹ شروع نہیں ہو سکا: %1$s</string>
     <string name="torrent_no_files">اس ٹورنٹ میں کوئی فائل نہیں</string>
     <string name="torrent_no_peers">اس ٹورنٹ کے لیے کسی پیئر نے جواب نہیں دیا</string>
+    <string name="sources_too_big">اس ڈیوائس کے لیے بہت بڑا</string>
     <string name="torrent_no_space">اس سورس کے لیے جگہ کافی نہیں (%1$s)</string>
     <string name="torrent_couldnt_start">ٹورنٹ شروع نہیں ہو سکا</string>
     <string name="torrent_too_slow">ٹورنٹ اتنا سست ہے کہ شروع نہیں ہو سکتا (پیئرز کم ہیں)</string>

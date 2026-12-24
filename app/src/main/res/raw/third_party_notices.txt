@@ -28,15 +28,15 @@ It includes FFmpeg (https://ffmpeg.org); its source code is available from the F
 Licensed under the GNU General Public License, version 3 (below).
 @=gpl-3.0
 
-### compose | Jetpack Compose (UI, Foundation, Animation) | 1.13.0-beta02 | Apache-2.0
+### compose | Jetpack Compose (UI, Foundation, Animation) | 1.14.0-alpha03 | Apache-2.0
 Every phone screen: Compose UI, UI Graphics, Foundation, Animation and Runtime, versions from the
-Compose BOM 2026.09.00 with the core libraries pinned at 1.13.0-beta02.
+Compose BOM 2026.12.00 with the core libraries pinned at 1.14.0-alpha03.
 https://developer.android.com/jetpack/compose
 Copyright The Android Open Source Project.
 Licensed under the Apache License, Version 2.0 (below).
 @=apache-2.0
 
-### material3 | Compose Material 3 (Expressive) | 1.5.0-beta01 | Apache-2.0
+### material3 | Compose Material 3 (Expressive) | 1.6.0-alpha03 | Apache-2.0
 The phone screens' Material 3 Expressive components, shapes and motion (androidx.compose.material3),
 with Compose Material Ripple 1.12.1.
 https://developer.android.com/jetpack/androidx/releases/compose-material3

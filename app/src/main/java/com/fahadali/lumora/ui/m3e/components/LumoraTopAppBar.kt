@@ -365,7 +365,7 @@ fun LumoraTopAppBarSearch(
                 IconButton(onClick = {
                     onQueryChange("")
                     runCatching { focus.requestFocus() }
-                }) {
+                }, shapes = IconButtonDefaults.shapes()) {
                     // The field is a plain Row with a background, not a Surface: LocalContentColor
                     // would fall back to black on the dark pill (round 3 critics).
                     Icon(LumoraIcons.close, contentDescription = stringResource(R.string.clear), tint = cs.onSurfaceVariant)

@@ -132,7 +132,7 @@ class PlayLinksDialog : M3eDialogFragment() {
                 // Bedtime's / the sleep timer's Save and every confirm dialog.
                 LumoraDialogMainAction(stringResource(R.string.play), submit, enabled = text.isNotBlank())
             },
-            dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { dismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
             title = { Text(stringResource(R.string.play_link)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -170,7 +170,7 @@ class PlayLinksDialog : M3eDialogFragment() {
                                 TextButton(onClick = {
                                     PlayLinks.clear(ctx)
                                     setRecent(emptyList())
-                                }) { Text(stringResource(R.string.play_link_clear)) }
+                                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.play_link_clear)) }
                             },
                         )
                         val list = recent

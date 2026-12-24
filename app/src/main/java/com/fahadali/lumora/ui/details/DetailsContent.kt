@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -163,7 +164,7 @@ private fun EpisodeCard(ep: Episode, ui: DetailsUi, host: DetailsHost, m: PageMe
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(28.dp))
                 // Play's episode: the tonal secondaryContainer, M3's selected container and the
                 // family of every other control on the page (the action group, the season chips,
                 // cast, genres, trailers), so the selected card carries the title's colour with
@@ -271,7 +272,8 @@ private fun Still(ep: Episode, m: PageMetrics, done: Boolean, upcoming: Boolean,
     // Seeded from what is there at the first composition: a still already in memory never fades
     // in again when its card scrolls back.
     val fade = remember(ep.image, secret) { Animatable(if (art != null) 1f else 0f) }
-    LaunchedEffect(art) { if (art != null) fade.animateTo(1f, androidx.compose.animation.core.tween(220)) }
+    val fadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    LaunchedEffect(art) { if (art != null) fade.animateTo(1f, fadeSpec) }
     val shape = RoundedCornerShape(16.dp)
     val ground = cs.surfaceContainerHighest
     // Not out yet / watched: dimmed toward the still's own ground (what the layer's 50% / 60%
@@ -377,6 +379,7 @@ private fun EpisodeDownload(ep: Episode, url: String, ui: DetailsUi, host: Detai
                 .size(48.dp)
                 .graphicsLayer { alpha = if (d?.state == DownloadItem.State.QUEUED) 0.55f else 1f }
                 .semantics { contentDescription = description },
+                shapes = IconButtonDefaults.shapes(),
         ) {
             when (d?.state) {
                 DownloadItem.State.DONE -> Icon(Icons.Rounded.DownloadDone, contentDescription = null, tint = cs.primary)

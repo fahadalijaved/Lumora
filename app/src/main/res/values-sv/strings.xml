@@ -421,6 +421,7 @@
     <string name="torrent_failed">Det gick inte att starta torrenten: %1$s</string>
     <string name="torrent_no_files">Den här torrenten har inga filer</string>
     <string name="torrent_no_peers">Inga peers svarade för den här torrenten</string>
+    <string name="sources_too_big">För stor för den här enheten</string>
     <string name="torrent_no_space">Inte tillräckligt med utrymme för den här källan (%1$s)</string>
     <string name="torrent_couldnt_start">Det gick inte att starta torrenten</string>
     <string name="torrent_too_slow">Torrenten är för långsam för att starta (för få peers)</string>

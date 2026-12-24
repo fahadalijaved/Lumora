@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -1269,7 +1270,7 @@ class ChannelDrawer(
                 )
             }
             if (action != null && run != null) {
-                TextButton(onClick = run, modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) { Text(action) }
+                TextButton(onClick = run, modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp), shapes = ButtonDefaults.shapes()) { Text(action) }
             }
         }
     }
@@ -1293,7 +1294,7 @@ class ChannelDrawer(
                 Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { closeGroups() }, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = { closeGroups() }, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = cs.onSurface)
                 }
                 Text(

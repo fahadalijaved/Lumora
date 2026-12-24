@@ -426,6 +426,7 @@
     <string name="torrent_failed">Torrentul nu a putut porni: %1$s</string>
     <string name="torrent_no_files">Acest torrent nu are fișiere</string>
     <string name="torrent_no_peers">Niciun partener nu a răspuns pentru acest torrent</string>
+    <string name="sources_too_big">Prea mare pentru acest dispozitiv</string>
     <string name="torrent_no_space">Nu e destul spațiu liber pentru această sursă (%1$s)</string>
     <string name="torrent_couldnt_start">Torrentul nu a putut porni</string>
     <string name="torrent_too_slow">Torrentul e prea lent ca să pornească (prea puțini parteneri)</string>

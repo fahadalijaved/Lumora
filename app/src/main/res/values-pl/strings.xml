@@ -431,6 +431,7 @@
     <string name="torrent_failed">Nie udało się uruchomić tego torrenta: %1$s</string>
     <string name="torrent_no_files">Ten torrent nie ma plików</string>
     <string name="torrent_no_peers">Nikt nie udostępnia teraz tego torrenta</string>
+    <string name="sources_too_big">Za duży na to urządzenie</string>
     <string name="torrent_no_space">Za mało wolnego miejsca na to źródło (%1$s)</string>
     <string name="torrent_couldnt_start">Nie udało się uruchomić torrenta</string>
     <string name="torrent_too_slow">Torrent jest zbyt wolny, aby ruszyć (za mało peerów)</string>

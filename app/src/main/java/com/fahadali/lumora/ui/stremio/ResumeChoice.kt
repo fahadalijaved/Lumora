@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -167,8 +168,8 @@ object ResumeChoice {
             }
             AlertDialog(
                 onDismissRequest = { dismiss() },
-                confirmButton = { TextButton(onClick = { answer(LAST) { a, p -> useLast(a, p) } }) { Text(stringResource(R.string.resume_choice_last)) } },
-                dismissButton = { TextButton(onClick = { answer(PICK) { a, p -> chooseFromList(a, p) } }) { Text(stringResource(R.string.resume_choice_pick)) } },
+                confirmButton = { TextButton(onClick = { answer(LAST) { a, p -> useLast(a, p) } }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.resume_choice_last)) } },
+                dismissButton = { TextButton(onClick = { answer(PICK) { a, p -> chooseFromList(a, p) } }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.resume_choice_pick)) } },
                 title = { Text(stringResource(R.string.resume_choice_title)) },
                 text = {
                     Column {

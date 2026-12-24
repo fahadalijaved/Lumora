@@ -101,6 +101,16 @@ object SourcePrefs {
      */
     val TORRENTS_DEFAULT: Boolean = com.fahadali.lumora.BuildConfig.FLAVOR != "tv"
 
+    /** Free space where a torrent is written while it plays, asked again at most every few seconds; null: not known. Set by the app. */
+    @Volatile var freeBytes: () -> Long? = { null }
+
+    /**
+     * A torrent is saved whole while it plays, so it needs its size free (a 20 GB film on a TV with 5 GB left never
+     * started: X, 2026-12-24). False: it can't start here. A size nobody gave stays in.
+     */
+    fun fits(s: StreamItem, info: StreamInfo, free: Long? = freeBytes()): Boolean =
+        !s.torrent || info.sizeBytes <= 0 || free == null || info.sizeBytes <= free
+
     fun torrentsBlocked(p: SharedPreferences, metered: Boolean) =
         !p.getBoolean(KEY_TORRENTS, TORRENTS_DEFAULT) || (metered && p.getBoolean(KEY_TORRENTS_WIFI_ONLY, false))
 
@@ -140,7 +150,10 @@ object SourcePrefs {
      */
     fun comparator(p: SharedPreferences, pins: Set<String> = pinned(p), metered: Boolean = false, main: String? = null): Comparator<Pair<StreamItem, StreamInfo>> {
         val cap = maxResolution(p)
-        val base = compareBy<Pair<StreamItem, StreamInfo>> { if (withinCap(it.second, cap)) 0 else 1 }
+        val free = freeBytes()
+        // What can't start here is last, whatever else speaks for it.
+        val base = compareBy<Pair<StreamItem, StreamInfo>> { if (fits(it.first, it.second, free)) 0 else 1 }
+            .thenBy { if (withinCap(it.second, cap)) 0 else 1 }
             // The main addon above every other pin, then the pins.
             .thenBy { if (main != null && it.first.addonName == main) 0 else 1 }
             .thenBy { if (it.first.addonName in pins) 0 else 1 }
@@ -172,7 +185,7 @@ object SourcePrefs {
     fun automatic(p: SharedPreferences, stream: StreamItem, metered: Boolean): Boolean {
         if (!stream.playable || (stream.torrent && torrentsBlocked(p, metered))) return false
         val info = StreamInfo.of(stream)
-        return withinCap(info, maxResolution(p)) && !(hideCam(p) && isCam(info))
+        return fits(stream, info) && withinCap(info, maxResolution(p)) && !(hideCam(p) && isCam(info))
     }
 
     /** Playable streams, best first, as the user wants them ([visible], then [comparator]). */

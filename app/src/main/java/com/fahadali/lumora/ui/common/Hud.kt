@@ -798,6 +798,7 @@ object Hud {
                             host.end(n, byAction = true)
                         },
                         colors = ButtonDefaults.textButtonColors(contentColor = cs.primary),
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(action.toString()) }
                 }
             },

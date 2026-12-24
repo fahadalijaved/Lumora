@@ -722,7 +722,7 @@ private fun AudioOnlyLayer(o: PlayerOverlaysState) {
                 val density = LocalDensity.current
                 val px = with(density) { AUDIO_ART.roundToPx() }
                 val art = rememberArt(card.art, px, px)
-                val shape = RoundedCornerShape(24.dp)
+                val shape = RoundedCornerShape(28.dp)
                 Box(
                     Modifier
                         .lumoraGlow(shape, rest = AUDIO_GLOW_REST, rim = false)
@@ -1298,7 +1298,7 @@ private fun StillWatchingLayer(o: PlayerOverlaysState, listener: PlayerOverlaysL
                             .padding(top = 12.dp)
                             // The column's width, like the choices under it (never wider than them).
                             .fillMaxWidth()
-                            .background(cs.surfaceContainerHigh, RoundedCornerShape(24.dp))
+                            .background(cs.surfaceContainerHigh, RoundedCornerShape(28.dp))
                             .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,

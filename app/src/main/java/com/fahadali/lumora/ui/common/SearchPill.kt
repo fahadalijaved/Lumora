@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -500,7 +501,7 @@ class SearchPill(
                         .graphicsLayer { alpha = inner.value },
                     placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = {
-                        IconButton(onClick = ::lead) {
+                        IconButton(onClick = ::lead, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 if (back) LumoraIcons.back else LumoraIcons.search,
                                 contentDescription = activity.getString(if (back) R.string.back else R.string.search),
@@ -514,11 +515,11 @@ class SearchPill(
                                     text.clearText()
                                     pass("")
                                     focus()
-                                }) { Icon(LumoraIcons.close, contentDescription = activity.getString(R.string.clear)) }
+                                }, shapes = IconButtonDefaults.shapes()) { Icon(LumoraIcons.close, contentDescription = activity.getString(R.string.clear)) }
                             }
                         }
                         micAvailable -> {
-                            { IconButton(onClick = ::listen) { Icon(Icons.Rounded.Mic, contentDescription = activity.getString(R.string.voice_search)) } }
+                            { IconButton(onClick = ::listen, shapes = IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Mic, contentDescription = activity.getString(R.string.voice_search)) } }
                         }
                         else -> null
                     },

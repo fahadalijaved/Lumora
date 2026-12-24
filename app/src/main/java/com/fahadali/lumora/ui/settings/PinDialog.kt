@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -125,7 +126,7 @@ class PinDialog : M3eDialogFragment() {
             confirmButton = {
                 LumoraDialogMainAction(label = stringResource(android.R.string.ok), onClick = submit)
             },
-            dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { dismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
             title = { Text(title) },
             text = {
                 val keyboard = LocalSoftwareKeyboardController.current

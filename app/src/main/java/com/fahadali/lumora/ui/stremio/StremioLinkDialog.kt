@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LoadingIndicator
@@ -95,9 +96,9 @@ class StremioLinkDialog : M3eDialogFragment() {
                     val act = activity
                     dismiss()
                     if (act != null) PasswordSignInDialog.show(act, id.takeIf { it >= 0 }, enterAfter)
-                }) { Text(stringResource(R.string.stremio_link_password)) }
+                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.stremio_link_password)) }
             },
-            dismissButton = { TextButton(onClick = close) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = close, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
             title = { Text(stringResource(R.string.stremio_link_title)) },
             text = {
                 Column(
@@ -157,6 +158,7 @@ class StremioLinkDialog : M3eDialogFragment() {
                                 dismiss()
                             },
                             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.stremio_link_skip)) }
                     }
                 }

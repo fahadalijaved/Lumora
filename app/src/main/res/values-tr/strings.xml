@@ -421,6 +421,7 @@
     <string name="torrent_failed">Bu torrent başlatılamadı: %1$s</string>
     <string name="torrent_no_files">Bu torrentte dosya yok</string>
     <string name="torrent_no_peers">Bu torrent için hiçbir eş yanıt vermedi</string>
+    <string name="sources_too_big">Bu cihaz için çok büyük</string>
     <string name="torrent_no_space">Bu kaynak için yeterli boş alan yok (%1$s)</string>
     <string name="torrent_couldnt_start">Torrent başlatılamadı</string>
     <string name="torrent_too_slow">Torrent başlamak için çok yavaş (yeterli eş yok)</string>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -54,7 +55,7 @@ internal fun HsvColorDialog(start: Int, onDismiss: () -> Unit, onPick: (Int) -> 
     FormDialog(
         onDismissRequest = onDismiss,
         confirmButton = { LumoraDialogMainAction(stringResource(R.string.done), onClick = { onPick(color) }) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
         title = {
             LumoraDialogScrim()
             Text(stringResource(R.string.color_custom))

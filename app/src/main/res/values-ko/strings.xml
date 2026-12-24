@@ -416,6 +416,7 @@
     <string name="torrent_failed">토렌트를 시작하지 못했어요: %1$s</string>
     <string name="torrent_no_files">토렌트에 파일이 없어요</string>
     <string name="torrent_no_peers">응답하는 피어가 없어요</string>
+    <string name="sources_too_big">이 기기에는 너무 커요</string>
     <string name="torrent_no_space">이 소스를 재생할 저장 공간이 부족해요(%1$s)</string>
     <string name="torrent_couldnt_start">토렌트를 시작하지 못했어요</string>
     <string name="torrent_too_slow">토렌트가 너무 느려서 시작할 수 없어요(피어 부족)</string>

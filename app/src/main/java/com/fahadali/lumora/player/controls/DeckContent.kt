@@ -410,7 +410,7 @@ private fun Lines(s: DeckState) {
         lines.forEach { l ->
             Surface(
                 onClick = { s.onLine(l) },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = cs.secondaryContainer,
                 contentColor = cs.onSecondaryContainer,
                 modifier = Modifier.fillMaxWidth(),

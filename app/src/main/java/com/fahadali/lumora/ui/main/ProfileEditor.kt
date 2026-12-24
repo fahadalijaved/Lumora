@@ -79,8 +79,8 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
     val locked = remember(lockVersion, e.target) { e.target != ProfilePicker.NEW && picker.isLocked(e.target) }
     AlertDialog(
         onDismissRequest = picker::onEditorCancel,
-        confirmButton = { TextButton(onClick = picker::onEditorDone) { Text(stringResource(R.string.done)) } },
-        dismissButton = { TextButton(onClick = picker::onEditorCancel) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = picker::onEditorDone, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.done)) } },
+        dismissButton = { TextButton(onClick = picker::onEditorCancel, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
         title = { Text(stringResource(if (e.target == ProfilePicker.NEW) R.string.profile_add else R.string.profile_edit)) },
         text = {
             Column(
@@ -194,6 +194,7 @@ internal fun ProfileEditorDialog(picker: ProfilePicker, state: PickerState, e: E
                             onClick = picker::onDelete,
                             colors = ButtonDefaults.textButtonColors(contentColor = cs.error),
                             modifier = Modifier.padding(top = 8.dp).align(Alignment.Start),
+                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                             Spacer(Modifier.width(ButtonDefaults.IconSpacing))

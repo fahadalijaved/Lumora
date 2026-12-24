@@ -441,6 +441,7 @@
     <string name="torrent_failed">تعذّر بدء هذا التورنت: %1$s</string>
     <string name="torrent_no_files">لا ملفات في هذا التورنت</string>
     <string name="torrent_no_peers">لم يستجب أي نظير لهذا التورنت</string>
+    <string name="sources_too_big">أكبر من مساحة هذا الجهاز</string>
     <string name="torrent_no_space">لا توجد مساحة كافية لهذا المصدر (%1$s)</string>
     <string name="torrent_couldnt_start">تعذّر بدء التورنت</string>
     <string name="torrent_too_slow">التورنت أبطأ من أن يبدأ (عدد النظراء غير كافٍ)</string>

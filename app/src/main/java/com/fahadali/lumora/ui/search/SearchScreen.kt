@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -994,7 +995,7 @@ private fun RecentItem(q: String, index: Int, count: Int, host: SearchHost) {
         shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
         leadingContent = { Icon(Icons.Rounded.History, contentDescription = null, tint = cs.onSurfaceVariant) },
         trailingContent = {
-            IconButton(onClick = { host.onRemoveRecent(q) }) {
+            IconButton(onClick = { host.onRemoveRecent(q) }, shapes = IconButtonDefaults.shapes()) {
                 Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cine_search_remove_recent, q))
             }
         },

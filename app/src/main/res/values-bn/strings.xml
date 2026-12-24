@@ -421,6 +421,7 @@
     <string name="torrent_failed">এই টরেন্ট শুরু করা যায়নি: %1$s</string>
     <string name="torrent_no_files">এই টরেন্টে কোনো ফাইল নেই</string>
     <string name="torrent_no_peers">এই টরেন্টের কোনো পিয়ার সাড়া দেয়নি</string>
+    <string name="sources_too_big">এই ডিভাইসের জন্য খুব বড়</string>
     <string name="torrent_no_space">এই সোর্সের জন্য যথেষ্ট জায়গা খালি নেই (%1$s)</string>
     <string name="torrent_couldnt_start">টরেন্ট শুরু করা যায়নি</string>
     <string name="torrent_too_slow">টরেন্টটি খুব ধীর, তাই শুরু হচ্ছে না (পিয়ার কম)</string>

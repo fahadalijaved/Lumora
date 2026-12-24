@@ -416,6 +416,7 @@
     <string name="torrent_failed">无法启动此种子：%1$s</string>
     <string name="torrent_no_files">此种子不含任何文件</string>
     <string name="torrent_no_peers">此种子没有节点响应</string>
+    <string name="sources_too_big">对此设备来说太大</string>
     <string name="torrent_no_space">剩余空间不足以播放此片源（%1$s）</string>
     <string name="torrent_couldnt_start">无法启动种子</string>
     <string name="torrent_too_slow">种子速度太慢，无法开始播放（节点不足）</string>

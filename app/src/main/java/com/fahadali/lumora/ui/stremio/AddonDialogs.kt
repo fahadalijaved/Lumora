@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -113,7 +114,7 @@ class InstallAddonDialog : M3eDialogFragment() {
             // Install is the main action: the kit's filled pill with Lumora's halo (as Play a link and
             // the playlist dialog's Refresh), Cancel a text button beside it.
             confirmButton = { LumoraDialogMainAction(stringResource(R.string.addon_install), onClick = submit, enabled = valid && !busy) },
-            dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { dismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
             title = { Text(stringResource(R.string.addon_add)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -235,7 +236,7 @@ class PasswordSignInDialog : M3eDialogFragment() {
         FormDialog(
             onDismissRequest = { if (!busy) dismiss() },
             confirmButton = { LumoraDialogMainAction(stringResource(R.string.sign_in), onClick = submit, enabled = !busy) },
-            dismissButton = { TextButton(onClick = { dismiss() }, enabled = !busy) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { dismiss() }, enabled = !busy, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
             title = { Text(stringResource(R.string.stremio_sign_in)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
