@@ -198,6 +198,20 @@ object Plugins {
 
     fun failing(s: PluginScraper): Boolean = failsOf(s.key) >= PluginHealth.SHAKY
 
+    /** How [s] does here, in words (phone and TV): what it found last time, or why it didn't and how often in a row; null: not run yet. */
+    fun howItDoes(context: Context, s: PluginScraper): String? {
+        val run = lastRun[s.key]
+        val fails = failsOf(s.key)
+        val why = run?.let { o -> o.error ?: if (o.timedOut) context.getString(R.string.plugins_timed_out, o.limitMs / 1000) else null }
+        return when {
+            fails > 1 -> listOfNotNull(context.getString(R.string.plugins_fails, fails), why).joinToString(" \u00B7 ")
+            why != null -> context.getString(R.string.plugins_last_error, why)
+            run == null -> null
+            run.streams.isEmpty() -> context.getString(R.string.plugins_found_none)
+            else -> context.getString(R.string.plugins_works, run.streams.size)
+        }
+    }
+
     /** Each scraper's last run (its console and why it failed), for the Plugins page. */
     val lastRun = ConcurrentHashMap<String, PluginRuntime.Outcome>()
 
