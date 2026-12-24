@@ -141,6 +141,7 @@ class SubtitleController(
         attached.clear()
         auto = null
         originals.clear()
+        cameFrom.clear()
         offsetMs = 0
         syncId = null
         attachedFor = url
@@ -294,7 +295,10 @@ class SubtitleController(
      * addons'), as it went in: the Subtitles list ticks the online one that's showing. Null for an
      * embedded track.
      */
-    fun sourceOf(formatId: String?): String? = configOf(formatId)?.uri?.toString()
+    fun sourceOf(formatId: String?): String? = configOf(formatId)?.let { c -> cameFrom[c.id] ?: c.uri.toString() }
+
+    /** A synced file is a moved copy: where it came from, by its id. */
+    private val cameFrom = HashMap<String?, String>()
 
     private fun offsetText(ms: Long): String {
         val s = "%.1f".format(java.util.Locale.getDefault(), kotlin.math.abs(ms) / 1000f)
@@ -322,6 +326,7 @@ class SubtitleController(
             }
             if (syncId != id || offsetMs != offset) return@launch
             // Same id and language; chosen as soon as it's there (it's the one being watched).
+            cameFrom.getOrPut(id) { cfg.uri.toString() }
             val moved = configFor(shifted, cfg.language, id, default = true, mime = cfg.mimeType ?: MimeTypes.APPLICATION_SUBRIP)
             val i = attached.indexOfFirst { it.id == id }
             if (i >= 0) attached[i] = moved else if (auto?.id == id) auto = moved else return@launch

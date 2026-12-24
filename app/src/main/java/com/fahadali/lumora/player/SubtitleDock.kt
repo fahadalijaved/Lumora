@@ -156,12 +156,11 @@ private fun DockLook(s: SubtitleDockState, modifier: Modifier) {
     val size = nearest(sizes, style.size)
     val place = nearest(places, style.bottom)
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        s.sync?.let { now ->
-            Line(stringResource(R.string.subs_sync)) {
-                Step(false, "−0.1") { s.onNudge(-100) }
-                Value(now)
-                Step(true, "+0.1") { s.onNudge(100) }
-            }
+        // Always here, greyed while there is nothing to move: a row that came with the subtitles pushed the others under the finger.
+        Line(stringResource(R.string.subs_sync)) {
+            Step(false, "−0.1", s.sync != null) { s.onNudge(-100) }
+            Value(s.sync ?: "–")
+            Step(true, "+0.1", s.sync != null) { s.onNudge(100) }
         }
         Line(stringResource(R.string.subs_size)) {
             Step(false, null, size > 0) { s.onStyle(style.copy(size = sizes[size - 1])) }
