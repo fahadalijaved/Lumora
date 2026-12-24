@@ -79,6 +79,10 @@ class SecondSubtitles(context: Context, private val position: () -> Long, privat
         }
     }
 
+    /** [over], from the player's own cues. Told once when the layer is made too: a line that was up already was drawn over (2026-12-24). */
+    fun over(now: androidx.media3.common.text.CueGroup) =
+        over(now.cues.mapNotNull { it.text?.toString() }.joinToString("\n"), now.cues.isNotEmpty())
+
     private fun show() {
         val file = lines ?: return
         val text = file.at(position()).joinToString("\n") { it.text }

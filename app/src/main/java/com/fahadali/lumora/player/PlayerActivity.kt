@@ -1592,6 +1592,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val at = binding.playerView.subtitleView?.let { binding.playerView.indexOfChild(it) } ?: 0
         binding.playerView.addView(s.view, at + 1, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
         subtitles.second = s
+        s.over(player.currentCues)
         s.run(lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
     }
 
