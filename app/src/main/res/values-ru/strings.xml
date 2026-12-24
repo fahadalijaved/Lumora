@@ -147,6 +147,9 @@
     <string name="pick_offline">Нет связи с аддонами</string>
     <string name="pick_offline_hint">Проверьте подключение и повторите попытку.</string>
     <string name="not_for_me">Не для меня</string>
+    <string name="rate_how">Как вам?</string>
+    <string name="rate_loved">Очень понравилось</string>
+    <string name="rate_fine">Нормально</string>
     <string name="not_for_me_done">%1$s — больше не предложим</string>
     <string name="home_fav_channels">Избранные каналы</string>
     <string name="home_new_movies">Новые фильмы</string>

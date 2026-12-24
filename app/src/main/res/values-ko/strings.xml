@@ -141,6 +141,9 @@
     <string name="pick_offline">애드온에 연결하지 못했어요</string>
     <string name="pick_offline_hint">인터넷 연결을 확인하고 다시 시도하세요.</string>
     <string name="not_for_me">관심 없음</string>
+    <string name="rate_how">어땠나요?</string>
+    <string name="rate_loved">정말 좋았어요</string>
+    <string name="rate_fine">괜찮았어요</string>
     <string name="not_for_me_done">%1$s 추천을 그만할게요</string>
     <string name="home_fav_channels">즐겨찾는 채널</string>
     <string name="home_new_movies">새로운 영화</string>

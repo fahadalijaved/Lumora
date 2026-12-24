@@ -58,6 +58,18 @@ class EpisodeOrderTest {
         assertEquals(EpisodeOrder.ANY_MAX, EpisodeOrder.any((1..1100).map { Any1(1, it) }, { it.season }, { it.date }).toSet().size)
     }
 
+    @Test fun aVeryLongShowIsQueuedAroundTheEpisode() {
+        val all = (1..1100).toList()
+        for (at in listOf(1, 40, 700, 1099, 1100)) {
+            val q = EpisodeOrder.around(all, at)
+            assertEquals(EpisodeOrder.ANY_MAX, q.size)
+            org.junit.Assert.assertTrue(at in q)
+            assertEquals(q.first()..q.last(), q.first()..(q.first() + EpisodeOrder.ANY_MAX - 1))
+        }
+        assertEquals(650, EpisodeOrder.around(all, 700).first())
+        assertEquals((1..20).toList(), EpisodeOrder.around((1..20).toList(), 5))
+    }
+
     @Test fun theNumberIsTheFirstOneWhateverItsDigits() {
         assertEquals(12, EpisodeOrder.numberIn("Season 12"))
         assertEquals(3, EpisodeOrder.numberIn("3. The 100"))

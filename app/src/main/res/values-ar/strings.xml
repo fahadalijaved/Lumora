@@ -151,6 +151,9 @@
     <string name="pick_offline">تعذّر الوصول إلى إضافاتك</string>
     <string name="pick_offline_hint">تحقّق من اتصالك ثم أعد المحاولة.</string>
     <string name="not_for_me">لا يناسبني</string>
+    <string name="rate_how">كيف كان؟</string>
+    <string name="rate_loved">أحببته</string>
+    <string name="rate_fine">لا بأس</string>
     <string name="not_for_me_done">لن نقترح عليك %1$s مجددًا</string>
     <string name="home_fav_channels">القنوات المفضلة</string>
     <string name="home_new_movies">أفلام جديدة</string>

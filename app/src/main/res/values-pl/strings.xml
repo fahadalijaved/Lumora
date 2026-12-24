@@ -147,6 +147,9 @@
     <string name="pick_offline">Brak połączenia z dodatkami</string>
     <string name="pick_offline_hint">Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="not_for_me">Nie dla mnie</string>
+    <string name="rate_how">Jak było?</string>
+    <string name="rate_loved">Świetne</string>
+    <string name="rate_fine">W porządku</string>
     <string name="not_for_me_done">%1$s – już tego nie zaproponujemy</string>
     <string name="home_fav_channels">Ulubione kanały</string>
     <string name="home_new_movies">Nowe filmy</string>

@@ -5097,6 +5097,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             card.onClose = { closePostPlay() }
             card.onBack = { backToDetails() }
             card.onPick = { i, v -> openPostPlayPick(i, v) }
+            card.onRate = { r -> current?.let { ch -> rateKey(ch)?.let { com.fahadali.lumora.data.taste.TasteStore.of(this).rate(owner(ch), it, r) } } }
             (binding.root as android.widget.FrameLayout).addView(card, android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL,
@@ -5239,6 +5240,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     }
 
     /** "Because you watched <Title>" (a show's last episode: the show, and when its next one comes out). */
+    /** What a rating is kept under: the film, or the episode's show. */
+    private fun rateKey(ch: ChannelEntity): String? = com.fahadali.lumora.data.stremio.Related.titleKey(ch.url)
+
     private fun bindPostPlay(card: PostPlayCard, ch: ChannelEntity, picks: List<com.fahadali.lumora.data.stremio.MetaPreview>?) {
         val bound = ch.url to picks
         if (postPlayBound?.first == bound.first && postPlayBound?.second === picks) return
@@ -5255,6 +5259,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             getString(R.string.r2p_card_comes_out, getString(R.string.r2p_episode_se, a.season, a.episode), day)
         }
         card.bind(com.fahadali.lumora.ui.common.Titles.clean(show ?: ch.name), note)
+        card.setRating(rateKey(ch)?.let { com.fahadali.lumora.data.taste.TasteStore.of(this).rating(owner(ch), it) })
         if (picks == null) {
             card.loading()
             return

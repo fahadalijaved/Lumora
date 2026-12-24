@@ -56,7 +56,7 @@ class ForYouEngine(private val app: LumoraApp, private val profileId: Long) {
         val bare = signals(now)
         val day = (now + TimeZone.getDefault().getOffset(now)) / DAY_MS
         // What the row is made from: the titles and which way they went. The day too: a new row each day.
-        val sign = bare.filter { it.weight != 0.0 }.map { "${it.key}${if (it.weight > 0) '+' else '-'}" }.sorted().hashCode().toString() + "/$day"
+        val sign = bare.filter { it.weight != 0.0 }.map { "${it.key}${if (it.weight == SignalRules.LOVED) '!' else if (it.weight > 0) '+' else '-'}" }.sorted().hashCode().toString() + "/$day"
         memory[profileId]?.takeIf { it.sign == sign && now - it.at in 0..MEMORY_TTL_MS }?.let { return Result(it.picks, enough = true, failed = false) }
         readDisk(sign, now)?.let {
             memory[profileId] = Kept(now, sign, it)
@@ -104,6 +104,8 @@ class ForYouEngine(private val app: LumoraApp, private val profileId: Long) {
             if (key !in out) out[key] = Signal(key, name.orEmpty(), Stremio.parseKey(key)?.first == Stremio.TYPE_SERIES, weight)
         }
         for (k in TasteStore.of(app).dismissed(profileId)) add(k, null, SignalRules.DISMISSED)
+        // What was said of a title goes before what finishing it suggests.
+        for ((k, r) in TasteStore.of(app).ratings(profileId)) add(k, null, if (r == Rating.LOVED) SignalRules.LOVED else SignalRules.FINE)
         withTimeoutOrNull(FILE_WAIT_MS) { repo.history(profileId).loaded() }.orEmpty()
             .take(HISTORY_READ).forEach { add(it.key, it.name, SignalRules.finished(it.finishedAt, now)) }
         for (p in repo.observeContinueWatchingAll(profileId).first()) {
@@ -267,11 +269,26 @@ class TasteStore private constructor(private val prefs: SharedPreferences) {
 
     fun undo(profileId: Long, key: String) = write(profileId, (dismissed(profileId) - key).toList())
 
+    /** Loved or fine, as said when they ended ([rate]); newest first. */
+    fun ratings(profileId: Long): Map<String, Rating> = RatingLines.read(prefs.getString(RATED + profileId, null))
+
+    /** What was said of [key]: null when nothing was. */
+    fun rating(profileId: Long, key: String): Rating? =
+        if (key in dismissed(profileId)) Rating.NOT_FOR_ME else ratings(profileId)[key]
+
+    /** One answer a title: the new one takes the old one's place; null takes it back. */
+    fun rate(profileId: Long, key: String, rating: Rating?) {
+        if (rating == Rating.NOT_FOR_ME) dismiss(profileId, key) else if (key in dismissed(profileId)) undo(profileId, key)
+        val kept = rating.takeIf { it != Rating.NOT_FOR_ME }
+        prefs.edit().putString(RATED + profileId, RatingLines.with(prefs.getString(RATED + profileId, null), key, kept, CAP)).apply()
+    }
+
     private fun write(profileId: Long, keys: List<String>) =
         prefs.edit().putString(KEY + profileId, keys.take(CAP).joinToString("\n")).apply()
 
     companion object {
         private const val KEY = "not_for_me_"
+        private const val RATED = "rated_"
         private const val CAP = 300
 
         @Volatile private var made: TasteStore? = null

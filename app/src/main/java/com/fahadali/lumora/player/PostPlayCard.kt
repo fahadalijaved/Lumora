@@ -39,6 +39,9 @@ class PostPlayCard(context: Context) : FrameLayout(context) {
     /** A poster was tapped: its place in [setPicks]' list, and a view where it is (for the zoom-out). */
     var onPick: ((Int, View) -> Unit)? = null
 
+    /** "How was it?" was answered (null: taken back). */
+    var onRate: ((com.fahadali.lumora.data.taste.Rating?) -> Unit)? = null
+
     private val ui = PostPlayUi()
 
     /** Laid out over the tapped poster for the zoom-out (the card's picture is Compose). */
@@ -62,6 +65,7 @@ class PostPlayCard(context: Context) : FrameLayout(context) {
                             onClose = { onClose?.invoke() },
                             onPick = ::pick,
                             onExited = ::exited,
+                            onRate = { r -> ui.rating = r; onRate?.invoke(r) },
                         )
                     }
                 }
@@ -83,6 +87,11 @@ class PostPlayCard(context: Context) : FrameLayout(context) {
     fun bind(name: CharSequence, noteText: CharSequence?) {
         ui.name = name.toString()
         ui.note = noteText?.toString()?.takeIf { it.isNotBlank() }
+    }
+
+    /** What was said of the title before (null: nothing yet). */
+    fun setRating(r: com.fahadali.lumora.data.taste.Rating?) {
+        ui.rating = r
     }
 
     /** The picks are on their way: the six tiles are loading slots where the posters will be. */
@@ -176,6 +185,8 @@ object PostPlayLayout {
     const val HEADER_DP = 44f
     const val NOTE_DP = 18f
     const val ROW_TOP_DP = 10f
+    /** "How was it?" and its three buttons, with the room above them. */
+    const val RATE_DP = 48f
     /** Under each poster: its rating and the watched tick (off the art). */
     const val LABEL_DP = 20f
     /** Between the header and "Back to details" on the card without posters. */
@@ -194,7 +205,7 @@ object PostPlayLayout {
      * in the header beside x there; the line under each poster holds its rating and tick).
      */
     fun chromeDp(note: Boolean): Float =
-        TOP_PAD_DP + HEADER_DP + (if (note) NOTE_DP else 0f) + ROW_TOP_DP + LABEL_DP + PAD_DP
+        TOP_PAD_DP + HEADER_DP + (if (note) NOTE_DP else 0f) + RATE_DP + ROW_TOP_DP + LABEL_DP + PAD_DP
 
     /**
      * A poster's width for a card at most [maxW] wide and [maxH] tall with [chrome] of the rest;

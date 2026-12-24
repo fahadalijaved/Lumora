@@ -98,4 +98,21 @@ class TasteTest {
         assertEquals("the same all day", today, ForYouRank.order(taste, all, day = 1, limit = 10).map { it.preview.id })
         assertTrue(today != ForYouRank.order(taste, all, day = 2, limit = 10).map { it.preview.id })
     }
+
+    @Test fun aRatingIsOneAnswerATitleNewestFirst() {
+        var t = RatingLines.with(null, "a", Rating.LOVED, 3)
+        t = RatingLines.with(t, "b", Rating.FINE, 3)
+        t = RatingLines.with(t, "a", Rating.FINE, 3)
+        assertEquals(listOf("a" to Rating.FINE, "b" to Rating.FINE), RatingLines.read(t).toList())
+        assertEquals(listOf("b"), RatingLines.read(RatingLines.with(t, "a", null, 3)).keys.toList())
+        for (k in listOf("c", "d", "e")) t = RatingLines.with(t, k, Rating.LOVED, 3)
+        assertEquals(listOf("e", "d", "c"), RatingLines.read(t).keys.toList())
+        assertEquals(emptyMap<String, Rating>(), RatingLines.read("junk\n\nX k"))
+    }
+
+    @Test fun lovedSaysMoreThanFinishedAndFineLess() {
+        val now = 1_000_000_000_000L
+        assertTrue(SignalRules.LOVED > SignalRules.finished(now, now))
+        assertTrue(SignalRules.FINE < SignalRules.finished(now, now))
+    }
 }

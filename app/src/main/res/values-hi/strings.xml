@@ -143,6 +143,9 @@
     <string name="pick_offline">आपके ऐड-ऑन से संपर्क नहीं हो सका</string>
     <string name="pick_offline_hint">अपना कनेक्शन देखें, फिर दोबारा कोशिश करें।</string>
     <string name="not_for_me">मेरे लिए नहीं</string>
+    <string name="rate_how">कैसी लगी?</string>
+    <string name="rate_loved">बहुत पसंद आई</string>
+    <string name="rate_fine">ठीक-ठाक</string>
     <string name="not_for_me_done">%1$s का सुझाव अब नहीं दिया जाएगा</string>
     <string name="home_fav_channels">पसंदीदा चैनल</string>
     <string name="home_new_movies">नई फ़िल्में</string>

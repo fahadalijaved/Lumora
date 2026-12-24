@@ -141,6 +141,9 @@
     <string name="pick_offline">无法连接你的插件</string>
     <string name="pick_offline_hint">请检查网络连接，然后重试。</string>
     <string name="not_for_me">不感兴趣</string>
+    <string name="rate_how">觉得怎么样？</string>
+    <string name="rate_loved">非常喜欢</string>
+    <string name="rate_fine">还行</string>
     <string name="not_for_me_done">不会再推荐 %1$s</string>
     <string name="home_fav_channels">收藏的频道</string>
     <string name="home_new_movies">最新电影</string>

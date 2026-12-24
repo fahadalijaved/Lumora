@@ -143,6 +143,9 @@
     <string name="pick_offline">Det gick inte att nå dina tillägg</string>
     <string name="pick_offline_hint">Kontrollera anslutningen och försök igen.</string>
     <string name="not_for_me">Inget för mig</string>
+    <string name="rate_how">Hur var det?</string>
+    <string name="rate_loved">Älskade det</string>
+    <string name="rate_fine">Helt okej</string>
     <string name="not_for_me_done">%1$s föreslås inte igen</string>
     <string name="home_fav_channels">Favoritkanaler</string>
     <string name="home_new_movies">Nya filmer</string>

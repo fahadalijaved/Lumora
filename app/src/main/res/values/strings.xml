@@ -133,6 +133,9 @@
     <string name="pick_offline">Couldn\'t reach your addons</string>
     <string name="pick_offline_hint">Check your connection, then try again.</string>
     <string name="not_for_me">Not for me</string>
+    <string name="rate_how">How was it?</string>
+    <string name="rate_loved">Loved it</string>
+    <string name="rate_fine">Fine</string>
     <string name="not_for_me_done">%1$s won\'t be suggested again</string>
     <string name="home_fav_channels">Favourite channels</string>
     <string name="home_new_movies">New movies</string>
