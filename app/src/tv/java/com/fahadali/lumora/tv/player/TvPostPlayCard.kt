@@ -202,6 +202,8 @@ class TvPostPlayCard(private val activity: ComponentActivity, private val host: 
         if (code == KeyEvent.KEYCODE_DPAD_UP && e.action == KeyEvent.ACTION_DOWN) {
             (tiles.getOrNull(lastTile)?.takeIf { it.column.isVisible } ?: tiles.first()).frame.requestFocus()
             true
+        } else if (code == KeyEvent.KEYCODE_DPAD_RIGHT && v === foot.getChildAt(foot.childCount - 1)) {
+            true // The row's end: it went up to a film.
         } else TvParts.edge(v, code, e, card)
     }
 
