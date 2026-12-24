@@ -6049,7 +6049,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             "level", getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off),
             checked = levelling, onPick = again { evenSound.levelChannels = !levelling }, lines = 2,
         )
-        val other = if (!isLive()) null else buildList {
+        val other: List<DockRow>? = if (!isLive()) null else buildList<DockRow> {
             val ch = otherSound.channel
             if (ch == null) add(DockRow("pick", getString(R.string.other_sound_pick), getString(R.string.other_sound_detail), lines = 2, onPick = { sheet.close(); pickOtherSound() }))
             else {
@@ -6059,7 +6059,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 add(DockRow("hint", getString(R.string.other_sound_hint), lines = 3))
             }
         }
-        soundDock.lists = listOfNotNull(
+        soundDock.lists = listOfNotNull<Pair<String, List<DockRow>>>(
             (getString(R.string.audio_track) to tracks).takeIf { tracks.isNotEmpty() },
             getString(R.string.sound) to modes + level,
             other?.let { getString(R.string.other_sound) to it },
