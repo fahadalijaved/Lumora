@@ -1213,7 +1213,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         tabBar.onSelect = { select(it) }
         tabBar.pager = barPages
         // Search tapped again: to typing (the first tap only shows the page); the others scroll up.
-        tabBar.onHold = { id, at -> TabPlaces.show(this, id, at, activePlaylist.value, places) }
+        tabBar.onHold = { id, at -> TabPlaces.show(this, id, at, !tabBar.isRail, activePlaylist.value, places) }
         tabBar.onReselect = { if (it == R.id.nav_search) startSearch(typing = true) else reselected() }
         // Seated on the bottom edge: the bar grows by the gesture bar (the activity's insets, handed
         // to the bar's Compose state: no insets listener on its ComposeView).

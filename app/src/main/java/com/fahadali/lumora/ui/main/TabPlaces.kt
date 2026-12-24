@@ -9,6 +9,8 @@ import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -54,7 +56,8 @@ internal object TabPlaces {
     /** Genres or groups shown: the menu stays in reach of the thumb that holds the tab. */
     const val MAX = 7
 
-    fun show(activity: MainActivity, tab: Int, at: Rect, p: PlaylistEntity?, shell: Shell) {
+    /** [up]: the bar is at the bottom (the rail's menu opens beside its tab, from the top). */
+    fun show(activity: MainActivity, tab: Int, at: Rect, up: Boolean, p: PlaylistEntity?, shell: Shell) {
         activity.lifecycleScope.launch {
             val places = try {
                 of(activity, tab, p, shell)
@@ -65,7 +68,9 @@ internal object TabPlaces {
             }
             if (places.isEmpty() || activity.isFinishing) return@launch
             val icons = places.associate { it.name to it.icon }
-            LumoraOverlay.menuAt(activity, at, places.map { it.name to it.go }, iconOf = { icons[it.toString()] })
+            // Over the bar the menu grows upwards: the first place is the one next to the thumb.
+            val near = if (up) places.asReversed() else places
+            LumoraOverlay.menuAt(activity, at, near.map { it.name to it.go }, iconOf = { icons[it.toString()] }, holeCorner = (at.height() / 2f / activity.resources.displayMetrics.density).dp)
         }
     }
 
@@ -75,7 +80,7 @@ internal object TabPlaces {
         return when (tab) {
             R.id.nav_home -> if (p == null) emptyList() else {
                 listOf(Place(s(R.string.pick_for_me), Icons.Rounded.Casino, shell::pickForMe)) +
-                    if (p.isStremio) Mood.entries.map { m -> Place(s(m.label), null) { shell.mood(m) } } else emptyList()
+                    if (p.isStremio) Mood.entries.map { m -> Place(s(m.label), ImageVector.vectorResource(a.theme, a.resources, m.glyph)) { shell.mood(m) } } else emptyList()
             }
             R.id.nav_movies -> if (p == null) emptyList() else genres(a, p, Kind.MOVIE, s(R.string.all_movies))
             R.id.nav_series -> if (p == null) emptyList() else genres(a, p, Kind.SERIES, s(R.string.all_series))
