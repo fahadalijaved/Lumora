@@ -186,6 +186,8 @@
     <string name="subs_search_online">온라인 검색(OpenSubtitles)</string>
     <string name="subs_loaded">자막을 불러왔어요</string>
     <string name="subs_pick">자막 선택</string>
+    <string name="subs_fit_exact">이 파일에 맞춘 자막</string>
+    <string name="subs_fit_release">같은 릴리스</string>
     <string name="subs_error">자막: %1$s</string>
     <string name="subs_none">이 작품의 자막을 찾지 못했어요</string>
     <string name="subs_searching">자막 검색 중…</string>

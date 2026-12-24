@@ -106,6 +106,9 @@ class SubtitleController(
 
     fun setAuto(config: MediaItem.SubtitleConfiguration) { auto = config }
 
+    /** Another source of the same title: the addons' pick was made for the other file. One moved by hand stays. */
+    fun dropAuto() { if (offsetMs == 0L) auto = null }
+
     /**
      * The files added stay while it's the same title (another source, the HLS fallback: they
      * vanished on every switch); a new title starts without them, and without a sync offset.

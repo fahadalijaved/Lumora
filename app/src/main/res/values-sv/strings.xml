@@ -189,6 +189,8 @@
     <string name="subs_search_online">Sök online (OpenSubtitles)</string>
     <string name="subs_loaded">Undertexter laddade</string>
     <string name="subs_pick">Välj undertexter</string>
+    <string name="subs_fit_exact">Gjorda för den här filen</string>
+    <string name="subs_fit_release">Samma utgåva</string>
     <string name="subs_error">Undertexter: %1$s</string>
     <string name="subs_none">Inga undertexter hittades för den här titeln</string>
     <string name="subs_searching">Söker undertexter…</string>

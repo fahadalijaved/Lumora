@@ -192,6 +192,8 @@
     <string name="subs_search_online">Caută online (OpenSubtitles)</string>
     <string name="subs_loaded">Subtitrări încărcate</string>
     <string name="subs_pick">Alege subtitrările</string>
+    <string name="subs_fit_exact">Făcute pentru acest fișier</string>
+    <string name="subs_fit_release">Aceeași versiune</string>
     <string name="subs_error">Subtitrări: %1$s</string>
     <string name="subs_none">Nicio subtitrare găsită pentru acest titlu</string>
     <string name="subs_searching">Se caută subtitrări…</string>

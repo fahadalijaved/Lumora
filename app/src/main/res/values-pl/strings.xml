@@ -195,6 +195,8 @@
     <string name="subs_search_online">Szukaj online (OpenSubtitles)</string>
     <string name="subs_loaded">Napisy wczytane</string>
     <string name="subs_pick">Wybierz napisy</string>
+    <string name="subs_fit_exact">Do tego pliku</string>
+    <string name="subs_fit_release">To samo wydanie</string>
     <string name="subs_error">Napisy: %1$s</string>
     <string name="subs_none">Nie znaleziono napisów do tego tytułu</string>
     <string name="subs_searching">Szukanie napisów…</string>

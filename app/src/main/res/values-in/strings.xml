@@ -186,6 +186,8 @@
     <string name="subs_search_online">Cari online (OpenSubtitles)</string>
     <string name="subs_loaded">Subtitle dimuat</string>
     <string name="subs_pick">Pilih subtitle</string>
+    <string name="subs_fit_exact">Dibuat untuk file ini</string>
+    <string name="subs_fit_release">Rilis yang sama</string>
     <string name="subs_error">Subtitle: %1$s</string>
     <string name="subs_none">Tidak ada subtitle untuk judul ini</string>
     <string name="subs_searching">Mencari subtitle…</string>

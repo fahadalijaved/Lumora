@@ -186,6 +186,8 @@
     <string name="subs_search_online">在线搜索（OpenSubtitles）</string>
     <string name="subs_loaded">字幕已加载</string>
     <string name="subs_pick">选择字幕</string>
+    <string name="subs_fit_exact">专为此文件制作</string>
+    <string name="subs_fit_release">同一版本</string>
     <string name="subs_error">字幕：%1$s</string>
     <string name="subs_none">没有找到此影片的字幕</string>
     <string name="subs_searching">正在搜索字幕…</string>

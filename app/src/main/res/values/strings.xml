@@ -181,6 +181,10 @@
     <string name="subs_search_online">Search online (OpenSubtitles)</string>
     <string name="subs_loaded">Subtitles loaded</string>
     <string name="subs_pick">Choose subtitles</string>
+    <!-- Under a subtitle in the list: it was made for exactly the video file that plays. -->
+    <string name="subs_fit_exact">Made for this file</string>
+    <!-- The same: made for the same release of the film (the same group's copy). -->
+    <string name="subs_fit_release">Same release</string>
     <string name="subs_error">Subtitles: %1$s</string>
     <string name="subs_none">No subtitles found for this title</string>
     <string name="subs_searching">Searching subtitles…</string>

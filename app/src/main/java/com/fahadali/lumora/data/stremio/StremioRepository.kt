@@ -1201,9 +1201,10 @@ class StremioRepository(
 
     // ── Subtitles / search ──
 
-    suspend fun subtitles(type: String, id: String): List<SubtitleItem> = coroutineScope {
+    /** The subtitle addons' answers for a title; [file]: the one playing, so what was made for exactly it can be told apart. */
+    suspend fun subtitles(type: String, id: String, file: VideoFile? = null): List<SubtitleItem> = coroutineScope {
         targets("subtitles", type, id).mapNotNull { (a, useId) -> useId?.let { a to it } }.map { (a, useId) ->
-            async { withTimeoutOrNull(STREAM_TIMEOUT_MS) { runCatching { client.subtitles(a, type, useId) }.getOrNull() }.orEmpty() }
+            async { withTimeoutOrNull(STREAM_TIMEOUT_MS) { runCatching { client.subtitles(a, type, useId, file) }.getOrNull() }.orEmpty() }
         }.awaitAll().flatten()
     }
 

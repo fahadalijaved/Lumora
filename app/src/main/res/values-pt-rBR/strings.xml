@@ -192,6 +192,8 @@
     <string name="subs_search_online">Buscar on-line (OpenSubtitles)</string>
     <string name="subs_loaded">Legendas carregadas</string>
     <string name="subs_pick">Escolha as legendas</string>
+    <string name="subs_fit_exact">Feitas para este arquivo</string>
+    <string name="subs_fit_release">Mesma versão</string>
     <string name="subs_error">Legendas: %1$s</string>
     <string name="subs_none">Nenhuma legenda encontrada para este título</string>
     <string name="subs_searching">Buscando legendas…</string>
