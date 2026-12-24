@@ -77,6 +77,7 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
         // connection while the old one is still waiting for a piece, and the old one kept dragging
         // the download's focus back to where it was, so the seek never arrived.
         val me = ++a.reader
+        engine.advance(a, start)
         engine.focus(a, start)
         send(a, out, start, length, me)
     }
@@ -86,13 +87,15 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
         var pos = from
         val until = from + length
         var raf: RandomAccessFile? = null
+        var round = a.round
         try {
             while (pos < until) {
                 if (engine.active !== a || a.reader != me) return
                 val piece = a.pieceAt(pos)
+                engine.advance(a, pos)
                 // Wait for the piece; keep the download focused here while we wait.
                 var waited = 0
-                while (!a.handle.havePiece(piece)) {
+                while (!a.has(piece)) {
                     if (engine.active !== a || a.reader != me) return
                     if (waited % 40 == 0) engine.focus(a, pos)
                     Thread.sleep(50)
@@ -101,6 +104,13 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
                 // Bytes of this piece that belong to the file range we're sending.
                 val pieceEndInFile = (piece + 1L) * a.pieceLength - a.fileOffset
                 val chunkEnd = minOf(until, pieceEndInFile)
+                // A window started again: the file is a new one, the open one only the old one's ghost.
+                if (round != a.round) {
+                    round = a.round
+                    runCatching { raf?.close() }
+                    raf = null
+                    continue
+                }
                 if (raf == null) {
                     if (!a.file.exists()) { Thread.sleep(100); continue }
                     raf = RandomAccessFile(a.file, "r")

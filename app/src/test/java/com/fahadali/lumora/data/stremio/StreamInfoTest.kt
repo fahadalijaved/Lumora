@@ -154,11 +154,14 @@ class StreamInfoTest {
     }
 
     @Test fun aTorrentThatDoesntFitComesLastAndIsNeverPicked() {
-        val big = torrent("4K", "Film 2160p WEB-DL\n💾 20 GB"); val small = torrent("1080p", "Film 1080p WEB-DL\n💾 3 GB"); val bigLink = link("4K", "Film 2160p WEB-DL\n💾 20 GB")
+        val big = torrent("4K", "Film 2160p WEB-DL\n💾 20 GB"); val small = torrent("1080p", "Film 1080p WEB-DL\n💾 700 MB"); val bigLink = link("4K", "Film 2160p WEB-DL\n💾 20 GB")
         val before = SourcePrefs.freeBytes
         try {
-            SourcePrefs.freeBytes = { 5_000_000_000L }
             val p = FakePrefs()
+            SourcePrefs.freeBytes = { 5_000_000_000L }
+            assertTrue("a part of it at a time", SourcePrefs.automatic(p, big, metered = false))
+            // No room even for a part of the big one; the small one fits.
+            SourcePrefs.freeBytes = { 900_000_000L }
             val order = listOf(big, small).map { it to StreamInfo.of(it) }.sortedWith(SourcePrefs.comparator(p, emptySet())).map { it.first }
             assertEquals(listOf(small, big), order)
             assertFalse(SourcePrefs.automatic(p, big, metered = false))
