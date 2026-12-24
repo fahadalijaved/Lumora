@@ -421,6 +421,7 @@
     <string name="torrent_failed">Kan deze torrent niet starten: %1$s</string>
     <string name="torrent_no_files">Deze torrent bevat geen bestanden</string>
     <string name="torrent_no_peers">Geen peers gevonden voor deze torrent</string>
+    <string name="sources_too_big">Te groot voor dit apparaat</string>
     <string name="torrent_no_space">Niet genoeg ruimte voor deze bron (%1$s)</string>
     <string name="torrent_couldnt_start">Kan de torrent niet starten</string>
     <string name="torrent_too_slow">De torrent is te traag om te starten (te weinig peers)</string>

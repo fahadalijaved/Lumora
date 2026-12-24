@@ -431,6 +431,7 @@
     <string name="torrent_failed">Не удалось запустить торрент: %1$s</string>
     <string name="torrent_no_files">В этом торренте нет файлов</string>
     <string name="torrent_no_peers">Этот торрент сейчас никто не раздаёт</string>
+    <string name="sources_too_big">Слишком большой для этого устройства</string>
     <string name="torrent_no_space">Не хватает места для этого источника (%1$s)</string>
     <string name="torrent_couldnt_start">Не удалось запустить торрент</string>
     <string name="torrent_too_slow">Торрент слишком медленный для запуска (мало пиров)</string>

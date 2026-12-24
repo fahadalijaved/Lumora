@@ -437,6 +437,7 @@
     <!-- Why a torrent didn't start playing (after torrent_failed). %1$s in torrent_no_space is a size, "4.2 GB". -->
     <string name="torrent_no_files">This torrent has no files</string>
     <string name="torrent_no_peers">No peers answered for this torrent</string>
+    <string name="sources_too_big">Too big for this device</string>
     <string name="torrent_no_space">Not enough free space for this source (%1$s)</string>
     <string name="torrent_couldnt_start">Couldn\'t start the torrent</string>
     <string name="torrent_too_slow">The torrent is too slow to start (not enough peers)</string>

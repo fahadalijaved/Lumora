@@ -1325,8 +1325,10 @@ private fun sourceFacts(s: StreamItem, info: StreamInfo): String {
     // Audio a TV can play: safe to cast to Chromecast / Google TV.
     val audioSafe = remember(s) { com.fahadali.lumora.player.cast.Casting.audioSafe(listOfNotNull(s.name, s.title, s.filename).joinToString(" ")) }
     val castable = stringResource(R.string.sources_fact_castable)
-    return remember(s, info, audioSafe, castable) {
+    val tooBig = stringResource(R.string.sources_too_big)
+    return remember(s, info, audioSafe, castable, tooBig) {
         buildList {
+            if (!com.fahadali.lumora.data.stremio.SourcePrefs.fits(s, info)) add(tooBig)
             addAll(info.tags.filterNot { it == "DV" && info.dvUnsupported })
             info.codec?.let(::add)
             listOfNotNull(info.audio, info.channels).joinToString(" ").ifEmpty { null }?.let(::add)

@@ -416,6 +416,7 @@
     <string name="torrent_failed">Tidak dapat memulakan torrent ini: %1$s</string>
     <string name="torrent_no_files">Torrent ini tiada fail</string>
     <string name="torrent_no_peers">Tiada peer yang menjawab untuk torrent ini</string>
+    <string name="sources_too_big">Terlalu besar untuk peranti ini</string>
     <string name="torrent_no_space">Ruang kosong tidak mencukupi untuk sumber ini (%1$s)</string>
     <string name="torrent_couldnt_start">Tidak dapat memulakan torrent</string>
     <string name="torrent_too_slow">Torrent terlalu perlahan untuk dimulakan (peer tidak mencukupi)</string>

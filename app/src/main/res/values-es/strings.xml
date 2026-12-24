@@ -426,6 +426,7 @@
     <string name="torrent_failed">No se pudo iniciar este torrent: %1$s</string>
     <string name="torrent_no_files">Este torrent no tiene archivos</string>
     <string name="torrent_no_peers">Ningún peer respondió en este torrent</string>
+    <string name="sources_too_big">Demasiado grande para este dispositivo</string>
     <string name="torrent_no_space">No hay espacio suficiente para esta fuente (%1$s)</string>
     <string name="torrent_couldnt_start">No se pudo iniciar el torrent</string>
     <string name="torrent_too_slow">El torrent va demasiado lento para empezar (faltan peers)</string>
