@@ -1342,6 +1342,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         (series?.episodes?.let { EpisodeOrder.whole(it, ep.season) { e -> e.number } }?.takeIf { ep in it }
             ?: series?.episodes?.get(ep.season) ?: currentEpisodes())
             .filter { it == ep || !AirDates.upcoming(it.airDate) }
+            .let { EpisodeOrder.around(it, ep) }
 
     private fun playEpisode(ep: Episode, resume: Boolean = false) {
         val eps = showQueue(ep)

@@ -22,6 +22,18 @@ object EpisodeOrder {
         return list.filter { it == current || !AirDates.upcoming(airDate(it), now) }
     }
 
+    /**
+     * At most [ANY_MAX] of [list] around [current], mostly what comes after it (Previous still works): a queue travels in
+     * an Intent, about 600 bytes an episode, and Android stops at 1 MB: a 1000-episode show might not start at all.
+     */
+    fun <E> around(list: List<E>, current: E): List<E> {
+        if (list.size <= ANY_MAX) return list
+        val from = (list.indexOf(current).coerceAtLeast(0) - BEHIND).coerceIn(0, list.size - ANY_MAX)
+        return list.subList(from, from + ANY_MAX)
+    }
+
+    private const val BEHIND = 50
+
     /** "Any episode" is offered from this many episodes: below it there is nothing to choose between. */
     const val ANY_FROM = 6
     /** The most of them in one queue (it travels in an Intent: 1 MB at most). */
