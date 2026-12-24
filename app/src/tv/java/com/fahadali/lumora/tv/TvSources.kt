@@ -1117,9 +1117,10 @@ object TvSources {
         // Opened before the title's colour was found: the page takes it when it comes.
         var inLight = TvLight.sheet
         TvLight.follow(panel) {
+            // Always: the light may have changed between the panel being made and here (a colour already known).
+            (panel.background as GradientDrawable).setColor(TvLight.sheet)
             if (TvLight.sheet != inLight) {
                 inLight = TvLight.sheet
-                (panel.background as GradientDrawable).setColor(inLight)
                 render()
                 adapter.notifyItemRangeChanged(0, adapter.itemCount, Unit)
                 TvFocus.relight()
