@@ -2,6 +2,12 @@ package com.fahadali.lumora.data.stremio
 
 import com.fahadali.lumora.data.stremio.SubtitleMatch.Fit
 import com.fahadali.lumora.player.FileSubtitles
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
+import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -56,6 +62,31 @@ class SubtitleMatchTest {
         // 1 (little-endian) + 0x8000000000000000, twice: the top bit runs over and is gone.
         assertEquals("0000000000020002", VideoHash.of(131_072, one, one))
         assertEquals("8000000000020001", VideoHash.of(131_072, one, zero))
+    }
+
+    @Test fun theFingerprintOverTheWebTakesTwoSmallReads() {
+        val film = ByteArray(300_000) { (it * 31 % 251).toByte() }
+        val server = MockWebServer()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.path == "/whole") return MockResponse().setBody("the whole film")
+                val (from, to) = request.getHeader("Range")!!.removePrefix("bytes=").split("-").map { it.toInt() }
+                assertEquals("me", request.getHeader("X-Who"))
+                return MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes $from-$to/${film.size}")
+                    .setBody(Buffer().write(film, from, to - from + 1))
+            }
+        }
+        server.start()
+        try {
+            val got = VideoHash.ofUrl(OkHttpClient(), server.url("/film.mkv").toString(), mapOf("X-Who" to "me"))
+            val want = VideoHash.of(300_000, film.copyOfRange(0, VideoHash.BLOCK), film.copyOfRange(300_000 - VideoHash.BLOCK, 300_000))
+            assertEquals(300_000L to want, got)
+            assertEquals(2, server.requestCount)
+            // A server that can't send parts: no fingerprint, and nothing breaks.
+            assertNull(VideoHash.ofUrl(OkHttpClient(), server.url("/whole").toString(), emptyMap()))
+        } finally {
+            server.shutdown()
+        }
     }
 
     @Test fun theFilesName() {
