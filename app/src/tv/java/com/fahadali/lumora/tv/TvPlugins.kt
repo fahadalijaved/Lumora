@@ -43,7 +43,11 @@ internal object TvPlugins {
             if (state.repos.isEmpty()) note(act.getString(R.string.plugins_none), 18)
             for (repo in state.repos) {
                 head(repo.name)
-                for (s in repo.scrapers) row("s:" + s.key, s.name, kinds(act, s), on = state.isOn(s), able = state.enabled) { act.lifecycleScope.launch { store.setOn(s, !state.isOn(s)) } }
+                for (s in repo.scrapers) row("s:" + s.key, s.name, listOfNotNull(kinds(act, s), Plugins.howItDoes(act, s)).joinToString(" · "), on = state.isOn(s), able = state.enabled) { act.lifecycleScope.launch { store.setOn(s, !state.isOn(s)) } }
+                val failing = repo.scrapers.filter { state.isOn(it) && Plugins.failing(it) }
+                if (failing.isNotEmpty()) row("f:" + repo.url, act.getString(R.string.plugins_off_failing), failing.joinToString(", ") { it.name }, R.drawable.tv_ic_close) {
+                    act.lifecycleScope.launch { failing.forEach { store.setOn(it, false) } }
+                }
                 row("r:" + repo.url, act.getString(if (repo.url in state.refreshing) R.string.plugins_reading else R.string.plugins_refresh), repo.error, R.drawable.tv_ic_refresh, able = repo.url !in state.refreshing) {
                     act.lifecycleScope.launch { store.refresh(repo.url) }
                 }
