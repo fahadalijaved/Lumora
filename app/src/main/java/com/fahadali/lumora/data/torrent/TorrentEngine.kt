@@ -76,6 +76,15 @@ class TorrentEngine(context: Context) {
         /** Between two starts nothing is there. */
         @Volatile var restarting = false
 
+        /** The piece's SHA-1, where all of it lies in this file; null: it shares a piece with another file, or the torrent has none. */
+        fun proof(piece: Int): ByteArray? {
+            val from = piece.toLong() * pieceLength - fileOffset
+            if (from < 0 || from + info.pieceSize(piece) > fileSize) return null
+            return runCatching { hexBytes(info.hashForPiece(piece).toHex()) }.getOrNull()?.takeIf { h -> h.size == 20 && h.any { it != 0.toByte() } }
+        }
+
+        private fun hexBytes(hex: String) = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
         fun has(piece: Int): Boolean = !restarting && runCatching { handle.havePiece(piece) }.getOrDefault(false)
 
         /**
@@ -632,7 +641,7 @@ class TorrentEngine(context: Context) {
                         val ip = p.ip().substringBeforeLast(':').trim('[', ']')
                         p.ip().substringAfterLast(':').toIntOrNull()?.let { org.libtorrent4j.TcpEndpoint(ip, it) }
                     }
-                }.getOrDefault(emptyList())
+                }.onFailure { Log.w(TAG, "window: its peers aren't known", it) }.getOrDefault(emptyList())
                 session.remove(old, SessionHandle.DELETE_FILES)
                 // Its file is deleted a moment later, on libtorrent's own thread: never while the new one is written there.
                 val until = t + 8_000
