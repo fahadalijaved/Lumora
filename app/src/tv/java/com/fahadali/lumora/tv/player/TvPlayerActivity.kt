@@ -3014,7 +3014,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private fun pickOtherSound() {
         if (!openChannels(null)) return
         pickingSound = true
-        com.fahadali.lumora.tv.TvNotice.show(this, getString(R.string.other_sound_pick))
+        drawer.heading(getString(R.string.other_sound_pick))
     }
 
     private fun soundPicked(ch: ChannelEntity?) {
@@ -3929,6 +3929,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val twoPane = playlistId >= 0 && ch.playlistId >= 0 && ch.id > 0
         if (!twoPane && channels.size < 2) return false
         pickingSound = false
+        drawer.heading(null)
         panelFrom = from
         cancelNumber()
         hidePause()

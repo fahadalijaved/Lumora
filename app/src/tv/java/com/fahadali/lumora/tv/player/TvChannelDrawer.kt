@@ -271,6 +271,12 @@ class TvChannelDrawer(
     private val channelList = TvPanelKit.list(ctx, channelAdapter)
 
     private val groupsTitle = ctx.tvText(22f, TvColors.TEXT, bold = true).apply { text = ctx.getString(R.string.channels); typeface = com.fahadali.lumora.tv.TV_TITLE }
+
+    /** What a pick is for, when it isn't to watch it (null: "Channels"). */
+    fun heading(text: CharSequence?) {
+        groupsTitle.maxLines = 2
+        groupsTitle.text = text ?: ctx.getString(R.string.channels)
+    }
     private val channelsTitle = ctx.tvText(20f, TvColors.TEXT, bold = true).apply { typeface = com.fahadali.lumora.tv.TV_TITLE }
     private val channelsCount = ctx.tvText(15f, TvColors.TEXT2)
     private val emptyNote = ctx.tvText(16f, TvColors.TEXT2, lines = 2).apply {
