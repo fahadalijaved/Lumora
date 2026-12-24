@@ -2,6 +2,9 @@
 
 package com.fahadali.lumora.ui.details
 
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.SplitButtonLayout
+import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -1488,28 +1491,58 @@ private fun PlayBlock(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place: M
             .padding(top = 16.dp),
     ) {
         Box {
-            Button(
-                onClick = host::onPlay,
-                shapes = shapes,
-                contentPadding = ButtonDefaults.contentPaddingFor(h, hasStartIcon = true),
-                interactionSource = press,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(h)
-                    .graphicsLayer { alpha = if (ui.playShown) 1f else 0f }
-                    .lumoraGlow(
-                        shapes.shape, press,
-                        rest = LumoraGlowDefaults.ACTION_REST, halo = LumoraGlowDefaults.HaloAction, rim = false,
-                    )
-                    .longPressFirst(ui.playShown) {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        host.onPlayLong()
+            // M3E's split button (the owner's yes, 2026-12-24): Play, and beside it the sources, which a long-press on Play
+            // hid from almost everyone. One halo around both: it is one action, lit as before. Alone where Play opens the
+            // list anyway.
+            val split = ui.pickable && ui.playShown
+            val long = Modifier.longPressFirst(ui.playShown) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                host.onPlayLong()
+            }
+            val lit = Modifier
+                .fillMaxWidth()
+                .height(h)
+                .graphicsLayer { alpha = if (ui.playShown) 1f else 0f }
+                .lumoraGlow(
+                    if (split) CircleShape else shapes.shape, press,
+                    rest = LumoraGlowDefaults.ACTION_REST, halo = LumoraGlowDefaults.HaloAction, rim = false,
+                )
+            if (split) {
+                SplitButtonLayout(
+                    modifier = lit,
+                    leadingButton = {
+                        SplitButtonDefaults.LeadingButton(
+                            onClick = host::onPlay,
+                            shapes = SplitButtonDefaults.leadingButtonShapesFor(h),
+                            contentPadding = ButtonDefaults.contentPaddingFor(h, hasStartIcon = true),
+                            interactionSource = press,
+                            modifier = Modifier.fillMaxWidth().height(h).then(long),
+                        ) { PlayFace(ui, h) }
                     },
-                enabled = ui.playShown,
-            ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(h)))
-                Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(h)))
-                Text(ui.playLabel, style = ButtonDefaults.textStyleFor(h), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    trailingButton = {
+                        SplitButtonDefaults.TrailingButton(
+                            onClick = host::onPickSource,
+                            shapes = SplitButtonDefaults.trailingButtonShapesFor(h),
+                            contentPadding = SplitButtonDefaults.trailingButtonContentPaddingFor(h),
+                            modifier = Modifier.height(h),
+                        ) {
+                            Icon(
+                                Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = stringResource(R.string.choose_source),
+                                modifier = Modifier.size(SplitButtonDefaults.trailingButtonIconSizeFor(h)),
+                            )
+                        }
+                    },
+                )
+            } else {
+                Button(
+                    onClick = host::onPlay,
+                    shapes = shapes,
+                    contentPadding = ButtonDefaults.contentPaddingFor(h, hasStartIcon = true),
+                    interactionSource = press,
+                    modifier = lit.then(long),
+                    enabled = ui.playShown,
+                ) { PlayFace(ui, h) }
             }
             AnchorMenu(ui, DetailsActivity.MENU_PLAY)
         }
@@ -1554,6 +1587,13 @@ private fun PlayBlock(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place: M
             }
         }
     }
+}
+
+@Composable
+private fun PlayFace(ui: DetailsUi, h: Dp) {
+    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(h)))
+    Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(h)))
+    Text(ui.playLabel, style = ButtonDefaults.textStyleFor(h), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /**

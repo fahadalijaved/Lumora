@@ -62,6 +62,8 @@ class DetailsUi {
     var playLabel by mutableStateOf("")
     /** False: nothing is out yet (a premiere): the button's place is kept, empty. */
     var playShown by mutableStateOf(true)
+    /** Play picks the source by itself here (or takes last time's): its other half opens the list. */
+    var pickable by mutableStateOf(false)
     var where by mutableStateOf<Where?>(null)
     /** A started series' "where you are" place held before its episodes arrive (true: with its bar). */
     var whereHold by mutableStateOf<Boolean?>(null)
@@ -240,6 +242,8 @@ interface DetailsHost {
     fun onBack()
     fun onPlay()
     fun onPlayLong()
+    /** The other half of Play: the sources, to choose from. */
+    fun onPickSource()
     fun onToggleList()
     fun onToggleWatched()
     fun onTrailer()

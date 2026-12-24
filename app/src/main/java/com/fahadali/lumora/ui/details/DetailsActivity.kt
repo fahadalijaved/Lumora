@@ -365,6 +365,8 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         readSpoilerSetting()
         // Back from the player: a season download's last word, held while the video played.
         heldSeasonNotice?.let { heldSeasonNotice = null; sayHere(it) }
+        // A source chosen meanwhile, or the setting.
+        followPickable()
     }
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
@@ -1144,11 +1146,29 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
     /** "Play best" on: a long-press on Play offers "Choose source…". */
     override fun onPlayLong() {
         if (!::channel.isInitialized || stremio == null || !com.fahadali.lumora.data.stremio.SourcePrefs.playBest(this)) return
-        ui.showMenu(MENU_PLAY, listOf(getString(R.string.choose_source) to {
-            val play = if (channel.kind == Kind.SERIES) playTarget?.let(::episodePlay) else moviePlay()
-            play?.let { ResumeChoice.chooseFromList(this, it) }
-            Unit
-        }))
+        ui.showMenu(MENU_PLAY, listOf(getString(R.string.choose_source) to { onPickSource() }))
+    }
+
+    override fun onPickSource() {
+        if (!::channel.isInitialized || stremio == null) return
+        val play = if (channel.kind == Kind.SERIES) playTarget?.let(::episodePlay) else moviePlay()
+        play?.let { ResumeChoice.chooseFromList(this, it) }
+    }
+
+    /** Whether Play starts something by itself here ("Play the best source", or last time's): then the list has its own half. */
+    private fun followPickable() {
+        if (!::channel.isInitialized) return
+        val url = if (channel.kind == Kind.SERIES) playTarget?.let(::episodeUrl) else channel.url
+        if (stremio == null || url == null) {
+            ui.pickable = false
+            return
+        }
+        val pid = channel.playlistId
+        lifecycleScope.launch {
+            ui.pickable = withContext(Dispatchers.IO) {
+                com.fahadali.lumora.data.stremio.SourcePrefs.playBest(this@DetailsActivity) || app.stremioFor(pid).recallAllowed(url) != null
+            }
+        }
     }
 
     private suspend fun showMovieButtons() {
@@ -1168,6 +1188,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         if (channel.kind == Kind.MOVIE) {
             val p = repo.progressFor(channel.playlistId, channel.url)
             val known = p != null && p.durationMs > 0
+            followPickable()
             ui.playLabel = when {
                 p == null -> getString(R.string.play)
                 known -> getString(R.string.action_resume)
@@ -1258,6 +1279,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         }
         if (ui.playLabel != label) perf("play button shown: $label")
         ui.playLabel = label
+        followPickable()
         val part = inProgress?.second
         when {
             part != null && part.durationMs > 0 -> showWhere(
