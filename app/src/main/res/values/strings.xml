@@ -719,4 +719,24 @@
     <string name="xtream_no_channels">The server returned no channels for this account.</string>
     <string name="epg_download_failed">Guide download failed (HTTP %1$d)</string>
     <string name="epg_empty">Empty guide</string>
+
+    <!-- One page for where every title stands: Watching, Saved, Finished, Dropped (also chips with a count: "Watching 4"). -->
+    <string name="hub_title">Your titles</string>
+    <string name="hub_watching">Watching</string>
+    <string name="hub_saved">Saved</string>
+    <string name="hub_finished">Finished</string>
+    <!-- Started and given up on. -->
+    <string name="hub_dropped">Dropped</string>
+    <!-- In a title's menu: I won't finish this one. -->
+    <string name="hub_drop">Drop it</string>
+    <!-- %1$s: a film or show. -->
+    <string name="hub_drop_done">%1$s is in Dropped now</string>
+    <!-- In a dropped title's menu: I will watch it after all. -->
+    <string name="hub_take_up">Give it another chance</string>
+    <string name="hub_taken_up">%1$s is no longer dropped</string>
+    <string name="hub_nothing_yet">Nothing here yet</string>
+    <string name="hub_watching_hint">What you start watching shows up here.</string>
+    <string name="hub_saved_hint">Add a film or show to My List and it shows up here.</string>
+    <string name="hub_nothing_dropped">Nothing dropped</string>
+    <string name="hub_dropped_hint">Not enjoying something? Hold it in Continue watching and choose Drop it.</string>
 </resources>

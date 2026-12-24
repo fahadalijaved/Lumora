@@ -253,6 +253,9 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
                             contentPadding = PaddingValues(start = m.side, end = m.side, bottom = bottom + 12.dp),
                         ) {
                             item(key = "title", contentType = "title") { TitleBlock(ui.subtitle, m, top) }
+                            if (ui.hub.values.sum() > 0) item(key = "hub", contentType = "hub") {
+                                HubChips(ui.hub, null, m.inset, Modifier.padding(top = 4.dp, bottom = 4.dp)) { host.openHub(it) }
+                            }
                             // The open Fold: the Continue card and Downloads share a line (each is
                             // capped at the card's width: alone, a quarter of the page stood empty
                             // beside them, one under the other).

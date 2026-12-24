@@ -789,6 +789,9 @@ class PlaylistRepository(
             progress.clear(playlistId, url)
         } else {
             val base = meta ?: progress.get(playlistId, url) ?: WatchProgressEntity(url, 0, 0)
+            // A dropped title that plays again is being watched.
+            val show = WatchHistory.showKey(url, base.detailsChannelId?.takeIf { it > 0 }?.let { channels.get(it) }?.url)
+            takeUp(playlistId, show ?: url)
             progress.save(
                 base.copy(
                     url = url,
@@ -968,6 +971,62 @@ class PlaylistRepository(
             WatchHistory(historyFile(id), app.appScope, Dispatchers.IO) { WatchHistory.seedFrom(lastFinished(id)) }
         }
     }
+
+    // ── Dropped (2026-12-24): started, and not to be finished ──
+
+    private val droppedLists = java.util.concurrent.ConcurrentHashMap<Long, WatchHistory>()
+
+    /** What [playlistId]'s profile gave up on, newest first (kept as the history is, in a file of its own). */
+    fun dropped(playlistId: Long): WatchHistory =
+        droppedLists.computeIfAbsent(ownerOf(playlistId)) { id -> WatchHistory(droppedFile(id), app.appScope, Dispatchers.IO) { emptyList() } }
+
+    private fun droppedFile(profileId: Long) = File(File(context.filesDir, "dropped"), "$profileId.json")
+
+    /** What [drop] did, for its Undo. */
+    class DropSnapshot internal constructor(internal val dismissed: DismissSnapshot, internal val entry: HistoryEntry, internal val tasteKnew: Boolean)
+
+    /**
+     * [p] (called [name]) is dropped: out of Continue watching for good, into the Dropped list, and nothing For you or Pick for me
+     * offers again. Playing it again takes it back out ([takeUp]).
+     */
+    suspend fun drop(p: WatchProgressEntity, name: String): DropSnapshot {
+        val owner = ownerOf(p.playlistId)
+        val linked = p.detailsChannelId?.takeIf { it > 0 }?.let { channels.get(it) }
+        val series = Stremio.parseKey(p.url)?.first == Stremio.TYPE_SERIES || linked?.kind == Kind.SERIES
+        val key = (if (series) WatchHistory.showKey(p.url, linked?.url) else null) ?: p.url
+        val poster = if (series) {
+            linked?.logo?.takeIf { it.isNotBlank() } ?: com.fahadali.lumora.data.stremio.TitleArt.imdbId(key)?.let { "$METAHUB_POSTER$it/img" } ?: p.poster
+        } else p.poster
+        val entry = HistoryEntry(
+            key = key, name = name, poster = poster, kind = if (series) Kind.SERIES else Kind.MOVIE,
+            lastEpisode = if (series) WatchHistory.episodeLabel(p.url, p.title, p.subtitle) else null,
+            finishedAt = System.currentTimeMillis(),
+        )
+        val taste = com.fahadali.lumora.data.taste.TasteStore.of(context)
+        val tasteKey = tasteKey(key)
+        val knew = tasteKey in taste.dismissed(owner)
+        val gone = dismissContinueWatching(p)
+        dropped(owner).record(entry)
+        if (!knew) taste.dismiss(owner, tasteKey)
+        return DropSnapshot(gone, entry, knew)
+    }
+
+    suspend fun undoDrop(s: DropSnapshot) {
+        dropped(s.dismissed.playlistId).remove(s.entry.key)
+        if (!s.tasteKnew) com.fahadali.lumora.data.taste.TasteStore.of(context).undo(s.dismissed.playlistId, tasteKey(s.entry.key))
+        undoDismiss(s.dismissed)
+    }
+
+    /** [key] is watched after all (it plays again, or the list was told so). */
+    fun takeUp(playlistId: Long, key: String) {
+        val owner = ownerOf(playlistId)
+        val list = dropped(owner)
+        if (list.ready.value && list.entries.value.none { it.key == key }) return
+        if (list.entries.value.any { it.key == key }) com.fahadali.lumora.data.taste.TasteStore.of(context).undo(owner, tasteKey(key))
+        list.remove(key)
+    }
+
+    private fun tasteKey(key: String) = com.fahadali.lumora.data.stremio.Related.titleKey(key) ?: key
 
     private fun historyFile(profileId: Long) = File(File(context.filesDir, "history"), "$profileId.json")
 
@@ -1198,6 +1257,8 @@ class PlaylistRepository(
         withContext(Dispatchers.IO) {
             val history = histories.remove(id)
             if (history != null) history.delete() else historyFile(id).delete()
+            val gaveUp = droppedLists.remove(id)
+            if (gaveUp != null) gaveUp.delete() else droppedFile(id).delete()
         }
     }
 

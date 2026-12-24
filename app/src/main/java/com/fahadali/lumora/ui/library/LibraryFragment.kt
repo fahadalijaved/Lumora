@@ -198,6 +198,11 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
     private val shownNow = MutableStateFlow(false)
 
     private val host = object : LibraryHost {
+        override fun openHub(tab: HubTab) {
+            val pid = shownProfile?.id ?: return
+            startActivity(HistoryActivity.intent(requireContext(), pid, tab))
+        }
+
         override fun openTile(tile: LibraryTile) = onTileTap(tile)
         override fun longPressTile(tile: LibraryTile, anchor: String) = onTileLongPress(tile, anchor)
         override fun seeAll(key: String) = openSeeAll(key)
@@ -287,6 +292,12 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
                     combine(shell.activePlaylist, requireContext().app.repository.observePlaylists()) { p, all -> p?.name?.takeIf { all.size > 1 } }
                         .distinctUntilChanged()
                         .collect { ui.subtitle = it }
+                }
+                launch {
+                    @OptIn(ExperimentalCoroutinesApi::class)
+                    shell.activePlaylist.map { it?.id }.distinctUntilChanged().flatMapLatest { id ->
+                        if (id == null) flowOf(emptyMap()) else HubTab.counts(requireContext().app.repository, id)
+                    }.collect { ui.hub = it }
                 }
                 launch {
                     // R1-10 (B13): a refresh's Library pull may have taken titles out of My List

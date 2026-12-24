@@ -26,6 +26,9 @@ internal class LibraryUi {
     /** The title's line: whose library this is (the profile's / playlist's name). */
     var subtitle by mutableStateOf<String?>(null)
 
+    /** How many titles are watched, saved, finished and dropped: the chips under the title. Empty: none yet (no chips). */
+    var hub by mutableStateOf<Map<HubTab, Int>>(emptyMap())
+
 
     /**
      * The Downloads section's rows (W6-DLVISIBLE): written at most ~2 a second while the tab is
@@ -93,6 +96,8 @@ internal interface LibraryHost {
     fun pickMyList(kind: String)
     fun sortMyList(sort: MyListSort)
     fun openDownloads()
+    /** A chip under the title: the page with that list open. */
+    fun openHub(tab: HubTab) {}
     /** A Downloads row tapped (W6-DLVISIBLE): a finished one plays, any other opens Downloads at it. */
     fun downloadTap(id: String)
     /** A Downloads row's button: pause / resume / Download now / Retry / Choose another source / Play. */
