@@ -240,6 +240,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">Coba %1$s</string>
     <string name="tv_r1_player_cover_pick">Pilih sumber untuk mulai</string>
+    <string name="tv_other_sound_later">Suara %1$s dtk lebih lambat</string>
+    <string name="tv_other_sound_earlier">Suara %1$s dtk lebih awal</string>
     <string name="tv_r1_rows_because">Karena kamu menonton %1$s</string>
     <string name="tv_r1_rows_more_like">Mirip dengan %1$s</string>
     <string name="tv_r1_rows_popular_in">Populer di %1$s</string>

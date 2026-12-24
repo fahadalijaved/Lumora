@@ -254,6 +254,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">Essayer %1$s</string>
     <string name="tv_r1_player_cover_pick">Choisissez une source pour commencer</string>
+    <string name="tv_other_sound_later">Son %1$s s plus tard</string>
+    <string name="tv_other_sound_earlier">Son %1$s s plus tôt</string>
     <string name="tv_r1_rows_because">Parce que vous avez regardé %1$s</string>
     <string name="tv_r1_rows_more_like">D\'autres titres comme %1$s</string>
     <string name="tv_r1_rows_popular_in">Populaires : %1$s</string>

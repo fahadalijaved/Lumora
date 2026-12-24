@@ -240,10 +240,15 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         drawer = TvChannelDrawer(binding.root as android.widget.FrameLayout, nowPlaying) { i ->
             // The one-pane list (pasted links): a pick plays it, the controls don't come back.
             panelFrom = null
-            jumpTo(i)
+            if (pickingSound) soundPicked(channels.getOrNull(i)) else jumpTo(i)
         }
         // The two-pane list (R3-10, T49): a pick from another group swaps the zapping list.
-        drawer.onPickFrom = { list, i, group, favoritesOnly -> pickFromDrawer(list, i, group, favoritesOnly) }
+        drawer.onPickFrom = { list, i, group, favoritesOnly ->
+            if (pickingSound) {
+                panelFrom = null
+                soundPicked(list.getOrNull(i))
+            } else pickFromDrawer(list, i, group, favoritesOnly)
+        }
         drawer.onToggleFavorite = { ch ->
             // The list has flipped its heart already: that is the new state.
             val on = drawer.isFavourite(ch)
@@ -1532,6 +1537,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             guideNow = null
             guideNext = null
         }
+        // Another channel's sound belonged to the picture before.
+        if (otherSoundFor != channel.url) otherSound.stop()
         updateHeader()
         if (live) {
             loadFavourite(channel)
@@ -2972,15 +2979,67 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val words = listOf(R.string.sound_off_detail, R.string.sound_dialogue_detail, R.string.sound_night_detail)
         val level = getString(R.string.sound_level)
         val rows = modes.mapIndexed { i, m -> TvPlayerSheet.Choice(soundName(m), getString(words[i])) } +
-            listOfNotNull(if (isLive()) TvPlayerSheet.Choice(level, getString(if (evenSound.levelChannels) R.string.tv_on else R.string.tv_off)) else null)
+            (if (isLive()) listOf(
+                TvPlayerSheet.Choice(level, getString(if (evenSound.levelChannels) R.string.tv_on else R.string.tv_off)),
+                TvPlayerSheet.Choice(getString(R.string.other_sound), otherSound.channel?.let { "${com.fahadali.lumora.ui.common.Titles.clean(it.name)} \u00B7 ${otherSound.offsetLabel()}" }),
+            ) else emptyList())
         sheet.menu(getString(R.string.pref_even_sound), rows, modes.indexOf(evenSound.mode).coerceAtLeast(0), back = { showMore(TvPlayerActions.MoreItem.SOUND) }) { i ->
             val m = modes.getOrNull(i)
             if (m != null) {
                 evenSound.mode = m
                 showBanner(getString(R.string.sound_now, soundName(m)))
+            } else if (i > modes.size) {
+                if (otherSound.channel == null) pickOtherSound() else showOtherSound()
             } else {
                 evenSound.levelChannels = !evenSound.levelChannels
                 showBanner(getString(if (evenSound.levelChannels) R.string.sound_level_now_on else R.string.sound_level_now_off))
+            }
+        }
+    }
+
+    // ── This channel's picture with another one's sound (the phone's OtherSound) ──
+
+    private val otherSound by lazy {
+        com.fahadali.lumora.player.OtherSound(this, sources, player) { ch ->
+            showBanner(getString(R.string.other_sound_lost, com.fahadali.lumora.ui.common.Titles.clean(ch.name)))
+        }
+    }
+
+    /** The channel whose picture has another one's sound. */
+    private var otherSoundFor: String? = null
+
+    /** The channel list is open to pick a sound, not a picture. */
+    private var pickingSound = false
+
+    private fun pickOtherSound() {
+        if (!openChannels(null)) return
+        pickingSound = true
+        com.fahadali.lumora.tv.TvNotice.show(this, getString(R.string.other_sound_pick))
+    }
+
+    private fun soundPicked(ch: ChannelEntity?) {
+        pickingSound = false
+        val playing = current ?: return
+        if (ch == null) return
+        if (ch.url == playing.url) return otherSound.stop()
+        otherSoundFor = playing.url
+        otherSound.start(ch, playlistUserAgent)
+        // The list closes first; its timing takes its place.
+        handler.post { if (otherSound.channel === ch) showOtherSound() }
+    }
+
+    /** Its timing against the picture, step by step with OK, and the way back. */
+    private fun showOtherSound(at: Int = 0) {
+        val ch = otherSound.channel ?: return
+        val steps = listOf(200L, 1_000L, -200L, -1_000L)
+        val rows = steps.map { ms ->
+            TvPlayerSheet.Choice(getString(if (ms > 0) R.string.tv_other_sound_later else R.string.tv_other_sound_earlier, "%.1f".format(kotlin.math.abs(ms) / 1000f)), if (steps.indexOf(ms) == at) otherSound.offsetLabel() else null)
+        } + TvPlayerSheet.Choice(getString(R.string.other_sound_off))
+        sheet.menu(getString(R.string.other_sound_of, com.fahadali.lumora.ui.common.Titles.clean(ch.name)), rows, start = at) { i ->
+            val ms = steps.getOrNull(i)
+            if (ms == null) otherSound.stop() else {
+                otherSound.moveBy(ms)
+                showOtherSound(i)
             }
         }
     }
@@ -3869,6 +3928,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         if (!liveChannel()) return false
         val twoPane = playlistId >= 0 && ch.playlistId >= 0 && ch.id > 0
         if (!twoPane && channels.size < 2) return false
+        pickingSound = false
         panelFrom = from
         cancelNumber()
         hidePause()
@@ -4772,6 +4832,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         stopWatchingUnder()
+        otherSound.stop()
         // The session talks to the player: released first (T53).
         releaseSession()
         player.release()

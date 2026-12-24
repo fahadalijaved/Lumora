@@ -247,6 +247,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">%1$s आज़माएं</string>
     <string name="tv_r1_player_cover_pick">शुरू करने के लिए सोर्स चुनें</string>
+    <string name="tv_other_sound_later">आवाज़ %1$s से. बाद</string>
+    <string name="tv_other_sound_earlier">आवाज़ %1$s से. पहले</string>
     <string name="tv_r1_rows_because">क्योंकि आपने %1$s देखा</string>
     <string name="tv_r1_rows_more_like">%1$s जैसे और टाइटल</string>
     <string name="tv_r1_rows_popular_in">%1$s में लोकप्रिय</string>

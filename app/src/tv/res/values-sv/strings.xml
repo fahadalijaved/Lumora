@@ -247,6 +247,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">Prova %1$s</string>
     <string name="tv_r1_player_cover_pick">Välj en källa för att börja</string>
+    <string name="tv_other_sound_later">Ljud %1$s s senare</string>
+    <string name="tv_other_sound_earlier">Ljud %1$s s tidigare</string>
     <string name="tv_r1_rows_because">För att du tittade på %1$s</string>
     <string name="tv_r1_rows_more_like">Mer som %1$s</string>
     <string name="tv_r1_rows_popular_in">Populärt inom %1$s</string>

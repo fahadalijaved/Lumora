@@ -261,6 +261,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">Включить %1$s</string>
     <string name="tv_r1_player_cover_pick">Выберите источник, чтобы начать</string>
+    <string name="tv_other_sound_later">Звук на %1$s с позже</string>
+    <string name="tv_other_sound_earlier">Звук на %1$s с раньше</string>
     <string name="tv_r1_rows_because">Потому что вы смотрели «%1$s»</string>
     <string name="tv_r1_rows_more_like">Похоже на «%1$s»</string>
     <string name="tv_r1_rows_popular_in">Популярное: %1$s</string>

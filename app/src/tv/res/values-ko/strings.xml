@@ -240,6 +240,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">%1$s 채널로 시도</string>
     <string name="tv_r1_player_cover_pick">소스를 선택하면 시작해요</string>
+    <string name="tv_other_sound_later">소리 %1$s초 늦게</string>
+    <string name="tv_other_sound_earlier">소리 %1$s초 빠르게</string>
     <string name="tv_r1_rows_because">%1$s 재미있게 보셨다면</string>
     <string name="tv_r1_rows_more_like">%1$s 같은 작품</string>
     <string name="tv_r1_rows_popular_in">%1$s 인기작</string>

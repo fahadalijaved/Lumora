@@ -247,6 +247,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">%1$s চালিয়ে দেখুন</string>
     <string name="tv_r1_player_cover_pick">শুরু করতে সোর্স বেছে নিন</string>
+    <string name="tv_other_sound_later">শব্দ %1$s সে. পরে</string>
+    <string name="tv_other_sound_earlier">শব্দ %1$s সে. আগে</string>
     <string name="tv_r1_rows_because">কারণ আপনি %1$s দেখেছেন</string>
     <string name="tv_r1_rows_more_like">%1$s-এর মতো আরও</string>
     <string name="tv_r1_rows_popular_in">%1$s-এ জনপ্রিয়</string>

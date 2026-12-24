@@ -247,6 +247,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">Şunu dene: %1$s</string>
     <string name="tv_r1_player_cover_pick">Başlamak için bir kaynak seçin</string>
+    <string name="tv_other_sound_later">Ses %1$s sn geç</string>
+    <string name="tv_other_sound_earlier">Ses %1$s sn erken</string>
     <string name="tv_r1_rows_because">%1$s izlediğiniz için</string>
     <string name="tv_r1_rows_more_like">%1$s benzeri içerikler</string>
     <string name="tv_r1_rows_popular_in">Popüler: %1$s</string>

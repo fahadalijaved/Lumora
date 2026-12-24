@@ -12,4 +12,7 @@
     <string name="tv_r1_player_try_feed">Try %1$s</string>
     <!-- Loading cover after the source list was closed without a pick. -->
     <string name="tv_r1_player_cover_pick">Choose a source to start</string>
+    <!-- The sound of another channel, moved against the picture. %1$s: seconds ("0.2"). -->
+    <string name="tv_other_sound_later">Sound %1$s s later</string>
+    <string name="tv_other_sound_earlier">Sound %1$s s earlier</string>
 </resources>

@@ -254,6 +254,8 @@
     <string name="tv_r1_player_err_http">HTTP %1$d</string>
     <string name="tv_r1_player_try_feed">Încearcă %1$s</string>
     <string name="tv_r1_player_cover_pick">Alege o sursă ca să începi</string>
+    <string name="tv_other_sound_later">Sunet cu %1$s s mai târziu</string>
+    <string name="tv_other_sound_earlier">Sunet cu %1$s s mai devreme</string>
     <string name="tv_r1_rows_because">Pentru că te-ai uitat la %1$s</string>
     <string name="tv_r1_rows_more_like">Titluri ca %1$s</string>
     <string name="tv_r1_rows_popular_in">Populare: %1$s</string>
