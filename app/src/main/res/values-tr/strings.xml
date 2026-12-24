@@ -692,6 +692,9 @@
     <string name="local_none">Video bulunamadı</string>
     <string name="local_none_hint">Kaydettiğin veya çektiğin videolar burada görünür.</string>
     <string name="local_open_failed">Bu video açılamadı</string>
+    <string name="place_hold">Kısayolları göster</string>
+    <string name="place_speak">Konuş</string>
+    <string name="place_type">Yaz</string>
     <string name="cine_grids_actor">Oyuncu</string>
     <string name="cine_grids_quick_episodes">Bölümler</string>
     <string name="cine_grids_details_series">Ayrıntılar ve bölümler</string>

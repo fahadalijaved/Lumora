@@ -760,4 +760,10 @@
     <string name="local_none">No videos found</string>
     <string name="local_none_hint">Videos you save or record show up here.</string>
     <string name="local_open_failed">Couldn\'t open this video</string>
+
+    <!-- For TalkBack: what holding a tab of the bottom bar does. -->
+    <string name="place_hold">Show its shortcuts</string>
+    <!-- Hold the Search tab: search by speaking, or by typing. -->
+    <string name="place_speak">Speak</string>
+    <string name="place_type">Type</string>
 </resources>

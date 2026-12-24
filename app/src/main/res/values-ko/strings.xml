@@ -685,6 +685,9 @@
     <string name="local_none">동영상이 없어요</string>
     <string name="local_none_hint">저장하거나 촬영한 동영상이 여기에 표시돼요.</string>
     <string name="local_open_failed">이 동영상을 열 수 없어요</string>
+    <string name="place_hold">바로가기 보기</string>
+    <string name="place_speak">말하기</string>
+    <string name="place_type">입력하기</string>
     <string name="cine_grids_actor">배우</string>
     <string name="cine_grids_quick_episodes">에피소드</string>
     <string name="cine_grids_details_series">상세정보 및 에피소드</string>

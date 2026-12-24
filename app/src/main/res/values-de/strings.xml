@@ -692,6 +692,9 @@
     <string name="local_none">Keine Videos gefunden</string>
     <string name="local_none_hint">Videos, die du speicherst oder aufnimmst, erscheinen hier.</string>
     <string name="local_open_failed">Dieses Video konnte nicht geöffnet werden</string>
+    <string name="place_hold">Kurzbefehle zeigen</string>
+    <string name="place_speak">Sprechen</string>
+    <string name="place_type">Tippen</string>
     <string name="cine_grids_actor">Schauspieler</string>
     <string name="cine_grids_quick_episodes">Folgen</string>
     <string name="cine_grids_details_series">Details &amp; Folgen</string>

@@ -699,6 +699,9 @@
     <string name="local_none">Nenhum vídeo encontrado</string>
     <string name="local_none_hint">Os vídeos que você salva ou grava aparecem aqui.</string>
     <string name="local_open_failed">Não foi possível abrir este vídeo</string>
+    <string name="place_hold">Mostrar atalhos</string>
+    <string name="place_speak">Falar</string>
+    <string name="place_type">Digitar</string>
     <string name="cine_grids_actor">Elenco</string>
     <string name="cine_grids_quick_episodes">Episódios</string>
     <string name="cine_grids_details_series">Detalhes e episódios</string>

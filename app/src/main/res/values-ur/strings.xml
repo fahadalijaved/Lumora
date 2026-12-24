@@ -692,6 +692,9 @@
     <string name="local_none">کوئی ویڈیو نہیں ملی</string>
     <string name="local_none_hint">آپ کی محفوظ یا ریکارڈ کی ہوئی ویڈیوز یہاں نظر آتی ہیں۔</string>
     <string name="local_open_failed">یہ ویڈیو نہیں کھل سکی</string>
+    <string name="place_hold">شارٹ کٹ دکھائیں</string>
+    <string name="place_speak">بولیں</string>
+    <string name="place_type">لکھیں</string>
     <string name="cine_grids_actor">اداکار</string>
     <string name="cine_grids_quick_episodes">قسطیں</string>
     <string name="cine_grids_details_series">تفصیلات اور قسطیں</string>

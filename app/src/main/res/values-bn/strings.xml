@@ -692,6 +692,9 @@
     <string name="local_none">কোনো ভিডিও পাওয়া যায়নি</string>
     <string name="local_none_hint">আপনার সেভ বা রেকর্ড করা ভিডিও এখানে দেখাবে।</string>
     <string name="local_open_failed">এই ভিডিওটি খোলা যায়নি</string>
+    <string name="place_hold">শর্টকাট দেখান</string>
+    <string name="place_speak">বলুন</string>
+    <string name="place_type">লিখুন</string>
     <string name="cine_grids_actor">অভিনয়শিল্পী</string>
     <string name="cine_grids_quick_episodes">এপিসোড</string>
     <string name="cine_grids_details_series">বিবরণ ও এপিসোড</string>

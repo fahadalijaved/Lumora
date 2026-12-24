@@ -685,6 +685,9 @@
     <string name="local_none">Tiada video ditemui</string>
     <string name="local_none_hint">Video yang anda simpan atau rakam muncul di sini.</string>
     <string name="local_open_failed">Tidak dapat membuka video ini</string>
+    <string name="place_hold">Tunjukkan pintasan</string>
+    <string name="place_speak">Cakap</string>
+    <string name="place_type">Taip</string>
     <string name="cine_grids_actor">Pelakon</string>
     <string name="cine_grids_quick_episodes">Episod</string>
     <string name="cine_grids_details_series">Butiran &amp; episod</string>

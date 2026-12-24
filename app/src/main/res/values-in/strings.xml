@@ -685,6 +685,9 @@
     <string name="local_none">Tidak ada video</string>
     <string name="local_none_hint">Video yang Anda simpan atau rekam muncul di sini.</string>
     <string name="local_open_failed">Tidak bisa membuka video ini</string>
+    <string name="place_hold">Tampilkan pintasan</string>
+    <string name="place_speak">Bicara</string>
+    <string name="place_type">Ketik</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Episode</string>
     <string name="cine_grids_details_series">Detail &amp; episode</string>

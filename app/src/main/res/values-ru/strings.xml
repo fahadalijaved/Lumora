@@ -706,6 +706,9 @@
     <string name="local_none">Видео не найдены</string>
     <string name="local_none_hint">Здесь появятся видео, которые вы сохраните или снимете.</string>
     <string name="local_open_failed">Не удалось открыть это видео</string>
+    <string name="place_hold">Показать ярлыки</string>
+    <string name="place_speak">Сказать</string>
+    <string name="place_type">Ввести</string>
     <string name="cine_grids_actor">Актёр</string>
     <string name="cine_grids_quick_episodes">Серии</string>
     <string name="cine_grids_details_series">Подробности и серии</string>

@@ -720,6 +720,9 @@
     <string name="local_none">لم يُعثر على فيديوهات</string>
     <string name="local_none_hint">الفيديوهات التي تحفظها أو تسجلها تظهر هنا.</string>
     <string name="local_open_failed">تعذر فتح هذا الفيديو</string>
+    <string name="place_hold">إظهار الاختصارات</string>
+    <string name="place_speak">تحدث</string>
+    <string name="place_type">اكتب</string>
     <string name="cine_grids_actor">ممثل</string>
     <string name="cine_grids_quick_episodes">الحلقات</string>
     <string name="cine_grids_details_series">التفاصيل والحلقات</string>

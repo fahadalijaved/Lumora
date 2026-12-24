@@ -692,6 +692,9 @@
     <string name="local_none">Inga videor hittades</string>
     <string name="local_none_hint">Videor du sparar eller spelar in visas här.</string>
     <string name="local_open_failed">Kunde inte öppna videon</string>
+    <string name="place_hold">Visa genvägar</string>
+    <string name="place_speak">Tala</string>
+    <string name="place_type">Skriv</string>
     <string name="cine_grids_actor">Skådespelare</string>
     <string name="cine_grids_quick_episodes">Avsnitt</string>
     <string name="cine_grids_details_series">Detaljer &amp; avsnitt</string>

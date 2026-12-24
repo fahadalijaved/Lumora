@@ -699,6 +699,9 @@
     <string name="local_none">Aucune vidéo trouvée</string>
     <string name="local_none_hint">Les vidéos que vous enregistrez ou filmez apparaissent ici.</string>
     <string name="local_open_failed">Impossible d’ouvrir cette vidéo</string>
+    <string name="place_hold">Afficher les raccourcis</string>
+    <string name="place_speak">Parler</string>
+    <string name="place_type">Écrire</string>
     <string name="cine_grids_actor">Acteur ou actrice</string>
     <string name="cine_grids_quick_episodes">Épisodes</string>
     <string name="cine_grids_details_series">Détails et épisodes</string>

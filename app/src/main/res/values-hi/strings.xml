@@ -692,6 +692,9 @@
     <string name="local_none">कोई वीडियो नहीं मिला</string>
     <string name="local_none_hint">आपके सेव या रिकॉर्ड किए वीडियो यहाँ दिखते हैं।</string>
     <string name="local_open_failed">यह वीडियो नहीं खुल सका</string>
+    <string name="place_hold">शॉर्टकट दिखाएँ</string>
+    <string name="place_speak">बोलें</string>
+    <string name="place_type">लिखें</string>
     <string name="cine_grids_actor">कलाकार</string>
     <string name="cine_grids_quick_episodes">एपिसोड</string>
     <string name="cine_grids_details_series">जानकारी और एपिसोड</string>

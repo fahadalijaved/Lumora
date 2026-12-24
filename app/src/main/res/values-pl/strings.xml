@@ -706,6 +706,9 @@
     <string name="local_none">Nie znaleziono filmów</string>
     <string name="local_none_hint">Filmy, które zapiszesz lub nagrasz, pojawią się tutaj.</string>
     <string name="local_open_failed">Nie udało się otworzyć tego filmu</string>
+    <string name="place_hold">Pokaż skróty</string>
+    <string name="place_speak">Powiedz</string>
+    <string name="place_type">Wpisz</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Odcinki</string>
     <string name="cine_grids_details_series">Szczegóły i odcinki</string>

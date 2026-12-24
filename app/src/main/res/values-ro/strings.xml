@@ -699,6 +699,9 @@
     <string name="local_none">Niciun videoclip găsit</string>
     <string name="local_none_hint">Videoclipurile salvate sau filmate apar aici.</string>
     <string name="local_open_failed">Videoclipul nu a putut fi deschis</string>
+    <string name="place_hold">Arată scurtăturile</string>
+    <string name="place_speak">Vorbește</string>
+    <string name="place_type">Scrie</string>
     <string name="cine_grids_actor">Actor sau actriță</string>
     <string name="cine_grids_quick_episodes">Episoade</string>
     <string name="cine_grids_details_series">Detalii și episoade</string>
