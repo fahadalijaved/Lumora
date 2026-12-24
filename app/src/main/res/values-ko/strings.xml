@@ -185,6 +185,7 @@
     <string name="subs_color">글자 색</string>
     <string name="subs_size">크기</string>
     <string name="subs_style">자막 스타일</string>
+    <string name="subs_second">두 번째 언어</string>
     <string name="subs_load_file">파일에서 불러오기</string>
     <string name="subs_search_online">온라인 검색(OpenSubtitles)</string>
     <string name="subs_loaded">자막을 불러왔어요</string>

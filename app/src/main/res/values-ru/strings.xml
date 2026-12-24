@@ -194,6 +194,7 @@
     <string name="subs_color">Цвет текста</string>
     <string name="subs_size">Размер</string>
     <string name="subs_style">Стиль субтитров</string>
+    <string name="subs_second">Второй язык</string>
     <string name="subs_load_file">Загрузить из файла</string>
     <string name="subs_search_online">Искать в сети (OpenSubtitles)</string>
     <string name="subs_loaded">Субтитры загружены</string>

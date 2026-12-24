@@ -188,6 +188,7 @@
     <string name="subs_color">متن کا رنگ</string>
     <string name="subs_size">سائز</string>
     <string name="subs_style">سب ٹائٹلز کا انداز</string>
+    <string name="subs_second">دوسری زبان</string>
     <string name="subs_load_file">فائل سے لوڈ کریں</string>
     <string name="subs_search_online">آن لائن تلاش کریں (OpenSubtitles)</string>
     <string name="subs_loaded">سب ٹائٹلز لوڈ ہو گئے</string>

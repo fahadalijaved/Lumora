@@ -191,6 +191,7 @@
     <string name="subs_color">Culoarea textului</string>
     <string name="subs_size">Dimensiune</string>
     <string name="subs_style">Stilul subtitrărilor</string>
+    <string name="subs_second">A doua limbă</string>
     <string name="subs_load_file">Încarcă dintr-un fișier</string>
     <string name="subs_search_online">Caută online (OpenSubtitles)</string>
     <string name="subs_loaded">Subtitrări încărcate</string>

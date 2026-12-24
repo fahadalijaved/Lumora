@@ -188,6 +188,7 @@
     <string name="subs_color">Textfärg</string>
     <string name="subs_size">Storlek</string>
     <string name="subs_style">Undertextstil</string>
+    <string name="subs_second">Andra språk</string>
     <string name="subs_load_file">Ladda från fil</string>
     <string name="subs_search_online">Sök online (OpenSubtitles)</string>
     <string name="subs_loaded">Undertexter laddade</string>

@@ -44,7 +44,21 @@ class SubtitleController(
             if (kotlin.math.abs(value - field) < 0.01f) return
             field = value
             subtitleView?.let { style.applyTo(it, value) }
+            looked()
         }
+
+    /** The second language's layer: it looks and moves as the first does. */
+    var second: SecondSubtitles? = null
+        set(value) {
+            field = value
+            looked()
+        }
+    private var lifted = false
+    private val bottom get() = if (lifted) maxOf(style.bottom, 0.3f) else style.bottom
+
+    private fun looked() {
+        second?.look(style, pictureScale, bottom)
+    }
 
     init {
         subtitleView?.let { style.applyTo(it, pictureScale) }
@@ -341,7 +355,9 @@ class SubtitleController(
 
     /** While the controls are up, lift subtitles above the seek bar and buttons. */
     fun liftForControls(visible: Boolean) {
-        subtitleView?.setBottomPaddingFraction(if (visible) maxOf(style.bottom, 0.3f) else style.bottom)
+        lifted = visible
+        subtitleView?.setBottomPaddingFraction(bottom)
+        looked()
     }
 
     private fun pick(title: Int, items: Int, checked: Int, onPick: (Int) -> Unit) {
@@ -352,6 +368,7 @@ class SubtitleController(
         style = s
         s.save(prefs)
         subtitleView?.let { s.applyTo(it, pictureScale) }
+        looked()
     }
 
     private fun toast(res: Int) = notify(activity.getString(res), false)

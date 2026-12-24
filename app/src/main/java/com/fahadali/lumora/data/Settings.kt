@@ -65,6 +65,10 @@ class Settings(context: Context) {
         putBoolean(KEY_SUBTITLES, on)
         if (on) Lang.settingsCode(language)?.let { putString(KEY_SUB_LANG, it) }
     }
+    /** The second subtitle language (its code), shown over the first one; null: none. */
+    var secondSubtitles: String?
+        get() = prefs.getString(KEY_SUB_SECOND, null)?.takeIf { it.isNotBlank() }
+        set(value) = prefs.edit { if (value == null) remove(KEY_SUB_SECOND) else putString(KEY_SUB_SECOND, value) }
     val bufferSeconds: Int get() = prefs.getString(KEY_BUFFER, "30")?.toIntOrNull() ?: 30
 
     // Catch-up kit (Settings › Playback › Catch-up).
@@ -132,6 +136,7 @@ class Settings(context: Context) {
         const val KEY_SW_DECODE = "software_decoding"
         const val KEY_AUDIO_LANG = "audio_language"
         const val KEY_SUB_LANG = "subtitle_language"
+        const val KEY_SUB_SECOND = "subtitle_second"
         /** "Original audio": play the track the video itself marks as default. */
         const val AUDIO_ORIGINAL = "orig"
         const val KEY_SUBTITLES = "subtitles_on"

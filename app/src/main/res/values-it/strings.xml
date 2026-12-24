@@ -191,6 +191,7 @@
     <string name="subs_color">Colore del testo</string>
     <string name="subs_size">Dimensione</string>
     <string name="subs_style">Stile dei sottotitoli</string>
+    <string name="subs_second">Seconda lingua</string>
     <string name="subs_load_file">Carica da file</string>
     <string name="subs_search_online">Cerca online (OpenSubtitles)</string>
     <string name="subs_loaded">Sottotitoli caricati</string>

@@ -200,6 +200,7 @@
     <string name="subs_color">لون النص</string>
     <string name="subs_size">الحجم</string>
     <string name="subs_style">نمط الترجمة</string>
+    <string name="subs_second">لغة ثانية</string>
     <string name="subs_load_file">تحميل من ملف</string>
     <string name="subs_search_online">البحث على الإنترنت (OpenSubtitles)</string>
     <string name="subs_loaded">تم تحميل الترجمة</string>

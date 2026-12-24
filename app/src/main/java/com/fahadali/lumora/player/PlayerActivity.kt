@@ -843,6 +843,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         endStillWatching()
         // Catch-up kit: the last item's lines, captions and recap go (a retry keeps its recap).
         transcript.reset(channel.url)
+        if (secondFor != channel.url) loadSecond(channel)
         stopCatchUp()
         // "What was that?" belongs to the item before: its subtitles go back as they were.
         endWhatWasThat()
@@ -1550,6 +1551,58 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             if (current?.url != ch.url) return@launch
             transcript.setFile(ch.url, lines)
             fillRecapLines()
+        }
+    }
+
+    // ── A second subtitle language ──
+
+    /** Its layer, made the first time it is wanted. */
+    private var secondSubs: SecondSubtitles? = null
+    private var secondJob: kotlinx.coroutines.Job? = null
+    /** The title its lines are of (or are being fetched for). */
+    private var secondFor: String? = null
+
+    /** The language picked in Subtitles, for [ch]: the addons' best file of it, the one made for this release first. [said]: a miss is told. */
+    private fun loadSecond(ch: ChannelEntity, said: Boolean = false) {
+        secondJob?.cancel()
+        secondSubs?.set(null)
+        secondFor = ch.url
+        val want = settings.secondSubtitles ?: return
+        val type = Stremio.parseKey(ch.url)?.first ?: return
+        if (type == Stremio.TYPE_TV || type == Stremio.TYPE_CHANNEL) return
+        startAddonSubs(ch)
+        val subs = addonSubs?.takeIf { addonSubsFor == ch.url } ?: return
+        secondJob = lifecycleScope.launch {
+            val list = try { subs.await() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+            kotlinx.coroutines.withTimeoutOrNull(SOURCE_WAIT_MS) { while (sourceSetFor != ch.url) kotlinx.coroutines.delay(250) }
+            if (current?.url != ch.url) return@launch
+            val best = fileSubs.ranked(list).firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) }
+            val lines = best?.let { b -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(b.url, b.lang) } }
+            if (current?.url != ch.url) return@launch
+            if (lines == null) {
+                if (said) showBanner(getString(R.string.r2p_subs_none_in_lang, languageName(want)))
+                return@launch
+            }
+            layer().set(lines)
+        }
+    }
+
+    private fun layer(): SecondSubtitles = secondSubs ?: SecondSubtitles(this, { player.currentPosition }) { com.fahadali.lumora.ui.lumen.Lumen.accent(this) }.also { s ->
+        secondSubs = s
+        val at = binding.playerView.subtitleView?.let { binding.playerView.indexOfChild(it) } ?: 0
+        binding.playerView.addView(s.view, at + 1, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        subtitles.second = s
+        s.run(lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
+    }
+
+    /** Off, and every language the addons have for this title. */
+    private fun showSecondLanguages(ch: ChannelEntity) {
+        val codes = readyAddonSubs(ch.url).orEmpty().map { it.lang }.distinctBy { languageName(it).ifEmpty { it } }.sortedBy { languageName(it).lowercase() }
+        val now = settings.secondSubtitles
+        val checked = if (now == null) 0 else codes.indexOfFirst { com.fahadali.lumora.data.Lang.same(it, now) } + 1
+        sheet.list(getString(R.string.subs_second), listOf(getString(R.string.off)) + codes.map { languageName(it).ifEmpty { it.uppercase() } }, if (now != null && checked == 0) -1 else checked) { i ->
+            settings.secondSubtitles = codes.getOrNull(i - 1)
+            loadSecond(ch, said = true)
         }
     }
 
@@ -3386,7 +3439,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     private val playerListener = object : Player.Listener {
         // Catch-up kit: what the player shows (subtitles on), for the pause card and Bedtime.
         override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
-            transcript.onCues(player.currentPosition, cueGroup.cues.mapNotNull { it.text?.toString() }.joinToString("\n"))
+            val said = cueGroup.cues.mapNotNull { it.text?.toString() }.joinToString("\n")
+            transcript.onCues(player.currentPosition, said)
+            secondSubs?.over(said, cueGroup.cues.isNotEmpty())
         }
 
         override fun onPlaybackStateChanged(state: Int) {
@@ -5925,6 +5980,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     override fun onStart() {
         super.onStart()
+        secondSubs?.run(true)
         app.torrentsIfStarted?.resumeStream()
         scanForTvs(active = false)
         updateCastButton()
@@ -5939,6 +5995,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     }
 
     override fun onStop() {
+        secondSubs?.run(false)
         handler.removeCallbacks(nextTick)
         handler.removeCallbacks(coverTick)
         // Nothing that runs out in the background may start the next episode: the Up next countdown
@@ -6308,6 +6365,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val showing = selectedText()?.id
         if (!off && subtitles.syncable(showing)) {
             rows += getString(R.string.r2p_subs_sync_row, subtitles.offsetLabelFor(showing)) to { showSync() }
+        }
+        if (online && !readyAddonSubs(ch.url).isNullOrEmpty()) {
+            val second = settings.secondSubtitles?.let { languageName(it) } ?: getString(R.string.off)
+            rows += "${getString(R.string.subs_second)} · $second" to { showSecondLanguages(ch) }
         }
         sheet.list(
             getString(R.string.subtitles), rows.map { it.first }, checked,

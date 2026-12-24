@@ -185,6 +185,7 @@
     <string name="subs_color">文字颜色</string>
     <string name="subs_size">大小</string>
     <string name="subs_style">字幕样式</string>
+    <string name="subs_second">第二语言</string>
     <string name="subs_load_file">从文件加载</string>
     <string name="subs_search_online">在线搜索（OpenSubtitles）</string>
     <string name="subs_loaded">字幕已加载</string>

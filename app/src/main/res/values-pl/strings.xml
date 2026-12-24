@@ -194,6 +194,7 @@
     <string name="subs_color">Kolor tekstu</string>
     <string name="subs_size">Rozmiar</string>
     <string name="subs_style">Styl napisów</string>
+    <string name="subs_second">Drugi język</string>
     <string name="subs_load_file">Wczytaj z pliku</string>
     <string name="subs_search_online">Szukaj online (OpenSubtitles)</string>
     <string name="subs_loaded">Napisy wczytane</string>
