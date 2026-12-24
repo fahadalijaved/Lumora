@@ -315,17 +315,6 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                                 enabled = ids.isNotEmpty(),
                                 modifier = Modifier.semantics { contentDescription = label },
                             )
-                            val picked = page.onPage.filter { it.id in ui.selected }
-                            val any = picked.isNotEmpty()
-                            IconButton(onClick = { ui.dialog = DownloadsActivity.DIALOG_DELETE_PICKED }, enabled = any, shapes = IconButtonDefaults.shapes()) {
-                                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
-                            }
-                            IconButton(onClick = { a.pausePicked() }, enabled = picked.any { it.state.canPause }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.download_pause))
-                            }
-                            IconButton(onClick = { a.resumePicked() }, enabled = picked.any { it.state.canResume }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.download_resume))
-                            }
                         } else if (page.ready) {
                             // Pause all / Resume all: only while something on the page moves (or is paused).
                             val moving = page.onPage.any { it.state == DownloadItem.State.RUNNING || it.state == DownloadItem.State.QUEUED }
@@ -342,7 +331,10 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
             }
         },
     ) { padding ->
-        val contentPadding = remember(padding, bottomInsets, density) { ListPadding(padding, bottomInsets, density) }
+        val contentPadding = remember(padding, bottomInsets, density, selecting) {
+            // The last row comes clear of the toolbar over it.
+            ListPadding(padding, bottomInsets, density, if (selecting) TOOLBAR_ROOM_DP.dp else 0.dp)
+        }
         Box(
             Modifier
                 .fillMaxSize()
@@ -388,6 +380,7 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                     PaneList(a, ui, shown, state, contentPadding, stillWidth, scrollBehavior, live = show == page.show, selectedShow = null)
                 }
             }
+            PickedToolbar(a, ui, page, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bottomInsets))
         }
     }
 
@@ -1130,17 +1123,20 @@ private class ListPadding(
     private val scaffold: PaddingValues,
     private val bottom: WindowInsets,
     private val density: Density,
+    private val under: Dp = 0.dp,
 ) : PaddingValues {
     override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = 16.dp
     override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = 16.dp
     override fun calculateTopPadding(): Dp = scaffold.calculateTopPadding() + 8.dp
-    override fun calculateBottomPadding(): Dp = 24.dp + with(density) { bottom.getBottom(this).toDp() }
+    override fun calculateBottomPadding(): Dp = 24.dp + under + with(density) { bottom.getBottom(this).toDp() }
 }
 
 /** How long the download the page was opened at stays lit (ms), and how long its row is waited for. */
 private const val HIGHLIGHT_MS = 2_600L
 private const val TARGET_GIVE_UP_MS = 6_000L
 private const val POSTER_W_DP = 52
+/** What the picked downloads' toolbar takes over the list's foot. */
+private const val TOOLBAR_ROOM_DP = 72
 private const val POSTER_H_DP = 78
 /** A failed download's picture is dimmed to this. */
 private const val FAILED_DIM = 0.45f
@@ -1200,5 +1196,46 @@ private fun BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(label, maxLines = 1)
+    }
+}
+
+/**
+ * What can be done with the picked downloads, under the thumb (M3 Expressive's floating toolbar, 2026-12-24; four small icons in
+ * the top bar before): Pause and Resume while they mean something for what is picked, and Delete, lit, which asks first.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PickedToolbar(a: DownloadsActivity, ui: DownloadsUi, page: DownloadsPage, modifier: Modifier = Modifier) {
+    val motion = MaterialTheme.motionScheme
+    androidx.compose.animation.AnimatedVisibility(
+        visible = ui.selecting,
+        modifier = modifier,
+        enter = slideInVertically(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec()),
+        exit = androidx.compose.animation.slideOutVertically(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec()),
+    ) {
+        val picked = page.onPage.filter { it.id in ui.selected }
+        val pill = androidx.compose.foundation.shape.CircleShape
+        androidx.compose.material3.HorizontalFloatingToolbar(
+            expanded = true,
+            modifier = Modifier.padding(bottom = 16.dp).lumoraGlow(pill, rest = LumoraGlowDefaults.ACTION_REST, halo = LumoraGlowDefaults.HaloAction),
+            colors = androidx.compose.material3.FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+            shape = pill,
+        ) {
+            IconButton(onClick = { a.pausePicked() }, enabled = picked.any { it.state.canPause }, shapes = IconButtonDefaults.shapes()) {
+                Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.download_pause))
+            }
+            IconButton(onClick = { a.resumePicked() }, enabled = picked.any { it.state.canResume }, shapes = IconButtonDefaults.shapes()) {
+                Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.download_resume))
+            }
+            androidx.compose.material3.Button(
+                onClick = { ui.dialog = DownloadsActivity.DIALOG_DELETE_PICKED },
+                shapes = androidx.compose.material3.ButtonDefaults.shapes(),
+                enabled = picked.isNotEmpty(),
+                modifier = Modifier.padding(start = 4.dp),
+            ) {
+                Icon(Icons.Rounded.Delete, contentDescription = null, Modifier.padding(end = 8.dp))
+                Text(stringResource(R.string.delete), maxLines = 1)
+            }
+        }
     }
 }
