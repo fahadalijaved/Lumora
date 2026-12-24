@@ -22,4 +22,10 @@ class RowEdgeTest {
         assertEquals(20f to 300f, RowEdgeRules.left(300f, 480f, 200f, 0f))
         assertEquals(0f to 200f, RowEdgeRules.left(300f, 480f, 0f, 100f))
     }
+
+    @Test fun theRatingIsGoneBeforeItIsCut() {
+        assertEquals(1f, RowEdgeRules.words(300f, -20f, -200f), 0f)
+        assertEquals(0.5f, RowEdgeRules.words(300f, 30f, -200f), 0.001f)
+        assertEquals(0f, RowEdgeRules.words(300f, -200f, 60f), 0.001f)
+    }
 }

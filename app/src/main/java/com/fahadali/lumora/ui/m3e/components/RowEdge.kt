@@ -23,6 +23,20 @@ val LocalRowEdge = staticCompositionLocalOf<RowEdge?> { null }
 @Stable
 class RowEdge(private val state: LazyListState, private val index: Int, private val marginPx: Float) {
 
+    /** How much of what is written on the picture shows: gone before the edge cuts through it ("★ 8" of 8.3). */
+    internal fun words(): Float {
+        val info = state.layoutInfo
+        val items = info.visibleItemsInfo
+        for (i in items.indices) {
+            val item = items[i]
+            if (item.index != index) continue
+            val at = item.offset - info.viewportStartOffset
+            val room = info.viewportEndOffset - info.viewportStartOffset
+            return RowEdgeRules.words(item.size.toFloat(), marginPx - at, at + item.size - (room - marginPx))
+        }
+        return 1f
+    }
+
     /** [base] as it is while the item stands clear of both edges, else with what lies past them cut off. */
     internal fun shape(base: Shape): Shape {
         val info = state.layoutInfo
@@ -42,6 +56,9 @@ class RowEdge(private val state: LazyListState, private val index: Int, private 
 
 /** What is left of a picture between the edges, pure (RowEdgeTest): from and to, in its own pixels from its start. */
 internal object RowEdgeRules {
+    /** 1 while the item is whole, 0 from a fifth of it past an edge. */
+    fun words(item: Float, start: Float, end: Float): Float = if (item <= 0f) 1f else (1f - maxOf(start, end, 0f) / (item * 0.2f)).coerceIn(0f, 1f)
+
     /**
      * A picture [width] wide at the end of an item [item] wide (a ranked card's numeral stands before it), with [start] and
      * [end] pixels of the item past the edges.

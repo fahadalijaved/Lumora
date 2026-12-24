@@ -613,6 +613,12 @@ private fun rememberTilePress(press: InteractionSource, shape: Shape, on: Boolea
     return tp
 }
 
+/** What is written on a picture: at a row's edge it fades before the picture narrows through it. No layer where the row has no such edge. */
+@Composable
+private fun BoxScope.EdgeWords(edge: RowEdge?, words: @Composable BoxScope.() -> Unit) {
+    if (edge == null) words() else Box(Modifier.matchParentSize().graphicsLayer { alpha = edge.words() }, content = words)
+}
+
 /** The squish: scale 1 -> [SQUISH] with the press. */
 private fun Modifier.tileSquish(tp: TilePress?): Modifier {
     tp ?: return this
@@ -1021,7 +1027,7 @@ fun LumoraPosterTile(
                         .indication(press, ripple()),
                 ) {
                     LumoraPosterArt(load, name, showTitle = !showName, plateWhileLoading = plateWhileLoading)
-                    TopBadges(newEpisode, favorite, if (progress == null) rating else null, statusPill)
+                    EdgeWords(tp?.edge) { TopBadges(newEpisode, favorite, if (progress == null) rating else null, statusPill) }
                     if (progress == null && ticked) StateBadge(Icons.Rounded.Check, Alignment.BottomEnd, stringResource(R.string.watched))
                     if (progress != null) TileProgress(progress, horizontal = 8.dp, vertical = 6.dp, height = 6.dp)
                 }
