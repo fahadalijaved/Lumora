@@ -268,6 +268,7 @@ class PlayerSheet(
     private class MessageBody(val text: CharSequence) : Body
     private class LiveBody(val live: Live) : Body
     private class EpisodesBody(val list: EpisodeList) : Body
+    private class DockBody(val content: @Composable () -> Unit) : Body
 
     /**
      * A list; [checked] >= 0 marks the current choice. Picking runs [onPick] and closes the panel.
@@ -576,6 +577,25 @@ class PlayerSheet(
     }
 
     /** Plain text (stream info, help), selectable. */
+    /** How much of the film's foot a [dock] takes (px); 0: none is up (closed, or another page took its place). */
+    var onDock: ((Int) -> Unit)? = null
+    private var dockUp = false
+
+    /** A dock along the film's foot that stays open until a tap over it or Back: nothing dims the film, so what it changes is seen on it. */
+    fun dock(titleText: CharSequence, content: @Composable () -> Unit) {
+        show(titleText, null, 0, null, DockBody(content))
+        dockUp = true
+        onDock?.invoke(((dockHeightDp(slotHeightDp()) + DOCK_EDGE_DP) * ctx.resources.displayMetrics.density).toInt())
+    }
+
+    private fun dockHeightDp(slot: Float): Float = (slot * 0.6f).coerceIn(200f, 320f)
+
+    private fun undock() {
+        if (!dockUp) return
+        dockUp = false
+        onDock?.invoke(0)
+    }
+
     fun message(titleText: CharSequence, text: CharSequence) {
         show(titleText, null, 0, null, MessageBody(text))
     }
@@ -591,6 +611,7 @@ class PlayerSheet(
         animate: Boolean = true,
     ) {
         if (body !is LiveBody) leaveLive()
+        if (body !is DockBody) undock()
         shownId++
         if (animate) entrance++
         page = Page(title, filters?.takeIf { it.size > 1 }, filter, onFilter, body)
@@ -609,6 +630,7 @@ class PlayerSheet(
     fun close(notify: Boolean = true) {
         if (!shown.targetState) return
         shown.targetState = false
+        undock()
         if (typing) {
             typing = false
             ctx.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(host.windowToken, 0)
@@ -645,7 +667,7 @@ class PlayerSheet(
                         .animateEnterExit(enter = fadeIn(motion.defaultEffectsSpec()), exit = fadeOut(motion.fastEffectsSpec()))
                         // The modal scrim: the picture behind a panel is dimmed clearly (the drawer's
                         // 40% left a bright picture fighting the sheet, round 3 critics).
-                        .background(SHEET_SCRIM)
+                        .background(if (p.body is DockBody) Color.Transparent else SHEET_SCRIM)
                         .pointerInput(Unit) { detectTapGestures { close() } },
                 )
                 val density = LocalDensity.current
@@ -662,7 +684,24 @@ class PlayerSheet(
                 val bottom = with(density) { maxOf(safe.getBottom(density), ime).toDp() }
                 val w = maxWidth
                 val h = maxHeight
-                if (docked) {
+                val dock = p.body as? DockBody
+                if (dock != null) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(start = 12.dp, end = 12.dp + end, bottom = DOCK_EDGE_DP.dp)
+                            .fillMaxWidth()
+                            .height(dockHeightDp(h.value).dp)
+                            .animateEnterExit(
+                                enter = slideInVertically(motion.defaultSpatialSpec()) { it * 2 },
+                                exit = slideOutVertically(motion.fastSpatialSpec()) { it * 2 },
+                            )
+                            .panelFocusTrap(),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = panelContainerColor(),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) { dock.content() }
+                } else if (docked) {
                     // A short screen: the end edge, full height (60% of 384dp left room for three rows).
                     val width = minOf(PANEL_MAX_W, w / 2).coerceAtLeast(minOf(DOCK_MIN_W, w - 24.dp))
                     Box(
@@ -822,6 +861,8 @@ class PlayerSheet(
                     is MessageBody -> MessageText(b)
                     is LiveBody -> key(b.live) { LiveList(b.live) }
                     is EpisodesBody -> key(b.list) { EpisodeRows(b.list, e) }
+                    // Drawn on its own, over the foot of the film.
+                    is DockBody -> Unit
                 }
             }
         }
@@ -1887,6 +1928,7 @@ class PlayerSheet(
 
         private val RISE_DP = 14.dp
         /** Shorter than this (dp), panels dock to the side at full height. */
+        private const val DOCK_EDGE_DP = 12f
         private const val DOCK_BELOW_DP = 480f
         /** Rows that rise in when a page first appears. */
         private const val RISE_ROWS = 10

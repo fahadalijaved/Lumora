@@ -1596,17 +1596,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         s.run(lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
     }
 
-    /** Off, and every language the addons have for this title. */
-    private fun showSecondLanguages(ch: ChannelEntity) {
-        val codes = readyAddonSubs(ch.url).orEmpty().map { it.lang }.distinctBy { languageName(it).ifEmpty { it } }.sortedBy { languageName(it).lowercase() }
-        val now = settings.secondSubtitles
-        val checked = if (now == null) 0 else codes.indexOfFirst { com.fahadali.lumora.data.Lang.same(it, now) } + 1
-        sheet.list(getString(R.string.subs_second), listOf(getString(R.string.off)) + codes.map { languageName(it).ifEmpty { it.uppercase() } }, if (now != null && checked == 0) -1 else checked) { i ->
-            settings.secondSubtitles = codes.getOrNull(i - 1)
-            loadSecond(ch, said = true)
-        }
-    }
-
     /** A subtitle file's lines: from the cache, else fetched, decoded and kept (the last 30). */
     private fun transcriptLines(url: String, lang: String?): List<com.fahadali.lumora.data.Transcript.Line>? {
         val dir = java.io.File(cacheDir, "transcripts").apply { mkdirs() }
@@ -2686,46 +2675,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
     }
 
-    /**
-     * The addons' subtitles: your subtitle language first, a chip per language ([language]: the one
-     * shown; null = yours, or the first), each row "English · OpenSubtitles" (numbered when an addon
-     * has several).
-     */
-    private fun showAddonSubtitleList(subs: List<com.fahadali.lumora.data.stremio.SubtitleItem>, language: String?) {
-        val want = textLanguage()
-        fun mine(lang: String?) = com.fahadali.lumora.data.Lang.same(lang, want)
-        val byLang = subs.groupBy { languageName(it.lang).ifEmpty { it.lang.uppercase() } }
-        val langs = byLang.keys.sortedWith(compareBy({ k -> if (byLang.getValue(k).any { mine(it.lang) }) 0 else 1 }, { it }))
-        val shown = language?.takeIf { it in byLang } ?: langs.first()
-        val items = byLang.getValue(shown).take(80)
-        val counts = HashMap<String, Int>()
-        val labels = items.map { s ->
-            val base = listOfNotNull(shown, s.source).joinToString(" \u00B7 ")
-            val n = counts.merge(base, 1, Int::plus)!!
-            (if (items.count { listOfNotNull(shown, it.source).joinToString(" \u00B7 ") == base } > 1) "$base $n" else base) + subtitleLine(s)
-        }
-        sheet.list(
-            getString(R.string.subs_pick), labels,
-            filters = langs.takeIf { it.size > 1 }, filter = langs.indexOf(shown),
-            onFilter = { f -> showAddonSubtitleList(subs, langs[f]) },
-        ) { i -> attachOnlineSubtitles(items[i]) }
-    }
-
-    /** Subtitle sync: nudge the showing (added or addon) subtitles earlier / later. */
-    private fun showSync() {
-        subtitles.beginSync(selectedText()?.id)
-        sheet.stepper(
-            getString(R.string.subs_sync), { subtitles.offsetLabel() }, getString(R.string.subs_sync_hint),
-            listOf(
-                "\u22120.5" to { subtitles.nudge(-500) },
-                "\u22120.1" to { subtitles.nudge(-100) },
-                "+0.1" to { subtitles.nudge(100) },
-                "+0.5" to { subtitles.nudge(500) },
-            ),
-            getString(R.string.subs_sync_reset),
-        ) { subtitles.nudge(-subtitles.offsetMs) }
-    }
-
     // ── Screen lock ──
 
     /** Locked (the top bar's Lock): nothing on the screen reacts until unlocked (bed, kids). */
@@ -3443,6 +3392,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             val said = cueGroup.cues.mapNotNull { it.text?.toString() }.joinToString("\n")
             transcript.onCues(player.currentPosition, said)
             secondSubs?.over(said, cueGroup.cues.isNotEmpty())
+            // After the player's own view has them.
+            if (dockUp) handler.post { if (dockUp) dockSample() }
         }
 
         override fun onPlaybackStateChanged(state: Int) {
@@ -3523,6 +3474,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             // The actions say what's on (audio language, subtitles, quality choice).
             tracksVersion++
             updateActions()
+            if (dockUp) fillDock()
             // Sound but no picture (radio, audio-only files): artwork instead of a black screen.
             val groups = tracks.groups
             if (groups.isEmpty()) return
@@ -6279,57 +6231,67 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         )
     }
 
-    /** The Subtitles list open now: its chip, and which showing of the panel it is ([FileSubtitles.onMade] draws it again). */
-    private var subsTab = SUBS_VIDEO
-    private var subsShownId = 0
+    // ── Subtitles: one dock that stays open ([SubtitleDock]) ──
+
+    private val subtitleDock: SubtitleDockState = SubtitleDockState(
+        onStyle = {
+            subtitles.restyle(it)
+            subtitleDock.style = it
+            dockStyled = true
+            dockSample()
+        },
+        onNudge = {
+            subtitles.beginSync(selectedText()?.id)
+            subtitles.nudge(it)
+            subtitleDock.sync = subtitles.offsetLabel()
+        },
+        onResetSync = {
+            subtitles.nudge(-subtitles.offsetMs)
+            subtitleDock.sync = subtitles.offsetLabel()
+        },
+    )
+    /** The dock is up. */
+    private var dockUp = false
+    /** The look was changed since it opened: with the subtitles off a line of ours shows it too. */
+    private var dockStyled = false
+    /** The online file just picked: ticked at once, its track comes a moment later. */
+    private var dockPick: String? = null
+
+    /** The dock came ([px] of the film's foot) or went (0). */
+    private fun onDock(px: Int) {
+        dockUp = px > 0
+        if (!dockUp) { dockStyled = false; dockPick = null }
+        val h = binding.playerView.height
+        subtitles.dock(if (dockUp && h > 0) px.toFloat() / h else 0f)
+        dockSample()
+    }
+
+    /** While the film says nothing a line of ours stands where its subtitles do: every change is seen at once. */
+    private fun dockSample() {
+        val off = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
+        val silent = player.currentCues.cues.isEmpty()
+        val line = if (dockUp && silent && (!off || dockStyled)) getString(R.string.subs_preview_line) else null
+        subtitles.sample(line)
+        if (line != null) secondSubs?.over(line, true) else secondSubs?.over(player.currentCues)
+    }
 
     /**
-     * The Subtitles pill (R2-08, P57): the list at once, like Audio, with chips "This video" |
-     * "Online" | "More". This video: Off, the video's own tracks (an added file and the addons' one
-     * named as such), an online match in your subtitle language ("English · Online") and, while
-     * subtitles of ours show, "Sync · +0.3 s". Online: the addons' subtitles fetched with the stream
-     * (never asked for again), yours first, then every language. More: a file from the phone,
-     * OpenSubtitles (IPTV films), sync and the look. One tap picks and closes. [animate] false: the
-     * same list redrawn in place with what came in.
+     * The Subtitles pill: everything at once, and nothing in it closes it. The film's own tracks and the addons' files (yours by
+     * file, every other language by its best), the second language, timing and look. What comes in later joins in place.
      */
-    private fun showSubtitleTracks(tab: Int = SUBS_VIDEO, animate: Boolean = true) {
+    private fun showSubtitleTracks() {
         val ch = current ?: return
-        // The addons' subtitles: Stremio titles only (an IPTV film's cover doesn't make them online).
-        val online = stremioCover(ch)
-        // Asked once per title (with the stream, usually long done); never again from here.
-        if (online) {
+        if (stremioCover(ch)) {
             startAddonSubs(ch)
             val at = resolved?.takeIf { sourceSetFor == ch.url }
             val (type, id) = Stremio.parseKey(ch.url) ?: ("" to "")
-            fileSubs.onMade = { if (sheet.isOpen && sheet.shownId == subsShownId && current === ch) showSubtitleTracks(subsTab, animate = false) }
+            fileSubs.onMade = { if (dockUp && current === ch) fillDock() }
             if (at != null && id.isNotEmpty()) fileSubs.playing(at, pickedStreams[ch.url] ?: lastStream, type, id, ask = true)
         }
-        val tabs = buildList {
-            add(SUBS_VIDEO)
-            if (online) add(SUBS_ONLINE)
-            add(SUBS_MORE)
-        }
-        val shown = tab.takeIf { it in tabs } ?: SUBS_VIDEO
-        subsTab = shown
-        val chips = tabs.map {
-            getString(when (it) {
-                SUBS_ONLINE -> R.string.r2p_subs_online
-                SUBS_MORE -> R.string.r2p_subs_more
-                else -> R.string.r2p_subs_this_video
-            })
-        }
-        val onChip: (Int) -> Unit = { f -> showSubtitleTracks(tabs[f]) }
-        val at = tabs.indexOf(shown)
-        when (shown) {
-            SUBS_ONLINE -> subsOnline(ch, chips, at, onChip, animate)
-            SUBS_MORE -> subsMore(ch, chips, at, onChip, animate)
-            else -> subsVideo(ch, online, chips, at, onChip, animate)
-        }
-        subsShownId = sheet.shownId
-        // Still on their way: this very list again, in place, once they're in.
-        val waiting = addonSubs?.takeIf { online && addonSubsFor == ch.url && readyAddonSubs(ch.url) == null } ?: return
-        if (shown == SUBS_MORE) return
-        val id = sheet.shownId
+        sheet.onDock = ::onDock
+        fillDock()
+        sheet.dock(getString(R.string.subtitles)) { SubtitleDock(subtitleDock) }
+        val waiting = addonSubs?.takeIf { stremioCover(ch) && addonSubsFor == ch.url && readyAddonSubs(ch.url) == null } ?: return
         lifecycleScope.launch {
             try {
                 waiting.await()
@@ -6338,116 +6300,83 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             } catch (e: Exception) {
                 // An empty answer: the list says there's nothing online.
             }
-            if (sheet.isOpen && sheet.shownId == id && current === ch) showSubtitleTracks(shown, animate = false)
+            if (dockUp && current === ch) fillDock()
         }
     }
 
-    /** "This video": Off, the tracks, your language online, Sync. Rows without an action are notes. */
-    private fun subsVideo(ch: ChannelEntity, online: Boolean, chips: List<String>, at: Int, onChip: (Int) -> Unit, animate: Boolean) {
-        val rows = ArrayList<Pair<CharSequence, (() -> Unit)?>>()
+    private fun fillDock() {
+        val ch = current ?: return
+        val online = stremioCover(ch)
+        val files = if (online) readyAddonSubs(ch.url) else emptyList()
         val off = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-        var checked = if (off) 0 else -1
-        rows += getString(R.string.off) to { subtitlesOff() }
-        // Right here, not under the film's own tracks: there can be thirty of them, and nobody found it (the owner, 2026-12-24).
-        if (online && !readyAddonSubs(ch.url).isNullOrEmpty()) {
-            val second = settings.secondSubtitles?.let { languageName(it) } ?: getString(R.string.off)
-            rows += "${getString(R.string.subs_second)} · $second" to { showSecondLanguages(ch) }
-        }
-        val own = rows.size
+        val showing = if (off) null else subtitles.sourceOf(selectedText()?.id)
+        if (showing != null && showing == dockPick) dockPick = null
+        val ticked = dockPick ?: showing
         val want = textLanguage() ?: Locale.getDefault().language
-        // One of ours in your language is in already (the addons' pick, a file): no second one.
-        var oursInWant = false
-        for (g in player.currentTracks.groups) {
-            if (g.type != C.TRACK_TYPE_TEXT) continue
+        fun same(lang: String?) = com.fahadali.lumora.data.Lang.same(lang, want)
+        fun named(lang: String?) = languageName(lang).ifEmpty { lang?.uppercase().orEmpty() }
+        val rows = ArrayList<DockRow>()
+        rows += DockRow("off", getString(R.string.off), checked = off && dockPick == null) { dockPick = null; subtitlesOff(); fillDock() }
+        player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }.forEachIndexed { gi, g ->
             for (i in 0 until g.length) {
                 if (!g.isTrackSupported(i)) continue
                 val f = g.getTrackFormat(i)
-                val fid = f.id.orEmpty()
+                // One of the addons' files that is in already has its row among them.
+                val from = subtitles.sourceOf(f.id)
+                if (from != null && files.orEmpty().any { it.url == from }) continue
                 val lang = languageName(f.language).ifEmpty { null }
                 val name = f.label ?: lang ?: getString(R.string.track_n, i + 1)
-                val ours = SubtitleController.AUTO in fid || SubtitleController.SIDELOADED in fid
                 val label = when {
-                    SubtitleController.AUTO in fid -> getString(R.string.r2p_subs_online_row, lang ?: name)
-                    SubtitleController.SIDELOADED in fid -> getString(R.string.r2p_subs_added_row, lang ?: name)
-                    else -> name
+                    SubtitleController.AUTO in f.id.orEmpty() -> getString(R.string.r2p_subs_online_row, lang ?: name)
+                    SubtitleController.SIDELOADED in f.id.orEmpty() -> getString(R.string.r2p_subs_added_row, lang ?: name)
+                    else -> lang ?: name
                 }
-                if (ours && com.fahadali.lumora.data.Lang.same(f.language, want)) oursInWant = true
-                if (!off && g.isTrackSelected(i)) checked = rows.size
-                rows += label to { selectSubtitleTrack(g, i) }
+                rows += DockRow("t:$gi:$i:${f.id}", label, f.label?.takeIf { lang != null && it != lang && it !in label }, checked = !off && dockPick == null && g.isTrackSelected(i)) {
+                    dockPick = null
+                    selectSubtitleTrack(g, i)
+                    fillDock()
+                }
             }
         }
-        if (rows.size == own) rows += getString(R.string.r2p_subs_none_in_video) to null
-        if (online && !oursInWant) {
-            val subs = readyAddonSubs(ch.url)
-            val wantName = languageName(want).ifEmpty { want.uppercase() }
-            if (subs == null) rows += getString(R.string.r2p_subs_looking_lang, wantName) to null
-            else subs.firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) }?.let { best ->
-                rows += getString(R.string.r2p_subs_online_row, languageName(best.lang).ifEmpty { wantName }) to { attachOnlineSubtitles(best) }
-            }
+        fun file(s: com.fahadali.lumora.data.stremio.SubtitleItem) = DockRow(
+            "o:${s.url}", named(s.lang), (subtitleLine(s).trim().replace("\n", " · ").ifEmpty { null } ?: s.source), checked = s.url == ticked,
+        ) {
+            dockPick = s.url
+            attachOnlineSubtitles(s)
+            fillDock()
         }
-        val showing = selectedText()?.id
-        if (!off && subtitles.syncable(showing)) {
-            rows += getString(R.string.r2p_subs_sync_row, subtitles.offsetLabelFor(showing)) to { showSync() }
-        }
-        sheet.list(
-            getString(R.string.subtitles), rows.map { it.first }, checked,
-            filters = chips, filter = at, onFilter = onChip,
-            dimmed = rows.indices.filter { rows[it].second == null }.toSet(), animate = animate,
-        ) { i -> rows[i].second?.invoke() }
-    }
-
-    /** "Online": the addons' subtitles in your language (numbered per addon), then every language. */
-    private fun subsOnline(ch: ChannelEntity, chips: List<String>, at: Int, onChip: (Int) -> Unit, animate: Boolean) {
-        val subs = readyAddonSubs(ch.url)
-        val want = textLanguage() ?: Locale.getDefault().language
-        val rows = ArrayList<Pair<CharSequence, (() -> Unit)?>>()
-        var checked = -1
         when {
-            subs == null -> rows += getString(R.string.r2p_subs_looking) to null
-            subs.isEmpty() -> rows += getString(R.string.r2p_subs_none_online) to null
+            files == null -> rows += DockRow("asking", getString(R.string.r2p_subs_looking))
             else -> {
-                val off = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-                val showing = if (off) null else subtitles.sourceOf(selectedText()?.id)
-                val wantName = languageName(want).ifEmpty { want.uppercase() }
-                val mine = subs.filter { com.fahadali.lumora.data.Lang.same(it.lang, want) }.take(ONLINE_SUB_ROWS)
-                if (mine.isEmpty()) rows += getString(R.string.r2p_subs_none_in_lang, wantName) to null
-                val bases = mine.map { listOfNotNull(wantName, it.source).joinToString(" · ") }
-                val seen = HashMap<String, Int>()
-                mine.forEachIndexed { i, item ->
-                    val base = bases[i]
-                    val n = seen.merge(base, 1, Int::plus) ?: 1
-                    if (item.url == showing) checked = rows.size
-                    rows += (if (bases.count { it == base } > 1) "$base $n" else base) + subtitleLine(item) to { attachOnlineSubtitles(item) }
-                }
-                val langs = subs.map { languageName(it.lang).ifEmpty { it.lang.uppercase() } }.distinct().size
-                rows += resources.getQuantityString(R.plurals.r2p_subs_all_languages, langs, langs) to { showAddonSubtitleList(subs, null) }
+                files.filter { same(it.lang) }.take(ONLINE_SUB_ROWS).forEach { rows += file(it) }
+                val others = files.filterNot { same(it.lang) }.groupBy { named(it.lang) }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+                // Each other language by the file that is on, else its best.
+                others.values.forEach { l -> rows += file(l.firstOrNull { it.url == ticked } ?: l.first()) }
             }
         }
-        sheet.list(
-            getString(R.string.subtitles), rows.map { it.first }, checked,
-            filters = chips, filter = at, onFilter = onChip,
-            dimmed = rows.indices.filter { rows[it].second == null }.toSet(), animate = animate,
-        ) { i -> rows[i].second?.invoke() }
-    }
-
-    /** "More": today's menu (a file, OpenSubtitles for IPTV films, sync, the look). */
-    private fun subsMore(ch: ChannelEntity, chips: List<String>, at: Int, onChip: (Int) -> Unit, animate: Boolean) {
-        val vod = ch.kind != Kind.LIVE
-        val items = buildList<Pair<String, () -> Unit>> {
-            add(getString(R.string.subs_load_file) to { subtitles.loadFromDevice() })
-            if (vod && !isStremio) add(getString(R.string.subs_search_online) to {
-                val c = current
-                val item = queueItems.getOrNull(index)
-                if (c != null) subtitles.searchOnline(SubtitleController.whatFor(item?.title ?: c.name, item?.subtitle ?: c.groupTitle))
-            })
-            // Added or addon subtitles showing: they can be moved earlier / later.
-            if (subtitles.syncable(selectedText()?.id)) add(getString(R.string.subs_sync) to { showSync() })
-            add(getString(R.string.subs_style) to { subtitles.showStyle() })
+        if (rows.size == 1) rows += DockRow("none", getString(R.string.r2p_subs_none_in_video))
+        rows += DockRow("file", getString(R.string.subs_load_file)) { subtitles.loadFromDevice() }
+        if (ch.kind != Kind.LIVE && !isStremio) rows += DockRow("search", getString(R.string.subs_search_online)) {
+            val item = queueItems.getOrNull(index)
+            subtitles.searchOnline(SubtitleController.whatFor(item?.title ?: ch.name, item?.subtitle ?: ch.groupTitle))
         }
-        sheet.list(
-            getString(R.string.subtitles), items.map { it.first },
-            filters = chips, filter = at, onFilter = onChip, animate = animate,
-        ) { i -> items[i].second() }
+        subtitleDock.subtitles = rows.distinctBy { it.id }
+
+        val now = settings.secondSubtitles
+        fun second(code: String?) {
+            settings.secondSubtitles = code
+            loadSecond(ch, said = true)
+            fillDock()
+        }
+        subtitleDock.second = if (files.isNullOrEmpty()) emptyList() else buildList {
+            add(DockRow("off", getString(R.string.off), checked = now == null) { second(null) })
+            files.map { it.lang }.distinctBy { named(it) }.sortedBy { named(it).lowercase() }.forEach { code ->
+                add(DockRow("l:${named(code)}", named(code), checked = now != null && com.fahadali.lumora.data.Lang.same(code, now)) { second(code) })
+            }
+        }
+        subtitleDock.style = subtitles.style
+        val id = selectedText()?.id
+        subtitleDock.sync = if (!off && subtitles.syncable(id)) subtitles.offsetLabelFor(id) else null
     }
 
     /** One of the video's subtitle tracks, kept for the next episode (its language and role). */
@@ -7072,9 +7001,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         /** The no-source card waits this long at most for the show's meta (is the episode out yet?). */
         private const val NO_SOURCE_META_WAIT_MS = 1_500L
         /** The Subtitles pill's chips, and the online rows in your language it lists. */
-        private const val SUBS_VIDEO = 0
-        private const val SUBS_ONLINE = 1
-        private const val SUBS_MORE = 2
         private const val ONLINE_SUB_ROWS = 40
         /** Post-play: the picks get this long before the card shows without them; it stays this long at the end. */
         private const val POST_PLAY_WAIT_MS = 2_500L

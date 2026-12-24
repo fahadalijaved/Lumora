@@ -43,8 +43,7 @@ class SubtitleController(
         set(value) {
             if (kotlin.math.abs(value - field) < 0.01f) return
             field = value
-            subtitleView?.let { style.applyTo(it, value) }
-            looked()
+            wear()
         }
 
     /** The second language's layer: it looks and moves as the first does. */
@@ -54,7 +53,17 @@ class SubtitleController(
             looked()
         }
     private var lifted = false
-    private val bottom get() = if (lifted) maxOf(style.bottom, 0.3f) else style.bottom
+    private var docked = 0f
+    // Over the dock a step in Position still shows, at half its size: there is little film left.
+    private val bottom get() = if (docked > 0f) docked + style.bottom * 0.5f else if (lifted) maxOf(style.bottom, 0.3f) else style.bottom
+
+    private fun wear() {
+        subtitleView?.let {
+            style.applyTo(it, pictureScale)
+            it.setBottomPaddingFraction(bottom)
+        }
+        looked()
+    }
 
     private fun looked() {
         second?.look(style, pictureScale, bottom)
@@ -321,54 +330,30 @@ class SubtitleController(
         }
     }
 
-    fun showStyle() {
-        val ctx = activity
-        val options = arrayOf(
-            ctx.getString(R.string.subs_size),
-            ctx.getString(R.string.subs_color),
-            ctx.getString(R.string.subs_background),
-            ctx.getString(R.string.subs_edge),
-            ctx.getString(R.string.subs_position),
-            ctx.getString(if (style.bold) R.string.subs_bold_off else R.string.subs_bold_on),
-            ctx.getString(R.string.subs_reset),
-        )
-        sheet.list(ctx.getString(R.string.subs_style), options.toList()) { i ->
-                when (i) {
-                    0 -> pick(R.string.subs_size, R.array.subs_sizes, SubtitleStyle.SIZES.indexOfClosest(style.size)) {
-                        update(style.copy(size = SubtitleStyle.SIZES[it]))
-                    }
-                    1 -> pick(R.string.subs_color, R.array.subs_colors, SubtitleStyle.COLORS.indexOf(style.textColor)) {
-                        update(style.copy(textColor = SubtitleStyle.COLORS[it]))
-                    }
-                    2 -> pick(R.string.subs_background, R.array.subs_backgrounds, style.background) {
-                        update(style.copy(background = it))
-                    }
-                    3 -> pick(R.string.subs_edge, R.array.subs_edges, style.edge) { update(style.copy(edge = it)) }
-                    4 -> pick(R.string.subs_position, R.array.subs_positions, SubtitleStyle.POSITIONS.indexOfClosest(style.bottom)) {
-                        update(style.copy(bottom = SubtitleStyle.POSITIONS[it]))
-                    }
-                    5 -> update(style.copy(bold = !style.bold))
-                    6 -> update(SubtitleStyle())
-                }
-            }
+    /** The dock's look: saved, and on the subtitles at once. */
+    fun restyle(s: SubtitleStyle) = update(s)
+
+    /** The dock takes [share] of the player's height at its foot (0: it is gone): the subtitles stand over it. */
+    fun dock(share: Float) {
+        docked = share
+        wear()
+    }
+
+    /** A line of the app's own while the film has none to show the look on (null: what the film says now). */
+    fun sample(text: String?) {
+        subtitleView?.setCues(if (text != null) listOf(androidx.media3.common.text.Cue.Builder().setText(text).build()) else player.currentCues.cues)
     }
 
     /** While the controls are up, lift subtitles above the seek bar and buttons. */
     fun liftForControls(visible: Boolean) {
         lifted = visible
-        subtitleView?.setBottomPaddingFraction(bottom)
-        looked()
-    }
-
-    private fun pick(title: Int, items: Int, checked: Int, onPick: (Int) -> Unit) {
-        sheet.list(activity.getString(title), activity.resources.getStringArray(items).toList(), checked.coerceAtLeast(0), onPick = onPick)
+        wear()
     }
 
     private fun update(s: SubtitleStyle) {
         style = s
         s.save(prefs)
-        subtitleView?.let { s.applyTo(it, pictureScale) }
-        looked()
+        wear()
     }
 
     private fun toast(res: Int) = notify(activity.getString(res), false)
