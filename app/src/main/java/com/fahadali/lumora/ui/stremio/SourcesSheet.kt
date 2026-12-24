@@ -329,7 +329,9 @@ object SourcesSheet {
                         onDismissRequest = { open = false },
                         sheetState = state,
                         sheetMaxWidth = maxWidth,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        // The title's light, as the title page's other sheets (it was the one grey slab left, 2026-12-24).
+                        containerColor = com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleColor(),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         dragHandle = { BottomSheetDefaults.DragHandle() },
                     ) { content(close, state, now) }
                 } else {
@@ -1178,7 +1180,7 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
         modifier = modifier
             .padding(top = if (row.index > 0) ListItemDefaults.SegmentedGap else 0.dp)
             .alpha(if (torrent) 0.55f else 1f),
-        colors = ListItemDefaults.segmentedColors(containerColor = cs.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleRowColor()),
         verticalAlignment = Alignment.CenterVertically,
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1345,7 +1347,8 @@ private fun SourceBadge(text: String, kind: Mark) {
     val (bg, fg) = when (kind) {
         Mark.STRONG -> cs.primary to cs.onPrimary
         Mark.QUALITY -> cs.inverseSurface to cs.inverseOnSurface
-        Mark.LAST -> cs.tertiaryContainer to cs.onTertiaryContainer
+        // One of the title's own tones: the tertiary was a purple of no film's.
+        Mark.LAST -> cs.secondaryContainer to cs.onSecondaryContainer
         Mark.INSTANT -> cs.primaryContainer to cs.onPrimaryContainer
         Mark.WARN -> cs.errorContainer to cs.onErrorContainer
     }
@@ -1380,9 +1383,9 @@ private fun NoteRow(row: SRow.Note, modifier: Modifier) {
     }
     val m = modifier.padding(top = 12.dp).fillMaxWidth()
     if (tap != null) {
-        Surface(onClick = tap, modifier = m, shape = MaterialTheme.shapes.large, color = cs.surfaceContainerHigh) { content() }
+        Surface(onClick = tap, modifier = m, shape = MaterialTheme.shapes.large, color = com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleRowColor()) { content() }
     } else {
-        Surface(modifier = m, shape = MaterialTheme.shapes.large, color = cs.surfaceContainerHigh) { content() }
+        Surface(modifier = m, shape = MaterialTheme.shapes.large, color = com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleRowColor()) { content() }
     }
 }
 
@@ -1400,7 +1403,7 @@ private fun PlaceholderRow(row: SRow.Placeholder, modifier: Modifier) {
     SegmentedListItem(
         shapes = ListItemDefaults.segmentedShapes(index = row.index, count = row.count),
         modifier = modifier.padding(top = if (row.index > 0) ListItemDefaults.SegmentedGap else 0.dp),
-        colors = ListItemDefaults.segmentedColors(containerColor = cs.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleRowColor()),
     ) {
         Column(Modifier.fillMaxWidth().graphicsLayer { alpha = a }) {
             for ((share, h) in listOf(0.38f to 14, 0.78f to 12, 0.52f to 10)) {
