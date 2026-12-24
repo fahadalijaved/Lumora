@@ -88,6 +88,28 @@ class DownloadsScreenTest {
         }
     }
 
+    @Test fun pickedCover() = picked("cover")
+
+    @Test @Config(qualifiers = Screens.UNFOLDED)
+    fun pickedUnfolded() = picked("unfolded")
+
+    /** Two picked: the toolbar over the list's foot has what can be done with them. */
+    private fun picked(size: String) {
+        Screens.watchdog("downloads_picked_$size", 300)
+        val pid = Screens.seedStremioProfile()
+        val items = DownloadSeeds.live(pid)
+        DownloadSeeds.force(items)
+        launch(DownloadsActivity.intent(Screens.app())) { c ->
+            val a = c.get()
+            assertTrue("the page loads", waitFor(15_000) { a.page(a.ui.shownShow).ready })
+            a.startSelecting(a.page(a.ui.shownShow).ids.take(2))
+            frames(a, 2500)
+            Screens.captureNow(a, "downloads_picked_${size}_dark")
+            val t = texts(a)
+            for (id in listOf(R.string.delete, R.string.download_pause, R.string.download_resume)) assertTrue(a.getString(id), a.getString(id) in t)
+        }
+    }
+
     private fun live(size: String) {
         Screens.watchdog("downloads_live_$size", 300)
         val pid = Screens.seedStremioProfile()
