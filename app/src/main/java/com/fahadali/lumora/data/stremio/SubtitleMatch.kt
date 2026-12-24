@@ -23,7 +23,7 @@ object SubtitleMatch {
     /** Best first. */
     enum class Fit { EXACT, RELEASE, CUT, UNKNOWN, OTHER_CUT }
 
-    private enum class Disc { DISC, WEB, TV, DVD, CAM }
+    private enum class Disc(val label: String) { DISC("BluRay"), WEB("WEB"), TV("HDTV"), DVD("DVD"), CAM("CAM") }
 
     fun fit(s: SubtitleItem, file: VideoFile?): Fit {
         if (s.exact) return Fit.EXACT
@@ -43,6 +43,14 @@ object SubtitleMatch {
     fun rank(list: List<SubtitleItem>, file: VideoFile?): List<SubtitleItem> =
         if (list.none { it.exact || it.release != null }) list
         else list.sortedWith(compareBy({ fit(it, file).ordinal }, { if (it.fpsMilli == PAL) 1 else 0 }))
+
+    /** What tells one from another in few words: "BluRay · WiKi"; its release's name when that says neither. */
+    fun short(s: SubtitleItem): String? {
+        val release = s.release ?: return null
+        val kind = s.format ?: disc(release)?.label
+        return listOfNotNull(kind, s.group ?: GROUP.find(base(release))?.groupValues?.get(1)?.takeIf { it.lowercase(Locale.ROOT) !in NO_GROUP })
+            .joinToString(" · ").ifEmpty { release }
+    }
 
     private fun plain(name: String) = base(name).lowercase(Locale.ROOT).replace(NOT_WORD, "")
 

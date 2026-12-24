@@ -32,6 +32,9 @@ class FileSubtitles(private val scope: CoroutineScope, private val http: OkHttpC
     private var exact: Deferred<List<SubtitleItem>>? = null
     private var made: List<SubtitleItem> = emptyList()
 
+    /** The answer for exactly this file came in: an open list is drawn again with it on top. */
+    var onMade: (() -> Unit)? = null
+
     /** [target] (its real address) plays from [stream] for the title [type] / [id]. True: another file than before. */
     fun playing(target: ChannelEntity, stream: StreamItem?, type: String, id: String, ask: Boolean): Boolean {
         val another = playing != target.url
@@ -42,7 +45,7 @@ class FileSubtitles(private val scope: CoroutineScope, private val http: OkHttpC
             playing = target.url
             file = VideoFile(nameOf(target.url, stream), stream?.videoSize, stream?.videoHash)
         }
-        if (ask && exact == null) exact = scope.async { lookUp(target, type, id).also { if (playing == target.url) made = it } }
+        if (ask && exact == null) exact = scope.async { lookUp(target, type, id).also { if (playing == target.url && it.isNotEmpty()) { made = it; onMade?.invoke() } } }
         return another
     }
 

@@ -6064,6 +6064,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         )
     }
 
+    /** The Subtitles list open now: its chip, and which showing of the panel it is ([FileSubtitles.onMade] draws it again). */
+    private var subsTab = SUBS_VIDEO
+    private var subsShownId = 0
+
     /**
      * The Subtitles pill (R2-08, P57): the list at once, like Audio, with chips "This video" |
      * "Online" | "More". This video: Off, the video's own tracks (an added file and the addons' one
@@ -6082,6 +6086,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             startAddonSubs(ch)
             val at = resolved?.takeIf { sourceSetFor == ch.url }
             val (type, id) = Stremio.parseKey(ch.url) ?: ("" to "")
+            fileSubs.onMade = { if (sheet.isOpen && sheet.shownId == subsShownId && current === ch) showSubtitleTracks(subsTab, animate = false) }
             if (at != null && id.isNotEmpty()) fileSubs.playing(at, pickedStreams[ch.url] ?: lastStream, type, id, ask = true)
         }
         val tabs = buildList {
@@ -6090,6 +6095,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             add(SUBS_MORE)
         }
         val shown = tab.takeIf { it in tabs } ?: SUBS_VIDEO
+        subsTab = shown
         val chips = tabs.map {
             getString(when (it) {
                 SUBS_ONLINE -> R.string.r2p_subs_online
@@ -6104,6 +6110,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             SUBS_MORE -> subsMore(ch, chips, at, onChip, animate)
             else -> subsVideo(ch, online, chips, at, onChip, animate)
         }
+        subsShownId = sheet.shownId
         // Still on their way: this very list again, in place, once they're in.
         val waiting = addonSubs?.takeIf { online && addonSubsFor == ch.url && readyAddonSubs(ch.url) == null } ?: return
         if (shown == SUBS_MORE) return

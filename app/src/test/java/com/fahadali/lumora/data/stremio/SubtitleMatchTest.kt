@@ -89,6 +89,13 @@ class SubtitleMatchTest {
         }
     }
 
+    @Test fun inFewWords() {
+        assertEquals("HD-DVD · ESiR", SubtitleMatch.short(sub("720p.HDDVD.DTS.x264-ESiR", "ESiR", "HD-DVD")))
+        assertEquals("BluRay · CtrlHD", SubtitleMatch.short(sub("The.Matrix.1999.BluRay.x264-CtrlHD")))
+        assertEquals("the matrix 1cd", SubtitleMatch.short(sub("the matrix 1cd")))
+        assertNull(SubtitleMatch.short(sub(null)))
+    }
+
     @Test fun theFilesName() {
         val s = StreamItem("A", "4K", "\nFilm.2020.WEB-DL-GRP\n👤 5", null, null, null, null, emptyMap(), null, null)
         assertEquals("Film.2020.WEB-DL-GRP", FileSubtitles.nameOf("https://x/abc?t=1", s))
