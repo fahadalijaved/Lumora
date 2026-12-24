@@ -998,8 +998,8 @@ class StremioRepository(
      * Each addon's answer as it arrives, saying whether it ANSWERED or failed: every addon failing
      * used to look exactly like a title with no sources.
      */
-    fun streamResults(type: String, id: String): Flow<AddonResult> = channelFlow {
-        targets("stream", type, id, plugins = true).forEach { (a, useId) ->
+    fun streamResults(type: String, id: String, plugins: Boolean = true): Flow<AddonResult> = channelFlow {
+        targets("stream", type, id, plugins = plugins).forEach { (a, useId) ->
             launch {
                 if (useId == null) { send(AddonResult.Ok(a, emptyList())); return@launch }
                 val first = tryStreams(a, type, useId)
@@ -1028,8 +1028,8 @@ class StremioRepository(
      * "Searching... 2 of 3" on screen for good, on the phone and on the TV.) Callers that need to
      * tell a failure from "nothing found" use [streamResults].
      */
-    fun streams(type: String, id: String): Flow<Pair<Addon, List<StreamItem>>> =
-        streamResults(type, id).map { r ->
+    fun streams(type: String, id: String, plugins: Boolean = true): Flow<Pair<Addon, List<StreamItem>>> =
+        streamResults(type, id, plugins).map { r ->
             when (r) {
                 is AddonResult.Ok -> r.addon to r.items
                 is AddonResult.Failed -> r.addon to emptyList()

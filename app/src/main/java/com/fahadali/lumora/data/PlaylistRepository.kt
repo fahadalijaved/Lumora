@@ -584,12 +584,13 @@ class PlaylistRepository(
             printCache[ch.url] = Optional(null)
             return null
         }
+        // The addons only: with plugins too, every film resting in the hero ran every scraper for its little label.
         val infos = ArrayList<StreamInfo>()
         var answers = 0
         val began = PerfLog.now()
         try {
             withTimeoutOrNull(PRINT_SEARCH_MS) {
-                stremioFor(ch.playlistId).streams(type, id).collect { (_, items) ->
+                stremioFor(ch.playlistId).streams(type, id, plugins = false).collect { (_, items) ->
                     answers++
                     items.forEach { infos += StreamInfo.of(it) }
                 }
