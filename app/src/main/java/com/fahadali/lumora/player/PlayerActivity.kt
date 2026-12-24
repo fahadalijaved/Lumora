@@ -1536,7 +1536,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val want = textLanguage()
         transcriptJob = lifecycleScope.launch {
             val list = try { subs.await() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
-            val best = list.firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) } ?: return@launch
+            // Which release plays is known once the source is: its own subtitles say the right line at the right time.
+            kotlinx.coroutines.withTimeoutOrNull(SOURCE_WAIT_MS) { while (sourceSetFor != ch.url) kotlinx.coroutines.delay(250) }
+            if (current?.url != ch.url) return@launch
+            val best = fileSubs.ranked(list).firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) } ?: return@launch
             val lines = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(best.url, best.lang) } ?: return@launch
             if (current?.url != ch.url) return@launch
             transcript.setFile(ch.url, lines)
@@ -7007,6 +7010,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val UNLOCK_SHOWN_MS = 3_000L
         /** How long a source that is ready waits for the addons' subtitles to go in with it. */
         private const val AUTO_SUBS_WAIT_MS = 1_500L
+        /** "What was that?" waits this long for the source before it takes a subtitle by the title alone. */
+        private const val SOURCE_WAIT_MS = 30_000L
         /** activity_player.xml: the banner's bottom margin and the level pill's top margin. */
         private const val BANNER_MARGIN_DP = 72
         private const val LEVEL_MARGIN_DP = 28
