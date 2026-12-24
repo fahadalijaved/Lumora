@@ -15,7 +15,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.plugins.PluginManifests
 import com.fahadali.lumora.data.plugins.PluginRepo
-import com.fahadali.lumora.data.plugins.PluginRuntime
 import com.fahadali.lumora.data.plugins.PluginScraper
 import com.fahadali.lumora.data.plugins.PluginStore
 import com.fahadali.lumora.data.plugins.Plugins
@@ -155,17 +154,7 @@ private fun scraperSummary(env: SettingsEnv, s: PluginScraper): String {
         PluginScraper.TYPE_TV in s.types -> env.s(R.string.plugins_kind_series)
         else -> env.s(R.string.plugins_kind_movies)
     }
-    // How it does here: what it found last time, or why it didn't and how often in a row.
-    val run = Plugins.lastRun[s.key]
-    val fails = Plugins.failsOf(s.key)
-    val why = run?.let { o -> o.error ?: if (o.timedOut) env.s(R.string.plugins_timed_out, o.limitMs / 1000) else null }
-    val last = when {
-        fails > 1 -> listOfNotNull(env.s(R.string.plugins_fails, fails), why).joinToString(" \u00B7 ")
-        why != null -> env.s(R.string.plugins_last_error, why)
-        run == null -> null
-        run.streams.isEmpty() -> env.s(R.string.plugins_found_none)
-        else -> env.s(R.string.plugins_works, run.streams.size)
-    }
+    val last = Plugins.howItDoes(env.activity, s)
     return listOfNotNull(
         listOfNotNull(kinds, s.languages.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(" · "),
         s.description,
