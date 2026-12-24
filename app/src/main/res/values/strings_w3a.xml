@@ -4,6 +4,7 @@
     <string name="player_last_expired">Last source expired: playing %1$s</string>
     <!-- An addon sent a short error video ("IP doesn't match", "not found") instead of the film. -->
     <string name="player_source_clip">That source didn\'t work: playing %1$s</string>
+    <string name="player_source_stalled">That source stopped loading: playing %1$s</string>
     <string name="player_err_clips">These sources only sent an error message, not the video. Your debrid service may not accept this network.</string>
     <string name="player_err_refused">Your provider refused this stream</string>
     <string name="player_err_gone">This link no longer exists</string>

@@ -1812,6 +1812,7 @@
     <string name="w3pb_imdb_rating">IMDb puanı</string>
     <string name="player_last_expired">Son kaynağın süresi doldu, oynatılan: %1$s</string>
     <string name="player_source_clip">Bu kaynak çalışmadı, oynatılan: %1$s</string>
+    <string name="player_source_stalled">O kaynak yüklenmeyi bıraktı: %1$s oynatılıyor</string>
     <string name="player_err_clips">Bu kaynaklar video yerine yalnızca hata mesajı gönderdi. Debrid hizmetiniz bu ağı kabul etmiyor olabilir.</string>
     <string name="player_err_refused">Sağlayıcınız bu yayını reddetti</string>
     <string name="player_err_gone">Bu bağlantı artık yok</string>

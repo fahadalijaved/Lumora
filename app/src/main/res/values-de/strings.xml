@@ -1812,6 +1812,7 @@
     <string name="w3pb_imdb_rating">IMDb-Bewertung</string>
     <string name="player_last_expired">Letzte Quelle abgelaufen: jetzt läuft %1$s</string>
     <string name="player_source_clip">Diese Quelle ging nicht: jetzt läuft %1$s</string>
+    <string name="player_source_stalled">Diese Quelle lädt nicht mehr: jetzt läuft %1$s</string>
     <string name="player_err_clips">Diese Quellen haben nur eine Fehlermeldung geschickt, nicht das Video. Vielleicht akzeptiert dein Debrid-Dienst dieses Netzwerk nicht.</string>
     <string name="player_err_refused">Dein Anbieter hat diesen Stream abgelehnt</string>
     <string name="player_err_gone">Diesen Link gibt es nicht mehr</string>

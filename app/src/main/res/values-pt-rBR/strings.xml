@@ -1881,6 +1881,7 @@
     <string name="w3pb_imdb_rating">Nota no IMDb</string>
     <string name="player_last_expired">A última fonte expirou: reproduzindo %1$s</string>
     <string name="player_source_clip">Essa fonte não funcionou: reproduzindo %1$s</string>
+    <string name="player_source_stalled">Essa fonte parou de carregar: reproduzindo %1$s</string>
     <string name="player_err_clips">Estas fontes só enviaram uma mensagem de erro, não o vídeo. Seu serviço de debrid talvez não aceite esta rede.</string>
     <string name="player_err_refused">Seu provedor recusou este stream</string>
     <string name="player_err_gone">Este link não existe mais</string>

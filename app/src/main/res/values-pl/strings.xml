@@ -1950,6 +1950,7 @@
     <string name="w3pb_imdb_rating">Ocena IMDb</string>
     <string name="player_last_expired">Ostatnie źródło wygasło: odtwarzamy %1$s</string>
     <string name="player_source_clip">Tamto źródło nie zadziałało: odtwarzamy %1$s</string>
+    <string name="player_source_stalled">To źródło przestało się wczytywać: odtwarzanie %1$s</string>
     <string name="player_err_clips">Te źródła przysłały tylko komunikat o błędzie, a nie film. Twoja usługa debrid może nie akceptować tej sieci.</string>
     <string name="player_err_refused">Twój dostawca odrzucił ten strumień</string>
     <string name="player_err_gone">Ten link już nie istnieje</string>

@@ -958,6 +958,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 startedAtMs = start
                 if (start != null) player.setMediaSource(source, start) else player.setMediaSource(source)
                 sourceSetFor = channel.url
+                wasReady = false
+                watchForStall()
                 // From here the formats in the player are this stream's (P61).
                 badgesLive = true
                 player.prepare()
@@ -1809,6 +1811,56 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         play()
     }
 
+    // ── A source that stops sending ──
+
+    private val stall = StallWatch()
+    private var stallFor: String? = null
+    /** It has been ready since its source was set. */
+    private var wasReady = false
+    private var stallSkips: Pair<String, Int>? = null
+
+    private val stallTick: Runnable = object : Runnable {
+        override fun run() {
+            val ch = current ?: return
+            // Direct links of a film or an episode only: a torrent says how it is doing, live has its own rescue.
+            val s = pickedStreams[ch.url]?.takeIf { it.direct && !isLocal(it) } ?: return
+            if (!isStremio || isLive() || sourceSetFor != ch.url || errorShown) return
+            val waiting = player.playWhenReady && online() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+            val received = android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid())
+            if (stall.tick(android.os.SystemClock.elapsedRealtime(), player.bufferedPosition, received, waiting, firstFrameShown)) moveOn(ch, s)
+            else handler.postDelayed(this, 1000)
+        }
+    }
+
+    /** From nothing: a new source was set, or a playing one ran dry. */
+    private fun watchForStall() {
+        stall.reset()
+        handler.removeCallbacks(stallTick)
+        handler.postDelayed(stallTick, 1000)
+    }
+
+    /** Nothing came from [s] for too long: the next source, from the same place. After a few in a row, the list. */
+    private fun moveOn(ch: ChannelEntity, s: StreamItem) {
+        val at = player.currentPosition.takeIf { it > 0 } ?: startedAtMs
+        com.fahadali.lumora.data.PerfLog.log("source stalled at ${at ?: 0} ms: the next one")
+        player.stop()
+        pickedStreams.remove(ch.url)
+        markDead(ch, s)
+        pendingSeekMs = at?.takeIf { it > 0 }
+        val skips = (stallSkips?.takeIf { it.first == ch.url }?.second ?: 0) + 1
+        stallSkips = ch.url to skips
+        if (skips > MAX_CLIP_SKIPS) {
+            showBuffering(false)
+            errorText = getString(R.string.player_err_video)
+            setErrorShown(true)
+            hideLoadingCover(fade = false)
+            showSources()
+            return
+        }
+        stallFor = ch.url
+        play()
+    }
+
     /** The server said the link is gone or refused (401 / 403 / 404 / 410): expired, not flaky. */
     private fun httpCodeOf(error: PlaybackException): Int? =
         generateSequence(error.cause) { it.cause }
@@ -1956,12 +2008,14 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 when {
                     expiredFor == ch.url -> getString(R.string.player_last_expired, label)
                     clipFor == ch.url -> getString(R.string.player_source_clip, label)
+                    stallFor == ch.url -> getString(R.string.player_source_stalled, label)
                     else -> getString(R.string.source_auto_picked, label)
                 }
             )
         }
         if (expiredFor == ch.url) expiredFor = null
         if (clipFor == ch.url) clipFor = null
+        if (stallFor == ch.url) stallFor = null
         // Only the current start may drop the torrent: an older one was stopping the torrent the
         // user had just picked by hand.
         if (s.direct && token == playToken) app.torrentsIfStarted?.stop()
@@ -3353,6 +3407,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             if (state == Player.STATE_READY) maybeAutoSubtitles()
             if (state == Player.STATE_READY && recapFor != null) scheduleRecapEnd()
             // Live and stuck buffering for a while after it had played: another feed (LiveRescue).
+            when (state) {
+                Player.STATE_READY, Player.STATE_ENDED -> { handler.removeCallbacks(stallTick); stall.reset(); wasReady = state == Player.STATE_READY }
+                // Ran dry while playing. One that is being tried again after an error keeps its count.
+                Player.STATE_BUFFERING -> if (wasReady) { wasReady = false; watchForStall() }
+            }
             handler.removeCallbacks(stallCheck)
             if (state == Player.STATE_BUFFERING && isLive() && firstFrameShown) handler.postDelayed(stallCheck, STALL_MS)
             if (state == Player.STATE_READY) { handler.removeCallbacks(forgetTried); handler.postDelayed(forgetTried, GOOD_PLAY_MS) }

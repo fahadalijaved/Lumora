@@ -1743,6 +1743,7 @@
     <string name="w3pb_imdb_rating">Rating IMDb</string>
     <string name="player_last_expired">Sumber terakhir kedaluwarsa: memutar %1$s</string>
     <string name="player_source_clip">Sumber itu tidak berfungsi: memutar %1$s</string>
+    <string name="player_source_stalled">Sumber itu berhenti memuat: memutar %1$s</string>
     <string name="player_err_clips">Sumber-sumber ini hanya mengirim pesan error, bukan videonya. Layanan debrid kamu mungkin tidak menerima jaringan ini.</string>
     <string name="player_err_refused">Penyedia kamu menolak stream ini</string>
     <string name="player_err_gone">Link ini sudah tidak ada</string>

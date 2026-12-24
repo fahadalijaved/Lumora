@@ -1950,6 +1950,7 @@
     <string name="w3pb_imdb_rating">Рейтинг IMDb</string>
     <string name="player_last_expired">Прошлый источник устарел: воспроизводится %1$s</string>
     <string name="player_source_clip">Тот источник не сработал: воспроизводится %1$s</string>
+    <string name="player_source_stalled">Источник перестал загружаться: играет %1$s</string>
     <string name="player_err_clips">Эти источники прислали только сообщение об ошибке, а не видео. Возможно, ваш debrid-сервис не принимает эту сеть.</string>
     <string name="player_err_refused">Провайдер отклонил этот поток</string>
     <string name="player_err_gone">Этой ссылки больше нет</string>
