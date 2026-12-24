@@ -23,7 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * wrapped as a CommonJS module, then `getStreams(tmdbId, mediaType, season, episode)`.
  *
  * Bounded every way it can be: [TIMEOUT_MS] for the whole run (the scraper's own awaits included),
- * [MEMORY_LIMIT] of heap, [AT_ONCE] runs at a time across the app, and the host's own limits on what
+ * [MEMORY_LIMIT] of heap, [atOnce] runs at a time across the app, and the host's own limits on what
  * it downloads ([PluginHost]). A scraper that throws, hangs or returns garbage answers with nothing
  * and its reason; it never takes the sources list down with it.
  */
@@ -31,10 +31,16 @@ object PluginRuntime {
 
     const val TIMEOUT_MS = 30_000L
     private const val MEMORY_LIMIT = 96L * 1024 * 1024
-    private const val AT_ONCE = 4
+    private const val THREADS = 4
 
-    private val gate = Semaphore(AT_ONCE)
-    private val engines = Dispatchers.IO.limitedParallelism(AT_ONCE)
+    /**
+     * Runs at a time. A scraper mostly waits for a web page, so many can wait side by side on [THREADS] threads; with
+     * four in all, one dead site held a quarter of the line for 30 seconds. Set once, before the first run.
+     */
+    @Volatile var atOnce = 10
+
+    private val gate by lazy { Semaphore(atOnce) }
+    private val engines = Dispatchers.IO.limitedParallelism(THREADS)
 
     /** What getStreams is called with. [mediaType]: "movie" or "tv". */
     data class Call(val tmdbId: String, val mediaType: String, val season: Int?, val episode: Int?)

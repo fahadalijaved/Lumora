@@ -1077,13 +1077,31 @@ class StremioRepository(
         hint: StreamItem? = recall(Stremio.key(type, id)),
         exclude: Set<String> = emptySet(),
         onProgress: ((answered: Int, total: Int) -> Unit)? = null,
+    ): PickOutcome {
+        val addons = pickAmong(false, type, id, hint, exclude, onProgress)
+        // Something to play, or something to choose: the plugins aren't needed.
+        if (addons.stream != null || addons.needsChoice || com.fahadali.lumora.data.plugins.Plugins.streamAddons(type).isEmpty()) return addons
+        val plugins = withTimeoutOrNull(PLUGIN_PICK_MS) { pickAmong(true, type, id, hint, exclude, onProgress) } ?: return addons
+        if (plugins.stream != null) return plugins
+        return PickOutcome(null, addons.addons + plugins.addons, addons.failed + plugins.failed, addons.empty + plugins.empty, plugins.needsChoice)
+    }
+
+    /** [autoPickOutcome] among the addons, or among the plugins ([plugins]) that are on. */
+    private suspend fun pickAmong(
+        plugins: Boolean,
+        type: String,
+        id: String,
+        hint: StreamItem?,
+        exclude: Set<String>,
+        onProgress: ((answered: Int, total: Int) -> Unit)?,
     ): PickOutcome = coroutineScope {
         lastTorrentOnly = false
         // Last time's source is only taken again when the user still allows its kind (a remembered
         // torrent never starts the on-device engine once torrents are off: the TV has them off).
         val mobile = metered()
         fun allowed(s: StreamItem) = SourcePrefs.automatic(prefs, s, mobile)
-        val targets = targets("stream", type, id).mapNotNull { (a, useId) -> useId?.let { a to it } }
+        val targets = targets("stream", type, id, plugins = plugins)
+            .filter { com.fahadali.lumora.data.plugins.Plugins.isPlugin(it.first) == plugins }.mapNotNull { (a, useId) -> useId?.let { a to it } }
         if (targets.isEmpty()) return@coroutineScope PickOutcome(null, addons = 0, failed = 0, empty = 0)
 
         val answers = Channel<PickAnswer>(Channel.UNLIMITED)
@@ -1091,7 +1109,8 @@ class StremioRepository(
             // trySend, not send: the channel is unlimited, and once we've picked a winner we cancel
             // and close it — a worker finishing in that window would throw on a closed channel and
             // take the whole scope down with it.
-            launch { val answer = streamsOrFailed(a, type, useId); answers.trySend(PickAnswer(answer)) }
+            // A plugin isn't asked twice: its run is long, and its answer is its answer.
+            launch { val answer = if (plugins) tryStreams(a, type, useId) else streamsOrFailed(a, type, useId); answers.trySend(PickAnswer(answer)) }
         }
         // With nothing remembered this is a fresh "play the best one": wait a little longer, so the
         // choice isn't made from whichever addon happened to be quickest.
@@ -1563,6 +1582,9 @@ class StremioRepository(
     companion object {
         private const val LEGACY_MIGRATED = "stremio_profiles_migrated"
         private const val STREAM_TIMEOUT_MS = 20_000L
+
+        /** Autoplay waits this long for the plugins, when no addon had anything. */
+        private const val PLUGIN_PICK_MS = 45_000L
         /** The default addons on a first run: how often each is asked, and the wait before asking again (longer each time). */
         private const val DEFAULT_TRIES = 3
         private const val DEFAULT_RETRY_MS = 600L

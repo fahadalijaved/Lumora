@@ -21,7 +21,8 @@ import java.util.concurrent.ConcurrentHashMap
  * `lumora-plugin://<key>/manifest.json`: never stored, never synced to a Stremio account, never in
  * the addons list.
  *
- * Only the sources list asks them: autoplay and "Continue watching" never wait on a scraper.
+ * The sources list asks them all. Autoplay asks them only when no addon has anything to play (or there is none): with
+ * plugins alone, Play and the next episode found nothing.
  */
 object Plugins {
 
@@ -33,6 +34,7 @@ object Plugins {
         val store: PluginStore,
         val fetcher: PluginHost.Fetcher,
         val scope: CoroutineScope,
+        val health: PluginHealth,
     )
 
     @Volatile private var installed: Installed? = null
@@ -48,7 +50,10 @@ object Plugins {
             if (installed != null) return@launch
             val client = http()
             val store = PluginStore(File(app.filesDir, "plugins"), client, words = { e -> PluginStore.reason(app, e) })
-            installed = Installed(app, store, PluginHost.OkHttpFetcher(client), scope)
+            val memory = app.getSystemService(android.app.ActivityManager::class.java)
+            val tv = app.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+            PluginRuntime.atOnce = if (memory?.isLowRamDevice == true) 3 else if (tv) 5 else 10
+            installed = Installed(app, store, PluginHost.OkHttpFetcher(client), scope, PluginHealth(app.getSharedPreferences("plugin_health", Context.MODE_PRIVATE)))
             runCatching { store.ensureLoaded() }
         }
     }
@@ -62,8 +67,8 @@ object Plugins {
 
     /** Each scraper that's on and answers for [type], as a stream source. */
     fun streamAddons(type: String): List<Addon> {
-        val store = installed?.store ?: return emptyList()
-        return store.state.value.active(type).map(::addonFor)
+        val ready = installed ?: return emptyList()
+        return ready.health.ordered(ready.store.state.value.active(type)) { it.key }.map(::addonFor)
     }
 
     private fun addonFor(s: PluginScraper): Addon {
@@ -118,6 +123,23 @@ object Plugins {
 
     private val tmdbIds = ConcurrentHashMap<String, String>()
 
+    /** What a plugin found for a title a moment ago: the list opened again doesn't run it again. Only real finds. */
+    private class Found(val at: Long, val items: List<StreamItem>)
+
+    private val found = ConcurrentHashMap<String, Found>()
+
+    private fun recent(key: String): List<StreamItem>? = found[key]?.takeIf { System.currentTimeMillis() - it.at in 0..FOUND_MS }?.items
+
+    private fun keep(key: String, items: List<StreamItem>) {
+        if (items.isEmpty()) return
+        val now = System.currentTimeMillis()
+        found.entries.removeAll { now - it.value.at !in 0..FOUND_MS }
+        found[key] = Found(now, items)
+    }
+
+    /** Links scrapers find are often good for a short while only. */
+    private const val FOUND_MS = 10 * 60_000L
+
     /**
      * A plugin source's streams for [id], or null when it failed (no TMDB id for the title, the
      * scraper threw or ran out of time): the sources list shows that as a failed source with a
@@ -149,6 +171,8 @@ object Plugins {
                 null
             }
         } ?: return skipped(scraper, ready.context.getString(R.string.plugins_skip_no_tmdb))
+        val kept = "${scraper.key}|${scraper.version}|$tmdb|$type|${target.season}|${target.episode}"
+        recent(kept)?.let { return it }
         val code = ready.store.code(scraper) ?: return skipped(scraper, ready.context.getString(R.string.plugins_skip_no_code))
         val prelude = prelude(ready.context) ?: return skipped(scraper, ready.context.getString(R.string.plugins_skip_no_setup))
         val outcome = PluginRuntime.run(
@@ -157,11 +181,16 @@ object Plugins {
             prelude = prelude,
             call = PluginRuntime.Call(tmdb, PluginScraper.mediaTypeOf(type), target.season, target.episode),
             fetcher = ready.fetcher,
+            timeoutMs = ready.health.timeoutMs(scraper.key),
             libraries = PluginRuntime.libsFor(code).mapNotNull { name -> lib(ready.context, name)?.let { name to it } },
         )
         lastRun[scraper.key] = outcome
-        if (outcome.failed && outcome.streams.isEmpty()) return null
-        return outcome.streams.mapNotNull { it.toItem(a.manifest.name) }
+        val failed = outcome.failed && outcome.streams.isEmpty()
+        // Offline says nothing about the plugin.
+        val online = ready.context.getSystemService(android.net.ConnectivityManager::class.java)?.activeNetwork != null
+        if (!failed || online) ready.health.note(scraper.key, failed)
+        if (failed) return null
+        return outcome.streams.mapNotNull { it.toItem(a.manifest.name) }.also { keep(kept, it) }
     }
 
     /** Each scraper's last run (its console and why it failed), for the Plugins page. */
