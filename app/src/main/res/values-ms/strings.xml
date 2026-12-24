@@ -1743,6 +1743,7 @@
     <string name="w3pb_imdb_rating">Penilaian IMDb</string>
     <string name="player_last_expired">Sumber terakhir tamat tempoh: memainkan %1$s</string>
     <string name="player_source_clip">Sumber itu tidak berfungsi: memainkan %1$s</string>
+    <string name="player_source_stalled">Sumber itu berhenti dimuatkan: memainkan %1$s</string>
     <string name="player_err_clips">Sumber-sumber ini hanya menghantar mesej ralat, bukan video. Perkhidmatan debrid anda mungkin tidak menerima rangkaian ini.</string>
     <string name="player_err_refused">Penyedia anda menolak strim ini</string>
     <string name="player_err_gone">Pautan ini tidak wujud lagi</string>

@@ -1743,6 +1743,7 @@
     <string name="w3pb_imdb_rating">IMDb 评分</string>
     <string name="player_last_expired">上次的片源已失效，正在播放 %1$s</string>
     <string name="player_source_clip">该片源无法使用，正在播放 %1$s</string>
+    <string name="player_source_stalled">该片源停止加载：正在播放 %1$s</string>
     <string name="player_err_clips">这些片源只返回了报错信息，没有视频。你的 debrid 服务可能不接受当前网络。</string>
     <string name="player_err_refused">服务商拒绝了此直播流</string>
     <string name="player_err_gone">此链接已不存在</string>

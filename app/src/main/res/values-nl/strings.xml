@@ -1812,6 +1812,7 @@
     <string name="w3pb_imdb_rating">IMDb-score</string>
     <string name="player_last_expired">Laatste bron verlopen: %1$s speelt nu</string>
     <string name="player_source_clip">Die bron werkte niet: %1$s speelt nu</string>
+    <string name="player_source_stalled">Die bron laadt niet meer: nu speelt %1$s</string>
     <string name="player_err_clips">Deze bronnen stuurden alleen een foutmelding, niet de video. Misschien accepteert je debrid-dienst dit netwerk niet.</string>
     <string name="player_err_refused">Je provider weigerde deze stream</string>
     <string name="player_err_gone">Deze link bestaat niet meer</string>

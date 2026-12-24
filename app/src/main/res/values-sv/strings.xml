@@ -1812,6 +1812,7 @@
     <string name="w3pb_imdb_rating">IMDb-betyg</string>
     <string name="player_last_expired">Senaste källan har gått ut: spelar %1$s</string>
     <string name="player_source_clip">Den källan fungerade inte: spelar %1$s</string>
+    <string name="player_source_stalled">Källan slutade ladda: spelar %1$s</string>
     <string name="player_err_clips">De här källorna skickade bara ett felmeddelande, inte videon. Din debrid-tjänst kanske inte godkänner det här nätverket.</string>
     <string name="player_err_refused">Din leverantör nekade den här streamen</string>
     <string name="player_err_gone">Den här länken finns inte längre</string>

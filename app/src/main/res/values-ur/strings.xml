@@ -1812,6 +1812,7 @@
     <string name="w3pb_imdb_rating">IMDb ریٹنگ</string>
     <string name="player_last_expired">پچھلے سورس کی میعاد ختم: %1$s چل رہا ہے</string>
     <string name="player_source_clip">وہ سورس نہیں چلا: %1$s چل رہا ہے</string>
+    <string name="player_source_stalled">وہ سورس لوڈ ہونا بند ہو گیا: %1$s چل رہا ہے</string>
     <string name="player_err_clips">ان سورسز نے ویڈیو کی جگہ صرف خرابی کا پیغام بھیجا۔ ہو سکتا ہے آپ کی debrid سروس یہ نیٹ ورک قبول نہ کرتی ہو۔</string>
     <string name="player_err_refused">آپ کے پرووائیڈر نے یہ اسٹریم قبول نہیں کی</string>
     <string name="player_err_gone">یہ لنک اب موجود نہیں</string>

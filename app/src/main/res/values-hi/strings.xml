@@ -1812,6 +1812,7 @@
     <string name="w3pb_imdb_rating">IMDb रेटिंग</string>
     <string name="player_last_expired">पिछला सोर्स एक्सपायर हो गया: अब %1$s चल रहा है</string>
     <string name="player_source_clip">वह सोर्स नहीं चला: अब %1$s चल रहा है</string>
+    <string name="player_source_stalled">वह सोर्स लोड होना बंद हो गया: अब %1$s चल रहा है</string>
     <string name="player_err_clips">इन सोर्स ने वीडियो नहीं, सिर्फ़ गड़बड़ी का मैसेज भेजा। हो सकता है कि आपकी debrid सेवा इस नेटवर्क को मंज़ूर न करती हो।</string>
     <string name="player_err_refused">आपके प्रोवाइडर ने यह स्ट्रीम देने से मना कर दिया</string>
     <string name="player_err_gone">यह लिंक अब मौजूद नहीं है</string>

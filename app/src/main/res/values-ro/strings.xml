@@ -1881,6 +1881,7 @@
     <string name="w3pb_imdb_rating">Notă IMDb</string>
     <string name="player_last_expired">Ultima sursă a expirat: se redă %1$s</string>
     <string name="player_source_clip">Sursa nu a funcționat: se redă %1$s</string>
+    <string name="player_source_stalled">Sursa aceea nu se mai încarcă: se redă %1$s</string>
     <string name="player_err_clips">Aceste surse au trimis doar un mesaj de eroare, nu videoclipul. Poate că serviciul tău debrid nu acceptă această rețea.</string>
     <string name="player_err_refused">Furnizorul tău a refuzat acest stream</string>
     <string name="player_err_gone">Acest link nu mai există</string>

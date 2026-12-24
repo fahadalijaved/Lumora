@@ -1743,6 +1743,7 @@
     <string name="w3pb_imdb_rating">IMDb 평점</string>
     <string name="player_last_expired">지난번 소스가 만료되어 다른 소스로 재생해요: %1$s</string>
     <string name="player_source_clip">그 소스가 작동하지 않아 다른 소스로 재생해요: %1$s</string>
+    <string name="player_source_stalled">그 소스가 로드를 멈췄어요: %1$s 재생 중</string>
     <string name="player_err_clips">이 소스들은 동영상이 아닌 오류 메시지만 보냈어요. debrid 서비스가 지금 네트워크를 허용하지 않는 것일 수 있어요.</string>
     <string name="player_err_refused">제공업체가 이 스트림을 거부했어요</string>
     <string name="player_err_gone">더 이상 존재하지 않는 링크예요</string>

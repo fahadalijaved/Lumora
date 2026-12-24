@@ -1881,6 +1881,7 @@
     <string name="w3pb_imdb_rating">Note IMDb</string>
     <string name="player_last_expired">Dernière source expirée : lecture de %1$s</string>
     <string name="player_source_clip">Cette source n\'a pas fonctionné : lecture de %1$s</string>
+    <string name="player_source_stalled">Cette source ne charge plus : lecture de %1$s</string>
     <string name="player_err_clips">Ces sources n\'ont envoyé qu\'un message d\'erreur, pas la vidéo. Votre service debrid n\'accepte peut-être pas ce réseau.</string>
     <string name="player_err_refused">Votre fournisseur a refusé ce flux</string>
     <string name="player_err_gone">Ce lien n\'existe plus</string>

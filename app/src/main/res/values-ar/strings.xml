@@ -2088,6 +2088,7 @@
     <string name="w3pb_imdb_rating">تقييم IMDb</string>
     <string name="player_last_expired">انتهت صلاحية آخر مصدر: يعمل الآن %1$s</string>
     <string name="player_source_clip">لم يعمل ذلك المصدر: يعمل الآن %1$s</string>
+    <string name="player_source_stalled">توقف ذلك المصدر عن التحميل: يعمل الآن %1$s</string>
     <string name="player_err_clips">أرسلت هذه المصادر رسالة خطأ فقط بدل الفيديو. قد لا تقبل خدمة debrid لديك هذه الشبكة.</string>
     <string name="player_err_refused">رفض المزوّد هذا البث</string>
     <string name="player_err_gone">لم يعد هذا الرابط موجودًا</string>
