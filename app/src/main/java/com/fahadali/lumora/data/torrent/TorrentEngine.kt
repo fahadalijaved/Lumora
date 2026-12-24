@@ -68,7 +68,7 @@ class TorrentEngine(context: Context) {
         val pieceLength: Int,
         val owned: Boolean = true,
         /** Only a part of the file is on disk at a time (it doesn't fit); null: all of it is kept. */
-        internal val window: TorrentWindow? = null,
+        val window: TorrentWindow? = null,
     ) {
         /** Counts the new starts: the file under an open reader is another one then. */
         @Volatile var round = 0

@@ -6,7 +6,7 @@ package com.fahadali.lumora.data.torrent
  * [budget] (libtorrent can't let go of single pieces, so the torrent starts again, empty, where the player is; the
  * player's own buffer covers that moment). Pure (TorrentWindowTest): pieces in, decisions out.
  */
-internal class TorrentWindow(private val first: Int, private val last: Int, private val pieceLength: Int, val budget: Long) {
+class TorrentWindow internal constructor(private val first: Int, private val last: Int, private val pieceLength: Int, val budget: Long) {
     private val ahead = (AHEAD_BYTES / pieceLength).toInt().coerceAtLeast(4)
     private val behind = (BEHIND_BYTES / pieceLength).toInt().coerceAtLeast(1)
     private val head = (HEAD_BYTES / pieceLength).toInt() + 1
