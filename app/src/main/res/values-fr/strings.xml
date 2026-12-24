@@ -492,6 +492,7 @@
     <string name="in_my_list">Dans Ma liste</string>
     <string name="trailer">Bande-annonce</string>
     <string name="share">Partager</string>
+    <string name="any_episode">Épisode au hasard</string>
     <string name="importing_playlist">Préparation de %1$s…</string>
     <string name="importing_hint">Chargement des chaînes, films et séries. Cela n\'arrive qu\'une fois.</string>
     <string name="chooser_welcome">Bienvenue dans Lumora</string>

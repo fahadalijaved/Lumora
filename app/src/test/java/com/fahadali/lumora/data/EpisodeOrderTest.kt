@@ -40,6 +40,31 @@ class EpisodeOrderTest {
         assertEquals(listOf(past, future), EpisodeOrder.aired(listOf(past, future, later), future, ::date))
     }
 
+    // ── any: "Any episode" ──
+
+    private data class Any1(val season: Int, val n: Int, val date: Long? = null)
+
+    @Test fun anyEpisodeHasEachRegularOneOnceAndNothingUnaired() {
+        val eps = (1..3).flatMap { s -> (1..5).map { Any1(s, it) } }
+        val extra = listOf(Any1(0, 1), Any1(4, 1, AirDates.parse("2199-10-26T00:00:00.000Z")))
+        val got = EpisodeOrder.any(eps + extra, { it.season }, { it.date }, kotlin.random.Random(7))
+        assertEquals(eps.toSet(), got.toSet())
+        assertEquals(eps.size, got.size)
+        org.junit.Assert.assertNotEquals(eps, got)
+    }
+
+    @Test fun anyEpisodeNeedsAFewToChooseFromAndStopsAtItsMost() {
+        assertEquals(emptyList<Any1>(), EpisodeOrder.any((1 until EpisodeOrder.ANY_FROM).map { Any1(1, it) }, { it.season }, { it.date }))
+        assertEquals(EpisodeOrder.ANY_MAX, EpisodeOrder.any((1..1100).map { Any1(1, it) }, { it.season }, { it.date }).toSet().size)
+    }
+
+    @Test fun theNumberIsTheFirstOneWhateverItsDigits() {
+        assertEquals(12, EpisodeOrder.numberIn("Season 12"))
+        assertEquals(3, EpisodeOrder.numberIn("3. The 100"))
+        assertEquals(2, EpisodeOrder.numberIn("الموسم ٢"))
+        assertEquals(Int.MAX_VALUE, EpisodeOrder.numberIn("Special"))
+    }
+
     @Test fun episodesWithoutADateAreKept() {
         assertEquals(listOf(playing, undated), EpisodeOrder.aired(listOf(playing, undated, future), playing, ::date))
     }

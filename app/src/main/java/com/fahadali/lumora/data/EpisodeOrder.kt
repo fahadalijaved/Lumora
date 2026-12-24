@@ -21,4 +21,19 @@ object EpisodeOrder {
         val now = System.currentTimeMillis()
         return list.filter { it == current || !AirDates.upcoming(airDate(it), now) }
     }
+
+    /** "Any episode" is offered from this many episodes: below it there is nothing to choose between. */
+    const val ANY_FROM = 6
+    /** The most of them in one queue (it travels in an Intent: 1 MB at most). */
+    const val ANY_MAX = 300
+
+    /** "Any episode": the regular episodes that are out, in a random order, none twice; empty when there are too few. */
+    fun <E> any(episodes: List<E>, season: (E) -> Int, airDate: (E) -> Long?, random: kotlin.random.Random = kotlin.random.Random.Default): List<E> {
+        val now = System.currentTimeMillis()
+        val out = episodes.filter { season(it) > 0 && !AirDates.upcoming(airDate(it), now) }
+        return if (out.size < ANY_FROM) emptyList() else out.shuffled(random).take(ANY_MAX)
+    }
+
+    /** The first number in [text] ("Season 12", "3. The Fly"), in any digits: puts a random queue's list back in order. */
+    fun numberIn(text: String): Int = text.dropWhile { !it.isDigit() }.takeWhile { it.isDigit() }.toIntOrNull() ?: Int.MAX_VALUE
 }

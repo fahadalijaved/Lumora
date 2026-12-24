@@ -75,6 +75,8 @@ class DetailsUi {
     var showDownload by mutableStateOf(false)
     var download by mutableStateOf(DownloadFace())
     var showShare by mutableStateOf(false)
+    /** A show with enough episodes out to play any of them. */
+    var showAny by mutableStateOf(false)
 
     // ── Notify me about new episodes ──
     var notifyShown by mutableStateOf(false)
@@ -243,6 +245,7 @@ interface DetailsHost {
     fun onTrailer()
     fun onDownload()
     fun onShare()
+    fun onAnyEpisode()
     fun onNotify(on: Boolean)
     fun onRetry()
     fun onSection(s: DetailsSection)

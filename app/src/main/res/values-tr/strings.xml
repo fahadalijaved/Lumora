@@ -487,6 +487,7 @@
     <string name="in_my_list">Listemde</string>
     <string name="trailer">Fragman</string>
     <string name="share">Paylaş</string>
+    <string name="any_episode">Rastgele bölüm</string>
     <string name="importing_playlist">%1$s hazırlanıyor…</string>
     <string name="importing_hint">Kanallar, filmler ve diziler yükleniyor. Bu yalnızca bir kez olur.</string>
     <string name="chooser_welcome">Lumora\'ya hoş geldiniz</string>

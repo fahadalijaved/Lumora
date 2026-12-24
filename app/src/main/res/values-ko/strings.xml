@@ -482,6 +482,7 @@
     <string name="in_my_list">찜한 작품</string>
     <string name="trailer">예고편</string>
     <string name="share">공유</string>
+    <string name="any_episode">아무 에피소드나</string>
     <string name="importing_playlist">%1$s 설정 중…</string>
     <string name="importing_hint">채널, 영화, 시리즈를 불러오고 있어요. 처음 한 번만 하면 돼요.</string>
     <string name="chooser_welcome">Lumora에 오신 것을 환영해요</string>

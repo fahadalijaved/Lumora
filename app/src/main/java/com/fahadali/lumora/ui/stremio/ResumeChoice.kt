@@ -60,6 +60,8 @@ object ResumeChoice {
         val downloadTitle: String? = null,
         val downloadSubtitle: String? = null,
         val resume: Boolean = false,
+        /** The queue is in a random order ("Any episode"). */
+        val shuffled: Boolean = false,
     ) {
         val item get() = queue[at]
     }
@@ -80,14 +82,14 @@ object ResumeChoice {
     fun useLast(activity: FragmentActivity, play: Play) {
         val last = activity.app.stremioFor(play.playlistId).recallAllowed(play.item.url)
         activity.startActivity(
-            PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, last?.let { mapOf(play.item.url to it) } ?: emptyMap(), resume = play.resume),
+            PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, last?.let { mapOf(play.item.url to it) } ?: emptyMap(), resume = play.resume, shuffled = play.shuffled),
         )
     }
 
     /** "Play best" on: the best source at once; otherwise the sources list. */
     fun pick(activity: FragmentActivity, play: Play) {
         if (com.fahadali.lumora.data.stremio.SourcePrefs.playBest(activity)) {
-            activity.startActivity(PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, fresh = true, resume = play.resume))
+            activity.startActivity(PlayerActivity.queueIntent(activity, play.playlistId, play.queue, play.at, fresh = true, resume = play.resume, shuffled = play.shuffled))
             return
         }
         chooseFromList(activity, play)
@@ -115,13 +117,13 @@ object ResumeChoice {
         ) { s ->
             val label = com.fahadali.lumora.data.stremio.SourcePrefs.label(s)
             val queue = play.queue.toMutableList().also { q -> if (play.queue.size == 1) q[play.at] = q[play.at].copy(subtitle = label) }
-            act.startActivity(PlayerActivity.queueIntent(act, play.playlistId, queue, play.at, mapOf(play.item.url to s), resume = play.resume))
+            act.startActivity(PlayerActivity.queueIntent(act, play.playlistId, queue, play.at, mapOf(play.item.url to s), resume = play.resume, shuffled = play.shuffled))
         }
     }
 
     private fun toBundle(p: Play) = bundleOf(
         "playlist" to p.playlistId, "at" to p.at, "type" to p.type, "id" to p.id, "sheet" to p.sheetTitle,
-        "resume" to p.resume, "dl_title" to p.downloadTitle, "dl_sub" to p.downloadSubtitle,
+        "resume" to p.resume, "shuffled" to p.shuffled, "dl_title" to p.downloadTitle, "dl_sub" to p.downloadSubtitle,
         "titles" to p.queue.map { it.title }.toTypedArray(),
         "subs" to p.queue.map { it.subtitle }.toTypedArray(),
         "urls" to p.queue.map { it.url }.toTypedArray(),
@@ -144,7 +146,7 @@ object ResumeChoice {
         return Play(
             b.getLong("playlist"), queue, b.getInt("at").coerceIn(0, (queue.size - 1).coerceAtLeast(0)),
             b.getString("type").orEmpty(), b.getString("id").orEmpty(), b.getString("sheet").orEmpty(),
-            b.getString("dl_title"), b.getString("dl_sub"), b.getBoolean("resume"),
+            b.getString("dl_title"), b.getString("dl_sub"), b.getBoolean("resume"), b.getBoolean("shuffled"),
         )
     }
 

@@ -487,6 +487,7 @@
     <string name="in_my_list">Auf meiner Liste</string>
     <string name="trailer">Trailer</string>
     <string name="share">Teilen</string>
+    <string name="any_episode">Zufallsfolge</string>
     <string name="importing_playlist">%1$s wird eingerichtet…</string>
     <string name="importing_hint">Sender, Filme und Serien werden geladen. Das passiert nur einmal.</string>
     <string name="chooser_welcome">Willkommen bei Lumora</string>

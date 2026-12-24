@@ -507,6 +507,7 @@
     <string name="in_my_list">في قائمتي</string>
     <string name="trailer">المقطع الدعائي</string>
     <string name="share">مشاركة</string>
+    <string name="any_episode">أي حلقة</string>
     <string name="importing_playlist">جارٍ إعداد %1$s…</string>
     <string name="importing_hint">جارٍ تحميل القنوات والأفلام والمسلسلات. يحدث هذا مرة واحدة فقط.</string>
     <string name="chooser_welcome">مرحبًا بك في Lumora</string>
