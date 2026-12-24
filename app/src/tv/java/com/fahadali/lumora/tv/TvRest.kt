@@ -258,8 +258,9 @@ internal class TvRest(private val act: TvMainActivity, private val titles: () ->
             dark.shader = LinearGradient(0f, height * TOP, 0f, height.toFloat(), 0, 0xE0000000.toInt(), Shader.TileMode.CLAMP)
             val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
             glow.shader = RadialGradient(
-                if (rtl) width * 0.85f else width * 0.15f, height * 1.08f, width * 0.55f,
-                ColorUtils.setAlphaComponent(color, if (color == 0) 0 else 0x80), ColorUtils.setAlphaComponent(color, 0), Shader.TileMode.CLAMP,
+                // It is gone where the drawn part begins: wider, it ended in a line across the picture.
+                if (rtl) width * 0.85f else width * 0.15f, height * DEEP, height * (DEEP - TOP),
+                ColorUtils.setAlphaComponent(color, if (color == 0) 0 else 0x78), ColorUtils.setAlphaComponent(color, 0), Shader.TileMode.CLAMP,
             )
         }
 
@@ -268,7 +269,10 @@ internal class TvRest(private val act: TvMainActivity, private val titles: () ->
             canvas.drawRect(0f, height * TOP, width.toFloat(), height.toFloat(), glow)
         }
 
-        private companion object { const val TOP = 0.42f }
+        private companion object {
+            const val TOP = 0.36f
+            const val DEEP = 1.08f
+        }
     }
 
     companion object {
