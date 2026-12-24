@@ -97,6 +97,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     private var onSubtitle: ((Item?) -> Unit)? = null
     private var onAddon: ((Item) -> Unit)? = null
     private var onClose: (() -> Unit)? = null
+    private var isSecond: (Item) -> Boolean = { false }
+    private var onSecond: ((Item?) -> Unit)? = null
     private var look: Look? = null
     private var syncMs: Long? = null
     private var onDelay: ((Long) -> Unit)? = null
@@ -199,6 +201,13 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         lay()
     }
 
+    /** A language's file can be shown over the subtitles that are on: [isIt] says whether it is, [onPick] switches it (null: off). */
+    fun setSecond(isIt: (Item) -> Boolean, onPick: (Item?) -> Unit) {
+        isSecond = isIt
+        onSecond = onPick
+        lay()
+    }
+
     fun setLook(look: Look) {
         this.look = look
         lay()
@@ -230,6 +239,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         onAudio = null
         onSubtitle = null
         onAddon = null
+        onSecond = null
         onDelay = null
         onReset = null
         done?.invoke()
@@ -261,7 +271,18 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         columns[VERSIONS].title(l?.name)
         // Nothing to list for "Off": what the place is for, in it.
         if (l == null && languages.isNotEmpty()) columns[VERSIONS].submit(listOf(Row("n:versions", ctx.getString(R.string.tv_dock_pick_language))))
-        else columns[VERSIONS].submit(l?.versions.orEmpty().map { v -> Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) } })
+        else columns[VERSIONS].submit(buildList {
+            l?.versions.orEmpty().forEach { v -> add(Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) }) }
+            // Over the one that is on: only a file from the addons can be read next to the film.
+            val file = l?.versions?.firstOrNull { it.file && it.item.key.startsWith("http") }?.item
+            if (file != null && onSecond != null) {
+                val on = isSecond(file)
+                add(Row(SECOND, ctx.getString(R.string.subs_second), ticked = on) {
+                    onSecond?.invoke(if (on) null else file)
+                    lay()
+                })
+            }
+        })
     }
 
     private fun layLook() {
@@ -528,6 +549,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         private const val EDGE_DP = 16
         private const val FOLLOW_MS = 120L
         private const val LATER = "s:later"
+        private const val SECOND = "second"
         private const val EARLIER = "s:earlier"
         private const val RESET = "s:reset"
         private const val LOOKS = "l:"

@@ -63,6 +63,14 @@ class TvSubtitleController(
         subtitleView?.let(style::applyTo)
     }
 
+    /** The second language's layer: it looks, rises and steps aside as the first does. */
+    var second: com.fahadali.lumora.player.SecondSubtitles? = null
+        set(value) {
+            field = value
+            value?.look(style, 1f, style.bottom)
+            value?.view?.translationY = subtitleView?.translationY ?: 0f
+        }
+
     /** Title / season / episode of what's playing, for the online search. */
     data class What(val title: String, val year: String?, val season: Int?, val episode: Int?)
 
@@ -475,6 +483,7 @@ class TvSubtitleController(
     /** The sample line in the dock stands for them: the real ones step aside. */
     fun aside(on: Boolean) {
         subtitleView?.alpha = if (on) 0f else 1f
+        second?.view?.alpha = if (on) 0f else 1f
     }
 
     /** While the controls are up, lift subtitles above the seek bar and buttons. */
@@ -507,14 +516,17 @@ class TvSubtitleController(
     private fun lift() {
         val sv = subtitleView ?: return
         sv.setBottomPaddingFraction(style.bottom)
-        sv.animate().cancel()
-        sv.animate().translationY(-(maxOf(overControls, overDock) + overCard).toFloat()).setDuration(LIFT_MS).start()
+        for (v in listOfNotNull(sv, second?.view)) {
+            v.animate().cancel()
+            v.animate().translationY(-(maxOf(overControls, overDock) + overCard).toFloat()).setDuration(LIFT_MS).start()
+        }
     }
 
     private fun update(s: SubtitleStyle) {
         style = s
         s.save(prefs)
         subtitleView?.let(s::applyTo)
+        second?.look(s, 1f, s.bottom)
     }
 
     private fun toast(res: Int) = com.fahadali.lumora.ui.common.Hud.show(activity, res)

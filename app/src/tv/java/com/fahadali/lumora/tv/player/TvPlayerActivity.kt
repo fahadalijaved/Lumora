@@ -2268,6 +2268,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     private val playerListener = object : Player.Listener {
+        override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) =
+            second.over(cueGroup.cues.mapNotNull { it.text?.toString() }.joinToString("\n"), cueGroup.cues.isNotEmpty())
+
         override fun onPlaybackStateChanged(state: Int) {
             // An addon's error clip instead of the film: never saved, ticked or rolled on from; the
             // next source starts where this one was meant to.
@@ -2280,6 +2283,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             if (coverMedia && state == Player.STATE_ENDED) hideCover(fade = false)
             if (state == Player.STATE_READY) firstFrameShown = true // audio-only streams never render a frame
             if (state == Player.STATE_READY) maybeAutoSubtitles()
+            if (state == Player.STATE_READY) loadSecond()
             // Live and stuck buffering for a while after it had played: another feed (LiveRescue).
             when (state) {
                 Player.STATE_READY, Player.STATE_ENDED -> { handler.removeCallbacks(stallTick); stall.reset(); wasReady = state == Player.STATE_READY }
@@ -2720,6 +2724,20 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         return why ?: com.fahadali.lumora.data.stremio.SubtitleMatch.short(s) ?: s.source
     }
 
+    /** The second subtitle language, over the one that is on. */
+    private val second by lazy { TvSecondSubtitles(this, player, binding.playerView, subtitles) }
+
+    private fun loadSecond() {
+        val ch = current ?: return
+        val type = Stremio.parseKey(ch.url)?.first ?: return
+        if (settings.secondSubtitles == null || playingErrorClip() || type == Stremio.TYPE_TV || type == Stremio.TYPE_CHANNEL) return
+        startAddonSubs(ch)
+        val files = addonSubs?.takeIf { addonSubsFor == ch.url } ?: return
+        second.load(ch.url) {
+            fileSubs.ranked(try { files.await() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() })
+        }
+    }
+
     private fun startAddonSubs(ch: ChannelEntity) {
         if (addonSubsFor == ch.url && addonSubs != null) return
         val (type, id) = Stremio.parseKey(ch.url) ?: return
@@ -2743,6 +2761,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      */
     private suspend fun sideSubtitles(ch: ChannelEntity, target: ChannelEntity): List<androidx.media3.common.MediaItem.SubtitleConfiguration> {
         subtitles.keepFor(ch.url)
+        second.title(ch.url)
         val title = Stremio.parseKey(ch.url)
         if (title == null) fileSubs.clear()
         else if (fileSubs.playing(target, pickedStreams[ch.url] ?: lastStream, title.first, title.second, ask = wantsAutoSubs(ch))) subtitles.dropAuto()
@@ -3817,6 +3836,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             },
         )
         tracks().setLook(subtitles.look)
+        tracks().setSecond({ item -> second.isIt(addonSubList.firstOrNull { it.url == item.key }?.lang) }) { item ->
+            if (second.pick(item?.let { i -> addonSubList.firstOrNull { it.url == i.key }?.lang })) loadSecond()
+        }
         showSync()
     }
 
@@ -4687,9 +4709,11 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         scanForTvs(active = false)
         handler.removeCallbacks(partsTick)
         handler.post(partsTick)
+        second.run(true)
     }
 
     override fun onStop() {
+        second.run(false)
         // The TV home screen's Continue watching follows (after the resume point is saved).
         com.fahadali.lumora.tv.TvWatchNext.sync(applicationContext, delayMs = 1500)
         handler.removeCallbacks(partsTick)
