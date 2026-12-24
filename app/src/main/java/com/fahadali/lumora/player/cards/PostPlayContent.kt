@@ -214,7 +214,7 @@ private fun PostPlayBody(ui: PostPlayUi, onBack: () -> Unit, onClose: () -> Unit
                     Icon(LumoraIcons.close, contentDescription = stringResource(R.string.r2p_post_play_close))
                 }
             }
-            HowWasIt(ui.rating, onRate)
+            HowWasIt(ui.rating, said = ui.hasPosters, onRate)
             if (ui.hasPosters) {
                 Posters(ui, onPick)
             } else {
@@ -225,9 +225,12 @@ private fun PostPlayBody(ui: PostPlayUi, onBack: () -> Unit, onClose: () -> Unit
     }
 }
 
-/** "How was it?" and its three answers; the one given takes the question's place, and a second tap takes it back. */
+/**
+ * "How was it?" and its three answers; the one given is [said] after them (the small card has no room), and a second tap
+ * takes it back. The question stays: with the answer in its place the buttons moved under the finger.
+ */
 @Composable
-private fun HowWasIt(rating: Rating?, onRate: (Rating?) -> Unit) {
+private fun HowWasIt(rating: Rating?, said: Boolean, onRate: (Rating?) -> Unit) {
     val view = LocalView.current
     val answers = listOf(
         Triple(Rating.LOVED, Icons.Rounded.Favorite, R.string.rate_loved),
@@ -236,7 +239,7 @@ private fun HowWasIt(rating: Rating?, onRate: (Rating?) -> Unit) {
     )
     Row(Modifier.fillMaxWidth().height(PostPlayLayout.RATE_DP.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(answers.firstOrNull { it.first == rating }?.third ?: R.string.rate_how),
+            stringResource(R.string.rate_how),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -256,6 +259,17 @@ private fun HowWasIt(rating: Rating?, onRate: (Rating?) -> Unit) {
             ) {
                 Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(20.dp))
             }
+        }
+        val answer = answers.firstOrNull { it.first == rating }?.third
+        if (said && answer != null) {
+            Text(
+                stringResource(answer),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 4.dp),
+            )
         }
     }
 }
