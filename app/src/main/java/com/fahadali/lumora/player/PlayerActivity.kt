@@ -282,8 +282,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         setupControls()
         drawer = ChannelDrawer(
             binding.panelSlot, lifecycleScope, nowPlaying, drawerCatalog,
-            onPick = { pick -> pickFromDrawer(pick) },
-            onClosed = { picked -> drawerClosed(picked) },
+            onPick = { pick -> if (pickingSound) soundPicked(pick) else pickFromDrawer(pick) },
+            onClosed = { picked ->
+                pickingSound = false
+                drawerClosed(picked)
+            },
         )
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -823,6 +826,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             triedHlsFallback = false
         }
         setErrorShown(false)
+        // Another channel's sound belonged to the picture before.
+        if (otherSoundFor != channel.url) otherSound.stop()
         overlays.audio = null
         // The Up next card and its countdown belong to the item before; so does "Still watching?".
         cancelUpNextCountdown()
@@ -5931,7 +5936,13 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         })
         val levelling = evenSound.levelChannels
         val items: List<CharSequence> = modes.map { detailed(label(it), detail(it)) } +
-            detailed(getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off))
+            detailed(getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off)) +
+            listOfNotNull(
+                detailed(
+                    getString(R.string.other_sound),
+                    otherSound.channel?.let { "${com.fahadali.lumora.ui.common.Titles.clean(it.name)} · ${otherSound.offsetLabel()}" } ?: getString(R.string.other_sound_detail),
+                ).takeIf { isLive() },
+            )
         val hasTracks = trackOptions(C.TRACK_TYPE_AUDIO).isNotEmpty()
         sheet.list(
             getString(if (hasTracks) R.string.audio_track else R.string.sound), items, modes.indexOf(evenSound.mode),
@@ -5940,13 +5951,65 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             switches = mapOf(modes.size to levelling),
         ) { i ->
             val m = modes.getOrNull(i)
-            if (m != null) {
+            if (i == modes.size + 1) {
+                if (otherSound.channel == null) pickOtherSound() else showOtherSound()
+            } else if (m != null) {
                 evenSound.mode = m
                 showBanner(getString(R.string.sound_now, label(m)))
             } else {
                 evenSound.levelChannels = !levelling
                 showBanner(getString(if (!levelling) R.string.sound_level_now_on else R.string.sound_level_now_off))
             }
+        }
+    }
+
+    // ── The sound of another channel (OtherSound) ──
+
+    private val otherSound by lazy {
+        OtherSound(this, sources, player) { ch -> showBanner(getString(R.string.other_sound_lost, com.fahadali.lumora.ui.common.Titles.clean(ch.name))) }
+    }
+
+    /** The channel whose picture has another one's sound. */
+    private var otherSoundFor: String? = null
+
+    /** The channel list is open to pick a sound, not a picture. */
+    private var pickingSound = false
+
+    private fun pickOtherSound() {
+        pickingSound = true
+        showBanner(getString(R.string.other_sound_pick))
+        drawer.open(channels, index, zapKey)
+    }
+
+    private fun soundPicked(pick: ChannelDrawer.Pick) {
+        pickingSound = false
+        val ch = pick.list.getOrNull(pick.index) ?: return
+        val playing = current ?: return
+        if (ch.url == playing.url) {
+            otherSound.stop()
+            return
+        }
+        otherSoundFor = playing.url
+        otherSound.start(ch, playlistUserAgent)
+        showOtherSound()
+    }
+
+    /** Its timing against the picture, and the way back. */
+    private fun showOtherSound() {
+        val ch = otherSound.channel ?: return
+        sheet.stepper(
+            getString(R.string.other_sound_of, com.fahadali.lumora.ui.common.Titles.clean(ch.name)),
+            { otherSound.offsetLabel() }, getString(R.string.other_sound_hint),
+            listOf(
+                "\u22121" to { otherSound.moveBy(-1_000) },
+                "\u22120.2" to { otherSound.moveBy(-200) },
+                "+0.2" to { otherSound.moveBy(200) },
+                "+1" to { otherSound.moveBy(1_000) },
+            ),
+            getString(R.string.other_sound_off),
+        ) {
+            otherSound.stop()
+            sheet.close()
         }
     }
 
@@ -6502,7 +6565,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener { a ->
                 val t = a.animatedValue as Float
-                player.volume = 1f - t
+                otherSound.setLevel(1f - t)
                 window.attributes = window.attributes.apply { screenBrightness = (from * (1f - t)).coerceAtLeast(0.01f) }
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
@@ -6520,7 +6583,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val fade = bedtimeFade ?: return
         bedtimeFade = null
         fade.cancel()
-        player.volume = 1f
+        otherSound.setLevel(1f)
         window.attributes = window.attributes.apply {
             screenBrightness = fadeBrightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
@@ -6808,6 +6871,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         handler.removeCallbacksAndMessages(null)
         framePreviews?.release()
         if (::sound.isInitialized) evenSound.stop()
+        otherSound.stop()
         mediaSession?.release()
         mediaSession = null
         player.release()

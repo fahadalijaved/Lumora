@@ -691,6 +691,13 @@
     <string name="hub_saved_hint">Dodaj film lub serial do listy „Moja lista”, a pojawi się tutaj.</string>
     <string name="hub_nothing_dropped">Nic nie porzucono</string>
     <string name="hub_dropped_hint">Coś ci się nie podoba? Przytrzymaj to w Oglądaj dalej i wybierz Porzuć.</string>
+    <string name="other_sound">Dźwięk z innego kanału</string>
+    <string name="other_sound_detail">Ten obraz, komentarz z innego kanału. Używa drugiego połączenia</string>
+    <string name="other_sound_of">Dźwięk: %1$s</string>
+    <string name="other_sound_pick">Wybierz kanał, który chcesz słyszeć</string>
+    <string name="other_sound_hint">Dźwięk za wcześnie? Naciśnij +. Za późno? Naciśnij −.</string>
+    <string name="other_sound_off">Użyj dźwięku tego kanału</string>
+    <string name="other_sound_lost">Nie udało się pobrać dźwięku: %1$s</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Odcinki</string>
     <string name="cine_grids_details_series">Szczegóły i odcinki</string>

@@ -670,6 +670,13 @@
     <string name="hub_saved_hint">把电影或剧集加入我的片单，就会显示在这里。</string>
     <string name="hub_nothing_dropped">没有弃看的内容</string>
     <string name="hub_dropped_hint">不喜欢？在继续观看中长按它，然后选择不看了。</string>
+    <string name="other_sound">其他频道的声音</string>
+    <string name="other_sound_detail">看这个画面，听其他频道的解说。会占用第二个连接</string>
+    <string name="other_sound_of">声音：%1$s</string>
+    <string name="other_sound_pick">选择想听的频道</string>
+    <string name="other_sound_hint">声音太早？按 +。太晚？按 −。</string>
+    <string name="other_sound_off">使用本频道的声音</string>
+    <string name="other_sound_lost">无法获取 %1$s 的声音</string>
     <string name="cine_grids_actor">演员</string>
     <string name="cine_grids_quick_episodes">选集</string>
     <string name="cine_grids_details_series">详情和选集</string>

@@ -670,6 +670,13 @@
     <string name="hub_saved_hint">Tambah filem atau siri ke Senarai Saya dan ia muncul di sini.</string>
     <string name="hub_nothing_dropped">Tiada yang ditinggalkan</string>
     <string name="hub_dropped_hint">Tidak suka? Tahan padanya dalam Sambung menonton dan pilih Tinggalkan.</string>
+    <string name="other_sound">Bunyi daripada saluran lain</string>
+    <string name="other_sound_detail">Gambar ini, ulasan saluran lain. Menggunakan sambungan kedua</string>
+    <string name="other_sound_of">Bunyi: %1$s</string>
+    <string name="other_sound_pick">Pilih saluran yang anda mahu dengar</string>
+    <string name="other_sound_hint">Bunyi terlalu awal? Tekan +. Terlalu lewat? Tekan −.</string>
+    <string name="other_sound_off">Guna bunyi saluran ini</string>
+    <string name="other_sound_lost">Tidak dapat bunyi %1$s</string>
     <string name="cine_grids_actor">Pelakon</string>
     <string name="cine_grids_quick_episodes">Episod</string>
     <string name="cine_grids_details_series">Butiran &amp; episod</string>

@@ -684,6 +684,13 @@
     <string name="hub_saved_hint">Adaugă un film sau un serial în Lista mea și va apărea aici.</string>
     <string name="hub_nothing_dropped">Nimic abandonat</string>
     <string name="hub_dropped_hint">Nu-ți place ceva? Ține apăsat pe el în Continuă vizionarea și alege Abandonează.</string>
+    <string name="other_sound">Sunet de pe alt canal</string>
+    <string name="other_sound_detail">Această imagine, comentariul altui canal. Folosește a doua conexiune</string>
+    <string name="other_sound_of">Sunet: %1$s</string>
+    <string name="other_sound_pick">Alege canalul pe care vrei să-l auzi</string>
+    <string name="other_sound_hint">Sunetul e prea devreme? Apasă +. Prea târziu? Apasă −.</string>
+    <string name="other_sound_off">Folosește sunetul acestui canal</string>
+    <string name="other_sound_lost">Nu s-a putut obține sunetul de la %1$s</string>
     <string name="cine_grids_actor">Actor sau actriță</string>
     <string name="cine_grids_quick_episodes">Episoade</string>
     <string name="cine_grids_details_series">Detalii și episoade</string>

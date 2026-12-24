@@ -705,6 +705,13 @@
     <string name="hub_saved_hint">أضف فيلمًا أو مسلسلًا إلى قائمتي ليظهر هنا.</string>
     <string name="hub_nothing_dropped">لا شيء متروك</string>
     <string name="hub_dropped_hint">لم يعجبك شيء؟ اضغط عليه مطولًا في متابعة المشاهدة واختر اتركه.</string>
+    <string name="other_sound">الصوت من قناة أخرى</string>
+    <string name="other_sound_detail">هذه الصورة بتعليق قناة أخرى. يستخدم اتصالًا ثانيًا</string>
+    <string name="other_sound_of">الصوت: %1$s</string>
+    <string name="other_sound_pick">اختر القناة التي تريد سماعها</string>
+    <string name="other_sound_hint">الصوت مبكر؟ اضغط +. متأخر؟ اضغط −.</string>
+    <string name="other_sound_off">استخدم صوت هذه القناة</string>
+    <string name="other_sound_lost">تعذر الحصول على صوت %1$s</string>
     <string name="cine_grids_actor">ممثل</string>
     <string name="cine_grids_quick_episodes">الحلقات</string>
     <string name="cine_grids_details_series">التفاصيل والحلقات</string>

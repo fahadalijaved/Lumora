@@ -677,6 +677,13 @@
     <string name="hub_saved_hint">میری فہرست میں فلم یا شو شامل کریں، وہ یہاں نظر آئے گا۔</string>
     <string name="hub_nothing_dropped">کچھ نہیں چھوڑا</string>
     <string name="hub_dropped_hint">پسند نہیں آ رہا؟ دیکھنا جاری رکھیں میں اسے دبا کر رکھیں اور چھوڑ دیں منتخب کریں۔</string>
+    <string name="other_sound">دوسرے چینل کی آواز</string>
+    <string name="other_sound_detail">تصویر یہی، کمنٹری دوسرے چینل کی۔ دوسرا کنکشن استعمال ہوتا ہے</string>
+    <string name="other_sound_of">آواز: %1$s</string>
+    <string name="other_sound_pick">وہ چینل چنیں جو سننا ہے</string>
+    <string name="other_sound_hint">آواز پہلے آ رہی ہے؟ + دبائیں۔ دیر سے؟ − دبائیں۔</string>
+    <string name="other_sound_off">اسی چینل کی آواز</string>
+    <string name="other_sound_lost">%1$s کی آواز نہیں ملی</string>
     <string name="cine_grids_actor">اداکار</string>
     <string name="cine_grids_quick_episodes">قسطیں</string>
     <string name="cine_grids_details_series">تفصیلات اور قسطیں</string>

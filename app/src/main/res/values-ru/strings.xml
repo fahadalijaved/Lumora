@@ -691,6 +691,13 @@
     <string name="hub_saved_hint">Добавьте фильм или сериал в «Мой список», и он появится здесь.</string>
     <string name="hub_nothing_dropped">Ничего не брошено</string>
     <string name="hub_dropped_hint">Не нравится? Удерживайте в «Продолжить просмотр» и выберите «Бросить».</string>
+    <string name="other_sound">Звук с другого канала</string>
+    <string name="other_sound_detail">Эта картинка, комментарии другого канала. Нужно второе соединение</string>
+    <string name="other_sound_of">Звук: %1$s</string>
+    <string name="other_sound_pick">Выберите канал, который хотите слышать</string>
+    <string name="other_sound_hint">Звук спешит? Нажмите +. Отстаёт? Нажмите −.</string>
+    <string name="other_sound_off">Вернуть звук этого канала</string>
+    <string name="other_sound_lost">Не удалось получить звук: %1$s</string>
     <string name="cine_grids_actor">Актёр</string>
     <string name="cine_grids_quick_episodes">Серии</string>
     <string name="cine_grids_details_series">Подробности и серии</string>

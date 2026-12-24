@@ -684,6 +684,13 @@
     <string name="hub_saved_hint">Ajoutez un film ou une série à Ma liste pour les retrouver ici.</string>
     <string name="hub_nothing_dropped">Rien d’abandonné</string>
     <string name="hub_dropped_hint">Quelque chose ne vous plaît pas ? Appuyez longuement dessus dans Continuer à regarder et choisissez Abandonner.</string>
+    <string name="other_sound">Son d’une autre chaîne</string>
+    <string name="other_sound_detail">Cette image, le commentaire d’une autre chaîne. Utilise une deuxième connexion</string>
+    <string name="other_sound_of">Son : %1$s</string>
+    <string name="other_sound_pick">Choisissez la chaîne à écouter</string>
+    <string name="other_sound_hint">Son en avance ? Appuyez sur +. En retard ? Appuyez sur −.</string>
+    <string name="other_sound_off">Utiliser le son de cette chaîne</string>
+    <string name="other_sound_lost">Impossible d’obtenir le son de %1$s</string>
     <string name="cine_grids_actor">Acteur ou actrice</string>
     <string name="cine_grids_quick_episodes">Épisodes</string>
     <string name="cine_grids_details_series">Détails et épisodes</string>

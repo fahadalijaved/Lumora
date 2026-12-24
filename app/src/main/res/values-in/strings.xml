@@ -670,6 +670,13 @@
     <string name="hub_saved_hint">Tambahkan film atau serial ke Daftar Saya dan akan muncul di sini.</string>
     <string name="hub_nothing_dropped">Tidak ada yang ditinggalkan</string>
     <string name="hub_dropped_hint">Tidak suka? Tahan di Lanjutkan menonton lalu pilih Tinggalkan.</string>
+    <string name="other_sound">Suara dari saluran lain</string>
+    <string name="other_sound_detail">Gambar ini, komentar saluran lain. Memakai koneksi kedua</string>
+    <string name="other_sound_of">Suara: %1$s</string>
+    <string name="other_sound_pick">Pilih saluran yang ingin Anda dengar</string>
+    <string name="other_sound_hint">Suara terlalu cepat? Tekan +. Terlambat? Tekan −.</string>
+    <string name="other_sound_off">Pakai suara saluran ini</string>
+    <string name="other_sound_lost">Tidak bisa mendapatkan suara %1$s</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Episode</string>
     <string name="cine_grids_details_series">Detail &amp; episode</string>
