@@ -193,6 +193,17 @@ object ItemActions {
         }
     }
 
+    /** [p] into the Dropped list, with Undo (its menu, and the swipe in Your titles). */
+    fun drop(context: Context, p: WatchProgressEntity) {
+        val app = context.app
+        val repo = app.repository
+        val name = ResumeLabels.of(context, p).title
+        val dropping = app.appScope.async { quietly("drop") { repo.drop(p, name) } }
+        Hud.show(context, context.getString(R.string.hub_drop_done, name), context.getString(R.string.undo)) {
+            app.appScope.launch { dropping.await()?.let { s -> quietly("undo drop") { repo.undoDrop(s) } } }
+        }
+    }
+
     /** Fire-and-forget work on the app's scope: a failure is logged, never a crash (cancellation still cancels). */
     private suspend fun <T> quietly(what: String, block: suspend () -> T): T? = try {
         block()
@@ -254,14 +265,7 @@ object ItemActions {
                 download(activity, scope, p, key!!.first, key.second)
             })
             if (hasPage) add(Entry(context.getString(if (episode) R.string.r2k_go_to_show else R.string.action_details), LumoraIcons.Menu.info) { openDetails(context, p) })
-            add(Entry(context.getString(R.string.hub_drop), DROP_ICON, newGroup = true) {
-                val app = context.app
-                val name = ResumeLabels.of(context, p).title
-                val dropping = app.appScope.async { quietly("drop") { repo.drop(p, name) } }
-                Hud.show(context, context.getString(R.string.hub_drop_done, name), context.getString(R.string.undo)) {
-                    app.appScope.launch { dropping.await()?.let { s -> quietly("undo drop") { repo.undoDrop(s) } } }
-                }
-            })
+            add(Entry(context.getString(R.string.hub_drop), DROP_ICON, newGroup = true) { drop(context, p) })
             add(Entry(context.getString(R.string.action_remove_continue), LumoraIcons.Menu.remove) {
                 // B12: a removal that sticks. Every resume point of the show goes (not only the newest
                 // episode's, or an older one took its place), the title is remembered as removed so a

@@ -111,7 +111,7 @@ internal fun HubChips(counts: Map<HubTab, Int>, selected: HubTab?, inset: Dp, mo
 @Composable
 internal fun HubRow(
     name: String, line: String?, poster: String?, kind: String, key: String, shapes: ListItemShapes,
-    menu: suspend () -> List<MenuAction>, onClick: () -> Unit,
+    menu: suspend () -> List<MenuAction>, modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     val host = LocalSettingsHost.current
     val haptics = LocalHapticFeedback.current
@@ -128,6 +128,7 @@ internal fun HubRow(
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 scope.launch { actions = menu() }
             },
+            modifier = modifier,
             shapes = shapes,
             verticalAlignment = Alignment.CenterVertically,
             interactionSource = press,
