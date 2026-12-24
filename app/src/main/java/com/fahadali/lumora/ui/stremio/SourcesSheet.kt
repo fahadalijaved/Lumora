@@ -958,7 +958,7 @@ private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFo
             Row(
                 Modifier
                     .clip(CircleShape)
-                    .background(cs.surfaceContainerHighest)
+                    .background(com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleChipColor())
                     .heightIn(min = 48.dp)
                     .padding(start = 14.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1114,7 +1114,7 @@ private fun AddonChip(
 ) {
     val cs = MaterialTheme.colorScheme
     val bg by animateColorAsState(
-        if (selected) cs.secondaryContainer else cs.surfaceContainerHighest,
+        if (selected) cs.secondaryContainer else com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleChipColor(),
         MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "chip",
     )
@@ -1147,7 +1147,7 @@ private fun StateChip(name: String, failed: Boolean, onRetry: () -> Unit) {
         Modifier
             .heightIn(min = 32.dp)
             .clip(MaterialTheme.shapes.small)
-            .background(cs.surfaceContainerHighest)
+            .background(com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleChipColor())
             .then(if (failed) Modifier.combinedClickable(onClick = onRetry, role = Role.Button) else Modifier)
             .semantics { contentDescription = description }
             .padding(start = 12.dp, end = 8.dp),
@@ -1413,7 +1413,7 @@ private fun PlaceholderRow(row: SRow.Placeholder, modifier: Modifier) {
                         .fillMaxWidth(share)
                         .height(h.dp)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(cs.surfaceContainerHighest),
+                        .background(com.fahadali.lumora.ui.m3e.components.LumoraSheetDefaults.titleChipColor()),
                 )
             }
         }

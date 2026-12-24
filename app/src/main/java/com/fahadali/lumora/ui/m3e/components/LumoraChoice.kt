@@ -317,6 +317,10 @@ object LumoraSheetDefaults {
     @Composable
     fun titleRowColor(): Color = lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primaryContainer, TITLE_TINT)
 
+    /** A field or an unpicked chip on it: the step above its cards. */
+    @Composable
+    fun titleChipColor(): Color = lerp(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.primaryContainer, TITLE_TINT)
+
     private const val TITLE_TINT = 0.32f
 
     /**
