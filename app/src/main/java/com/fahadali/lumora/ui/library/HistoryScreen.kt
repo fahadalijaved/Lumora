@@ -111,6 +111,7 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
         if (host.dialog == CLEAR_KEY) host.dismiss()
     }
     val query = search.query.trim()
+    val browseLabel = stringResource(R.string.r1_lib_browse_movies)
     var tab by rememberSaveable { mutableStateOf(start) }
     val repo = remember(context) { context.app.repository }
     val counts by remember(playlistId) { HubTab.counts(repo, playlistId) }.collectAsStateWithLifecycle(emptyMap())
@@ -152,7 +153,7 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
             val icon = ItemActions.iconLookup(context)
             return list.map { (label, run) -> MenuAction(label, icon(label)) { run() } }
         }
-        val browse = context.getString(R.string.r1_lib_browse_movies) to { browse(activity, playlistId) }
+        val browse = browseLabel to { browse(activity, playlistId) }
         when (tab) {
             HubTab.WATCHING -> {
                 val all = watching ?: return@SettingsPage loading()
@@ -179,7 +180,7 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 group(key = "saved") {
                     for (ch in list) custom(ch.url, PageBlock.TYPE_LINK) { shapes ->
                         HubRow(
-                            Titles.clean(ch.name), context.getString(if (ch.kind == Kind.SERIES) R.string.r2l_series else R.string.r2l_film),
+                            Titles.clean(ch.name), stringResource(if (ch.kind == Kind.SERIES) R.string.r2l_series else R.string.r2l_film),
                             ch.logo, ch.kind, ch.url, shapes,
                             menu = { menuOf(ItemActions.channelActions(activity, activity.lifecycleScope, ch)) },
                         ) { Navigator.open(activity, ch) }
@@ -192,12 +193,14 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 if (list.isEmpty()) return@SettingsPage nothingHere(tab.icon, R.string.hub_nothing_dropped, R.string.hub_dropped_hint)
                 group(key = "dropped") {
                     for (e in list) custom(e.key, PageBlock.TYPE_LINK) { shapes ->
+                        val chance = stringResource(R.string.hub_take_up)
+                        val taken = stringResource(R.string.hub_taken_up, e.name)
                         HubRow(
                             e.name, dates.line(e), e.poster, e.kind, e.key, shapes,
                             menu = {
-                                listOf(MenuAction(context.getString(R.string.hub_take_up), Icons.Rounded.Replay) {
+                                listOf(MenuAction(chance, Icons.Rounded.Replay) {
                                     repo.takeUp(playlistId, e.key)
-                                    notice(context.getString(R.string.hub_taken_up, e.name), null, null)
+                                    notice(taken, null, null)
                                 })
                             },
                         ) { HistoryActions.open(activity, activity.lifecycleScope, playlistId, e, notice) }
