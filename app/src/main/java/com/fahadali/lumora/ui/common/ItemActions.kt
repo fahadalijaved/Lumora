@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -253,7 +254,15 @@ object ItemActions {
                 download(activity, scope, p, key!!.first, key.second)
             })
             if (hasPage) add(Entry(context.getString(if (episode) R.string.r2k_go_to_show else R.string.action_details), LumoraIcons.Menu.info) { openDetails(context, p) })
-            add(Entry(context.getString(R.string.action_remove_continue), LumoraIcons.Menu.remove, newGroup = true) {
+            add(Entry(context.getString(R.string.hub_drop), DROP_ICON, newGroup = true) {
+                val app = context.app
+                val name = ResumeLabels.of(context, p).title
+                val dropping = app.appScope.async { quietly("drop") { repo.drop(p, name) } }
+                Hud.show(context, context.getString(R.string.hub_drop_done, name), context.getString(R.string.undo)) {
+                    app.appScope.launch { dropping.await()?.let { s -> quietly("undo drop") { repo.undoDrop(s) } } }
+                }
+            })
+            add(Entry(context.getString(R.string.action_remove_continue), LumoraIcons.Menu.remove) {
                 // B12: a removal that sticks. Every resume point of the show goes (not only the newest
                 // episode's, or an older one took its place), the title is remembered as removed so a
                 // refresh or the Library pull doesn't bring it back, and the account rewinds it too.
@@ -508,6 +517,7 @@ object ItemActions {
         R.string.action_resume to { LumoraIcons.Menu.play },
         R.string.tv_guide to { LumoraIcons.Menu.guide },
         R.string.backup_channel to { BACKUP_ICON },
+        R.string.hub_drop to { DROP_ICON },
         R.string.mark_watched to { LumoraIcons.Menu.check },
         R.string.mark_unwatched to { UNWATCHED_ICON },
         R.string.start_over to { START_OVER_ICON },
@@ -538,6 +548,7 @@ object ItemActions {
     private val BACKUP_ICON: ImageVector get() = LumoraIcons.Menu.backup
     private val UNWATCHED_ICON: ImageVector get() = LumoraIcons.Menu.unwatched
     private val START_OVER_ICON: ImageVector get() = LumoraIcons.Menu.startOver
+    private val DROP_ICON get() = androidx.compose.material.icons.Icons.Rounded.VisibilityOff
     private val HIDE_ICON: ImageVector get() = LumoraIcons.Menu.hide
     private val SHOW_ICON: ImageVector get() = LumoraIcons.Menu.show
     private val FEEDS_ICON: ImageVector get() = LumoraIcons.Menu.feeds

@@ -23,6 +23,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.fahadali.lumora.data.stremio.Stremio
+import com.fahadali.lumora.data.stremio.TitleArt
+import com.fahadali.lumora.ui.common.Navigator
+import com.fahadali.lumora.ui.common.ItemActions
+import com.fahadali.lumora.ui.common.ResumeLabels
+import com.fahadali.lumora.ui.common.Titles
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.SpanStyle
@@ -79,15 +88,15 @@ import java.util.Locale
  * both only while there is something. A fold keeps the search, what was typed and an open confirm.
  */
 @Composable
-internal fun HistoryScreen(activity: AppCompatActivity, playlistId: Long, history: WatchHistory, onBack: () -> Unit) {
+internal fun HistoryScreen(activity: AppCompatActivity, playlistId: Long, history: WatchHistory, start: HubTab = HubTab.FINISHED, onBack: () -> Unit) {
     // The lead row's title colours the page when the app has shown none yet (EpisodePageRoot), only
     // from PaletteStore's memory before the page composes, so the page light and the cards share it.
     val lead = remember(history) { history.entries.value.firstOrNull()?.key?.let { PaletteStore.keyFor(it) } }
-    EpisodePageRoot(onBack, lead) { HistoryPage(activity, playlistId, history) }
+    EpisodePageRoot(onBack, lead) { HistoryPage(activity, playlistId, history, start) }
 }
 
 @Composable
-private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: WatchHistory) {
+private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: WatchHistory, start: HubTab) {
     val context = LocalContext.current
     val host = LocalSettingsHost.current
     val entries by history.entries.collectAsStateWithLifecycle()
@@ -100,48 +109,29 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
     LaunchedEffect(nothing) {
         if (!nothing) return@LaunchedEffect
         if (host.dialog == CLEAR_KEY) host.dismiss()
-        if (search.active) search.close()
     }
     val query = search.query.trim()
+    var tab by rememberSaveable { mutableStateOf(start) }
+    val repo = remember(context) { context.app.repository }
+    val counts by remember(playlistId) { HubTab.counts(repo, playlistId) }.collectAsStateWithLifecycle(emptyMap())
+    val watching by remember(playlistId) { repo.observeContinueWatchingAll(playlistId) }.collectAsStateWithLifecycle(null)
+    val saved by remember(playlistId) { repo.observeFavoriteTitles(playlistId, HubTab.KINDS, HubTab.SAVED_MAX) }.collectAsStateWithLifecycle(null)
+    val dropped by remember(playlistId) { repo.dropped(playlistId).entries }.collectAsStateWithLifecycle()
     val groups = if (ready && entries.isNotEmpty()) {
         HistoryRules.groups(entries, System.currentTimeMillis(), dates.zone, dates.firstDay, query)
     } else emptyList()
 
     SettingsPage(
-        title = stringResource(R.string.r2l_history_title),
+        title = stringResource(R.string.hub_title),
         actions = {
-            if (entries.isNotEmpty()) {
-                SearchAction(search)
+            if (counts.values.sum() > 0) SearchAction(search)
+            if (tab == HubTab.FINISHED && entries.isNotEmpty()) {
                 IconButton(onClick = { host.open(CLEAR_KEY) }) {
                     Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.r2l_clear_history))
                 }
             }
         },
         search = search,
-        empty = when {
-            // The file is read off the main thread: the loading rows meanwhile, never "empty".
-            !ready -> null
-            entries.isEmpty() -> {
-                {
-                    EmptyState(
-                        Icons.Rounded.History,
-                        stringResource(R.string.r2l_history_empty),
-                        stringResource(R.string.r2l_history_empty_hint),
-                        stringResource(R.string.r1_lib_browse_movies) to { browse(activity, playlistId) },
-                    )
-                }
-            }
-            groups.isEmpty() -> {
-                {
-                    EmptyState(
-                        Icons.Rounded.SearchOff,
-                        stringResource(R.string.r2l_history_no_match, query),
-                        stringResource(R.string.r3_lists_no_match_hint),
-                    )
-                }
-            }
-            else -> null
-        },
     ) {
         // Declared every time (a fold finds it again under its key); one question, Undo after.
         dialog(CLEAR_KEY) {
@@ -152,10 +142,76 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 dismissLabel = context.getString(android.R.string.cancel),
             )
         }
+        item("tabs") { HubChips(counts, tab, inset = 0.dp) { tab = it } }
+        fun nothingHere(icon: ImageVector, title: Int, hint: Int, action: Pair<String, () -> Unit>? = null) = item("empty") {
+            if (query.isNotEmpty()) {
+                EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.r2l_history_no_match, query), stringResource(R.string.r3_lists_no_match_hint))
+            } else EmptyState(icon, stringResource(title), stringResource(hint), action)
+        }
+        fun menuOf(list: List<Pair<String, () -> Unit>>): List<MenuAction> {
+            val icon = ItemActions.iconLookup(context)
+            return list.map { (label, run) -> MenuAction(label, icon(label)) { run() } }
+        }
+        val browse = context.getString(R.string.r1_lib_browse_movies) to { browse(activity, playlistId) }
+        when (tab) {
+            HubTab.WATCHING -> {
+                val all = watching ?: return@SettingsPage loading()
+                val code = { season: Int, episode: Int -> CineCopy.episode(context, season, episode) }
+                val left = { ms: Long -> CineCopy.timeLeft(context, ms) }
+                val list = all.map { it to ResumeLabels.of(context, it, false, false, code, left) }.filter { HistoryRules.matches(it.second.title, query) }
+                if (list.isEmpty()) return@SettingsPage nothingHere(tab.icon, R.string.hub_nothing_yet, R.string.hub_watching_hint, browse)
+                group(key = "watching") {
+                    for ((p, look) in list) custom(p.url, PageBlock.TYPE_LINK) { shapes ->
+                        val show = Stremio.parseKey(p.url)?.first == Stremio.TYPE_SERIES
+                        val poster = TitleArt.imdbId(p.url)?.let { "https://${ResumeLabels.METAHUB_POSTER}small/$it/img" } ?: p.poster
+                        HubRow(
+                            look.title, look.line, poster, if (show) Kind.SERIES else Kind.MOVIE, p.url, shapes,
+                            menu = { menuOf(ItemActions.resumeActions(activity, activity.lifecycleScope, p)) },
+                        ) { ItemActions.openDetails(activity, p) }
+                    }
+                }
+                return@SettingsPage
+            }
+            HubTab.SAVED -> {
+                val all = saved ?: return@SettingsPage loading()
+                val list = all.filter { HistoryRules.matches(it.name, query) }
+                if (list.isEmpty()) return@SettingsPage nothingHere(tab.icon, R.string.hub_nothing_yet, R.string.hub_saved_hint, browse)
+                group(key = "saved") {
+                    for (ch in list) custom(ch.url, PageBlock.TYPE_LINK) { shapes ->
+                        HubRow(
+                            Titles.clean(ch.name), context.getString(if (ch.kind == Kind.SERIES) R.string.r2l_series else R.string.r2l_film),
+                            ch.logo, ch.kind, ch.url, shapes,
+                            menu = { menuOf(ItemActions.channelActions(activity, activity.lifecycleScope, ch)) },
+                        ) { Navigator.open(activity, ch) }
+                    }
+                }
+                return@SettingsPage
+            }
+            HubTab.DROPPED -> {
+                val list = dropped.filter { HistoryRules.matches(it.name, query) }
+                if (list.isEmpty()) return@SettingsPage nothingHere(tab.icon, R.string.hub_nothing_dropped, R.string.hub_dropped_hint)
+                group(key = "dropped") {
+                    for (e in list) custom(e.key, PageBlock.TYPE_LINK) { shapes ->
+                        HubRow(
+                            e.name, dates.line(e), e.poster, e.kind, e.key, shapes,
+                            menu = {
+                                listOf(MenuAction(context.getString(R.string.hub_take_up), Icons.Rounded.Replay) {
+                                    repo.takeUp(playlistId, e.key)
+                                    notice(context.getString(R.string.hub_taken_up, e.name), null, null)
+                                })
+                            },
+                        ) { HistoryActions.open(activity, activity.lifecycleScope, playlistId, e, notice) }
+                    }
+                }
+                return@SettingsPage
+            }
+            HubTab.FINISHED -> Unit
+        }
         if (!ready) {
             loading()
             return@SettingsPage
         }
+        if (groups.isEmpty()) return@SettingsPage nothingHere(Icons.Rounded.History, R.string.r2l_history_empty, R.string.r2l_history_empty_hint, browse)
         val watchAgain = context.getString(R.string.watch_again)
         for ((g, list) in groups) {
             header(label(context, g), key = g.name)

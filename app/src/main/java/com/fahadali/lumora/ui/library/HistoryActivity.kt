@@ -27,14 +27,16 @@ class HistoryActivity : AppCompatActivity(), M3eNoticeHost {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            LumoraTheme { HistoryScreen(this, playlistId, history) { finish() } }
+            LumoraTheme { HistoryScreen(this, playlistId, history, HubTab.of(intent.getStringExtra(EXTRA_TAB))) { finish() } }
         }
     }
 
     companion object {
         private const val EXTRA_PLAYLIST_ID = "playlist_id"
 
-        fun intent(context: Context, playlistId: Long): Intent =
-            Intent(context, HistoryActivity::class.java).putExtra(EXTRA_PLAYLIST_ID, playlistId)
+        private const val EXTRA_TAB = "tab"
+
+        fun intent(context: Context, playlistId: Long, tab: HubTab = HubTab.FINISHED): Intent =
+            Intent(context, HistoryActivity::class.java).putExtra(EXTRA_PLAYLIST_ID, playlistId).putExtra(EXTRA_TAB, tab.name)
     }
 }
