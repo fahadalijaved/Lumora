@@ -658,6 +658,7 @@ object TvSources {
                         listOfNotNull(
                             if (item.best) TvSourceRow.Mark(ctx.getString(R.string.tv_best), lit = true) else null,
                             if (item.last) TvSourceRow.Mark(ctx.getString(R.string.tv_last_used), lit = false) else null,
+                            if (!SourcePrefs.fits(item.s, item.info)) TvSourceRow.Mark(ctx.getString(R.string.sources_too_big), lit = false) else null,
                         ),
                         from = if (filter == null) (if (item.s.addonName in favorites) "★ ${item.s.addonName}" else item.s.addonName) else null,
                         able = item.s.playable || !item.s.externalUrl.isNullOrBlank(),

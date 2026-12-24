@@ -30,8 +30,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Android SDK platform 37.1
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+      - name: Android SDK platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
 
       - name: Signing key and account keys from secrets
         env:
@@ -78,8 +78,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Android SDK platform 37.1
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+      - name: Android SDK platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
 
       - name: Signing key from secrets
         env:
@@ -126,8 +126,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Android SDK platform 37.1
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+      - name: Android SDK platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
 
       - name: Release key from secrets
         env:
@@ -186,9 +186,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Android SDK platform 37.1
+      - name: Android SDK platform 37.2
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: The tests' Android, from the last run
