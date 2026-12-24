@@ -2891,7 +2891,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val up = overlaysForControls && controlsShown
         // The notice lifts on the overlay's spatial spring.
         notice.liftPx = if (up) (bottomAreaHeight() + 12 * dp - BANNER_MARGIN_DP * dp).coerceAtLeast(0f) else 0f
-        overlays.levelLiftPx = if (up) (controlsUi.topBarBottomPx + 8 * dp - LEVEL_MARGIN_DP * dp).coerceAtLeast(0f) else 0f
         // The pill (Skip intro / Start over) lifts itself over the seek row in the overlay.
         placeSaidCard()
         placeUpNext()
@@ -7092,7 +7091,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val SOURCE_WAIT_MS = 30_000L
         /** activity_player.xml: the banner's bottom margin and the level pill's top margin. */
         private const val BANNER_MARGIN_DP = 72
-        private const val LEVEL_MARGIN_DP = 28
         /** The stand-in poster is blurred to a wash: decoded small (the rows' copy is usually a memory hit). */
         private const val COVER_POSTER_PX = 360
         private const val KEY_BOOST = "player_boost"

@@ -105,11 +105,11 @@ object SourcePrefs {
     @Volatile var freeBytes: () -> Long? = { null }
 
     /**
-     * A torrent is saved whole while it plays, so it needs its size free (a 20 GB film on a TV with 5 GB left never
-     * started: X, 2026-12-24). False: it can't start here. A size nobody gave stays in.
+     * A torrent is written to the device while it plays: whole where it fits, else a part of it at a time
+     * ([com.fahadali.lumora.data.torrent.TorrentWindow]). False: there is no room even for that. A size nobody gave stays in.
      */
     fun fits(s: StreamItem, info: StreamInfo, free: Long? = freeBytes()): Boolean =
-        !s.torrent || info.sizeBytes <= 0 || free == null || info.sizeBytes <= free
+        !s.torrent || info.sizeBytes <= 0 || free == null || com.fahadali.lumora.data.torrent.TorrentWindow.plays(info.sizeBytes, free)
 
     fun torrentsBlocked(p: SharedPreferences, metered: Boolean) =
         !p.getBoolean(KEY_TORRENTS, TORRENTS_DEFAULT) || (metered && p.getBoolean(KEY_TORRENTS_WIFI_ONLY, false))

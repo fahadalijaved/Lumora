@@ -77,6 +77,7 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
         // connection while the old one is still waiting for a piece, and the old one kept dragging
         // the download's focus back to where it was, so the seek never arrived.
         val me = ++a.reader
+        engine.advance(a, start)
         engine.focus(a, start)
         send(a, out, start, length, me)
     }
@@ -86,13 +87,20 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
         var pos = from
         val until = from + length
         var raf: RandomAccessFile? = null
+        var round = a.round
+        // The last piece held against its hash: one check a piece.
+        var proved = -1
+        var checked = 0
+        var late = 0
+        var unchecked = 0
         try {
             while (pos < until) {
                 if (engine.active !== a || a.reader != me) return
                 val piece = a.pieceAt(pos)
+                engine.advance(a, pos)
                 // Wait for the piece; keep the download focused here while we wait.
                 var waited = 0
-                while (!a.handle.havePiece(piece)) {
+                while (!a.has(piece)) {
                     if (engine.active !== a || a.reader != me) return
                     if (waited % 40 == 0) engine.focus(a, pos)
                     Thread.sleep(50)
@@ -101,9 +109,34 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
                 // Bytes of this piece that belong to the file range we're sending.
                 val pieceEndInFile = (piece + 1L) * a.pieceLength - a.fileOffset
                 val chunkEnd = minOf(until, pieceEndInFile)
+                // A window started again: the file is a new one, the open one only the old one's ghost.
+                if (round != a.round) {
+                    round = a.round
+                    runCatching { raf?.close() }
+                    raf = null
+                    continue
+                }
                 if (raf == null) {
                     if (!a.file.exists()) { Thread.sleep(100); continue }
                     raf = RandomAccessFile(a.file, "r")
+                }
+                if (piece != proved) {
+                    val sha1 = a.proof(piece)
+                    if (sha1 != null) {
+                        val from = piece.toLong() * a.pieceLength - a.fileOffset
+                        var tries = 0
+                        while (!PieceProof.holds(raf, from, a.info.pieceSize(piece), sha1)) {
+                            if (engine.active !== a || a.reader != me || a.round != round) break
+                            // Not on the disk yet. After ten seconds it is sent as it is: a glitch beats a film that stops.
+                            if (++tries > 200) { android.util.Log.w("Lumora-Torrent", "piece $piece never matched its hash"); break }
+                            Thread.sleep(50)
+                        }
+                        checked++
+                        if (tries > 0) late++
+                        if (tries > 0) android.util.Log.i("Lumora-Torrent", "piece $piece was ${tries * 50} ms late on the disk")
+                        if (a.round != round) continue
+                    } else unchecked++
+                    proved = piece
                 }
                 raf.seek(pos)
                 while (pos < chunkEnd) {
@@ -116,6 +149,7 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
             out.flush()
         } finally {
             runCatching { raf?.close() }
+            if (checked + unchecked > 0) android.util.Log.i("Lumora-Torrent", "sent from ${from shr 20} MB: $checked pieces checked, $late late, $unchecked without a check")
         }
     }
 

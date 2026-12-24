@@ -5,6 +5,9 @@ package com.fahadali.lumora.player.overlays
 import android.animation.ValueAnimator
 import android.os.Build
 import android.os.SystemClock
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
@@ -23,6 +26,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -868,7 +872,12 @@ private fun RippleLayer(o: PlayerOverlaysState) {
 
 // ── (3) HUDs ──
 
-/** Brightness / volume: a pill at the top while a finger drags, its icon, a slim bar and the value. */
+/**
+ * Brightness / volume while a finger drags: an upright level in the shape of M3E's thick slider, lit as Lumora's hero cards
+ * are (the owner, 2026-12-24, on M3E's own in its grey box: "Doesnt go well with whole glow and all"): the title's colour
+ * fills it, its rim and halo are the title's light, the value stands over it. On the side that is dragged: brightness on
+ * the left, volume on the right. It only shows: the drag is the gesture layer's.
+ */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOverlaysState) {
     val motion = MaterialTheme.motionScheme
@@ -876,16 +885,14 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
     val level = o.level
     var last by remember { mutableStateOf(level) }
     if (level != null) last = level
-    val lift by animateFloatAsState(o.levelLiftPx, motion.defaultSpatialSpec(), label = "levelLift")
+    val left = last?.kind == PlayerOverlaysState.LevelKind.BRIGHTNESS
     AnimatedVisibility(
         visible = o.levelShown && level != null,
-        enter = fadeIn(motion.fastEffectsSpec()),
+        enter = fadeIn(motion.fastEffectsSpec()) + scaleIn(motion.fastSpatialSpec(), initialScale = 0.92f),
         exit = fadeOut(motion.fastEffectsSpec()),
         modifier = Modifier
-            .align(Alignment.TopCenter)
-            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
-            .padding(top = LEVEL_TOP)
-            .offset { IntOffset(0, lift.roundToInt()) },
+            .align(if (left) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight)
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
     ) {
         val l = last ?: return@AnimatedVisibility
         val icon = when (l.kind) {
@@ -895,35 +902,43 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
         }
         val what = stringResource(if (l.kind == PlayerOverlaysState.LevelKind.BRIGHTNESS) R.string.m3po_brightness else R.string.m3po_volume)
         val said = stringResource(R.string.m3po_level, what, l.percent)
-        Row(
-            Modifier
-                .height(LEVEL_H)
-                .clip(CircleShape)
-                .background(cs.surfaceContainerHigh)
-                .padding(horizontal = 14.dp)
-                .semantics {
-                    liveRegion = LiveRegionMode.Polite
-                    contentDescription = said
-                },
-            verticalAlignment = Alignment.CenterVertically,
+        // The volume has some fifteen steps: the light glides between them. Read while drawing.
+        val fill = animateFloatAsState(l.percent / 100f, motion.fastEffectsSpec(), label = "level")
+        val ink by animateColorAsState(if (l.percent >= LEVEL_ICON_LIT) cs.onPrimary else cs.primary, motion.fastEffectsSpec(), label = "levelIcon")
+        // Room for the halo inside what fades and grows, or its layer cuts it.
+        Column(
+            Modifier.padding(LEVEL_ROOM).clearAndSetSemantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = said
+            },
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-            LinearProgressIndicator(
-                progress = { l.percent / 100f },
-                modifier = Modifier.padding(start = 10.dp).width(LEVEL_BAR_W).height(4.dp),
-                color = cs.primary,
-                trackColor = Color.White.copy(alpha = 0.2f),
-                gapSize = 0.dp,
-                drawStopIndicator = {},
-            )
+            // One width for 7 and 100: nothing moves while the number changes.
             Text(
                 l.percent.toString(),
-                style = MaterialTheme.typography.labelLarge.merge(Tabular),
+                style = MaterialTheme.typography.headlineSmall.merge(Tabular)
+                    .copy(shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 12f)),
                 color = Color.White,
-                textAlign = TextAlign.End,
+                textAlign = TextAlign.Center,
                 maxLines = 1,
-                modifier = Modifier.padding(start = 10.dp).widthIn(min = 24.dp).clearAndSetSemantics { },
+                modifier = Modifier.padding(bottom = 12.dp).width(LEVEL_W),
             )
+            Box(
+                Modifier
+                    .size(LEVEL_W, LEVEL_LONG)
+                    .lumoraGlow(CircleShape, selected = true)
+                    .clip(CircleShape)
+                    .background(cs.surfaceContainerLowest.copy(alpha = 0.92f))
+                    .drawBehind {
+                        val h = size.height * fill.value
+                        drawRect(cs.primary, topLeft = Offset(0f, size.height - h), size = Size(size.width, h))
+                    }
+                    // The lit edge, as a hero card's: also where the level hasn't come.
+                    .border(1.5.dp, cs.primary, CircleShape),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.padding(bottom = 16.dp).size(24.dp))
+            }
         }
     }
 }
@@ -1489,9 +1504,11 @@ private const val EQ_PERIOD_MS = 900
 /** The ripple stays this long after the last tap before it fades. */
 private const val RIPPLE_HOLD_MS = 650L
 
-private val LEVEL_TOP = 28.dp
-private val LEVEL_H = 36.dp
-private val LEVEL_BAR_W = 140.dp
+private val LEVEL_ROOM = 28.dp
+private val LEVEL_W = 56.dp
+private val LEVEL_LONG = 196.dp
+/** From this many percent the light is behind the icon. */
+private const val LEVEL_ICON_LIT = 15
 private val INDICATOR_MIN_W = 180.dp
 
 /** "42:10  (+80s)" -> the time, the jump. */

@@ -59,14 +59,34 @@ class TorrentEngine(context: Context) {
     class Active(
         val hash: String,
         val info: TorrentInfo,
-        val handle: TorrentHandle,
+        /** Another one after each new start of a [window]. */
+        @Volatile var handle: TorrentHandle,
         val fileIndex: Int,
         val file: File,
         val fileOffset: Long,
         val fileSize: Long,
         val pieceLength: Int,
         val owned: Boolean = true,
+        /** Only a part of the file is on disk at a time (it doesn't fit); null: all of it is kept. */
+        val window: TorrentWindow? = null,
     ) {
+        /** Counts the new starts: the file under an open reader is another one then. */
+        @Volatile var round = 0
+
+        /** Between two starts nothing is there. */
+        @Volatile var restarting = false
+
+        /** The piece's SHA-1, where all of it lies in this file; null: it shares a piece with another file, or the torrent has none. */
+        fun proof(piece: Int): ByteArray? {
+            val from = piece.toLong() * pieceLength - fileOffset
+            if (from < 0 || from + info.pieceSize(piece) > fileSize) return null
+            return runCatching { hexBytes(info.hashForPiece(piece).toHex()) }.getOrNull()?.takeIf { h -> h.size == 20 && h.any { it != 0.toByte() } }
+        }
+
+        private fun hexBytes(hex: String) = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
+        fun has(piece: Int): Boolean = !restarting && runCatching { handle.havePiece(piece) }.getOrDefault(false)
+
         /**
          * The newest request being served for this torrent. A seek opens a new connection while the
          * old one is still waiting for its piece; without this the old one kept pulling the
@@ -262,25 +282,29 @@ class TorrentEngine(context: Context) {
                     ?: throw IOException(words(R.string.torrent_no_files))
                 val index = pick.index
                 val size = pick.size
-                if (size > dir.usableSpace) throw IOException(words(R.string.torrent_no_space, android.text.format.Formatter.formatShortFileSize(appContext, size)))
+                // Debug builds only: a small device played in a test ("<free MB> <budget MB>").
+                val small = if (com.fahadali.lumora.BuildConfig.DEBUG) runCatching {
+                    File(appContext.filesDir, "small-device.txt").readText().trim().split(' ').map { it.toLong() shl 20 }
+                }.getOrNull() else null
+                val free = small?.getOrNull(0) ?: dir.usableSpace
+                val window = if (TorrentWindow.fitsWhole(size, free)) null else {
+                    val budget = small?.getOrNull(1) ?: TorrentWindow.budget(free)
+                        ?: throw IOException(words(R.string.torrent_no_space, android.text.format.Formatter.formatShortFileSize(appContext, size)))
+                    Log.i(TAG, "stream $hash through a window of ${budget shr 20} MB (${size shr 20} MB, ${free shr 20} MB free)")
+                    TorrentWindow((files.fileOffset(index) / ti.pieceLength()).toInt(), ((files.fileOffset(index) + size - 1) / ti.pieceLength()).toInt(), ti.pieceLength(), budget)
+                }
                 owners.streamFile(hash, index)
 
                 val priorities = Array(files.numFiles()) { if (it == index) Priority.TOP_PRIORITY else Priority.IGNORE }
                 session.download(ti, dir, null, priorities, null, TorrentFlags.SEQUENTIAL_DOWNLOAD)
-                // `repeat` with return@repeat only skipped the delay, it never left the loop.
-                var handle: TorrentHandle? = null
-                for (i in 0 until 50) {
-                    handle = session.find(ti.infoHash())
-                    if (handle?.isValid == true) break
-                    delay(100)
-                }
-                val th = handle?.takeIf { it.isValid } ?: throw IOException(words(R.string.torrent_couldnt_start))
+                val th = found(ti) ?: throw IOException(words(R.string.torrent_couldnt_start))
+                window?.let { ask(th, ti, it.wanted((files.fileOffset(index) / ti.pieceLength()).toInt())) }
                 made = th
                 shared[hash] = Shared(th, ti)
                 a = Active(
                     hash = hash, info = ti, handle = th, fileIndex = index,
                     file = File(pick.path),
-                    fileOffset = files.fileOffset(index), fileSize = size, pieceLength = ti.pieceLength(), owned = true,
+                    fileOffset = files.fileOffset(index), fileSize = size, pieceLength = ti.pieceLength(), owned = true, window = window,
                 )
             }
             active = a
@@ -577,9 +601,78 @@ class TorrentEngine(context: Context) {
         }.onFailure { Log.w(TAG, "pause $hash:${d.index} failed", it) }
     }
 
+    /** The handle libtorrent makes for [ti] a moment after it was added. */
+    private fun found(ti: TorrentInfo): TorrentHandle? {
+        repeat(50) {
+            session.find(ti.infoHash())?.takeIf { it.isValid }?.let { return it }
+            Thread.sleep(100)
+        }
+        return null
+    }
+
+    /** Only the pieces that are [wanted] are asked for. */
+    private fun ask(h: TorrentHandle, ti: TorrentInfo, wanted: (Int) -> Boolean) = runCatching {
+        h.prioritizePieces(Array(ti.numPieces()) { if (wanted(it)) Priority.DEFAULT else Priority.IGNORE })
+    }.onFailure { Log.w(TAG, "window: the pieces couldn't be asked for", it) }
+
+    /**
+     * The server is at [filePos] of a film that is streamed through a [TorrentWindow]: the window goes with it, and when
+     * it is full the torrent starts again there, empty. On the server's thread: it has nothing to send meanwhile anyway,
+     * and the player plays on from its buffer.
+     */
+    internal fun advance(a: Active, filePos: Long) {
+        val w = a.window ?: return
+        val piece = a.pieceAt(filePos)
+        if (!w.moved(piece)) return
+        val onDisk = runCatching { a.handle.status().totalDone() }.getOrDefault(0L)
+        if (w.full(onDisk, dir.usableSpace)) restart(a, piece, onDisk) else ask(a.handle, a.info, w.wanted(piece))
+    }
+
+    private fun restart(a: Active, piece: Int, onDisk: Long) {
+        synchronized(a) {
+            if (active !== a) return
+            val t = System.currentTimeMillis()
+            a.restarting = true
+            try {
+                val old = a.handle
+                // The peers it had: asked again at once instead of being looked for.
+                val peers = runCatching {
+                    old.peerInfo().mapNotNull { p ->
+                        PeerAddress.of(p.ip())?.let { (ip, port) -> runCatching { org.libtorrent4j.TcpEndpoint(ip, port) }.getOrNull() }
+                    }
+                }.onFailure { Log.w(TAG, "window: its peers aren't known", it) }.getOrDefault(emptyList())
+                session.remove(old, SessionHandle.DELETE_FILES)
+                // Its file is deleted a moment later, on libtorrent's own thread: never while the new one is written there.
+                val until = t + 8_000
+                while ((a.file.exists() || session.find(a.info.infoHash())?.isValid == true) && System.currentTimeMillis() < until) Thread.sleep(30)
+                if (active !== a) return
+                val priorities = Array(a.info.files().numFiles()) { if (it == a.fileIndex) Priority.TOP_PRIORITY else Priority.IGNORE }
+                session.download(a.info, dir, null, priorities, peers.ifEmpty { null }, TorrentFlags.SEQUENTIAL_DOWNLOAD)
+                val fresh = found(a.info)
+                if (fresh == null) {
+                    Log.w(TAG, "window: ${a.hash} didn't start again")
+                    return
+                }
+                // Stopped meanwhile: nobody else knows this handle.
+                if (active !== a) {
+                    runCatching { session.remove(fresh, SessionHandle.DELETE_FILES) }
+                    return
+                }
+                a.window?.let { ask(fresh, a.info, it.wanted(piece)) }
+                shared[a.hash] = Shared(fresh, a.info)
+                a.handle = fresh
+                a.round++
+                Log.i(TAG, "window: ${a.hash} started again at piece $piece, ${onDisk shr 20} MB let go, ${peers.size} peers, ${System.currentTimeMillis() - t} ms")
+            } finally {
+                a.restarting = false
+            }
+        }
+        focus(a, piece.toLong() * a.pieceLength - a.fileOffset)
+    }
+
     /** The streaming server asks for a position: make the pieces around it urgent. */
     internal fun focus(a: Active, filePos: Long) {
-        val p = a.pieceAt(filePos)
+        val p = a.pieceAt(filePos.coerceIn(0, a.fileSize - 1))
         val ahead = ((READ_AHEAD_BYTES / a.pieceLength) + 1).toInt()
         runCatching {
             a.handle.clearPieceDeadlines()

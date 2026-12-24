@@ -79,6 +79,17 @@ class DetailsScreenTest {
         shot("2")
     }
 
+    /** "Play the best source" on: Play and its other half, the sources (a film, and a show; one title a test). */
+    private fun withPlayBest(run: () -> Unit) {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(Screens.app())
+        prefs.edit().putString(com.fahadali.lumora.data.stremio.SourcePrefs.KEY_PLAY_MODE, com.fahadali.lumora.data.stremio.SourcePrefs.MODE_BEST).commit()
+        try { run() } finally { prefs.edit().remove(com.fahadali.lumora.data.stremio.SourcePrefs.KEY_PLAY_MODE).commit() }
+    }
+
+    @Test fun splitPlayMovie() = withPlayBest { launch("movie", "tt1375666", "Inception", "details_split_movie_cover_dark") { _, shot -> shot("1") } }
+
+    @Test fun splitPlaySeries() = withPlayBest { launch("series", "tt1839578", "Person of Interest", "details_split_series_cover_dark") { _, shot -> shot("1") } }
+
     @Test fun movieCoverDark() = launch("movie", "tt1375666", "Inception", "details_movie_cover_dark") { s, shot ->
         shot("1")
         scroll(s, 0.75f)

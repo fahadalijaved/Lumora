@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -308,6 +309,19 @@ object LumoraSheetDefaults {
 
     @Composable
     fun rowColor(): Color = LocalLumoraFieldTints.current?.card ?: MaterialTheme.colorScheme.surfaceContainerHighest
+
+    /** A sheet about the title behind it, and a card on it: a step lower, leaning into the title's own colour, never a neutral grey slab. */
+    @Composable
+    fun titleColor(): Color = lerp(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.primaryContainer, TITLE_TINT)
+
+    @Composable
+    fun titleRowColor(): Color = lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primaryContainer, TITLE_TINT)
+
+    /** A field or an unpicked chip on it: the step above its cards. */
+    @Composable
+    fun titleChipColor(): Color = lerp(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.primaryContainer, TITLE_TINT)
+
+    private const val TITLE_TINT = 0.32f
 
     /**
      * A kit sheet's rows: [rowColor], the checked one in the title's primaryContainer
