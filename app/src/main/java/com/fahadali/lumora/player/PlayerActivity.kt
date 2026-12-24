@@ -5746,7 +5746,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // Full-width swipe = 2 minutes, scaled down for short content.
         val range = minOf(120_000L, player.duration)
         val target = (player.currentPosition + (total * range).toLong()).coerceIn(0, player.duration)
+        if (seekPreviewMs == null) overlays.indicatorFrame = null
         seekPreviewMs = target
+        if (framePreviews?.available == true) framePreviews?.request(target) { slot, bitmap ->
+            if (seekPreviewMs?.let(ScrubText::bucket) == slot) overlays.indicatorFrame = bitmap.asImageBitmap()
+        }
         val diff = (target - player.currentPosition) / 1000
         val sign = if (diff >= 0) "+" else "-"
         showIndicator(
