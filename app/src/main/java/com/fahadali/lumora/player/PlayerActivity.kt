@@ -5981,8 +5981,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     private fun pickOtherSound() {
         pickingSound = true
-        showBanner(getString(R.string.other_sound_pick))
-        drawer.open(channels, index, zapKey)
+        drawer.open(channels, index, zapKey, getString(R.string.other_sound_pick))
     }
 
     private fun soundPicked(pick: ChannelDrawer.Pick) {
