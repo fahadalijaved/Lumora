@@ -2472,7 +2472,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             com.fahadali.lumora.data.stremio.SubtitleMatch.Fit.RELEASE -> getString(R.string.subs_fit_release)
             else -> null
         }
-        return listOfNotNull(why, s.release).joinToString(" \u00B7 ").let { if (it.isEmpty()) "" else "\n$it" }
+        return listOfNotNull(why, s.release).joinToString("") { "\n$it" }
     }
 
     private fun startAddonSubs(ch: ChannelEntity) {
