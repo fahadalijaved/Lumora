@@ -6,6 +6,7 @@ import android.content.Context
 import android.text.format.DateFormat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BookmarkRemove
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Movie
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -59,6 +61,7 @@ import com.fahadali.lumora.data.db.Kind
 import com.fahadali.lumora.ui.browse.DiscoverActivity
 import com.fahadali.lumora.ui.cine.CineCopy
 import com.fahadali.lumora.ui.channels.ChannelsActivity
+import com.fahadali.lumora.ui.m3e.components.LumoraSwipeAway
 import com.fahadali.lumora.ui.m3e.settings.EmptyState
 import com.fahadali.lumora.ui.m3e.settings.LocalSettingsHost
 import com.fahadali.lumora.ui.m3e.settings.MenuAction
@@ -170,10 +173,12 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                     for ((p, look) in list) custom(p.url, PageBlock.TYPE_LINK) { shapes ->
                         val show = Stremio.parseKey(p.url)?.first == Stremio.TYPE_SERIES
                         val poster = TitleArt.imdbId(p.url)?.let { "https://${ResumeLabels.METAHUB_POSTER}small/$it/img" } ?: p.poster
-                        HubRow(
-                            look.title, look.line, poster, if (show) Kind.SERIES else Kind.MOVIE, p.url, shapes,
-                            menu = { menuOf(ItemActions.resumeActions(activity, activity.lifecycleScope, p)) },
-                        ) { ItemActions.openDetails(activity, p) }
+                        LumoraSwipeAway(stringResource(R.string.hub_drop), Icons.Rounded.VisibilityOff, shapes, { ItemActions.drop(activity, p) }) { mod, look2 ->
+                            HubRow(
+                                look.title, look.line, poster, if (show) Kind.SERIES else Kind.MOVIE, p.url, look2,
+                                menu = { menuOf(ItemActions.resumeActions(activity, activity.lifecycleScope, p)) }, modifier = mod,
+                            ) { ItemActions.openDetails(activity, p) }
+                        }
                     }
                 }
                 return@SettingsPage
@@ -184,11 +189,16 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 if (list.isEmpty()) return@SettingsPage nothingHere(tab.icon, R.string.hub_nothing_yet, R.string.hub_saved_hint, browse)
                 group(key = "saved") {
                     for (ch in list) custom(ch.url, PageBlock.TYPE_LINK) { shapes ->
-                        HubRow(
-                            Titles.clean(ch.name), stringResource(if (ch.kind == Kind.SERIES) R.string.r2l_series else R.string.r2l_film),
-                            ch.logo, ch.kind, ch.url, shapes,
-                            menu = { menuOf(ItemActions.channelActions(activity, activity.lifecycleScope, ch)) },
-                        ) { Navigator.open(activity, ch) }
+                        LumoraSwipeAway(
+                            stringResource(R.string.r1_lib_remove_my_list), Icons.Rounded.BookmarkRemove, shapes,
+                            { ItemActions.toggleMyList(activity, ch, was = true) },
+                        ) { mod, look ->
+                            HubRow(
+                                Titles.clean(ch.name), stringResource(if (ch.kind == Kind.SERIES) R.string.r2l_series else R.string.r2l_film),
+                                ch.logo, ch.kind, ch.url, look,
+                                menu = { menuOf(ItemActions.channelActions(activity, activity.lifecycleScope, ch)) }, modifier = mod,
+                            ) { Navigator.open(activity, ch) }
+                        }
                     }
                 }
                 return@SettingsPage
@@ -200,15 +210,17 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                     for (e in list) custom(e.key, PageBlock.TYPE_LINK) { shapes ->
                         val chance = stringResource(R.string.hub_take_up)
                         val taken = stringResource(R.string.hub_taken_up, e.name)
-                        HubRow(
-                            e.name, dates.line(e), e.poster, e.kind, e.key, shapes,
-                            menu = {
-                                listOf(MenuAction(chance, Icons.Rounded.Replay) {
-                                    repo.takeUp(playlistId, e.key)
-                                    notice(taken, null, null)
-                                })
-                            },
-                        ) { HistoryActions.open(activity, activity.lifecycleScope, playlistId, e, notice) }
+                        val undo = stringResource(R.string.undo)
+                        val takeUp = {
+                            repo.takeUp(playlistId, e.key)
+                            notice(taken, undo) { repo.dropAgain(playlistId, e) }
+                        }
+                        LumoraSwipeAway(chance, Icons.Rounded.Replay, shapes, takeUp) { mod, look ->
+                            HubRow(
+                                e.name, dates.line(e), e.poster, e.kind, e.key, look,
+                                menu = { listOf(MenuAction(chance, Icons.Rounded.Replay) { takeUp() }) }, modifier = mod,
+                            ) { HistoryActions.open(activity, activity.lifecycleScope, playlistId, e, notice) }
+                        }
                     }
                 }
                 return@SettingsPage
@@ -226,14 +238,20 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
             group(key = g.name) {
                 for (e in list) {
                     custom(e.key, PageBlock.TYPE_LINK) { shapes ->
-                        HistoryRow(
-                            e, dates, shapes,
-                            menu = {
-                                HistoryActions.actions(activity, activity.lifecycleScope, playlistId, history, e, notice).map { (label, run) ->
-                                    MenuAction(label, if (label == watchAgain) Icons.Rounded.Replay else Icons.Rounded.RemoveCircleOutline) { run() }
-                                }
-                            },
-                        ) { HistoryActions.open(activity, activity.lifecycleScope, playlistId, e, notice) }
+                        LumoraSwipeAway(
+                            stringResource(R.string.r2l_remove_history), Icons.Rounded.RemoveCircleOutline, shapes,
+                            { HistoryActions.remove(activity, history, e, notice) },
+                        ) { mod, look ->
+                            HistoryRow(
+                                e, dates, look,
+                                menu = {
+                                    HistoryActions.actions(activity, activity.lifecycleScope, playlistId, history, e, notice).map { (label, run) ->
+                                        MenuAction(label, if (label == watchAgain) Icons.Rounded.Replay else Icons.Rounded.RemoveCircleOutline) { run() }
+                                    }
+                                },
+                                modifier = mod,
+                            ) { HistoryActions.open(activity, activity.lifecycleScope, playlistId, e, notice) }
+                        }
                     }
                 }
             }
@@ -253,6 +271,7 @@ private fun HistoryRow(
     dates: HistoryDates,
     shapes: ListItemShapes,
     menu: () -> List<MenuAction>,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val host = LocalSettingsHost.current
@@ -272,6 +291,7 @@ private fun HistoryRow(
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 open = true
             },
+            modifier = modifier,
             shapes = shapes,
             verticalAlignment = Alignment.CenterVertically,
             interactionSource = press,

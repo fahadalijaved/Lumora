@@ -38,7 +38,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -50,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.outlined.PushPin
+import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.m3e.components.LumoraIcons
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -401,7 +401,7 @@ private fun EditCategoriesContent(
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             containerColor = pageColor,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            snackbarHost = { SnackbarHost(host.snackbar, Modifier.windowInsetsPadding(bottomInsets)) },
+            snackbarHost = { LumoraSnackbarHost(host.snackbar, Modifier.windowInsetsPadding(bottomInsets)) },
             topBar = {
                 // The bar's back, title and search on the list's edge: the bar is as wide as the
                 // list (LIST_MAX, centred), and its band (the page's colour, one tone up as it

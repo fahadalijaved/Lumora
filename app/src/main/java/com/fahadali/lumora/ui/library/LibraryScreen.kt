@@ -55,7 +55,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ripple
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +62,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.lumen.ArtPalette
 import com.fahadali.lumora.ui.lumen.LumenHost
 import com.fahadali.lumora.ui.m3e.components.plateColors
@@ -287,7 +287,7 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
                     }
                 }
             }
-            SnackbarHost(
+            LumoraSnackbarHost(
                 ui.snackbar,
                 Modifier
                     .align(Alignment.BottomCenter)

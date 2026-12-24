@@ -42,7 +42,7 @@ jobs:
           - name: live
             tests: LiveScreenTest ChannelsScreenTest GuideScreenTest CastMultiViewScreenTest ListPagesScreenTest LocalVideosScreenTest OnNowWidgetThemeScreenTest
           - name: settings
-            tests: SettingsScreenTest ShellDialogsScreenTest DownloadsScreenTest LibraryDownloadsScreenTest DownloadFacesScreenTest DownloadPillScreenTest PlaylistWarningScreenTest BedtimeScreenTest
+            tests: SettingsScreenTest ShellDialogsScreenTest DownloadsScreenTest DownloadsPickedScreenTest LibraryDownloadsScreenTest DownloadFacesScreenTest DownloadPillScreenTest PlaylistWarningScreenTest BedtimeScreenTest
           - name: player
             tests: PlayerControlsScreenTest PlayerCardsScreenTest KitScreenTest FontsScreenTest AvatarColourScreenTest TokensScreenTest MotionScreenTest
     steps:

@@ -58,7 +58,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -76,6 +75,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.collectLatest
+import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.m3e.LocalListScrolling
 import com.fahadali.lumora.ui.m3e.rememberListScrolling
 import com.fahadali.lumora.ui.m3e.components.lumoraTopEdgeFade
@@ -427,7 +427,7 @@ private fun SearchPage(ui: SearchUi, host: SearchHost) {
             }
         }
 
-        SnackbarHost(
+        LumoraSnackbarHost(
             ui.snackbar,
             Modifier
                 .align(Alignment.BottomCenter)

@@ -1033,6 +1033,13 @@ class PlaylistRepository(
         list.remove(key)
     }
 
+    /** [takeUp]'s Undo: [e] is dropped again. */
+    fun dropAgain(playlistId: Long, e: HistoryEntry) {
+        val owner = ownerOf(playlistId)
+        dropped(owner).record(e)
+        com.fahadali.lumora.data.taste.TasteStore.of(context).dismiss(owner, tasteKey(e.key))
+    }
+
     private fun tasteKey(key: String) = com.fahadali.lumora.data.stremio.Related.titleKey(key) ?: key
 
     private fun historyFile(profileId: Long) = File(File(context.filesDir, "history"), "$profileId.json")
