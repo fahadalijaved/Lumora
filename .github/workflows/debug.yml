@@ -37,8 +37,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Android SDK platform 37.1
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+      - name: Android SDK platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
 
       # Optional secrets. DEBUG_KEYSTORE_B64 (base64 of the team's shared debug.keystore) makes these
       # APK installs over debug builds from the server; without it the runner's own debug key signs them.

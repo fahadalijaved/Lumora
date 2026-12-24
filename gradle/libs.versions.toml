@@ -19,12 +19,12 @@ window = "1.5.1"
 # Installs the app's baseline profile (app/src/main/baseline-prof.txt) on sideloaded builds too (W5).
 # Already transitive through Compose; pinned so the version is ours.
 profileinstaller = "1.4.1"
-# Material 3 Expressive in Compose (2026-10-28). Same set XGram ships: the BOM maps material3
-# to 1.4.0, which has no Expressive APIs, so material3 and the core Compose libraries are pinned.
+# Material 3 Expressive in Compose: the newest, experimental ones too (2026-12-24), the same set XGram ships.
+# The BOM's are the stable ones, so material3 and the core Compose libraries are pinned.
 kotlin = "2.5.0"
-compose-bom = "2026.09.00"
-compose-core = "1.13.0-beta02"
-compose-material3 = "1.5.0-beta01"
+compose-bom = "2026.12.00"
+compose-core = "1.14.0-alpha03"
+compose-material3 = "1.6.0-alpha03"
 # Pinned at 1.13.0 (W1-KIT, 2026-10-29): the version the app has shipped with since then (it came
 # with the Samsung design library, gone in W3); keep it, so nothing downgrades androidx.activity under Compose.
 activity-compose = "1.13.0"

@@ -85,10 +85,10 @@ jobs:
         if: steps.pick.outputs.args != ''
         run: python3 tools/screens/fetch_fixtures.py
 
-      - name: Android SDK platform 37.1
+      - name: Android SDK platform 37.2
         if: steps.pick.outputs.args != ''
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       # The tests' own Android (150 MB from Maven Central), kept between runs: fetched by the tests themselves,

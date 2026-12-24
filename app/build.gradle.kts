@@ -9,9 +9,9 @@ plugins {
 android {
     namespace = "com.fahadali.lumora"
     compileSdk {
-        // 37.1: Compose 1.13.0-beta02's AARs (foundation, foundation-layout, animation, ui-tooling-data)
-        // declare minCompileSdk 37.1.
-        version = release(37) { minorApiLevel = 1 }
+        // 37.2: Compose 1.14.0-alpha03's AARs
+        // declare minCompileSdk 37.2.
+        version = release(37) { minorApiLevel = 2 }
     }
 
     /**

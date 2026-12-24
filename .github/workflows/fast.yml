@@ -25,8 +25,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Android SDK platform 37.1
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+      - name: Android SDK platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
 
       - name: Signing key and account keys from secrets
         env:
