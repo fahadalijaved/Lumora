@@ -1,10 +1,15 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.fahadali.lumora.player.overlays
 
 import android.animation.ValueAnimator
 import android.os.Build
 import android.os.SystemClock
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.VerticalSlider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
@@ -868,7 +873,11 @@ private fun RippleLayer(o: PlayerOverlaysState) {
 
 // ── (3) HUDs ──
 
-/** Brightness / volume: a pill at the top while a finger drags, its icon, a slim bar and the value. */
+/**
+ * Brightness / volume while a finger drags: M3E's upright slider in its thick size, with the value over it and what it is
+ * under it (2026-12-24; it was a slim bar at the top). On the side the finger is NOT on (brightness is dragged on the
+ * left), so the hand never covers it. It only shows: the drag is the gesture layer's.
+ */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOverlaysState) {
     val motion = MaterialTheme.motionScheme
@@ -876,16 +885,15 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
     val level = o.level
     var last by remember { mutableStateOf(level) }
     if (level != null) last = level
-    val lift by animateFloatAsState(o.levelLiftPx, motion.defaultSpatialSpec(), label = "levelLift")
+    val right = last?.kind == PlayerOverlaysState.LevelKind.BRIGHTNESS
     AnimatedVisibility(
         visible = o.levelShown && level != null,
-        enter = fadeIn(motion.fastEffectsSpec()),
+        enter = fadeIn(motion.fastEffectsSpec()) + scaleIn(motion.fastSpatialSpec(), initialScale = 0.92f),
         exit = fadeOut(motion.fastEffectsSpec()),
         modifier = Modifier
-            .align(Alignment.TopCenter)
-            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
-            .padding(top = LEVEL_TOP)
-            .offset { IntOffset(0, lift.roundToInt()) },
+            .align(if (right) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft)
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+            .padding(horizontal = LEVEL_SIDE),
     ) {
         val l = last ?: return@AnimatedVisibility
         val icon = when (l.kind) {
@@ -895,35 +903,43 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
         }
         val what = stringResource(if (l.kind == PlayerOverlaysState.LevelKind.BRIGHTNESS) R.string.m3po_brightness else R.string.m3po_volume)
         val said = stringResource(R.string.m3po_level, what, l.percent)
-        Row(
+        val slider = remember { SliderState() }
+        SideEffect { slider.value = l.percent / 100f }
+        Column(
             Modifier
-                .height(LEVEL_H)
-                .clip(CircleShape)
+                .clip(MaterialTheme.shapes.extraLarge)
                 .background(cs.surfaceContainerHigh)
-                .padding(horizontal = 14.dp)
-                .semantics {
+                .padding(horizontal = 12.dp, vertical = 16.dp)
+                .clearAndSetSemantics {
                     liveRegion = LiveRegionMode.Polite
                     contentDescription = said
                 },
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-            LinearProgressIndicator(
-                progress = { l.percent / 100f },
-                modifier = Modifier.padding(start = 10.dp).width(LEVEL_BAR_W).height(4.dp),
-                color = cs.primary,
-                trackColor = Color.White.copy(alpha = 0.2f),
-                gapSize = 0.dp,
-                drawStopIndicator = {},
-            )
+            // The same width for 7 and 100: the slider never moves while the number changes.
             Text(
                 l.percent.toString(),
-                style = MaterialTheme.typography.labelLarge.merge(Tabular),
-                color = Color.White,
-                textAlign = TextAlign.End,
+                style = MaterialTheme.typography.titleMedium.merge(Tabular),
+                color = cs.onSurface,
+                textAlign = TextAlign.Center,
                 maxLines = 1,
-                modifier = Modifier.padding(start = 10.dp).widthIn(min = 24.dp).clearAndSetSemantics { },
+                modifier = Modifier.width(LEVEL_TRACK + 8.dp),
             )
+            VerticalSlider(
+                state = slider,
+                onValueChange = {},
+                topToBottom = false,
+                modifier = Modifier.padding(vertical = 12.dp).height(LEVEL_LONG),
+                track = {
+                    SliderDefaults.Track(
+                        sliderState = it,
+                        modifier = Modifier.width(LEVEL_TRACK),
+                        trackCornerSize = 12.dp,
+                        drawStopIndicator = null,
+                    )
+                },
+            )
+            Icon(icon, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -1489,9 +1505,9 @@ private const val EQ_PERIOD_MS = 900
 /** The ripple stays this long after the last tap before it fades. */
 private const val RIPPLE_HOLD_MS = 650L
 
-private val LEVEL_TOP = 28.dp
-private val LEVEL_H = 36.dp
-private val LEVEL_BAR_W = 140.dp
+private val LEVEL_SIDE = 24.dp
+private val LEVEL_TRACK = 40.dp
+private val LEVEL_LONG = 168.dp
 private val INDICATOR_MIN_W = 180.dp
 
 /** "42:10  (+80s)" -> the time, the jump. */

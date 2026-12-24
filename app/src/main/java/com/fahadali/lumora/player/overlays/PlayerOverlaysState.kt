@@ -51,9 +51,6 @@ class PlayerOverlaysState {
     var level by mutableStateOf<Level?>(null)
     var levelShown by mutableStateOf(false)
 
-    /** How far the level pill moves down to clear the top bar while the controls are up (px). */
-    var levelLiftPx by mutableFloatStateOf(0f)
-
     /** Who the film is for, said once as it begins, while the controls are down; null: not (or no longer) said. */
     var age by mutableStateOf<AgeUi?>(null)
 
