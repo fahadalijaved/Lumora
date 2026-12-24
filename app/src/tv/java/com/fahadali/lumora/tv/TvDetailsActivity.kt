@@ -855,6 +855,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
                 setOnClickListener { watched.set(channel.url, !on) }
             })
         }
+        if (channel.kind == Kind.SERIES && anyOf().isNotEmpty()) add(tvIconButton(R.drawable.tv_ic_dice, getString(R.string.any_episode)).apply { setOnClickListener { playAny() } })
         trailer?.let { id ->
             add(tvIconButton(R.drawable.tv_ic_video, getString(R.string.trailer)).apply {
                 setOnClickListener {
@@ -995,7 +996,18 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             TvNotice.show(this, R.string.not_out_yet)
             return
         }
-        val eps = showQueue(ep)
+        playFrom(showQueue(ep), ep, shuffled = false)
+    }
+
+    /** One of its episodes by chance, and by chance again after it. */
+    private fun playAny() {
+        val eps = anyOf()
+        playFrom(eps, eps.firstOrNull() ?: return, shuffled = true)
+    }
+
+    private fun anyOf(): List<Episode> = EpisodeOrder.any(series?.episodes?.values?.flatten().orEmpty(), { it.season }, { it.airDate })
+
+    private fun playFrom(eps: List<Episode>, ep: Episode, shuffled: Boolean) {
         val queue = eps.map {
             TvPlayerActivity.QueueItem(
                 title = getString(R.string.episode_n_title, it.number, it.title),
@@ -1008,7 +1020,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         }
         val at = eps.indexOf(ep).coerceAtLeast(0)
         if (stremio == null) {
-            launchPlayer(TvPlayerActivity.queueIntent(this, channel.playlistId, queue, at))
+            launchPlayer(TvPlayerActivity.queueIntent(this, channel.playlistId, queue, at, shuffled = shuffled))
             return
         }
         val look = TvSources.Look(
@@ -1016,11 +1028,11 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             metaInfo?.backdrop, metaInfo?.logo, channel.logo,
         )
         val go: (com.fahadali.lumora.data.stremio.StreamItem) -> Unit = { s ->
-            launchPlayer(TvPlayerActivity.queueIntent(this, channel.playlistId, queue, at, mapOf(queue[at].url to s)))
+            launchPlayer(TvPlayerActivity.queueIntent(this, channel.playlistId, queue, at, mapOf(queue[at].url to s), shuffled))
         }
         val epId = stremioVideoIds[ep.id].orEmpty()
         val pick = { TvSources.show(this, look, Stremio.TYPE_SERIES, epId, channel.playlistId, queue[at].url, go) }
-        if (progress[queue[at].url] == null) TvSources.play(this, look, Stremio.TYPE_SERIES, epId, channel.playlistId, queue[at].url, go)
+        if (shuffled || progress[queue[at].url] == null) TvSources.play(this, look, Stremio.TYPE_SERIES, epId, channel.playlistId, queue[at].url, go)
         else TvNav.resumeChoice(this, app.stremioFor(channel.playlistId).recall(queue[at].url) != null,
             useLast = { launchPlayer(TvPlayerActivity.queueIntent(this, channel.playlistId, queue, at)) },
             pickAgain = pick)

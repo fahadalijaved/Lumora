@@ -108,6 +108,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     )
 
     private var queueItems: List<QueueItem> = emptyList()
+    /** The queue is in a random order ("Any episode"): what follows is by chance, never the show's Up next. */
+    private var shuffled = false
     /** False from (re)starting playback until a picture is on screen. */
     private var firstFrameShown = false
 
@@ -1459,6 +1461,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             } else if (queueUrls != null) {
                 // Movie / episodes: an ad-hoc queue, not a channel list from the DB.
                 queueMode = true
+                shuffled = intent.getBooleanExtra(EXTRA_SHUFFLED, false)
                 val titles = intent.getStringArrayExtra(EXTRA_QUEUE_TITLES).orEmpty()
                 val subtitles = intent.getStringArrayExtra(EXTRA_QUEUE_SUBTITLES).orEmpty()
                 val posters = intent.getStringArrayExtra(EXTRA_QUEUE_POSTERS).orEmpty()
@@ -2202,7 +2205,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         )
         // Finished an episode with another one queued after it: that one becomes "Up next" when it
         // can be reopened (its show's row, or a Stremio episode key: T30, opened from TV Search).
-        val next = if (queueMode && (pos > dur * 0.95 || atCredits)) queueItems.getOrNull(index + 1) else null
+        val next = if (queueMode && !shuffled && (pos > dur * 0.95 || atCredits)) queueItems.getOrNull(index + 1) else null
         // App scope: this often runs while the activity is finishing.
         val save = app.appScope.launch {
             // At the credits: saved as played to its end, so the repository ticks it, forgets its
@@ -3648,7 +3651,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 airDay = null,
                 leftMs = p?.let { (it.durationMs - it.positionMs).coerceAtLeast(0L) },
             )
-        }
+        }.let { r -> if (shuffled) r.sortedWith(compareBy({ it.season }, { it.number })) else r }
         panelFrom = from
         hidePause()
         setControlsVisible(false)
@@ -4869,6 +4872,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         private const val EXTRA_FAVORITES = "favorites"
         private const val EXTRA_KIND = "kind"
         private const val EXTRA_QUEUE_URLS = "queue_urls"
+        private const val EXTRA_SHUFFLED = "queue_shuffled"
         private const val EXTRA_QUEUE_STREAMS = "queue_streams"
         private const val EXTRA_LINK_URLS = "link_urls"
         private const val EXTRA_LINK_NAMES = "link_names"
@@ -4964,7 +4968,10 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             items: List<QueueItem>,
             startIndex: Int,
             streams: Map<String, StreamItem> = emptyMap(),
+            /** [items] are in a random order ("Any episode"). */
+            shuffled: Boolean = false,
         ) = Intent(context, TvPlayerActivity::class.java)
+                .putExtra(EXTRA_SHUFFLED, shuffled)
                 .putExtra(EXTRA_QUEUE_STREAMS, items.map { q -> streams[q.url]?.let { com.google.gson.Gson().toJson(it) }.orEmpty() }.toTypedArray())
                 .putExtra(EXTRA_PLAYLIST_ID, playlistId)
                 .putExtra(EXTRA_QUEUE_URLS, items.map { it.url }.toTypedArray())
