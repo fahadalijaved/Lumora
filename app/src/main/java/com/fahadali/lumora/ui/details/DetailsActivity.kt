@@ -1155,20 +1155,14 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         play?.let { ResumeChoice.chooseFromList(this, it) }
     }
 
-    /** Whether Play starts something by itself here ("Play the best source", or last time's): then the list has its own half. */
+    /**
+     * The list of sources has its own half of Play on every Stremio title with something to play. It was only there when Play
+     * started a source by itself; without it the button looked unfinished (the owner, 2026-12-24).
+     */
     private fun followPickable() {
         if (!::channel.isInitialized) return
         val url = if (channel.kind == Kind.SERIES) playTarget?.let(::episodeUrl) else channel.url
-        if (stremio == null || url == null) {
-            ui.pickable = false
-            return
-        }
-        val pid = channel.playlistId
-        lifecycleScope.launch {
-            ui.pickable = withContext(Dispatchers.IO) {
-                com.fahadali.lumora.data.stremio.SourcePrefs.playBest(this@DetailsActivity) || app.stremioFor(pid).recallAllowed(url) != null
-            }
-        }
+        ui.pickable = stremio != null && url != null
     }
 
     private suspend fun showMovieButtons() {

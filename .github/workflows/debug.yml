@@ -7,6 +7,11 @@ on:
   pull_request:
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
+    inputs:
+      fast:
+        description: The nightly's own build (optimised by R8), to try it before main
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -15,6 +20,10 @@ env:
   # Debug builds are versioned by run number so each is newer than the last: the nightly channel
   # compares them. "0.1.2.1234" parses as 0 . 1 . 2 . 1234 in Updates.compare. The first three: the last release.
   NIGHTLY_VERSION: 0.1.2.${{ github.run_number }}
+  # The nightly is the "fast" build type: the debug app's id and key, so it installs over it, with release's
+  # optimisations (2026-12-24: "builds feel sluggish"). Branches and pull requests keep the plain debug build and its logs.
+  VARIANT: ${{ (inputs.fast || (github.ref == 'refs/heads/main' && github.event_name == 'push')) && 'Fast' || 'Debug' }}
+  OUT: ${{ (inputs.fast || (github.ref == 'refs/heads/main' && github.event_name == 'push')) && 'fast' || 'debug' }}
 
 concurrency:
   group: build-${{ github.ref }}
@@ -65,7 +74,7 @@ jobs:
       # from the nightly channel (data/update/Updates). The build type adds "-debug" to the name.
       - name: Build the debug APK
         run: |
-          ./gradlew :app:assemblePhoneDebug --stacktrace \
+          ./gradlew :app:assemblePhone$VARIANT --stacktrace \
             -PversionCode=${{ github.run_number }} \
             -PversionName=${{ env.NIGHTLY_VERSION }}
 
@@ -74,14 +83,23 @@ jobs:
       - name: Signing certificate
         run: |
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner \
-            verify --print-certs app/build/outputs/apk/phone/debug/app-phone-universal-debug.apk | grep -m1 SHA-256
+            verify --print-certs app/build/outputs/apk/phone/$OUT/app-phone-universal-$OUT.apk | grep -m1 SHA-256
 
       - uses: actions/upload-artifact@v7
         with:
           name: lumora-debug-${{ github.run_number }}
-          path: app/build/outputs/apk/phone/debug/*.apk
+          path: app/build/outputs/apk/phone/${{ env.OUT }}/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      # What turns a crash of an optimised build back into names.
+      - uses: actions/upload-artifact@v7
+        if: env.OUT == 'fast'
+        with:
+          name: nightly-mapping-${{ github.run_number }}
+          path: app/build/outputs/mapping/phoneFast/mapping.txt
+          if-no-files-found: error
+          retention-days: 30
 
       # The nightly channel: ONE rolling pre-release whose assets are replaced every time main
       # moves, so the repo never fills with APKs and the app always has a stable URL to ask about.
@@ -93,8 +111,8 @@ jobs:
           V: ${{ env.NIGHTLY_VERSION }}
         run: |
           mkdir -p nightly
-          for f in app/build/outputs/apk/phone/debug/*.apk; do
-            abi=$(basename "$f" | sed -E 's/^app-phone-(.*)-debug\.apk$/\1/')
+          for f in app/build/outputs/apk/phone/$OUT/*.apk; do
+            abi=$(basename "$f" | sed -E 's/^app-phone-(.*)-(debug|fast)\.apk$/\1/')
             case "$abi" in
               universal) cp "$f" "nightly/Lumora-debug-$V.apk" ;;
               *) cp "$f" "nightly/Lumora-debug-$V-$abi.apk" ;;
@@ -129,8 +147,7 @@ jobs:
           the shared debug key, and they install BESIDE a release build rather than over it. A
           debug build updates itself from here (Settings > About > Check for updates).
 
-          Not for everyday use: debug builds are slow, and whatever landed on main an hour ago is
-          in them. The real app is on the latest release."
+          Not for everyday use: whatever landed on main an hour ago is in it. The real app is on the latest release."
           if gh release view nightly >/dev/null 2>&1; then
             gh release edit nightly --title "Nightly $V (debug channel)" --notes "$NOTES" --prerelease
             # Replace the assets: one set, always the newest.
