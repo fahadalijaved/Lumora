@@ -638,8 +638,7 @@ class TorrentEngine(context: Context) {
                 // The peers it had: asked again at once instead of being looked for.
                 val peers = runCatching {
                     old.peerInfo().mapNotNull { p ->
-                        val ip = p.ip().substringBeforeLast(':').trim('[', ']')
-                        p.ip().substringAfterLast(':').toIntOrNull()?.let { org.libtorrent4j.TcpEndpoint(ip, it) }
+                        PeerAddress.of(p.ip())?.let { (ip, port) -> runCatching { org.libtorrent4j.TcpEndpoint(ip, port) }.getOrNull() }
                     }
                 }.onFailure { Log.w(TAG, "window: its peers aren't known", it) }.getOrDefault(emptyList())
                 session.remove(old, SessionHandle.DELETE_FILES)

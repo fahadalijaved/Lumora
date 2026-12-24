@@ -90,6 +90,9 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
         var round = a.round
         // The last piece held against its hash: one check a piece.
         var proved = -1
+        var checked = 0
+        var late = 0
+        var unchecked = 0
         try {
             while (pos < until) {
                 if (engine.active !== a || a.reader != me) return
@@ -128,9 +131,11 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
                             if (++tries > 200) { android.util.Log.w("Lumora-Torrent", "piece $piece never matched its hash"); break }
                             Thread.sleep(50)
                         }
+                        checked++
+                        if (tries > 0) late++
                         if (tries > 0) android.util.Log.i("Lumora-Torrent", "piece $piece was ${tries * 50} ms late on the disk")
                         if (a.round != round) continue
-                    }
+                    } else unchecked++
                     proved = piece
                 }
                 raf.seek(pos)
@@ -144,6 +149,7 @@ class TorrentStreamServer(private val engine: TorrentEngine) {
             out.flush()
         } finally {
             runCatching { raf?.close() }
+            if (checked + unchecked > 0) android.util.Log.i("Lumora-Torrent", "sent from ${from shr 20} MB: $checked pieces checked, $late late, $unchecked without a check")
         }
     }
 
