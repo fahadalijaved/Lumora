@@ -1,15 +1,13 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.fahadali.lumora.player.overlays
 
 import android.animation.ValueAnimator
 import android.os.Build
 import android.os.SystemClock
-import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.AbsoluteAlignment
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SliderState
-import androidx.compose.material3.VerticalSlider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
@@ -874,9 +872,10 @@ private fun RippleLayer(o: PlayerOverlaysState) {
 // ── (3) HUDs ──
 
 /**
- * Brightness / volume while a finger drags: M3E's upright slider in its thick size, with the value over it and what it is
- * under it (2026-12-24; it was a slim bar at the top). On the side the finger is NOT on (brightness is dragged on the
- * left), so the hand never covers it. It only shows: the drag is the gesture layer's.
+ * Brightness / volume while a finger drags: an upright level in the shape of M3E's thick slider, lit as Lumora's hero cards
+ * are (the owner, 2026-12-24, on M3E's own in its grey box: "Doesnt go well with whole glow and all"): the title's colour
+ * fills it, its rim and halo are the title's light, the value stands over it. On the side that is dragged: brightness on
+ * the left, volume on the right. It only shows: the drag is the gesture layer's.
  */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOverlaysState) {
@@ -885,15 +884,14 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
     val level = o.level
     var last by remember { mutableStateOf(level) }
     if (level != null) last = level
-    val right = last?.kind == PlayerOverlaysState.LevelKind.BRIGHTNESS
+    val left = last?.kind == PlayerOverlaysState.LevelKind.BRIGHTNESS
     AnimatedVisibility(
         visible = o.levelShown && level != null,
         enter = fadeIn(motion.fastEffectsSpec()) + scaleIn(motion.fastSpatialSpec(), initialScale = 0.92f),
         exit = fadeOut(motion.fastEffectsSpec()),
         modifier = Modifier
-            .align(if (right) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft)
-            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
-            .padding(horizontal = LEVEL_SIDE),
+            .align(if (left) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight)
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
     ) {
         val l = last ?: return@AnimatedVisibility
         val icon = when (l.kind) {
@@ -903,43 +901,41 @@ private fun androidx.compose.foundation.layout.BoxScope.LevelLayer(o: PlayerOver
         }
         val what = stringResource(if (l.kind == PlayerOverlaysState.LevelKind.BRIGHTNESS) R.string.m3po_brightness else R.string.m3po_volume)
         val said = stringResource(R.string.m3po_level, what, l.percent)
-        val slider = remember { SliderState() }
-        SideEffect { slider.value = l.percent / 100f }
+        // The volume has some fifteen steps: the light glides between them. Read while drawing.
+        val fill = animateFloatAsState(l.percent / 100f, motion.fastEffectsSpec(), label = "level")
+        val ink by animateColorAsState(if (l.percent >= LEVEL_ICON_LIT) cs.onPrimary else cs.primary, motion.fastEffectsSpec(), label = "levelIcon")
+        // Room for the halo inside what fades and grows, or its layer cuts it.
         Column(
-            Modifier
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(cs.surfaceContainerHigh)
-                .padding(horizontal = 12.dp, vertical = 16.dp)
-                .clearAndSetSemantics {
-                    liveRegion = LiveRegionMode.Polite
-                    contentDescription = said
-                },
+            Modifier.padding(LEVEL_ROOM).clearAndSetSemantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = said
+            },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // The same width for 7 and 100: the slider never moves while the number changes.
+            // One width for 7 and 100: nothing moves while the number changes.
             Text(
                 l.percent.toString(),
-                style = MaterialTheme.typography.titleMedium.merge(Tabular),
-                color = cs.onSurface,
+                style = MaterialTheme.typography.titleLargeEmphasized.merge(Tabular)
+                    .copy(shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 12f)),
+                color = Color.White,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
-                modifier = Modifier.width(LEVEL_TRACK + 8.dp),
+                modifier = Modifier.padding(bottom = 12.dp).width(LEVEL_W),
             )
-            VerticalSlider(
-                state = slider,
-                onValueChange = {},
-                topToBottom = false,
-                modifier = Modifier.padding(vertical = 12.dp).height(LEVEL_LONG),
-                track = {
-                    SliderDefaults.Track(
-                        sliderState = it,
-                        modifier = Modifier.width(LEVEL_TRACK),
-                        trackCornerSize = 12.dp,
-                        drawStopIndicator = null,
-                    )
-                },
-            )
-            Icon(icon, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(24.dp))
+            Box(
+                Modifier
+                    .size(LEVEL_W, LEVEL_LONG)
+                    .lumoraGlow(CircleShape, selected = true)
+                    .clip(CircleShape)
+                    .background(cs.surfaceContainerLowest.copy(alpha = 0.92f))
+                    .drawBehind {
+                        val h = size.height * fill.value
+                        drawRect(cs.primary, topLeft = Offset(0f, size.height - h), size = Size(size.width, h))
+                    },
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.padding(bottom = 16.dp).size(24.dp))
+            }
         }
     }
 }
@@ -1505,9 +1501,11 @@ private const val EQ_PERIOD_MS = 900
 /** The ripple stays this long after the last tap before it fades. */
 private const val RIPPLE_HOLD_MS = 650L
 
-private val LEVEL_SIDE = 24.dp
-private val LEVEL_TRACK = 40.dp
-private val LEVEL_LONG = 168.dp
+private val LEVEL_ROOM = 28.dp
+private val LEVEL_W = 56.dp
+private val LEVEL_LONG = 196.dp
+/** From this many percent the light is behind the icon. */
+private const val LEVEL_ICON_LIT = 15
 private val INDICATOR_MIN_W = 180.dp
 
 /** "42:10  (+80s)" -> the time, the jump. */
