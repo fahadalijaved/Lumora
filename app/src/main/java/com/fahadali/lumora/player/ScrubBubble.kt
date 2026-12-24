@@ -161,11 +161,15 @@ class FramePreviews(
      * ahead, one at a time and only while [quiet] says the film itself has enough, so that a drag has something near everywhere.
      */
     fun warm(durationMs: Long, quiet: () -> Boolean) {
-        if (!link || !available || warmedFor == source || durationMs < WARM_FROM_MS) return
-        warmedFor = source
+        if (!link || !available || durationMs < WARM_FROM_MS) return
         this.quiet = quiet
-        ahead.clear()
-        ahead.addAll(ScrubText.spread(durationMs, WARM_FRAMES))
+        if (warmedFor != source) {
+            warmedFor = source
+            ahead.clear()
+            ahead.addAll(ScrubText.spread(durationMs, WARM_FRAMES))
+        }
+        // Left over from last time (the film needed the line itself): on with it.
+        if (ahead.isEmpty()) return
         closing?.cancel()
         read()
     }
