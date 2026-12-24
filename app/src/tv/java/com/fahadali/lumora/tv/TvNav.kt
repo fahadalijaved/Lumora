@@ -357,6 +357,12 @@ object TvNav {
                             val on = watched.isWatched(ch.url)
                             add(TvMenu.Item(activity.getString(if (on) R.string.mark_unwatched else R.string.mark_watched), R.drawable.tv_ic_check) { watched.set(ch.url, !on) })
                         }
+                        if (!live && ch.playlistId > 0 && repo.dropped(ch.playlistId).loaded().any { it.key == ch.url }) {
+                            add(TvMenu.Item(activity.getString(R.string.hub_take_up), R.drawable.tv_ic_refresh) {
+                                repo.takeUp(ch.playlistId, ch.url)
+                                TvNotice.show(activity, activity.getString(R.string.hub_taken_up, Titles.clean(ch.name)))
+                            })
+                        }
                         // The taste remembers: For you and Pick for me leave it out from now on.
                         if (!live && ch.playlistId > 0) add(TvMenu.Item(activity.getString(R.string.not_for_me), R.drawable.tv_ic_close) {
                             TvRowsSource.turnDown(activity, ch)
@@ -390,6 +396,21 @@ object TvNav {
                         if (row != null) add(TvMenu.Item(activity.getString(if (fav) R.string.tv_r1_shell_remove_my_list else R.string.tv_r1_shell_add_my_list), if (fav) R.drawable.tv_ic_in_my_list else R.drawable.tv_ic_my_list) {
                             act.lifecycleScope.launch { repo.setFavorite(row.playlistId, row.url, !fav, row) }
                             TvNotice.show(activity, if (fav) R.string.tv_r1_shell_removed_my_list else R.string.tv_r1_shell_added_my_list)
+                        })
+                        // Not to be finished: out of the row, into Library's Dropped, and never suggested again.
+                        add(TvMenu.Item(activity.getString(R.string.hub_drop), R.drawable.tv_ic_drop) {
+                            act.lifecycleScope.launch {
+                                val name = Titles.clean(look.title)
+                                try {
+                                    withContext(NonCancellable) { repo.drop(p, name) }
+                                    TvNotice.show(activity, activity.getString(R.string.hub_drop_done, name))
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    android.util.Log.w("Lumora", "drop failed", e)
+                                    Hud.show(activity, R.string.tv_r3src_remove_failed)
+                                }
+                            }
                         })
                         add(TvMenu.Item(activity.getString(R.string.action_remove_continue), R.drawable.tv_ic_close) {
                             // A removal that sticks (B12): every resume point of the show in this profile

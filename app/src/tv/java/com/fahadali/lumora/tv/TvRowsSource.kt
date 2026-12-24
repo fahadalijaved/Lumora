@@ -108,10 +108,15 @@ class TvRowsSource(private val context: Context) {
     }.let { own -> if (!p.isStremio) own else combine(own, newEpisodes(p), comingUp(p)) { rows, fresh, next ->
         val at = rows.indexOfFirst { it.key == "resume" } + 1
         rows.take(at) + listOfNotNull(fresh, next) + rows.drop(at)
-    } }.let { own -> combine(own, watched(p)) { rows, seen -> rows + listOfNotNull(seen) } }
+    } }.let { own -> combine(own, watched(p), dropped(p)) { rows, seen, gone -> rows + listOfNotNull(seen, gone) } }
 
     /** What was watched to its end, newest first (the phone's own history: ticks set by hand aren't in it). */
-    private fun watched(p: PlaylistEntity): Flow<TvRow?> = repo.history(p.id).entries.mapLatest { list ->
+    private fun watched(p: PlaylistEntity): Flow<TvRow?> = listed(p, repo.history(p.id), "watched", R.string.hub_finished)
+
+    /** Started and given up on ("Drop it" in a card's menu); its menu there takes it up again. */
+    private fun dropped(p: PlaylistEntity): Flow<TvRow?> = listed(p, repo.dropped(p.id), "dropped", R.string.hub_dropped)
+
+    private fun listed(p: PlaylistEntity, of: com.fahadali.lumora.data.WatchHistory, key: String, title: Int): Flow<TvRow?> = of.entries.mapLatest { list ->
         val cards = list.take(WATCHED).mapNotNull { e ->
             val row = repo.channelByUrl(p.id, e.key) ?: if (!p.isStremio) null else ChannelEntity(
                 id = -1, playlistId = p.id, position = 0, name = e.name, groupTitle = "", logo = e.poster, url = e.key,
@@ -119,7 +124,7 @@ class TvRowsSource(private val context: Context) {
             )
             row?.let { TvCard.Title(it) }
         }
-        if (cards.isEmpty()) null else TvRow("watched", s(R.string.r2l_watched), TvStyle.POSTER, cards, owner = p.id)
+        if (cards.isEmpty()) null else TvRow(key, s(title), TvStyle.POSTER, cards, owner = p.id)
     }
 
     // ── IPTV ──

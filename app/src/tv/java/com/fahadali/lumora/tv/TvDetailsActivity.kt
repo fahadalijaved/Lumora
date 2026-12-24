@@ -865,6 +865,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         // Everything a held OK offers on a card is in sight here: a TV's viewer isn't told to hold buttons.
         if (stremio != null) {
             if (watchedSome()) add(tvIconButton(R.drawable.tv_ic_close, getString(R.string.action_remove_continue)).apply { setOnClickListener { leaveContinue() } })
+            if (watchedSome()) add(tvIconButton(R.drawable.tv_ic_drop, getString(R.string.hub_drop)).apply { setOnClickListener { leaveContinue(drop = true) } })
             add(tvIconButton(R.drawable.tv_ic_not_for_me, getString(R.string.not_for_me)).apply {
                 setOnClickListener {
                     TvRowsSource.turnDown(this@TvDetailsActivity, channel)
@@ -883,12 +884,13 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     /** It is in Continue watching: the film begun, or an episode of the show. */
     private fun watchedSome(): Boolean = movieProgress != null || progress.values.any { it.positionMs > 0 }
 
-    private fun leaveContinue() {
+    private fun leaveContinue(drop: Boolean = false) {
         val p = movieProgress ?: progress.values.maxByOrNull { it.updatedAt } ?: return
         lifecycleScope.launch {
             try {
-                withContext(kotlinx.coroutines.NonCancellable) { repo.dismissContinueWatching(p) }
-                com.fahadali.lumora.ui.common.Hud.show(this@TvDetailsActivity, R.string.removed_continue)
+                val name = Titles.clean(channel.name)
+                withContext(kotlinx.coroutines.NonCancellable) { if (drop) repo.drop(p, name) else repo.dismissContinueWatching(p) }
+                com.fahadali.lumora.ui.common.Hud.show(this@TvDetailsActivity, if (drop) getString(R.string.hub_drop_done, name) else getString(R.string.removed_continue))
                 refreshProgress()
             } catch (e: CancellationException) {
                 throw e

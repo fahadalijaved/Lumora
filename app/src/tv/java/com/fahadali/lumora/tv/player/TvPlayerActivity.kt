@@ -2619,14 +2619,14 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** The same, held against the file that plays: what was made for exactly it comes first. */
     private val fileSubs by lazy { com.fahadali.lumora.player.FileSubtitles(lifecycleScope, app.http) { stremioRepo } }
 
-    /** Beside a subtitle: why it fits this file and the release it was made for, else the addon it is from. */
+    /** A subtitle's name in its list: why it fits this file, else the release it was made for, else the addon it is from. */
     private fun subtitleDetail(s: com.fahadali.lumora.data.stremio.SubtitleItem): String? {
         val why = when (fileSubs.fit(s)) {
             com.fahadali.lumora.data.stremio.SubtitleMatch.Fit.EXACT -> getString(R.string.subs_fit_exact)
             com.fahadali.lumora.data.stremio.SubtitleMatch.Fit.RELEASE -> getString(R.string.subs_fit_release)
             else -> null
         }
-        return listOfNotNull(why, s.release).joinToString(" \u00B7 ").ifEmpty { s.source }
+        return why ?: com.fahadali.lumora.data.stremio.SubtitleMatch.short(s) ?: s.source
     }
 
     private fun startAddonSubs(ch: ChannelEntity) {
@@ -3648,9 +3648,14 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 emptyList()
             }
             if (current !== ch || tracksPanel?.isOpen != true) return@launch
+            val lay = {
+                addonSubList = fileSubs.ranked(list)
+                tracks().setAddonSubtitles(TvTracksPanel.addonGroups(this@TvPlayerActivity, addonSubList, textLanguage(), ::subtitleDetail)) { item -> pickAddonSub(item) }
+            }
+            // What was made for exactly this file may come in while the panel is open.
+            fileSubs.onMade = { if (current === ch && tracksPanel?.isOpen == true) lay() }
             resolved?.takeIf { sourceSetFor == ch.url }?.let { fileSubs.playing(it, pickedStreams[ch.url] ?: lastStream, type, id, ask = true) }
-            addonSubList = fileSubs.ranked(list)
-            tracks().setAddonSubtitles(TvTracksPanel.addonGroups(this@TvPlayerActivity, addonSubList, textLanguage(), ::subtitleDetail)) { item -> pickAddonSub(item) }
+            lay()
         }
     }
 
@@ -3790,7 +3795,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val s = addonSubList.firstOrNull { it.url == item.key } ?: return
         // The next episode and the next title keep it: subtitles on, in this language.
         rememberSubtitles(true, s.lang)
-        subtitles.attach(android.net.Uri.parse(s.url), s.lang)
+        // The panel's tick says it is on: a notice would only cover the panel.
+        subtitles.attach(android.net.Uri.parse(s.url), s.lang, quiet = tracksPanel?.isOpen == true)
     }
 
     /**
