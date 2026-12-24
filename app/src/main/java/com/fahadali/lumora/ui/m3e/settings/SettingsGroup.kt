@@ -290,7 +290,7 @@ private fun MainSwitchRow(
             toggleableState = ToggleableState(checked)
         },
         enabled = enabled,
-        trailingContent = { SettingsSwitch(checked, enabled) },
+        trailingContent = { SettingsSwitch(checked, enabled, under = target) },
         supportingContent = subtitle?.let { { Text(it) } },
         colors = ListItemDefaults.segmentedColors(
             containerColor = container,

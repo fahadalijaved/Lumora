@@ -113,7 +113,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
@@ -1002,7 +1001,7 @@ class PlayerSheet(
                         .then(if (i == target) Modifier.focusRequester(focus) else Modifier),
                     supportingContent = sub?.let { s -> { Text(s) } },
                     trailingContent = when {
-                        sw != null -> { { Switch(checked = sw, onCheckedChange = null) } }
+                        sw != null -> { { com.fahadali.lumora.ui.m3e.settings.SettingsSwitch(checked = sw) } }
                         i == b.checked -> { { Icon(LumoraIcons.check, contentDescription = null) } }
                         else -> null
                     },

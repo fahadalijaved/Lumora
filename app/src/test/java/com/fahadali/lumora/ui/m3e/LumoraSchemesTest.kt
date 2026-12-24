@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.fahadali.lumora.ui.lumen.ArtPalette
+import com.fahadali.lumora.ui.m3e.settings.litSwitch
 import com.materialkolor.PaletteStyle
 import com.materialkolor.hct.Hct
 import org.junit.Assert.assertEquals
@@ -255,11 +256,12 @@ class LumoraSchemesTest {
             add(Pair3("onTertiary on tertiary", 4.5, { it.onTertiary }, { it.tertiary }))
             add(Pair3("inverseOnSurface on inverseSurface (a snackbar)", 4.5, { it.inverseOnSurface }, { it.inverseSurface }))
             add(Pair3("inversePrimary on inverseSurface (its action)", 4.5, { it.inversePrimary }, { it.inverseSurface }))
-            add(Pair3("onPrimaryContainer on onPrimary (a switch's tick)", 3.0, { it.onPrimaryContainer }, { it.onPrimary }))
+            // A switch's tick is ours (SettingsSwitch): M3's own, onPrimaryContainer on onPrimary, is white on white in many light schemes.
+            add(Pair3("a switch's track on the card of a page's main switch", 3.0, { litSwitch(it, it.primaryContainer).first }, { it.primaryContainer }))
+            add(Pair3("its tick on its thumb", 3.0, { litSwitch(it, it.primaryContainer).first }, { litSwitch(it, it.primaryContainer).second }))
             add(Pair3("surfaceContainerHighest on outline (a switch that is off)", 3.0, { it.surfaceContainerHighest }, { it.outline }))
             for ((g, under) in pages) add(Pair3("outline on $g", 3.0, { it.outline }, under))
             add(Pair3("primary on secondaryContainer (a slider's track)", 3.0, { it.primary }, { it.secondaryContainer }))
-            add(Pair3("primary on primaryContainer", 3.0, { it.primary }, { it.primaryContainer }))
         }
         val all = buildList {
             for (dark in listOf(true, false)) {

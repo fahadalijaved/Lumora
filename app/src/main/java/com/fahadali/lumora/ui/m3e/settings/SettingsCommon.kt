@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -62,20 +63,32 @@ fun RowIcon(icon: ImageVector, style: IconStyle = IconStyle.PLAIN, tone: Tone = 
 }
 
 /**
+ * A lit switch's track and thumb on [under]: the scheme's primary and onPrimary, but on a coloured card that primary
+ * doesn't stand out from (a light scheme's primaryContainer can be nearly primary itself: M3E audit, 2026-12-24) that
+ * card's own ink and the card.
+ */
+internal fun litSwitch(cs: androidx.compose.material3.ColorScheme, under: Color): Pair<Color, Color> {
+    val lost = under == cs.primaryContainer &&
+        com.fahadali.lumora.ui.m3e.wcagContrast(cs.primary.toArgb(), under.toArgb()) < 3.0
+    return if (lost) cs.onPrimaryContainer to cs.primaryContainer else cs.primary to cs.onPrimary
+}
+
+/**
  * The trailing switch of a row (M3E: a check / close in the thumb). The row is the toggle target.
  * Disabled, it is the same switch faded: M3's own disabled checked thumb is the page's surface
  * colour, which on Lumora's near-black reads as a lone black dot on an invisible track. Here the
  * colours are opaque mixes of the row's card and the ink, so a disabled switch still shows its
- * track, its thumb and which way it is set.
+ * track, its thumb and which way it is set. [under]: what it lies on when that isn't a row's card ([litSwitch]).
  */
 @Composable
-fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, onCheckedChange: ((Boolean) -> Unit)? = null) {
+fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, under: Color = Color.Unspecified, onCheckedChange: ((Boolean) -> Unit)? = null) {
     val cs = MaterialTheme.colorScheme
+    val (track, thumb) = litSwitch(cs, under)
     val card = settingsCardColor()
     fun mix(c: Color, amount: Float) = lerp(card, c, amount)
     // The thumb's check / close is tinted here: left to the switch, the check came out near-black on
-    // the dark checked thumb (round 3 critics). Checked: the light primary on the onPrimary thumb.
-    val checkedIcon = cs.primary
+    // the dark checked thumb (round 3 critics). Checked: the track's own colour on the thumb.
+    val checkedIcon = track
     val uncheckedIcon = cs.surfaceContainerHighest
     val disabledCheckedIcon = mix(cs.primary, 0.32f)
     val disabledUncheckedIcon = mix(cs.onSurface, 0.06f)
@@ -84,8 +97,8 @@ fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, onCheckedChange: (
         onCheckedChange = onCheckedChange,
         enabled = enabled,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = cs.onPrimary,
-            checkedTrackColor = cs.primary,
+            checkedThumbColor = thumb,
+            checkedTrackColor = track,
             checkedIconColor = checkedIcon,
             uncheckedIconColor = uncheckedIcon,
             disabledCheckedThumbColor = mix(cs.onSurface, 0.55f),
