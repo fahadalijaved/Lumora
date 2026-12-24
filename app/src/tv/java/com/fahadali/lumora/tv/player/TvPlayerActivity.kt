@@ -213,6 +213,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             .setHandleAudioBecomingNoisy(true)
             .build()
         player.addListener(playerListener)
+        player.addListener(tallyClock)
         setPlayIcon(player.playWhenReady)
         // Your languages (Settings: audio_language, subtitle_language, subtitles_on). The subtitles
         // used to follow the AUDIO language. A pick made in the player this session wins from the
@@ -2426,6 +2427,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             }
         }
     }
+
+    /** What ran here, for "Your year"; an addon's error clip is no film. */
+    private val tallyClock by lazy { repo.tallyClock { current?.takeIf { !playingErrorClip() }?.let { playlistId to isLive() } } }
 
     // ── A source that stops sending ──
 
@@ -4911,6 +4915,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         otherSound.stop()
         // The session talks to the player: released first (T53).
         releaseSession()
+        tallyClock.stop()
         player.release()
         // Leaving the player: drop the torrent and its downloaded data (also one whose source
         // failed and was forgotten; the TV app has no downloads to keep).
