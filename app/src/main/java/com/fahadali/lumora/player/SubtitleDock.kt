@@ -149,8 +149,8 @@ private fun DockColumns(names: List<String>, columns: List<@Composable (Modifier
 private fun DockList(rows: List<DockRow>, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     val (fill, ink) = panelSelected()
-    // It opens on what is on.
-    val state = rememberLazyListState(rows.indexOfFirst { it.checked }.coerceAtLeast(0))
+    // It opens on what is on; near the top anyway, at the top: the row before it stood cut in half.
+    val state = rememberLazyListState(rows.indexOfFirst { it.checked }.let { if (it <= 2) 0 else it - 1 })
     LazyColumn(modifier.fillMaxWidth(), state) {
         itemsIndexed(rows, key = { _, r -> r.id }) { _, r ->
             val on = if (r.checked) ink else cs.onSurface
