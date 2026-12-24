@@ -995,6 +995,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         hidePause()
         if (partsReady()) skipPill.hide()
         val title = queueItems.getOrNull(index)?.takeIf { it.url == ch.url }?.title ?: ch.name
+        val taste = com.fahadali.lumora.data.taste.TasteStore.of(this)
+        val rateKey = com.fahadali.lumora.data.stremio.Related.titleKey(ch.url)
+        val owner = playlistId
         post().show(
             TvPostPlayCard.heading(this, title), postPicks,
             onOpen = { pick ->
@@ -1013,6 +1016,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 // Over the film's end: nothing left to watch.
                 if (postHolding || player.playbackState == Player.STATE_ENDED) finish() else refocusUnderneath()
             },
+            rated = rateKey?.let { taste.rating(owner, it) },
+            onRate = { r -> rateKey?.let { taste.rate(owner, it, r) } },
         )
         syncParts()
     }

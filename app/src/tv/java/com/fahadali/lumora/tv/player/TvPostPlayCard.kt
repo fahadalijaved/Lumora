@@ -16,6 +16,7 @@ import coil3.load
 import coil3.request.crossfade
 import coil3.size.Precision
 import coil3.size.Scale
+import com.fahadali.lumora.data.taste.Rating
 import com.fahadali.lumora.R
 import com.fahadali.lumora.LumoraApp
 import com.fahadali.lumora.data.PerfLog
@@ -194,12 +195,42 @@ class TvPostPlayCard(private val activity: ComponentActivity, private val host: 
 
     private val backPill: TextView = ctx.tvPill(ctx.getString(R.string.tv_r3pp_back_to_details), R.drawable.tv_ic_info).apply {
         setOnClickListener { onBack?.invoke() }
-        setOnKeyListener { v, code, e ->
-            if (code == KeyEvent.KEYCODE_DPAD_UP && e.action == KeyEvent.ACTION_DOWN) {
-                (tiles.getOrNull(lastTile)?.takeIf { it.column.isVisible } ?: tiles.first()).frame.requestFocus()
-                true
-            } else TvParts.edge(v, code, e, card)
+        upToTiles()
+    }
+
+    private fun View.upToTiles() = setOnKeyListener { v, code, e ->
+        if (code == KeyEvent.KEYCODE_DPAD_UP && e.action == KeyEvent.ACTION_DOWN) {
+            (tiles.getOrNull(lastTile)?.takeIf { it.column.isVisible } ?: tiles.first()).frame.requestFocus()
+            true
+        } else TvParts.edge(v, code, e, card)
+    }
+
+    /** "Back to details", then "How was it?": the answer given is lit, and a second OK takes it back. */
+    private val foot = com.fahadali.lumora.tv.TvHaloRow(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        addView(backPill, LinearLayout.LayoutParams(-2, ctx.dp(52)))
+    }
+    private var rating: Rating? = null
+    private var onRate: ((Rating?) -> Unit)? = null
+
+    private fun showRating(now: Rating?) {
+        val at = (1 until foot.childCount).firstOrNull { foot.getChildAt(it).isFocused }
+        // The first pill holds the focus while the answers are made again (a removed one loses it to anything).
+        if (at != null) backPill.requestFocus()
+        while (foot.childCount > 1) foot.removeViewAt(1)
+        rating = now
+        for ((r, label, icon) in ANSWERS) {
+            val pill = ctx.tvPill(ctx.getString(label), icon, primary = r == now, accent = com.fahadali.lumora.tv.TvLight.accent).apply {
+                setOnClickListener {
+                    val next = r.takeIf { it != rating }
+                    onRate?.invoke(next)
+                    showRating(next)
+                }
+                upToTiles()
+            }
+            foot.addView(pill, LinearLayout.LayoutParams(-2, ctx.dp(52)).apply { marginStart = ctx.dp(12) })
         }
+        if (at != null) foot.getChildAt(at)?.requestFocus()
     }
 
     private val card = LinearLayout(ctx).apply {
@@ -214,7 +245,7 @@ class TvPostPlayCard(private val activity: ComponentActivity, private val host: 
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         addView(headingView, LinearLayout.LayoutParams(-1, -2))
         addView(tileRow, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(16) })
-        addView(backPill, LinearLayout.LayoutParams(-2, ctx.dp(52)).apply { topMargin = ctx.dp(20) })
+        addView(foot, LinearLayout.LayoutParams(-2, ctx.dp(52)).apply { topMargin = ctx.dp(20) })
     }
 
     init {
@@ -228,7 +259,10 @@ class TvPostPlayCard(private val activity: ComponentActivity, private val host: 
      * Shows [picks] (the first three) under [heading]. OK on a card -> [onOpen], "Back to details"
      * -> [onBack], Back -> [onDismiss] (after it hides). No picks: no card (and one up goes).
      */
-    fun show(heading: CharSequence, picks: List<Pick>, onOpen: (Pick) -> Unit, onBack: () -> Unit, onDismiss: () -> Unit) {
+    fun show(heading: CharSequence, picks: List<Pick>, onOpen: (Pick) -> Unit, onBack: () -> Unit, onDismiss: () -> Unit,
+             rated: Rating? = null, onRate: (Rating?) -> Unit = {}) {
+        this.onRate = onRate
+        if (!up) showRating(rated)
         this.onOpen = onOpen
         this.onBack = onBack
         this.onDismiss = onDismiss
@@ -357,6 +391,12 @@ class TvPostPlayCard(private val activity: ComponentActivity, private val host: 
                 .joinToString(" · ").takeIf { it.isNotEmpty() }
             return Pick(ch, wide, logo, line)
         }
+
+        private val ANSWERS = listOf(
+            Triple(Rating.LOVED, R.string.rate_loved, R.drawable.tv_ic_loved),
+            Triple(Rating.FINE, R.string.rate_fine, R.drawable.tv_ic_fine),
+            Triple(Rating.NOT_FOR_ME, R.string.not_for_me, R.drawable.tv_ic_not_for_me),
+        )
 
         private const val PICKS = 3
         /** The engine is asked for a full row (the title page's size), of which three are shown. */
