@@ -192,6 +192,8 @@
     <string name="tv_photo_page">Foto an Lumora senden</string>
     <string name="tv_photo_page_lead">Die Mitte wird als Kreis ausgeschnitten. Nur dieser Teil geht an deinen TV, sonst nirgendwohin.</string>
     <string name="tv_photo_page_pick">Foto auswählen</string>
+    <string name="tv_sounds">Töne der Fernbedienung</string>
+    <string name="tv_sounds_summary">Ein leises Klicken beim Bewegen und bei OK</string>
     <string name="tv_peek_checking">Quellen werden geprüft…</string>
     <string name="tv_peek_ready">Bereit: %1$s</string>
     <string name="tv_peek_none">Noch keine Quellen gefunden</string>

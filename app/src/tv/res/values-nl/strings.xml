@@ -192,6 +192,8 @@
     <string name="tv_photo_page">Een foto naar Lumora sturen</string>
     <string name="tv_photo_page_lead">Het midden wordt als cirkel uitgesneden. Alleen dat deel gaat naar je tv, en nergens anders heen.</string>
     <string name="tv_photo_page_pick">Kies een foto</string>
+    <string name="tv_sounds">Geluiden van de afstandsbediening</string>
+    <string name="tv_sounds_summary">Een zachte klik als je beweegt of op OK drukt</string>
     <string name="tv_peek_checking">Bronnen controleren…</string>
     <string name="tv_peek_ready">Klaar: %1$s</string>
     <string name="tv_peek_none">Nog geen bronnen gevonden</string>

@@ -192,6 +192,8 @@
     <string name="tv_photo_page">Lumora کو تصویر بھیجیں</string>
     <string name="tv_photo_page_lead">تصویر کا درمیانی حصہ گول کاٹ لیا جاتا ہے۔ صرف وہی حصہ آپ کے TV پر جاتا ہے، اور کہیں نہیں۔</string>
     <string name="tv_photo_page_pick">تصویر منتخب کریں</string>
+    <string name="tv_sounds">ریموٹ کی آوازیں</string>
+    <string name="tv_sounds_summary">آگے بڑھنے یا OK دبانے پر ہلکی سی کلک</string>
     <string name="tv_peek_checking">سورسز چیک ہو رہے ہیں…</string>
     <string name="tv_peek_ready">تیار: %1$s</string>
     <string name="tv_peek_none">ابھی کوئی سورس نہیں ملا</string>

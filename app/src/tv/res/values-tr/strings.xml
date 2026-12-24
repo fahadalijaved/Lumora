@@ -192,6 +192,8 @@
     <string name="tv_photo_page">Lumora\'ya fotoğraf gönder</string>
     <string name="tv_photo_page_lead">Fotoğrafın ortası daire şeklinde kesilir. Yalnızca bu kısım TV\'nize gider, başka hiçbir yere gitmez.</string>
     <string name="tv_photo_page_pick">Fotoğraf seç</string>
+    <string name="tv_sounds">Kumanda sesleri</string>
+    <string name="tv_sounds_summary">Gezinirken veya OK’a basınca hafif bir tık</string>
     <string name="tv_peek_checking">Kaynaklar denetleniyor…</string>
     <string name="tv_peek_ready">Hazır: %1$s</string>
     <string name="tv_peek_none">Henüz kaynak bulunamadı</string>

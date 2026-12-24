@@ -80,4 +80,7 @@
     <string name="tv_photo_page">Send a photo to Lumora</string>
     <string name="tv_photo_page_lead">Its middle is cut out as a circle. Only that part goes to your TV, and nowhere else.</string>
     <string name="tv_photo_page_pick">Choose a photo</string>
+    <!-- Settings: the soft click of the remote's buttons. -->
+    <string name="tv_sounds">Remote sounds</string>
+    <string name="tv_sounds_summary">A soft click when you move or press OK</string>
 </resources>

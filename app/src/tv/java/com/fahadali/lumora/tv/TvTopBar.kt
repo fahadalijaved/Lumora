@@ -116,9 +116,14 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         val dress = {
             wearProfile()
         }
+        // The remote is on it: a ring in the light around the picture, a full halo, and it grows (8% and a little more light
+        // couldn't be told on a real TV: the owner, 2026-12-24).
         profile.setOnFocusChangeListener { _, has ->
+            TvHalo.attach(profile, act.dp(DISC_DP) / 2f - if (has) 0f else inset, act.dp(if (has) 24 else 18).toFloat(), if (has) 0f else inset)
             dress()
-            profile.animate().scaleX(if (has) 1.08f else 1f).scaleY(if (has) 1.08f else 1f).setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
+            val inner = if (has) RING_ROOM else 1f
+            avatar.animate().scaleX(inner).scaleY(inner).setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
+            profile.animate().scaleX(if (has) PROFILE_LIT else 1f).scaleY(if (has) PROFILE_LIT else 1f).setDuration(160).setInterpolator(Motion.EMPHASIZED).start()
         }
         TvLight.follow(view) {
             dress()
@@ -233,6 +238,11 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         val p = who
         val own = if (follows || p == null) null else com.fahadali.lumora.ui.main.ProfileLight.halo(act.app.stremioProfiles.look(p.id, p.name))
         TvHalo.light(profile, if (profile.isFocused) 1f else 0.4f, own)
+        profile.background = if (!profile.isFocused) null else GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(TvLight.deep)
+            setStroke(act.dp(3), own ?: TvLight.accent)
+        }
         act.avatarFor(p, avatar, if (follows) TvLight.accent else null)
     }
 
@@ -356,6 +366,9 @@ internal class TvTopBar(private val act: TvMainActivity, private val onPick: (In
         private const val PILL_H_DP = 66
         private const val TAB_W_DP = 74
         private const val DISC_DP = 48
+        /** The profile with the remote on it: how much it grows, and its picture inside the ring. */
+        private const val PROFILE_LIT = 1.28f
+        private const val RING_ROOM = 0.82f
         private const val AVATAR_DP = 44
         private const val EDGE_DP = 44
     }

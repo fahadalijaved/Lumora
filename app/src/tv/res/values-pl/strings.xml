@@ -198,6 +198,8 @@
     <string name="tv_photo_page">Wyślij zdjęcie do aplikacji Lumora</string>
     <string name="tv_photo_page_lead">Ze środka zdjęcia wytniemy koło. Tylko ta część trafi na twój telewizor i nigdzie indziej.</string>
     <string name="tv_photo_page_pick">Wybierz zdjęcie</string>
+    <string name="tv_sounds">Dźwięki pilota</string>
+    <string name="tv_sounds_summary">Ciche kliknięcie przy ruchu i po naciśnięciu OK</string>
     <string name="tv_peek_checking">Sprawdzanie źródeł…</string>
     <string name="tv_peek_ready">Gotowe: %1$s</string>
     <string name="tv_peek_none">Nie znaleziono jeszcze źródeł</string>

@@ -192,6 +192,8 @@
     <string name="tv_photo_page">Skicka ett foto till Lumora</string>
     <string name="tv_photo_page_lead">Mitten skärs ut som en cirkel. Bara den delen skickas till din tv, och ingen annanstans.</string>
     <string name="tv_photo_page_pick">Välj ett foto</string>
+    <string name="tv_sounds">Fjärrkontrollens ljud</string>
+    <string name="tv_sounds_summary">Ett mjukt klick när du flyttar dig eller trycker på OK</string>
     <string name="tv_peek_checking">Kontrollerar källor…</string>
     <string name="tv_peek_ready">Redo: %1$s</string>
     <string name="tv_peek_none">Inga källor hittades än</string>

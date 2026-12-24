@@ -2,7 +2,6 @@ package com.fahadali.lumora.tv.kit
 
 import android.os.SystemClock
 import android.view.KeyEvent
-import android.view.SoundEffectConstants
 import android.view.View
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.lazy.LazyListState
@@ -302,22 +301,10 @@ private class TvEdgesNode(var e: TvEdgesElement) :
                 // Its target isn't composed: stay.
             }
         } else if (moved && !held) {
-            // What the root does after a key move: the navigation sound (when the TV's sounds are on).
-            sound(currentValueOf(LocalView), d, k.repeatCount > 0)
+            // The page is one view to the activity: it is told that something moved.
+            com.fahadali.lumora.tv.TvSound.moved()
         }
         return true
-    }
-
-    @Suppress("DEPRECATION")
-    private fun sound(view: View, d: FocusDirection, repeating: Boolean) {
-        if (repeating) return
-        val dir = when (d) {
-            FocusDirection.Left -> View.FOCUS_LEFT
-            FocusDirection.Right -> View.FOCUS_RIGHT
-            FocusDirection.Up -> View.FOCUS_UP
-            else -> View.FOCUS_DOWN
-        }
-        view.playSoundEffect(SoundEffectConstants.getContantForFocusDirection(dir))
     }
 }
 

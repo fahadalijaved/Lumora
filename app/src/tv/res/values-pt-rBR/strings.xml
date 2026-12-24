@@ -195,6 +195,8 @@
     <string name="tv_photo_page">Enviar uma foto para o Lumora</string>
     <string name="tv_photo_page_lead">O centro é recortado em forma de círculo. Só essa parte vai para a sua TV, e para nenhum outro lugar.</string>
     <string name="tv_photo_page_pick">Escolher uma foto</string>
+    <string name="tv_sounds">Sons do controle remoto</string>
+    <string name="tv_sounds_summary">Um clique suave ao mover ou apertar OK</string>
     <string name="tv_peek_checking">Verificando fontes…</string>
     <string name="tv_peek_ready">Pronto: %1$s</string>
     <string name="tv_peek_none">Nenhuma fonte encontrada ainda</string>

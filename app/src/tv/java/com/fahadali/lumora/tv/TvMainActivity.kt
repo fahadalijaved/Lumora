@@ -763,7 +763,9 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     private var lastRepeat = 0L
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = com.fahadali.lumora.tv.TvSound.key(this, event) { keys(event) }
+
+    private fun keys(event: KeyEvent): Boolean {
         if (backHold.key(event)) return true
         val code = event.keyCode
         if (event.action == KeyEvent.ACTION_DOWN) {

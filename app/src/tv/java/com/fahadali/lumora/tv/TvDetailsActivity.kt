@@ -1058,7 +1058,9 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     /** Hold Back: the map, from here too. */
     private val backHold = TvBackHold { TvMap.open(this) }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = com.fahadali.lumora.tv.TvSound.key(this, event) { keys(event) }
+
+    private fun keys(event: KeyEvent): Boolean {
         if (backHold.key(event)) return true
         val c = event.keyCode
         if (event.action == KeyEvent.ACTION_DOWN) {

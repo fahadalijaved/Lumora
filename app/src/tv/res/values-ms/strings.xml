@@ -189,6 +189,8 @@
     <string name="tv_photo_page">Hantar foto ke Lumora</string>
     <string name="tv_photo_page_lead">Bahagian tengahnya dipotong menjadi bulatan. Hanya bahagian itu dihantar ke TV anda, bukan ke tempat lain.</string>
     <string name="tv_photo_page_pick">Pilih foto</string>
+    <string name="tv_sounds">Bunyi alat kawalan</string>
+    <string name="tv_sounds_summary">Klik lembut apabila bergerak atau menekan OK</string>
     <string name="tv_peek_checking">Menyemak sumber…</string>
     <string name="tv_peek_ready">Sedia: %1$s</string>
     <string name="tv_peek_none">Belum ada sumber</string>

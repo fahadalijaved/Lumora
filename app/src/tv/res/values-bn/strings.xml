@@ -192,6 +192,8 @@
     <string name="tv_photo_page">Lumora-তে ছবি পাঠান</string>
     <string name="tv_photo_page_lead">ছবির মাঝের অংশ গোল করে কেটে নেওয়া হয়। শুধু ওই অংশই আপনার টিভিতে যায়, আর কোথাও নয়।</string>
     <string name="tv_photo_page_pick">ছবি বেছে নিন</string>
+    <string name="tv_sounds">রিমোটের শব্দ</string>
+    <string name="tv_sounds_summary">সরলে বা OK চাপলে হালকা ক্লিক</string>
     <string name="tv_peek_checking">সোর্স দেখা হচ্ছে…</string>
     <string name="tv_peek_ready">তৈরি: %1$s</string>
     <string name="tv_peek_none">এখনও কোনো সোর্স পাওয়া যায়নি</string>

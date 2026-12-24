@@ -204,6 +204,8 @@
     <string name="tv_photo_page">إرسال صورة إلى Lumora</string>
     <string name="tv_photo_page_lead">يُقتص وسط الصورة على شكل دائرة. هذا الجزء وحده يصل إلى تلفزيونك، ولا يُرسل إلى أي مكان آخر.</string>
     <string name="tv_photo_page_pick">اختيار صورة</string>
+    <string name="tv_sounds">أصوات جهاز التحكم</string>
+    <string name="tv_sounds_summary">نقرة خفيفة عند التنقل أو الضغط على OK</string>
     <string name="tv_peek_checking">جارٍ التحقق من المصادر…</string>
     <string name="tv_peek_ready">جاهز: %1$s</string>
     <string name="tv_peek_none">لم نجد مصادر بعد</string>

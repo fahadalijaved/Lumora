@@ -12,6 +12,8 @@
         <item name="android:textCursorDrawable">@drawable/tv_cursor</item>
         <!-- The TV draws its own focus (FocusRing.Exempt): no system focus highlight on top. -->
         <item name="android:defaultFocusHighlightEnabled">false</item>
+        <!-- TvSound makes every sound of the remote, the same everywhere. -->
+        <item name="android:soundEffectsEnabled">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <!-- The starting window only: the activities keep window.setBackgroundDrawable(null). -->

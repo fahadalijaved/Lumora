@@ -227,6 +227,7 @@ internal class TvHeroCards(private val act: TvMainActivity, private val listener
         if (now - turnedAt >= TURN_PACE_MS) {
             turnedAt = now
             turn(if (rtl) -step else step)
+            if (items.size > 1) TvSound.moved()
         }
         return true
     }

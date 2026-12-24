@@ -189,6 +189,8 @@
     <string name="tv_photo_page">向 Lumora 发送照片</string>
     <string name="tv_photo_page_lead">照片的中间部分会裁剪成圆形。只有这部分会发送到你的电视，不会发送到其他任何地方。</string>
     <string name="tv_photo_page_pick">选择照片</string>
+    <string name="tv_sounds">遥控器声音</string>
+    <string name="tv_sounds_summary">移动或按 OK 时的轻微点击声</string>
     <string name="tv_peek_checking">正在检查片源…</string>
     <string name="tv_peek_ready">已就绪：%1$s</string>
     <string name="tv_peek_none">暂未找到片源</string>

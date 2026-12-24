@@ -622,8 +622,9 @@ object TvSources {
                     if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                     if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) navigated = true
                     when (code) {
-                        // Left / Right: previous / next addon tab, right from the list.
-                        KeyEvent.KEYCODE_DPAD_LEFT -> cycle(-1)
+                        // Left / Right: previous / next addon tab, right from the list. Left of the first one, All, is the
+                        // search: from any row (the owner: "not reachable at all from mid list"); Right there comes back to this row.
+                        KeyEvent.KEYCODE_DPAD_LEFT -> if (filter == null) toSearch() else cycle(-1)
                         KeyEvent.KEYCODE_DPAD_RIGHT -> cycle(1)
                         // Up from the first source: the tabs.
                         KeyEvent.KEYCODE_DPAD_UP -> if (h.bindingAdapterPosition == 0) { focusTab(); true } else false
@@ -802,6 +803,7 @@ object TvSources {
             val i = keys.indexOf(filter).coerceAtLeast(0) + step
             if (i in keys.indices) {
                 filter = keys[i]
+                TvSound.moved()
                 render()
                 list.scrollToPosition(0)
                 // A tab with nothing to land on yet (grey rows): its tab takes the focus.

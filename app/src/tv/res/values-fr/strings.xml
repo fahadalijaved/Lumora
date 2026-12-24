@@ -195,6 +195,8 @@
     <string name="tv_photo_page">Envoyer une photo à Lumora</string>
     <string name="tv_photo_page_lead">Le centre est découpé en cercle. Seule cette partie est envoyée à votre TV, et nulle part ailleurs.</string>
     <string name="tv_photo_page_pick">Choisir une photo</string>
+    <string name="tv_sounds">Sons de la télécommande</string>
+    <string name="tv_sounds_summary">Un léger clic quand vous vous déplacez ou appuyez sur OK</string>
     <string name="tv_peek_checking">Vérification des sources…</string>
     <string name="tv_peek_ready">Prêt : %1$s</string>
     <string name="tv_peek_none">Aucune source trouvée pour l\'instant</string>

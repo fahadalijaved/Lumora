@@ -195,6 +195,8 @@
     <string name="tv_photo_page">Trimite o poză în Lumora</string>
     <string name="tv_photo_page_lead">Mijlocul se decupează în formă de cerc. Doar partea aceea ajunge pe televizor și nicăieri altundeva.</string>
     <string name="tv_photo_page_pick">Alege o poză</string>
+    <string name="tv_sounds">Sunetele telecomenzii</string>
+    <string name="tv_sounds_summary">Un clic discret când te miști sau apeși OK</string>
     <string name="tv_peek_checking">Se verifică sursele…</string>
     <string name="tv_peek_ready">Gata: %1$s</string>
     <string name="tv_peek_none">Nicio sursă găsită deocamdată</string>

@@ -198,6 +198,8 @@
     <string name="tv_photo_page">Отправить фото в Lumora</string>
     <string name="tv_photo_page_lead">Из середины фото будет вырезан круг. Только эта часть попадёт на ваш телевизор и больше никуда.</string>
     <string name="tv_photo_page_pick">Выбрать фото</string>
+    <string name="tv_sounds">Звуки пульта</string>
+    <string name="tv_sounds_summary">Тихий щелчок при перемещении и нажатии OK</string>
     <string name="tv_peek_checking">Проверяем источники…</string>
     <string name="tv_peek_ready">Готово: %1$s</string>
     <string name="tv_peek_none">Источников пока не нашлось</string>
