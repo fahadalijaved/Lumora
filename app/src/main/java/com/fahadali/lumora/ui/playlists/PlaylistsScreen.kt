@@ -124,7 +124,7 @@ private fun PlaylistsPage(shell: PlaylistHost) {
     SettingsPage(
         title = stringResource(R.string.playlists),
         actions = {
-            IconButton(onClick = { shell.dialogs.showAddChooser() }) {
+            IconButton(onClick = { shell.dialogs.showAddChooser() }, shapes = IconButtonDefaults.shapes()) {
                 Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.add_playlist))
             }
         },
@@ -174,7 +174,7 @@ private fun PlaylistsPage(shell: PlaylistHost) {
                                 Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit_playlist))
                             }
                         } else {
-                            IconButton(onClick = { shell.dialogs.showEdit(p) }) {
+                            IconButton(onClick = { shell.dialogs.showEdit(p) }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit_playlist))
                             }
                         }

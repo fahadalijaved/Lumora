@@ -662,13 +662,13 @@ private fun ChannelsPage(
                         },
                         actions = {
                             if (setup.canPickGroup) {
-                                IconButton(onClick = { open = OPEN_GROUP }) {
+                                IconButton(onClick = { open = OPEN_GROUP }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(Icons.AutoMirrored.Rounded.List, contentDescription = stringResource(R.string.all_categories))
                                 }
                             }
                             if (posterGrid) {
                                 Box {
-                                    IconButton(onClick = { open = OPEN_SORT }, enabled = !bareEmpty) {
+                                    IconButton(onClick = { open = OPEN_SORT }, enabled = !bareEmpty, shapes = IconButtonDefaults.shapes()) {
                                         Icon(LumoraIcons.sort, contentDescription = stringResource(R.string.sort))
                                     }
                                     val options = sortOptions
@@ -687,7 +687,7 @@ private fun ChannelsPage(
                             }
                             // Nothing here to look through (an empty Favourites, an empty category):
                             // off, as Sort is (round 1 critics: an enabled Search over an empty list).
-                            IconButton(onClick = { vm.setSearching(true) }, enabled = !bareEmpty) {
+                            IconButton(onClick = { vm.setSearching(true) }, enabled = !bareEmpty, shapes = IconButtonDefaults.shapes()) {
                                 Icon(LumoraIcons.search, contentDescription = stringResource(R.string.search))
                             }
                         },

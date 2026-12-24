@@ -51,6 +51,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -316,13 +317,13 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
                             )
                             val picked = page.onPage.filter { it.id in ui.selected }
                             val any = picked.isNotEmpty()
-                            IconButton(onClick = { ui.dialog = DownloadsActivity.DIALOG_DELETE_PICKED }, enabled = any) {
+                            IconButton(onClick = { ui.dialog = DownloadsActivity.DIALOG_DELETE_PICKED }, enabled = any, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                             }
-                            IconButton(onClick = { a.pausePicked() }, enabled = picked.any { it.state.canPause }) {
+                            IconButton(onClick = { a.pausePicked() }, enabled = picked.any { it.state.canPause }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.download_pause))
                             }
-                            IconButton(onClick = { a.resumePicked() }, enabled = picked.any { it.state.canResume }) {
+                            IconButton(onClick = { a.resumePicked() }, enabled = picked.any { it.state.canResume }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.download_resume))
                             }
                         } else if (page.ready) {
@@ -1058,9 +1059,9 @@ private fun Dialogs(a: DownloadsActivity, ui: DownloadsUi) {
                         TextButton(onClick = {
                             ui.dialog = null
                             a.deletePicked()
-                        }) { Text(stringResource(R.string.profile_delete)) }
+                        }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.profile_delete)) }
                     },
-                    dismissButton = { TextButton(onClick = { ui.dialog = null }) { Text(stringResource(android.R.string.cancel)) } },
+                    dismissButton = { TextButton(onClick = { ui.dialog = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
                 )
             }
         }
@@ -1078,9 +1079,9 @@ private fun Dialogs(a: DownloadsActivity, ui: DownloadsUi) {
                         TextButton(onClick = {
                             ui.dialog = null
                             a.deleteAll(list)
-                        }) { Text(stringResource(R.string.delete)) }
+                        }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.delete)) }
                     },
-                    dismissButton = { TextButton(onClick = { ui.dialog = null }) { Text(stringResource(android.R.string.cancel)) } },
+                    dismissButton = { TextButton(onClick = { ui.dialog = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
                 )
             }
         }
@@ -1099,9 +1100,9 @@ private fun Dialogs(a: DownloadsActivity, ui: DownloadsUi) {
                         TextButton(onClick = {
                             ui.dialog = null
                             a.downloadNow(id)
-                        }) { Text(stringResource(R.string.r2dl_download_now)) }
+                        }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.r2dl_download_now)) }
                     },
-                    dismissButton = { TextButton(onClick = { ui.dialog = null }) { Text(stringResource(android.R.string.cancel)) } },
+                    dismissButton = { TextButton(onClick = { ui.dialog = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
                 )
             }
         }

@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -377,6 +378,7 @@ private fun EpisodeDownload(ep: Episode, url: String, ui: DetailsUi, host: Detai
                 .size(48.dp)
                 .graphicsLayer { alpha = if (d?.state == DownloadItem.State.QUEUED) 0.55f else 1f }
                 .semantics { contentDescription = description },
+                shapes = IconButtonDefaults.shapes(),
         ) {
             when (d?.state) {
                 DownloadItem.State.DONE -> Icon(Icons.Rounded.DownloadDone, contentDescription = null, tint = cs.primary)

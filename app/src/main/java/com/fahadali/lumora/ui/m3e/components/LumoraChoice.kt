@@ -128,7 +128,7 @@ fun ChoiceDialog(
     LumoraLightTheme {
     FormDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
         // The kit's dim comes with FormDialog.
         title = { Text(title) },
         // The rows carry 12dp of their own padding: no dead band above Cancel.
@@ -645,7 +645,7 @@ internal fun ConfirmDialogContent(
         // colour and NO halo (a glowing Delete read as celebratory, round 1 critics; a plain coral
         // TextButton here was a second dialog kit, round 3).
         confirmButton = { LumoraDialogMainAction(confirmLabel, onConfirmClick, destructive = destructive) },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
         title = { Text(title) },
         text = message?.let { { Text(it) } },
     )

@@ -12,6 +12,8 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
@@ -883,7 +885,7 @@ private fun SourcesHeader(session: SourcesSession, title: String, status: String
             }
         }
         if (!searching) {
-            IconButton(onClick = { searching = true }) {
+            IconButton(onClick = { searching = true }, shapes = IconButtonDefaults.shapes()) {
                 Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.sources_search))
             }
         }
@@ -983,6 +985,7 @@ private fun SourcesSearchField(session: SourcesSession, modifier: Modifier, onFo
                         onClose()
                     },
                     modifier = Modifier.size(40.dp),
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_source_search), tint = cs.onSurfaceVariant)
                 }
@@ -1005,7 +1008,7 @@ private fun FilterButton(session: SourcesSession) {
         onDispose { session.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     val label = stringResource(R.string.source_filter_count, count)
-    IconButton(onClick = { SettingsActivity.open(session.activity, SettingsActivity.Page.SOURCE_FILTERS) }) {
+    IconButton(onClick = { SettingsActivity.open(session.activity, SettingsActivity.Page.SOURCE_FILTERS) }, shapes = IconButtonDefaults.shapes()) {
         // How many are on, only when some are: "Filters (0)" was a sentence about nothing.
         BadgedBox(badge = {
             if (count > 0) Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Text(count.toString()) }
@@ -1020,7 +1023,7 @@ private fun FilterButton(session: SourcesSession) {
 private fun SortButton(session: SourcesSession) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }) {
+        IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
             Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.sources_sort))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -1192,6 +1195,7 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
                             }
                         },
                         modifier = Modifier.size(40.dp),
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.download)) }
                     Spacer(Modifier.width(12.dp))
                 }
@@ -1200,7 +1204,7 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
                         Icon(Icons.Outlined.Info, contentDescription = null, tint = cs.onSurfaceVariant)
                     }
                 } else {
-                    FilledIconButton(onClick = { session.tap(s, view) }, modifier = Modifier.size(40.dp)) {
+                    FilledIconButton(onClick = { session.tap(s, view) }, modifier = Modifier.size(40.dp), shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             if (session.downloadMode) Icons.Rounded.Download else Icons.Rounded.PlayArrow,
                             contentDescription = stringResource(if (session.downloadMode) R.string.download else R.string.play),
@@ -1423,13 +1427,13 @@ private fun NoAddonsContent(title: String, onAdd: () -> Unit, onCopy: (() -> Uni
             style = MaterialTheme.typography.bodyMedium,
             color = cs.onSurfaceVariant,
         )
-        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shapes = ButtonDefaults.shapes()) {
             Text(stringResource(R.string.addon_add))
         }
         // R2-12 (P42): another profile has stream addons: copy them over (the same choice as a new
         // profile's setup). Shown only when it can work: see ProfileSetupDialog.copyOffer.
         if (onCopy != null) {
-            FilledTonalButton(onClick = onCopy, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp)) {
+            FilledTonalButton(onClick = onCopy, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp), shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.r2pf_copy_from_profile))
             }
         }

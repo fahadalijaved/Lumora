@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -111,7 +112,7 @@ class LocalVideosActivity : AppCompatActivity(), M3eNoticeHost {
         SettingsPage(
             title = stringResource(R.string.local_title),
             actions = {
-                if (access == LocalVideos.Access.SOME) TextButton(onClick = { ask.launch(LocalVideos.permissions()) }) { Text(stringResource(R.string.local_choose_more)) }
+                if (access == LocalVideos.Access.SOME) TextButton(onClick = { ask.launch(LocalVideos.permissions()) }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.local_choose_more)) }
                 if (!none && !all.isNullOrEmpty()) SearchAction(search)
             },
             search = search,

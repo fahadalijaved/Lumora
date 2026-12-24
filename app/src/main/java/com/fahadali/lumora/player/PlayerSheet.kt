@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.Placeholder
@@ -1123,6 +1124,7 @@ class PlayerSheet(
                     },
                     enabled = at != reset,
                     modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(b.resetText.toString()) }
             }
         }
@@ -1269,7 +1271,7 @@ class PlayerSheet(
                     RowKind.NOTE -> Column(mod.fillMaxWidth().padding(end = 8.dp, top = 12.dp, bottom = 4.dp)) {
                         Text(r.text.toString(), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                         r.action?.let { a ->
-                            TextButton(onClick = { l.pick(r) }, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(a.toString()) }
+                            TextButton(onClick = { l.pick(r) }, contentPadding = PaddingValues(horizontal = 0.dp), shapes = ButtonDefaults.shapes()) { Text(a.toString()) }
                         }
                     }
                 }
@@ -1369,7 +1371,7 @@ class PlayerSheet(
     private fun LiveSortButton(l: Live, menu: SortMenu) {
         var open by remember { mutableStateOf(false) }
         Box {
-            FilledTonalIconButton(onClick = { if (l.isShowing) open = true }, modifier = Modifier.size(48.dp)) {
+            FilledTonalIconButton(onClick = { if (l.isShowing) open = true }, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                 Icon(LumoraIcons.sort, contentDescription = menu.description.toString())
             }
             DropdownMenu(expanded = open && l.isShowing, onDismissRequest = { open = false }) {
@@ -1479,7 +1481,7 @@ class PlayerSheet(
                 Text(head, color = ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 r.filename?.let { name ->
                     var expanded by remember(r.key, name) { mutableStateOf(false) }
-                    TextButton(onClick = { expanded = !expanded }) {
+                    TextButton(onClick = { expanded = !expanded }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(if (expanded) R.string.hide_source_filename else R.string.source_filename))
                     }
                     if (expanded) Text(name, color = ink, style = MaterialTheme.typography.bodySmall)

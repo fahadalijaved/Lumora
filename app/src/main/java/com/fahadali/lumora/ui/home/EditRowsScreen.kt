@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -123,7 +124,7 @@ internal fun EditRowsScreen(playlistId: Long, page: String, sources: List<EditRo
             actions = {
                 // Search only where there is a lot to look through (an IPTV page with hundreds of categories).
                 if (sources.size > SEARCH_FROM) SearchAction(search)
-                IconButton(onClick = { host.open(DIALOG_RESET) }, enabled = sources.isNotEmpty()) {
+                IconButton(onClick = { host.open(DIALOG_RESET) }, enabled = sources.isNotEmpty(), shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.r2hp_reset))
                 }
             },

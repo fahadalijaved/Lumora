@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -107,7 +108,7 @@ fun MultiChoiceDialog(
             })
         },
         dismissButton = {
-            TextButton(onClick = { host.dismiss() }) { Text(stringResource(android.R.string.cancel)) }
+            TextButton(onClick = { host.dismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) }
         },
         title = { Text(title) },
         // The rows carry their own padding: no dead band above the buttons (as ChoiceDialog).
@@ -163,7 +164,7 @@ fun PromptDialog(
     FormDialog(
         onDismissRequest = { host.dismiss() },
         confirmButton = { LumoraDialogMainAction(stringResource(android.R.string.ok), onClick = done) },
-        dismissButton = { TextButton(onClick = { host.dismiss() }) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { host.dismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
         title = { Text(title) },
         text = {
             val keyboard = LocalSoftwareKeyboardController.current
@@ -224,7 +225,7 @@ fun MessageDialog(
             }
         },
         dismissButton = if (confirm != null) {
-            { TextButton(onClick = dismiss) { Text(dismissLabel) } }
+            { TextButton(onClick = dismiss, shapes = ButtonDefaults.shapes()) { Text(dismissLabel) } }
         } else null,
         neutralButton = neutral?.let { (label, action) ->
             {
@@ -232,7 +233,7 @@ fun MessageDialog(
                     host.dismiss()
                     action()
                     host.changed()
-                }) { Text(label) }
+                }, shapes = ButtonDefaults.shapes()) { Text(label) }
             }
         },
         title = title?.let { { Text(it) } },

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -122,7 +123,7 @@ fun PinPrompt(mode: String, profile: Long, onDone: (String) -> Unit) {
         onDismissRequest = { host.dismiss() },
         // The kit's confirm rule (as Play a link and the PIN fragment): a filled main action with Lumora's halo.
         confirmButton = { LumoraDialogMainAction(label = stringResource(android.R.string.ok), onClick = submit) },
-        dismissButton = { TextButton(onClick = { host.dismiss() }) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { host.dismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) } },
         title = { Text(stringResource(title)) },
         text = {
             val keyboard = LocalSoftwareKeyboardController.current
@@ -177,7 +178,7 @@ fun TrackerLinkPrompt(trackerId: String, profile: Long) {
             TextButton(onClick = {
                 TrackerLinkSession.cancel(tracker, profile)
                 host.dismiss()
-            }) { Text(stringResource(android.R.string.cancel)) }
+            }, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) }
         },
         title = { Text(stringResource(R.string.tracker_link_title, tracker.name())) },
         text = {

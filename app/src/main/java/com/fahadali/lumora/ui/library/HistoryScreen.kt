@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -129,7 +130,7 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
         actions = {
             if (counts.values.sum() > 0) SearchAction(search)
             if (tab == HubTab.FINISHED && entries.isNotEmpty()) {
-                IconButton(onClick = { host.open(CLEAR_KEY) }) {
+                IconButton(onClick = { host.open(CLEAR_KEY) }, shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.r2l_clear_history))
                 }
             }

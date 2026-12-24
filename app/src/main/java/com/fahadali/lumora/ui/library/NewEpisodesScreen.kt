@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,7 +72,7 @@ private fun NewEpisodesPage(activity: AppCompatActivity, playlistId: Long, feed:
         actions = {
             // "Mark all as seen" only while there is something to mark.
             if (anything) {
-                IconButton(onClick = { markAllSeen(activity, host, feed) }) {
+                IconButton(onClick = { markAllSeen(activity, host, feed) }, shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Rounded.DoneAll, contentDescription = stringResource(R.string.r2e_mark_all_seen))
                 }
             }

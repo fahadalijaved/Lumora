@@ -634,10 +634,10 @@ fun DetailsScreen(ui: DetailsUi, host: DetailsHost) {
                 title = { Text(d.title) },
                 text = { Text(d.message) },
                 confirmButton = {
-                    TextButton(onClick = { ui.dialog = null; d.onConfirm() }) { Text(d.confirm) }
+                    TextButton(onClick = { ui.dialog = null; d.onConfirm() }, shapes = ButtonDefaults.shapes()) { Text(d.confirm) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { ui.dialog = null; d.onDismiss?.invoke() }) { Text(d.dismiss) }
+                    TextButton(onClick = { ui.dialog = null; d.onDismiss?.invoke() }, shapes = ButtonDefaults.shapes()) { Text(d.dismiss) }
                 },
             )
         }
@@ -2272,7 +2272,7 @@ private fun FindField(ui: DetailsUi, host: DetailsHost, m: PageMetrics, onFocuse
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = if (ui.query.isNotEmpty()) {
             {
-                IconButton(onClick = { host.onQuery("") }) {
+                IconButton(onClick = { host.onQuery("") }, shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.r2d_find_clear))
                 }
             }

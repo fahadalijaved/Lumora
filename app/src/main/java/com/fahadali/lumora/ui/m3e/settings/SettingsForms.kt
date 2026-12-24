@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -116,7 +117,7 @@ fun FormField(
         visualTransformation = if (password && !shown) PasswordVisualTransformation() else VisualTransformation.None,
         trailingIcon = if (password) {
             {
-                IconButton(onClick = { shown = !shown }) {
+                IconButton(onClick = { shown = !shown }, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                         contentDescription = stringResource(if (shown) R.string.m3e_hide_password else R.string.m3e_show_password),

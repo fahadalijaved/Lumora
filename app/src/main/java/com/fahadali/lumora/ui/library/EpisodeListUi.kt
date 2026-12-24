@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -184,7 +185,7 @@ internal fun RefreshAction(busy: Boolean, onClick: () -> Unit) {
             LoadingIndicator(Modifier.size(32.dp))
         }
     } else {
-        IconButton(onClick = onClick) {
+        IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
             Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.refresh))
         }
     }

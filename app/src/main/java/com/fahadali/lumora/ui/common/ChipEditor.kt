@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -208,12 +209,12 @@ object ChipEditor {
                 // the list pages (Install, Refresh, Play a link).
                 confirmButton = { LumoraDialogMainAction(stringResource(R.string.done), onClick = { done() }) },
                 neutralButton = {
-                    TextButton(onClick = { reset() }) {
+                    TextButton(onClick = { reset() }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.chip_reset))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { dismiss() }) {
+                    TextButton(onClick = { dismiss() }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(android.R.string.cancel))
                     }
                 },

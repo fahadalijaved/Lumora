@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -267,7 +268,7 @@ internal fun PanelSearchField(
                 leadingIcon = { Icon(LumoraIcons.search, contentDescription = description, modifier = Modifier.size(22.dp)) },
                 trailingIcon = if (value.isNotEmpty()) {
                     {
-                        IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(40.dp), shapes = IconButtonDefaults.shapes()) {
                             Icon(LumoraIcons.close, contentDescription = null)
                         }
                     }

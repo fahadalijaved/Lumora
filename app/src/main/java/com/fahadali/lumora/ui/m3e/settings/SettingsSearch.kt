@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,7 +83,7 @@ fun rememberPageSearch(): PageSearch {
 /** The search action of a page's bar: opens [search]. */
 @Composable
 fun SearchAction(search: PageSearch) {
-    IconButton(onClick = { search.open() }) {
+    IconButton(onClick = { search.open() }, shapes = IconButtonDefaults.shapes()) {
         Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
     }
 }
@@ -107,7 +108,7 @@ fun SearchTopBar(search: PageSearch) {
             Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = { search.close() }) {
+            IconButton(onClick = { search.close() }, shapes = IconButtonDefaults.shapes()) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
             }
             Row(
@@ -146,7 +147,7 @@ fun SearchTopBar(search: PageSearch) {
                     IconButton(onClick = {
                         search.query = ""
                         runCatching { focus.requestFocus() }
-                    }) {
+                    }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear))
                     }
                 }

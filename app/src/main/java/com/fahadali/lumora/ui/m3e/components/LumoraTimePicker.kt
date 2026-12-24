@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -162,7 +164,7 @@ private fun PickerFrame(
                     // M3's own toggle draws the old filled Material keyboard / clock glyphs: the
                     // same switch with Lumora's rounded Material Symbols (round 1 critics).
                     val typing = mode == TimePickerDisplayMode.Input
-                    IconButton(onClick = { onMode(if (typing) TimePickerDisplayMode.Picker else TimePickerDisplayMode.Input) }) {
+                    IconButton(onClick = { onMode(if (typing) TimePickerDisplayMode.Picker else TimePickerDisplayMode.Input) }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             if (typing) Icons.Rounded.Schedule else Icons.Rounded.Keyboard,
                             contentDescription = stringResource(if (typing) R.string.time_picker_to_dial else R.string.time_picker_to_input),
@@ -178,9 +180,9 @@ private fun PickerFrame(
                         Spacer(Modifier.weight(1f))
                     }
                     if (neutralLabel != null && onNeutral != null) {
-                        TextButton(onClick = onNeutral) { Text(neutralLabel) }
+                        TextButton(onClick = onNeutral, shapes = ButtonDefaults.shapes()) { Text(neutralLabel) }
                     }
-                    TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+                    TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(android.R.string.cancel)) }
                     // Save is the main action: the kit's filled pill with the action halo (in a
                     // HaloTarget, so the halo fits the pill); Cancel and the neutral one stay text buttons.
                     LumoraDialogMainAction(stringResource(R.string.time_picker_save), { onConfirm(state.hour, state.minute) })
