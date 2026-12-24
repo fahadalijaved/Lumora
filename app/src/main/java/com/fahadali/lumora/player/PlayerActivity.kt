@@ -243,6 +243,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             .setHandleAudioBecomingNoisy(true)
             .build()
         player.addListener(playerListener)
+        player.addListener(tallyClock)
         // Media buttons (Galaxy Buds double-tap, a watch, a headset) reach the app that owns a
         // MediaSession; without one they went wherever Android last had a session. Next / Previous
         // are offered only when there IS a neighbour, and change channel or episode.
@@ -3268,6 +3269,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             updateActions()
         }
     }
+
+    /** What ran here, for "Your year"; an addon's error clip is no film. */
+    private val tallyClock by lazy { repo.tallyClock { current?.takeIf { !playingErrorClip() }?.let { owner(it) to isLive() } } }
 
     /**
      * Whose resume point and tick an item is: its playlist / Stremio profile (each keeps its own),
@@ -6944,6 +6948,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         otherSound.stop()
         mediaSession?.release()
         mediaSession = null
+        tallyClock.stop()
         player.release()
         // Leaving the player: the stream lets go of its torrent. Unconditionally — the old check
         // only looked at the sources we had picked, so a torrent that was still resolving (or one

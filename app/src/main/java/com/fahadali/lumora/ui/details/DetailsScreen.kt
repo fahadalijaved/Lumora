@@ -1645,7 +1645,8 @@ private fun ActionGroup(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place:
                 short = d.short.ifEmpty { null },
             ))
         }
-        if (ui.showAny) add(Action(
+        // With seasons it stands first in their row; a show of one season has no such row.
+        if (ui.showAny && ui.seasons.size <= 1) add(Action(
             "any", stringResource(R.string.any_episode), stringResource(R.string.any_episode), Icons.Rounded.Casino, false, false, host::onAnyEpisode,
         ))
         if (ui.showShare) add(Action(
@@ -2211,11 +2212,14 @@ private class TabBounds {
 private fun SeasonChips(ui: DetailsUi, m: PageMetrics, onSeason: (Int) -> Unit, host: DetailsHost, menus: Boolean) {
     val cs = MaterialTheme.colorScheme
     val colors = LumoraChipDefaults.colors(containerColor = cs.secondaryContainer, labelColor = cs.onSecondaryContainer)
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = (ui.seasonIndex - 1).coerceAtLeast(0))
+    // "Any episode" comes before the seasons.
+    val lead = if (ui.showAny) 1 else 0
+    fun showing(season: Int) = if (season == 0) 0 else season - 1 + lead
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = showing(ui.seasonIndex))
     LaunchedEffect(ui.seasonIndex) {
-        val i = (ui.seasonIndex - 1).coerceAtLeast(0)
+        val at = ui.seasonIndex + lead
         val visible = state.layoutInfo.visibleItemsInfo
-        if (visible.none { it.index == ui.seasonIndex } || visible.lastOrNull()?.index == ui.seasonIndex) state.animateScrollToItem(i)
+        if (visible.none { it.index == at } || visible.lastOrNull()?.index == at) state.animateScrollToItem(showing(ui.seasonIndex))
     }
     // The row runs to the screen's edges on every width (a chip scrolls off the edge, never cut
     // inside a box at the inset, round 1 critics unfolded); the inset is content padding.
@@ -2226,6 +2230,16 @@ private fun SeasonChips(ui: DetailsUi, m: PageMetrics, onSeason: (Int) -> Unit, 
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (ui.showAny) item(key = "any") {
+            LumoraFilterChip(
+                selected = false,
+                onClick = host::onAnyEpisode,
+                label = stringResource(R.string.any_episode),
+                leadingIcon = Icons.Rounded.Casino,
+                colors = colors,
+                modifier = Modifier.height(LumoraChipDefaults.Height),
+            )
+        }
         itemsIndexed(ui.seasons, key = { _, s -> s.number }) { i, s ->
             val on = i == ui.seasonIndex
             Box {

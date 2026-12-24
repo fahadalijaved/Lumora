@@ -147,6 +147,9 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
     /** Sign-in keys (Stremio, later Trakt): kept on this phone only, out of device backups. */
     val secrets: android.content.SharedPreferences by lazy { getSharedPreferences("secrets", MODE_PRIVATE) }
 
+    /** How much each profile watched, day by day ("Your year"). On the device only. */
+    val tally: com.fahadali.lumora.data.WatchTally by lazy { com.fahadali.lumora.data.WatchTally(getSharedPreferences("watch_tally", MODE_PRIVATE)) }
+
     /** Movies / episodes watched to the end (ticks in the UI), kept per profile. */
     val watchedStores: com.fahadali.lumora.data.WatchedStores by lazy { com.fahadali.lumora.data.WatchedStores(this) }
 
