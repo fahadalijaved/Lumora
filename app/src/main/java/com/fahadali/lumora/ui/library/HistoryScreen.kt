@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -143,11 +145,13 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 dismissLabel = context.getString(android.R.string.cancel),
             )
         }
-        item("tabs") { HubChips(counts, tab, inset = 0.dp) { tab = it } }
+        item("tabs") { HubChips(counts, tab, inset = PAGE_MARGIN, Modifier.overMargin(PAGE_MARGIN)) { tab = it } }
         fun nothingHere(icon: ImageVector, title: Int, hint: Int, action: Pair<String, () -> Unit>? = null) = item("empty") {
-            if (query.isNotEmpty()) {
-                EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.r2l_history_no_match, query), stringResource(R.string.r3_lists_no_match_hint))
-            } else EmptyState(icon, stringResource(title), stringResource(hint), action)
+            Box(Modifier.padding(top = 48.dp)) {
+                if (query.isNotEmpty()) {
+                    EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.r2l_history_no_match, query), stringResource(R.string.r3_lists_no_match_hint))
+                } else EmptyState(icon, stringResource(title), stringResource(hint), action)
+            }
         }
         fun menuOf(list: List<Pair<String, () -> Unit>>): List<MenuAction> {
             val icon = ItemActions.iconLookup(context)
@@ -376,6 +380,9 @@ private class HistoryDates(private val context: Context, private val locale: Loc
     private fun formatter(skeleton: String): DateTimeFormatter =
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
 }
+
+/** The settings kit's margin beside its rows. */
+private val PAGE_MARGIN = 16.dp
 
 /** The Clear history confirm's dialog key (the page's saved state keeps it over a fold). */
 private const val CLEAR_KEY = "history_clear"

@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,11 +77,22 @@ enum class HubTab(@StringRes val label: Int, val icon: ImageVector) {
     }
 }
 
+/** Over the page's own margin ([by] on each side): a row that scrolls runs to the screen's edge, it isn't cut before it. */
+internal fun Modifier.overMargin(by: Dp): Modifier = layout { measurable, constraints ->
+    val side = by.roundToPx()
+    val wide = constraints.maxWidth + 2 * side
+    val placed = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+    layout(constraints.maxWidth, placed.height) { placed.place(-side, 0) }
+}
+
 /** The four lists as chips ("Watching 4"); [selected] null: none is open (Library's own row, a tap opens the page). */
 @Composable
 internal fun HubChips(counts: Map<HubTab, Int>, selected: HubTab?, inset: Dp, modifier: Modifier = Modifier, onPick: (HubTab) -> Unit) {
+    val scroll = rememberScrollState()
+    // The open one is in sight, also when it is the last.
+    LaunchedEffect(selected) { if (selected != null) scroll.animateScrollTo(if (selected.ordinal * 2 >= HubTab.entries.size) scroll.maxValue else 0) }
     Row(
-        modifier.horizontalScroll(rememberScrollState()).padding(horizontal = inset),
+        modifier.horizontalScroll(scroll).padding(horizontal = inset),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
