@@ -6348,6 +6348,12 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val off = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
         var checked = if (off) 0 else -1
         rows += getString(R.string.off) to { subtitlesOff() }
+        // Right here, not under the film's own tracks: there can be thirty of them, and nobody found it (the owner, 2026-12-24).
+        if (online && !readyAddonSubs(ch.url).isNullOrEmpty()) {
+            val second = settings.secondSubtitles?.let { languageName(it) } ?: getString(R.string.off)
+            rows += "${getString(R.string.subs_second)} · $second" to { showSecondLanguages(ch) }
+        }
+        val own = rows.size
         val want = textLanguage() ?: Locale.getDefault().language
         // One of ours in your language is in already (the addons' pick, a file): no second one.
         var oursInWant = false
@@ -6370,7 +6376,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 rows += label to { selectSubtitleTrack(g, i) }
             }
         }
-        if (rows.size == 1) rows += getString(R.string.r2p_subs_none_in_video) to null
+        if (rows.size == own) rows += getString(R.string.r2p_subs_none_in_video) to null
         if (online && !oursInWant) {
             val subs = readyAddonSubs(ch.url)
             val wantName = languageName(want).ifEmpty { want.uppercase() }
@@ -6382,10 +6388,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val showing = selectedText()?.id
         if (!off && subtitles.syncable(showing)) {
             rows += getString(R.string.r2p_subs_sync_row, subtitles.offsetLabelFor(showing)) to { showSync() }
-        }
-        if (online && !readyAddonSubs(ch.url).isNullOrEmpty()) {
-            val second = settings.secondSubtitles?.let { languageName(it) } ?: getString(R.string.off)
-            rows += "${getString(R.string.subs_second)} · $second" to { showSecondLanguages(ch) }
         }
         sheet.list(
             getString(R.string.subtitles), rows.map { it.first }, checked,
