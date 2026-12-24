@@ -1004,7 +1004,7 @@ private fun ScrubBubble(state: PlayerControlsState) {
                             .clip(RoundedCornerShape(6.dp))
                             .background(cs.surfaceContainerHighest),
                     ) {
-                        state.scrubFrame?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                        state.scrubFrame?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, alpha = if (state.scrubFrameExact) 1f else 0.6f, modifier = Modifier.fillMaxSize()) }
                     }
                 }
                 Text(

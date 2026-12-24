@@ -70,6 +70,23 @@ object ScrubText {
         return listOf(".m3u8", ".m3u", ".mpd", ".ism", "/manifest").none { path.endsWith(it) }
     }
 
+    /** Of [have], the slot nearest to [wanted]; null: none. */
+    fun nearest(wanted: Long, have: Collection<Long>): Long? = have.minByOrNull { kotlin.math.abs(it - wanted) }
+
+    /**
+     * [n] slots spread evenly over a film of [durationMs], in an order that covers all of it early: the middle, the quarters, the
+     * eighths. Its very start and end are left out (black, logos, credits).
+     */
+    fun spread(durationMs: Long, n: Int): List<Long> {
+        val out = LinkedHashSet<Long>()
+        var parts = 2
+        while (out.size < n && parts <= 4 * n) {
+            for (i in 1 until parts step 2) if (out.size < n) out += bucket(durationMs * i / parts)
+            parts *= 2
+        }
+        return out.toList()
+    }
+
     /** The cache slot of [positionMs]. */
     fun bucket(positionMs: Long): Long = positionMs.coerceAtLeast(0) / FRAME_STEP_MS
 }
@@ -118,17 +135,73 @@ class FramePreviews(
     /** The bubble keeps a place for the frame: at once for a file, for a link once it has shown that it can. */
     val shows: Boolean get() = available && (!link || gotOne)
 
-    /** The frame for [positionMs]: from the cache at once, else when it's read ([onFrame] with its slot). */
-    fun request(positionMs: Long, onFrame: (Long, Bitmap) -> Unit) {
-        val url = source ?: return
+    /**
+     * The picture for [positionMs]: the nearest there is at once ([onFrame]'s exact = false when it is of another spot), then the
+     * spot's own when it's read. Whatever arrives counts, also when the finger has moved on: it may be the nearest now (a frame
+     * was only shown to a finger still on its very spot, and a slow link looked "hit and miss", 2026-12-24).
+     */
+    fun request(positionMs: Long, onFrame: (Bitmap, exact: Boolean) -> Unit) {
+        if (source == null) return
         val bucket = ScrubText.bucket(positionMs)
         closing?.cancel()
-        cache.get(bucket)?.let { onFrame(bucket, it); return }
         wanted = bucket
+        show = onFrame
+        tell()
+        if (cache.get(bucket) == null) read()
+    }
+
+    /** The drag is over: nothing more is shown, what is being read still goes into the cache. */
+    fun done() {
+        show = null
+        if (link) closeLater()
+    }
+
+    /**
+     * A link's film of [durationMs] is likely to be dragged through (its controls are up): a few frames spread over it are read
+     * ahead, one at a time and only while [quiet] says the film itself has enough, so that a drag has something near everywhere.
+     */
+    fun warm(durationMs: Long, quiet: () -> Boolean) {
+        if (!link || !available || warmedFor == source || durationMs < WARM_FROM_MS) return
+        warmedFor = source
+        this.quiet = quiet
+        ahead.clear()
+        ahead.addAll(ScrubText.spread(durationMs, WARM_FRAMES))
+        closing?.cancel()
+        read()
+    }
+
+    private var show: ((Bitmap, Boolean) -> Unit)? = null
+    private var warmedFor: String? = null
+    private var quiet: () -> Boolean = { true }
+    /** What [warm] still wants read. */
+    private val ahead = ArrayDeque<Long>()
+
+    private fun tell() {
+        val to = show ?: return
+        val near = ScrubText.nearest(wanted, cache.snapshot().keys) ?: return
+        cache.get(near)?.let { to(it, near == wanted) }
+    }
+
+    /** The finger's spot first, then what is wanted ahead; ends when there is nothing left. */
+    private fun next(): Long? {
+        if (show != null && wanted >= 0 && cache.get(wanted) == null && wanted != missed) return wanted
+        while (ahead.isNotEmpty()) {
+            if (!quiet()) return null
+            val b = ahead.removeFirst()
+            if (cache.get(b) == null) return b
+        }
+        return null
+    }
+
+    /** The spot asked for last that had no frame: not asked for again and again while the finger rests there. */
+    private var missed = -1L
+
+    private fun read() {
+        val url = source ?: return
         if (job?.isActive == true) return
         job = scope.launch {
-            while (true) {
-                val b = wanted
+            while (available) {
+                val b = next() ?: break
                 val asked = android.os.SystemClock.elapsedRealtime()
                 val bmp = try {
                     withContext(Dispatchers.IO) { lock.withLock { frameAt(url, b * ScrubText.FRAME_STEP_MS + ScrubText.FRAME_STEP_MS / 2) } }
@@ -138,18 +211,16 @@ class FramePreviews(
                     null
                 }
                 if (source != url) return@launch
+                missed = if (bmp == null) b else -1L
                 if (bmp != null) {
                     gotOne = true
                     cache.put(b, bmp)
-                    onFrame(b, bmp)
+                    tell()
                 }
-                if (link && (bmp == null || android.os.SystemClock.elapsedRealtime() - asked > LINK_SLOW_MS)) failures++
-                // Nothing newer asked for while it was read (or a link that can't): done.
-                if (wanted == b || !available) {
-                    if (link) closeLater()
-                    return@launch
-                }
+                // In a row: one slow answer says nothing about the next.
+                if (link) failures = if (bmp == null || android.os.SystemClock.elapsedRealtime() - asked > LINK_SLOW_MS) failures + 1 else 0
             }
+            if (link) closeLater()
         }
     }
 
@@ -207,6 +278,10 @@ class FramePreviews(
         val had = source != null
         source = null
         wanted = -1L
+        missed = -1L
+        show = null
+        warmedFor = null
+        ahead.clear()
         cache.evictAll()
         if (!had) return
         // Off the main thread, after a frame being read (release can take a moment).
@@ -220,10 +295,13 @@ class FramePreviews(
     }
 
     private companion object {
-        const val CACHED = 30
-        /** A link that failed, or took longer than [LINK_SLOW_MS], this often is left alone. */
-        const val LINK_TRIES = 3
-        const val LINK_SLOW_MS = 6_000L
+        const val CACHED = 60
+        /** How many frames [warm] reads, and how long a film must be for it. */
+        const val WARM_FRAMES = 16
+        const val WARM_FROM_MS = 5 * 60_000L
+        /** A link that failed, or took longer than [LINK_SLOW_MS], this often in a row is left alone. */
+        const val LINK_TRIES = 4
+        const val LINK_SLOW_MS = 15_000L
         const val LINK_IDLE_MS = 8_000L
         const val FRAME_W_PX = 160
         const val FRAME_H_PX = 90

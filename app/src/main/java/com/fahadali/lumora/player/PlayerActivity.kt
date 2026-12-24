@@ -3654,6 +3654,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         override fun onSeek(ms: Long) {
             scrubFromSet = false
             controlsUi.scrubFrame = null
+            framePreviews?.done()
             // The bar's dispose ends a drag too, and that can come as the page is torn down.
             if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
             // Nothing known about the length yet (still loading): a drag here restarted the film.
@@ -3768,6 +3769,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // The overlay brings them in (and out) on the motion scheme's springs: the bars slide, the
         // actions rise in start to end.
         controlsUi.shown = show
+        if (show) framePreviews?.warm(player.duration) { player.totalBufferedDuration >= WARM_BUFFER_MS || player.currentPosition + player.totalBufferedDuration >= player.duration - 1000 }
         subtitles.liftForControls(show)
         overlaysForControls = show
         placeOverlays()
@@ -4157,10 +4159,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         controlsUi.scrubFrames = framePreviews?.shows == true
         controlsUi.scrubTime = ScrubText.clock(target)
         controlsUi.scrubJump = ScrubText.jump(target - scrubFromMs)
-        if (frames) framePreviews?.request(target) { slot, bitmap ->
-            if (controlsUi.seek.scrubbing && ScrubText.bucket(scrubAtMs) == slot) {
+        if (frames) framePreviews?.request(target) { bitmap, exact ->
+            if (controlsUi.seek.scrubbing) {
                 controlsUi.scrubFrames = true
                 controlsUi.scrubFrame = bitmap.asImageBitmap()
+                controlsUi.scrubFrameExact = exact
             }
         }
     }
@@ -5748,8 +5751,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val target = (player.currentPosition + (total * range).toLong()).coerceIn(0, player.duration)
         if (seekPreviewMs == null) overlays.indicatorFrame = null
         seekPreviewMs = target
-        if (framePreviews?.available == true) framePreviews?.request(target) { slot, bitmap ->
-            if (seekPreviewMs?.let(ScrubText::bucket) == slot) overlays.indicatorFrame = bitmap.asImageBitmap()
+        if (framePreviews?.available == true) framePreviews?.request(target) { bitmap, exact ->
+            if (seekPreviewMs != null) {
+                overlays.indicatorFrame = bitmap.asImageBitmap()
+                overlays.indicatorFrameExact = exact
+            }
         }
         val diff = (target - player.currentPosition) / 1000
         val sign = if (diff >= 0) "+" else "-"
@@ -5767,6 +5773,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             seekPreviewMs?.let(player::seekTo)
         }
         seekPreviewMs = null
+        framePreviews?.done()
     }
 
     // ── Multi-finger ──
@@ -7160,6 +7167,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val AUTO_SUBS_WAIT_MS = 1_500L
         /** "What was that?" waits this long for the source before it takes a subtitle by the title alone. */
         private const val SOURCE_WAIT_MS = 30_000L
+        /** The film has this much ahead before its link is read for seek pictures too. */
+        private const val WARM_BUFFER_MS = 20_000L
         /** activity_player.xml: the banner's bottom margin and the level pill's top margin. */
         private const val BANNER_MARGIN_DP = 72
         /** The stand-in poster is blurred to a wash: decoded small (the rows' copy is usually a memory hit). */

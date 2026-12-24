@@ -975,7 +975,7 @@ private fun androidx.compose.foundation.layout.BoxScope.IndicatorLayer(o: Player
         // Where the swipe would land, as the timeline's bubble shows it.
         o.indicatorFrame?.takeIf { i.kind == PlayerOverlaysState.IndicatorKind.SEEK_BACK || i.kind == PlayerOverlaysState.IndicatorKind.SEEK_FORWARD }?.let {
             androidx.compose.foundation.Image(
-                it, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                it, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = if (o.indicatorFrameExact) 1f else 0.6f,
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 8.dp).size(INDICATOR_FRAME_W, INDICATOR_FRAME_W * 9f / 16f).clip(MaterialTheme.shapes.medium),
             )
         }

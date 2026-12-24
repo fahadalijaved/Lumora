@@ -116,6 +116,8 @@ class PlayerControlsState {
     /** This title has frame previews (a file on the phone): the frame's box is there from the start. */
     var scrubFrames by mutableStateOf(false)
     var scrubFrame by mutableStateOf<ImageBitmap?>(null)
+    /** [scrubFrame] is of the very spot; false: of the nearest one there is, drawn quieter. */
+    var scrubFrameExact by mutableStateOf(true)
 
     // ── Actions ──
 
