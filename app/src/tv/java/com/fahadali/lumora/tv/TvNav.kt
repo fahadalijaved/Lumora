@@ -336,6 +336,12 @@ object TvNav {
                     val items = buildList {
                         if (film) add(TvMenu.Item(activity.getString(if (started) R.string.tv_peek_resume else R.string.play), R.drawable.tv_ic_play) { TvPeek.play(act, ch, started) })
                         add(TvMenu.Item(activity.getString(if (live) R.string.action_watch else R.string.action_details), if (film) R.drawable.tv_ic_list else R.drawable.tv_ic_play) { open(activity, ch) })
+                        if (!live && ch.playlistId > 0 && repo.dropped(ch.playlistId).loaded().any { it.key == ch.url }) {
+                            add(TvMenu.Item(activity.getString(R.string.hub_take_up), R.drawable.tv_ic_refresh) {
+                                repo.takeUp(ch.playlistId, ch.url)
+                                TvNotice.show(activity, activity.getString(R.string.hub_taken_up, Titles.clean(ch.name)))
+                            })
+                        }
                         // Films and series are "My List" (as the rows and Library call it); live channels keep Favourites.
                         val label = when {
                             live -> if (fav) R.string.remove_favorite else R.string.add_favorite
@@ -356,12 +362,6 @@ object TvNav {
                         if (ch.kind == Kind.MOVIE) {
                             val on = watched.isWatched(ch.url)
                             add(TvMenu.Item(activity.getString(if (on) R.string.mark_unwatched else R.string.mark_watched), R.drawable.tv_ic_check) { watched.set(ch.url, !on) })
-                        }
-                        if (!live && ch.playlistId > 0 && repo.dropped(ch.playlistId).loaded().any { it.key == ch.url }) {
-                            add(TvMenu.Item(activity.getString(R.string.hub_take_up), R.drawable.tv_ic_refresh) {
-                                repo.takeUp(ch.playlistId, ch.url)
-                                TvNotice.show(activity, activity.getString(R.string.hub_taken_up, Titles.clean(ch.name)))
-                            })
                         }
                         // The taste remembers: For you and Pick for me leave it out from now on.
                         if (!live && ch.playlistId > 0) add(TvMenu.Item(activity.getString(R.string.not_for_me), R.drawable.tv_ic_close) {

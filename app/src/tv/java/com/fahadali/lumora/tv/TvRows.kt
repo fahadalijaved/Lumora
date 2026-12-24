@@ -118,7 +118,6 @@ class TvRowsView(
     private val skeletons = List(8) { TvCard.Skeleton(it) }
     /** Every row view made (weakly): a tick change reaches the rows waiting in the pool too. */
     private val rowHolders: MutableSet<RowsAdapter.Holder> = Collections.newSetFromMap(WeakHashMap())
-    private val barColor = context.accent()
     private var tickArt: Bitmap? = null
     private val perf = RowPerf(this)
     private var prewarmStarted = false
@@ -541,7 +540,7 @@ class TvRowsView(
 
     /** A title / channel / stand-in card: the frame, its art and its name. Nothing else until needed. */
     private fun makeCard(ctx: Context, type: Int): CardHolder {
-        val root = CardFrame(ctx, barColor) { tick() }.apply {
+        val root = CardFrame(ctx) { tick() }.apply {
             background = TvLit(TvLight::card).apply { cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat() }
             clipToOutline = true
             layoutParams = RecyclerView.LayoutParams(ctx.dp(118), ctx.dp(177)).apply { marginEnd = ctx.dp(CARD_GAP_DP) }
@@ -623,7 +622,7 @@ class TvRowsView(
         val slot = RankSlot(ctx).apply {
             layoutParams = RecyclerView.LayoutParams(ctx.dp(RANK_SLOT_W_DP), ctx.dp(POSTER_H_DP)).apply { marginEnd = ctx.dp(CARD_GAP_DP) }
         }
-        val poster = CardFrame(ctx, barColor) { tick() }.apply {
+        val poster = CardFrame(ctx) { tick() }.apply {
             background = GradientDrawable().apply { cornerRadius = ctx.dp(CARD_RADIUS_DP).toFloat(); setColor(TvColors.SURFACE) }
             clipToOutline = true
         }
@@ -1445,7 +1444,7 @@ class TvRowsView(
      * A card. Its art and name are child views; its progress bar and watched tick are drawn here
      * (no ProgressBar, LayerDrawable or tick view per card).
      */
-    private class CardFrame(context: Context, private val barColor: Int, private val tickArt: () -> Bitmap?) : FrameLayout(context) {
+    private class CardFrame(context: Context, private val tickArt: () -> Bitmap?) : FrameLayout(context) {
         /** Out of 1000; -1: no bar. */
         var progress = -1
             set(value) {
@@ -1465,6 +1464,10 @@ class TvRowsView(
         private val barHeight = context.dp(4).toFloat()
         private val tickMargin = context.dp(8).toFloat()
 
+        init {
+            TvLight.follow(this) { if (progress >= 0) invalidate() }
+        }
+
         override fun dispatchDraw(canvas: Canvas) {
             super.dispatchDraw(canvas)
             val w = width.toFloat()
@@ -1477,7 +1480,8 @@ class TvRowsView(
                 paint.color = TRACK
                 canvas.drawRect(0f, h - barHeight, w, h, paint)
                 val fill = w * progress.coerceIn(0, 1000) / 1000f
-                paint.color = barColor
+                // The page's light, as everything else that is lit (it stayed amber on a blue page).
+                paint.color = TvLight.accent
                 if (rtl) canvas.drawRect(w - fill, h - barHeight, w, h, paint) else canvas.drawRect(0f, h - barHeight, fill, h, paint)
             }
             if (ticked) {
