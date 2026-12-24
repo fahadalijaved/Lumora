@@ -584,6 +584,11 @@
     <string name="plugins_read_when">inläst %1$s</string>
     <string name="plugins_read_now">inläst nyss</string>
     <string name="plugins_last_error">Förra gången: %1$s</string>
+    <string name="plugins_works">Fungerar · hittade %1$d senast</string>
+    <string name="plugins_found_none">Hittade inget senast</string>
+    <string name="plugins_fails">Misslyckades %1$d× i rad</string>
+    <string name="plugins_off_failing">Stäng av de som ständigt misslyckas</string>
+    <string name="plugins_turned_off">Avstängda: %1$d</string>
     <string name="plugins_kind_both">Filmer och serier</string>
     <string name="plugins_kind_movies">Filmer</string>
     <string name="plugins_kind_series">Serier</string>

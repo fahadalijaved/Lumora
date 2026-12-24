@@ -584,6 +584,11 @@
     <string name="plugins_read_when">%1$s পড়া হয়েছে</string>
     <string name="plugins_read_now">এইমাত্র পড়া হয়েছে</string>
     <string name="plugins_last_error">গতবার: %1$s</string>
+    <string name="plugins_works">কাজ করছে · শেষবার %1$dটি পেয়েছে</string>
+    <string name="plugins_found_none">শেষবার কিছু পায়নি</string>
+    <string name="plugins_fails">পরপর %1$d× ব্যর্থ</string>
+    <string name="plugins_off_failing">যেগুলো বারবার ব্যর্থ হচ্ছে সেগুলো বন্ধ করুন</string>
+    <string name="plugins_turned_off">বন্ধ করা হয়েছে: %1$d</string>
     <string name="plugins_kind_both">মুভি ও সিরিজ</string>
     <string name="plugins_kind_movies">মুভি</string>
     <string name="plugins_kind_series">সিরিজ</string>

@@ -579,6 +579,11 @@
     <string name="plugins_read_when">%1$s 읽음</string>
     <string name="plugins_read_now">방금 읽음</string>
     <string name="plugins_last_error">지난번: %1$s</string>
+    <string name="plugins_works">작동 중 · 지난번 %1$d개 찾음</string>
+    <string name="plugins_found_none">지난번에 아무것도 찾지 못함</string>
+    <string name="plugins_fails">연속 %1$d× 실패</string>
+    <string name="plugins_off_failing">계속 실패하는 항목 끄기</string>
+    <string name="plugins_turned_off">끔: %1$d</string>
     <string name="plugins_kind_both">영화, 시리즈</string>
     <string name="plugins_kind_movies">영화</string>
     <string name="plugins_kind_series">시리즈</string>

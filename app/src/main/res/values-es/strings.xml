@@ -589,6 +589,11 @@
     <string name="plugins_read_when">leído %1$s</string>
     <string name="plugins_read_now">leído ahora mismo</string>
     <string name="plugins_last_error">La última vez: %1$s</string>
+    <string name="plugins_works">Funciona · encontró %1$d la última vez</string>
+    <string name="plugins_found_none">La última vez no encontró nada</string>
+    <string name="plugins_fails">Falló %1$d× seguidas</string>
+    <string name="plugins_off_failing">Desactivar los que fallan siempre</string>
+    <string name="plugins_turned_off">Desactivados: %1$d</string>
     <string name="plugins_kind_both">Películas y series</string>
     <string name="plugins_kind_movies">Películas</string>
     <string name="plugins_kind_series">Series</string>

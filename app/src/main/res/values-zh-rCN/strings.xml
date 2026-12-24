@@ -579,6 +579,11 @@
     <string name="plugins_read_when">%1$s读取</string>
     <string name="plugins_read_now">刚刚读取</string>
     <string name="plugins_last_error">上次：%1$s</string>
+    <string name="plugins_works">可用 · 上次找到 %1$d 个</string>
+    <string name="plugins_found_none">上次什么也没找到</string>
+    <string name="plugins_fails">连续失败 %1$d×</string>
+    <string name="plugins_off_failing">关闭一直失败的</string>
+    <string name="plugins_turned_off">已关闭：%1$d</string>
     <string name="plugins_kind_both">电影和剧集</string>
     <string name="plugins_kind_movies">电影</string>
     <string name="plugins_kind_series">剧集</string>

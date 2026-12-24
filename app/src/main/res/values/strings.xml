@@ -625,6 +625,14 @@
     <string name="plugins_read_when">read %1$s</string>
     <string name="plugins_read_now">read just now</string>
     <string name="plugins_last_error">Last time: %1$s</string>
+    <!-- Under a plugin: it works, and how many sources it found last time. -->
+    <string name="plugins_works">Works · found %1$d last time</string>
+    <string name="plugins_found_none">Found nothing last time</string>
+    <!-- Under a plugin that keeps failing: how many times in a row (may be followed by why). -->
+    <string name="plugins_fails">Failed %1$d× in a row</string>
+    <string name="plugins_off_failing">Turn off the ones that keep failing</string>
+    <!-- %1$d: how many plugins. -->
+    <string name="plugins_turned_off">Turned off: %1$d</string>
     <string name="plugins_kind_both">Films and series</string>
     <string name="plugins_kind_movies">Films</string>
     <string name="plugins_kind_series">Series</string>

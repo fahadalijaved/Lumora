@@ -589,6 +589,11 @@
     <string name="plugins_read_when">citit %1$s</string>
     <string name="plugins_read_now">citit chiar acum</string>
     <string name="plugins_last_error">Ultima dată: %1$s</string>
+    <string name="plugins_works">Funcționează · a găsit %1$d data trecută</string>
+    <string name="plugins_found_none">Data trecută nu a găsit nimic</string>
+    <string name="plugins_fails">A eșuat de %1$d× la rând</string>
+    <string name="plugins_off_failing">Dezactivează-le pe cele care eșuează mereu</string>
+    <string name="plugins_turned_off">Dezactivate: %1$d</string>
     <string name="plugins_kind_both">Filme și seriale</string>
     <string name="plugins_kind_movies">Filme</string>
     <string name="plugins_kind_series">Seriale</string>

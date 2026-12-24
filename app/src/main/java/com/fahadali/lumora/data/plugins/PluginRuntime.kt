@@ -50,7 +50,7 @@ object PluginRuntime {
      * scraper's own words, or Lumora's), whether it ran out of time ([timedOut]: the page says so
      * in the app's language, so no English is made here), and its console.
      */
-    class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>, val timedOut: Boolean = false) {
+    class Outcome(val streams: List<PluginStream>, val error: String?, val log: List<String>, val timedOut: Boolean = false, val limitMs: Long = TIMEOUT_MS) {
         val failed: Boolean get() = error != null || timedOut
     }
 
@@ -113,7 +113,7 @@ object PluginRuntime {
                 }
             }
             val log = synchronized(host.log) { host.log.toList() }
-            if (result == null) return@withPermit Outcome(emptyList(), null, log, timedOut = true)
+            if (result == null) return@withPermit Outcome(emptyList(), null, log, timedOut = true, limitMs = timeoutMs)
             val (json, error) = result
             Outcome(PluginStream.parseAll(json), error.takeIf { it.isNotBlank() }, log)
         }
@@ -179,6 +179,8 @@ data class PluginStream(
     val headers: Map<String, String>,
     val infoHash: String?,
     val fileIdx: Int?,
+    /** "hls" / "dash" when the scraper or the address says so and the address's ending doesn't (null: the player finds out). */
+    val manifestType: String? = null,
 ) {
     companion object {
         /** A scraper never returns more than this many streams (past it, the rest are dropped). */
@@ -201,8 +203,10 @@ data class PluginStream(
             val usable = url != null && (url.startsWith("https://") || url.startsWith("http://") || url.startsWith("magnet:"))
             if (!usable && hash == null) return null
             val headers = LinkedHashMap<String, String>()
-            o.get("headers")?.takeIf { it.isJsonObject }?.asJsonObject?.entrySet()?.forEach { (k, v) ->
-                if (v.isJsonPrimitive && k.isNotBlank()) headers[k] = v.asString
+            // Its own, or the way Stremio's addons nest them.
+            val nested = o.obj("behaviorHints")?.obj("proxyHeaders")?.obj("request")
+            for (from in listOfNotNull(nested, o.obj("headers"))) from.entrySet().forEach { (k, v) ->
+                if (v.isJsonPrimitive && k.isNotBlank() && k.trim().lowercase() !in PLAYERS_OWN) headers[k.trim()] = v.asString
             }
             // A bare referer is how several scrapers say what the host needs.
             if (headers.keys.none { it.equals("referer", true) }) s("referer")?.let { headers["Referer"] = it }
@@ -218,8 +222,24 @@ data class PluginStream(
                 language = s("language") ?: s("lang"),
                 headers = headers,
                 infoHash = hash,
+                manifestType = manifestOf(s("type") ?: s("format"), url),
                 fileIdx = o.get("fileIdx")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asInt,
             )
+        }
+
+        private fun JsonObject.obj(k: String): JsonObject? = get(k)?.takeIf { it.isJsonObject }?.asJsonObject
+
+        /** What belongs to one request, not to the film: copied from a scraper's own fetch they break the playing. */
+        private val PLAYERS_OWN = setOf("range", "host", "connection", "content-length", "accept-encoding", "transfer-encoding", "content-type")
+
+        internal fun manifestOf(said: String?, url: String?): String? {
+            val t = said?.lowercase().orEmpty()
+            val u = url?.lowercase().orEmpty()
+            return when {
+                t == "hls" || "m3u8" in t || "mpegurl" in t || ".m3u8" in u -> "hls"
+                t == "dash" || t == "mpd" || "dash+xml" in t || ".mpd" in u -> "dash"
+                else -> null
+            }
         }
 
         private fun human(bytes: Long): String? = when {

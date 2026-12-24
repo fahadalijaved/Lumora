@@ -579,6 +579,11 @@
     <string name="plugins_read_when">dibaca %1$s</string>
     <string name="plugins_read_now">baru saja dibaca</string>
     <string name="plugins_last_error">Terakhir kali: %1$s</string>
+    <string name="plugins_works">Berfungsi · menemukan %1$d terakhir kali</string>
+    <string name="plugins_found_none">Tidak menemukan apa pun terakhir kali</string>
+    <string name="plugins_fails">Gagal %1$d× berturut-turut</string>
+    <string name="plugins_off_failing">Matikan yang terus gagal</string>
+    <string name="plugins_turned_off">Dimatikan: %1$d</string>
     <string name="plugins_kind_both">Film dan serial</string>
     <string name="plugins_kind_movies">Film</string>
     <string name="plugins_kind_series">Serial</string>

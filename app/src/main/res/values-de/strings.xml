@@ -584,6 +584,11 @@
     <string name="plugins_read_when">eingelesen %1$s</string>
     <string name="plugins_read_now">gerade eingelesen</string>
     <string name="plugins_last_error">Letztes Mal: %1$s</string>
+    <string name="plugins_works">Läuft · zuletzt %1$d gefunden</string>
+    <string name="plugins_found_none">Zuletzt nichts gefunden</string>
+    <string name="plugins_fails">%1$d× in Folge fehlgeschlagen</string>
+    <string name="plugins_off_failing">Ständig fehlschlagende ausschalten</string>
+    <string name="plugins_turned_off">Ausgeschaltet: %1$d</string>
     <string name="plugins_kind_both">Filme und Serien</string>
     <string name="plugins_kind_movies">Filme</string>
     <string name="plugins_kind_series">Serien</string>

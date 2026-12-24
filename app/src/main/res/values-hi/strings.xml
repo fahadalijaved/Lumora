@@ -584,6 +584,11 @@
     <string name="plugins_read_when">%1$s पढ़ा गया</string>
     <string name="plugins_read_now">अभी-अभी पढ़ा गया</string>
     <string name="plugins_last_error">पिछली बार: %1$s</string>
+    <string name="plugins_works">काम कर रहा है · पिछली बार %1$d मिले</string>
+    <string name="plugins_found_none">पिछली बार कुछ नहीं मिला</string>
+    <string name="plugins_fails">लगातार %1$d× विफल</string>
+    <string name="plugins_off_failing">बार-बार विफल होने वाले बंद करें</string>
+    <string name="plugins_turned_off">बंद किए: %1$d</string>
     <string name="plugins_kind_both">फ़िल्में और सीरीज़</string>
     <string name="plugins_kind_movies">फ़िल्में</string>
     <string name="plugins_kind_series">सीरीज़</string>

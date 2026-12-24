@@ -604,6 +604,11 @@
     <string name="plugins_read_when">قُرئ %1$s</string>
     <string name="plugins_read_now">قُرئ للتو</string>
     <string name="plugins_last_error">آخر مرة: %1$s</string>
+    <string name="plugins_works">يعمل · وجد %1$d آخر مرة</string>
+    <string name="plugins_found_none">لم يجد شيئًا آخر مرة</string>
+    <string name="plugins_fails">فشل %1$d× على التوالي</string>
+    <string name="plugins_off_failing">إيقاف ما يفشل باستمرار</string>
+    <string name="plugins_turned_off">تم الإيقاف: %1$d</string>
     <string name="plugins_kind_both">أفلام ومسلسلات</string>
     <string name="plugins_kind_movies">أفلام</string>
     <string name="plugins_kind_series">مسلسلات</string>

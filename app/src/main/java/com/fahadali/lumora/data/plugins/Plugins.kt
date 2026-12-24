@@ -193,6 +193,11 @@ object Plugins {
         return outcome.streams.mapNotNull { it.toItem(a.manifest.name) }.also { keep(kept, it) }
     }
 
+    /** How often [key] failed in a row, and the ones that keep failing (the Plugins page). */
+    fun failsOf(key: String): Int = installed?.health?.failsOf(key) ?: 0
+
+    fun failing(s: PluginScraper): Boolean = failsOf(s.key) >= PluginHealth.SHAKY
+
     /** Each scraper's last run (its console and why it failed), for the Plugins page. */
     val lastRun = ConcurrentHashMap<String, PluginRuntime.Outcome>()
 
@@ -227,7 +232,10 @@ object Plugins {
             infoHash = if (direct == null) hash else null,
             ytId = null,
             externalUrl = null,
-            headers = headers,
+            // The host saw a browser while the scraper looked: it must see the same one when the film is opened (as
+            // "Lumora/0.1" many refused the very link they had just given).
+            headers = if (direct == null || headers.keys.any { it.equals("user-agent", true) }) headers else headers + ("User-Agent" to PluginHost.BROWSER_UA),
+            manifestType = manifestType,
             bingeGroup = null,
             filename = null,
             fileIdx = fileIdx,

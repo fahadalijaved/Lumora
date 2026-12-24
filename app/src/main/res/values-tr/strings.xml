@@ -584,6 +584,11 @@
     <string name="plugins_read_when">okunma: %1$s</string>
     <string name="plugins_read_now">az önce okundu</string>
     <string name="plugins_last_error">Son deneme: %1$s</string>
+    <string name="plugins_works">Çalışıyor · son seferde %1$d buldu</string>
+    <string name="plugins_found_none">Son seferde bir şey bulamadı</string>
+    <string name="plugins_fails">Art arda %1$d× başarısız</string>
+    <string name="plugins_off_failing">Sürekli başarısız olanları kapat</string>
+    <string name="plugins_turned_off">Kapatıldı: %1$d</string>
     <string name="plugins_kind_both">Film ve dizi</string>
     <string name="plugins_kind_movies">Film</string>
     <string name="plugins_kind_series">Dizi</string>

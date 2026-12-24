@@ -30,6 +30,19 @@ class PluginHealthTest {
         assertEquals(PluginRuntime.TIMEOUT_MS, h.timeoutMs("a"))
     }
 
+    @Test fun aFoundLinkIsOpenedAsTheBrowserThatFoundIt() {
+        fun one(json: String) = with(Plugins) { PluginStream.parseAll("[$json]").single().toItem("Fox")!! }
+        val bare = one("""{"url":"https://a.example/v.mp4"}""")
+        assertEquals(mapOf("User-Agent" to PluginHost.BROWSER_UA), bare.headers)
+        val own = one("""{"url":"https://a.example/v.mp4","headers":{"user-agent":"Mine","Range":"bytes=0-1","Host":"b","Origin":"https://a.example"}}""")
+        assertEquals(mapOf("user-agent" to "Mine", "Origin" to "https://a.example"), own.headers)
+        val nested = one("""{"url":"https://a.example/get?f=x.m3u8&t=1","behaviorHints":{"proxyHeaders":{"request":{"Referer":"https://r.example/"}}}}""")
+        assertEquals("https://r.example/", nested.headers["Referer"])
+        assertEquals("hls", nested.manifestType)
+        assertEquals("dash", one("""{"url":"https://a.example/play/7","type":"dash"}""").manifestType)
+        assertEquals(null, bare.manifestType)
+    }
+
     /** Ten that wait a second each: four at a time would take three. */
     @Test fun manyWaitSideBySide() = runBlocking {
         val prelude = java.io.File("src/main/assets/plugins/prelude.js").readText()

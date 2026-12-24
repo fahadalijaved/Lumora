@@ -584,6 +584,11 @@
     <string name="plugins_read_when">ingelezen %1$s</string>
     <string name="plugins_read_now">net ingelezen</string>
     <string name="plugins_last_error">Vorige keer: %1$s</string>
+    <string name="plugins_works">Werkt · vond er vorige keer %1$d</string>
+    <string name="plugins_found_none">Vond vorige keer niets</string>
+    <string name="plugins_fails">%1$d× op rij mislukt</string>
+    <string name="plugins_off_failing">Zet uit wat steeds mislukt</string>
+    <string name="plugins_turned_off">Uitgezet: %1$d</string>
     <string name="plugins_kind_both">Films en series</string>
     <string name="plugins_kind_movies">Films</string>
     <string name="plugins_kind_series">Series</string>

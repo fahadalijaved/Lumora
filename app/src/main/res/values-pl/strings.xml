@@ -594,6 +594,11 @@
     <string name="plugins_read_when">odczytano %1$s</string>
     <string name="plugins_read_now">odczytano przed chwilą</string>
     <string name="plugins_last_error">Ostatnio: %1$s</string>
+    <string name="plugins_works">Działa · ostatnio znaleziono %1$d</string>
+    <string name="plugins_found_none">Ostatnio nic nie znaleziono</string>
+    <string name="plugins_fails">Błąd %1$d× z rzędu</string>
+    <string name="plugins_off_failing">Wyłącz te, które ciągle zawodzą</string>
+    <string name="plugins_turned_off">Wyłączono: %1$d</string>
     <string name="plugins_kind_both">Filmy i seriale</string>
     <string name="plugins_kind_movies">Filmy</string>
     <string name="plugins_kind_series">Seriale</string>
