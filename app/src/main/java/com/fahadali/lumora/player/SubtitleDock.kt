@@ -62,9 +62,11 @@ import com.fahadali.lumora.ui.m3e.components.LumoraFilterChip
 
 /** One line of the dock's lists; [onPick] null: it only says something. */
 class DockRow(
-    val id: String, val label: String, val detail: String? = null, val checked: Boolean = false, val onPick: (() -> Unit)? = null, val steps: DockSteps? = null,
+    val id: String, val label: String, val detail: String? = null, val checked: Boolean = false, val steps: DockSteps? = null,
     /** How many lines its words may take (a file's name: one). */
     val lines: Int = 1,
+    /** Last, for a trailing lambda. */
+    val onPick: (() -> Unit)? = null,
 )
 
 /** A row that is moved, not picked, by a − and a +. */
