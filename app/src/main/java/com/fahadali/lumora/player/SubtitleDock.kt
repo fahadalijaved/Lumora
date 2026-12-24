@@ -61,7 +61,26 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.m3e.components.LumoraFilterChip
 
 /** One line of the dock's lists; [onPick] null: it only says something. */
-class DockRow(val id: String, val label: String, val detail: String? = null, val checked: Boolean = false, val onPick: (() -> Unit)? = null)
+class DockRow(
+    val id: String, val label: String, val detail: String? = null, val checked: Boolean = false, val onPick: (() -> Unit)? = null, val steps: DockSteps? = null,
+    /** How many lines its words may take (a file's name: one). */
+    val lines: Int = 1,
+)
+
+/** A row that is moved, not picked, by a − and a +. */
+class DockSteps(val less: () -> Unit, val more: () -> Unit)
+
+/** A dock that is only lists side by side (the sound, the picture): each its name and its rows, replaced in place. */
+@Stable
+class DockLists {
+    var lists by mutableStateOf<List<Pair<String, List<DockRow>>>>(emptyList())
+}
+
+@Composable
+internal fun ListsDock(d: DockLists) = DockColumns(d.lists.map { it.first }, d.lists.map { (_, rows) ->
+    val column: @Composable (Modifier) -> Unit = { DockList(rows, it) }
+    column
+}, last = 1f)
 
 /**
  * Everything about subtitles in one place that stays open (2026-12-24, the owner: "too many extra steps. Nothing like tv ... I change
@@ -86,21 +105,28 @@ class SubtitleDockState(
 private val WIDE = 600.dp
 
 @Composable
-internal fun SubtitleDock(s: SubtitleDockState) = BoxWithConstraints(Modifier.fillMaxWidth().fillMaxHeight()) {
-    val names = listOfNotNull(
+internal fun SubtitleDock(s: SubtitleDockState) = DockColumns(
+    listOfNotNull(
         stringResource(R.string.subtitles),
         stringResource(R.string.subs_second).takeIf { s.second.isNotEmpty() },
         stringResource(R.string.subs_style),
-    )
-    val columns = listOfNotNull<@Composable (Modifier) -> Unit>(
+    ),
+    listOfNotNull<@Composable (Modifier) -> Unit>(
         { DockList(s.subtitles, it) },
         if (s.second.isEmpty()) null else ({ DockList(s.second, it) }),
         { DockLook(s, it) },
-    )
+    ),
+    last = 1.35f,
+)
+
+/** The dock's columns side by side, the last one [last] times as wide; one at a time behind chips where that is too narrow. */
+@Composable
+private fun DockColumns(names: List<String>, columns: List<@Composable (Modifier) -> Unit>, last: Float) = BoxWithConstraints(Modifier.fillMaxWidth().fillMaxHeight()) {
+    if (columns.isEmpty()) return@BoxWithConstraints
     if (maxWidth >= WIDE) {
         Row(Modifier.fillMaxHeight().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             columns.forEachIndexed { i, column ->
-                Column(Modifier.weight(if (i == columns.lastIndex) 1.35f else 1f).fillMaxHeight()) {
+                Column(Modifier.weight(if (i == columns.lastIndex) last else 1f).fillMaxHeight()) {
                     Text(names[i], style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp))
                     column(Modifier.weight(1f))
                 }
@@ -138,8 +164,13 @@ private fun DockList(rows: List<DockRow>, modifier: Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(r.label, style = MaterialTheme.typography.bodyLarge, color = if (r.onPick == null) cs.onSurfaceVariant else on, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    r.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (r.checked) ink else cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    Text(r.label, style = MaterialTheme.typography.bodyLarge, color = if (r.onPick == null && r.steps == null) cs.onSurfaceVariant else on, maxLines = r.lines, overflow = TextOverflow.Ellipsis)
+                    r.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (r.checked) ink else cs.onSurfaceVariant, maxLines = r.lines, overflow = TextOverflow.Ellipsis) }
+                }
+                r.steps?.let {
+                    Step(false, null) { it.less() }
+                    Spacer(Modifier.width(8.dp))
+                    Step(true, null) { it.more() }
                 }
                 if (r.checked) Icon(Icons.Rounded.Check, contentDescription = null, tint = ink, modifier = Modifier.padding(start = 8.dp).size(20.dp))
             }

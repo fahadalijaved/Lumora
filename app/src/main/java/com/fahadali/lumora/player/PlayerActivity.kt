@@ -3475,6 +3475,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             tracksVersion++
             updateActions()
             if (dockUp) fillDock()
+            dockFill?.invoke()
             // Sound but no picture (radio, audio-only files): artwork instead of a black screen.
             val groups = tracks.groups
             if (groups.isEmpty()) return
@@ -3875,7 +3876,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // Always in More: Boost, Sleep timer, Stream info, Open in, Multi-view, the picture shape.
         val boost = BOOST_STEPS.getOrNull(boostLevel)?.first?.takeIf { boostLevel > 0 }
         add(ActionId.BOOST, PlayerIcons.boost, getString(R.string.boost), boost,
-            boost?.let { getString(R.string.boost_on, it) } ?: getString(R.string.boost), value = boost ?: off) { showBoost() }
+            boost?.let { getString(R.string.boost_on, it) } ?: getString(R.string.boost), value = boost ?: off) { showPicture() }
         val sleep = sleepState()
         add(ActionId.SLEEP, LumoraIcons.sleep, getString(R.string.sleep_timer), sleep,
             said(getString(R.string.sleep_timer), sleep), value = sleep ?: off) { showSleepTimer() }
@@ -3892,7 +3893,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
         val shape = getString(AspectMode.from(resizeModeIndex).label)
         add(ActionId.ASPECT, LumoraIcons.aspect, getString(R.string.cine_player_picture_shape), shape,
-            said(getString(R.string.cine_player_picture_shape), shape)) { showPictureShape() }
+            said(getString(R.string.cine_player_picture_shape), shape)) { showPicture() }
         return out
     }
 
@@ -3942,17 +3943,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         if (items.isEmpty()) return
         sheet.menu(getString(R.string.cine_player_more), items.map { PlayerSheet.MenuItem(it.icon, it.name, it.value) }) { i ->
             items.getOrNull(i)?.run?.invoke()
-        }
-    }
-
-    /** The picture's shape, from More (pinch and two-finger swipes walk the same five): the one on ticked. */
-    private fun showPictureShape() {
-        val modes = AspectMode.entries
-        sheet.list(getString(R.string.cine_player_picture_shape), modes.map { getString(it.label) }, resizeModeIndex.coerceIn(0, modes.lastIndex)) { i ->
-            aspectTouched = true
-            resizeModeIndex = i
-            applyAspect()
-            showBanner(getString(AspectMode.from(resizeModeIndex).label))
         }
     }
 
@@ -6013,59 +6003,105 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             }
         }
 
-    /** The Audio pill: its tracks, then Sound (Even sound) as the second chip. */
-    private fun showAudioTracks() {
-        if (trackOptions(C.TRACK_TYPE_AUDIO).isEmpty()) { showSound(); return }
-        showTrackPicker(C.TRACK_TYPE_AUDIO, R.string.audio_track, allowOff = false, filters = audioChips(), filter = 0) { f ->
-            if (f == 1) showSound()
+    // ── Sound and picture: docks that stay open, like the subtitles' ──
+
+    private val soundDock = DockLists()
+    private val pictureDock = DockLists()
+    /** What the dock that is up says, asked again after every change; null: none is up (the subtitles' has its own). */
+    private var dockFill: (() -> Unit)? = null
+
+    private fun openDock(title: String, dock: DockLists, fill: () -> Unit) {
+        // The subtitles stand over it, whatever it is about.
+        sheet.onDock = { px ->
+            if (px == 0) dockFill = null
+            val h = binding.playerView.height
+            subtitles.dock(if (px > 0 && h > 0) px.toFloat() / h else 0f)
         }
+        fill()
+        sheet.dock(title) { ListsDock(dock) }
+        dockFill = fill
     }
 
-    private fun audioChips() = listOf(getString(R.string.sound_tracks), getString(R.string.sound))
+    /** The Audio pill: the film's tracks, how it sounds, and on live TV another channel's sound, side by side. */
+    private fun showAudioTracks() = openDock(getString(R.string.sound), soundDock, ::fillSound)
 
-    /** Even sound: Off / Auto / Dialogue / Night, and levelling for live channels. */
-    private fun showSound() {
-        val modes = EvenSound.Mode.entries
-        fun label(m: EvenSound.Mode) = getString(when (m) {
-            EvenSound.Mode.OFF -> R.string.sound_off
-            EvenSound.Mode.AUTO -> R.string.sound_auto
-            EvenSound.Mode.DIALOGUE -> R.string.sound_dialogue
-            EvenSound.Mode.NIGHT -> R.string.sound_night
-        })
-        fun detail(m: EvenSound.Mode) = getString(when (m) {
-            EvenSound.Mode.OFF -> R.string.sound_off_detail
-            EvenSound.Mode.AUTO -> if (evenSound.headphones) R.string.sound_auto_headphones else R.string.sound_auto_speaker
-            EvenSound.Mode.DIALOGUE -> R.string.sound_dialogue_detail
-            EvenSound.Mode.NIGHT -> R.string.sound_night_detail
-        })
+    private fun fillSound() {
+        fun again(change: () -> Unit): () -> Unit = {
+            change()
+            fillSound()
+        }
+        val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_AUDIO)
+        val tracks = trackOptions(C.TRACK_TYPE_AUDIO).mapIndexedNotNull { n, o ->
+            val g = o.group ?: return@mapIndexedNotNull null
+            DockRow("a:$n", o.label.toString(), checked = !disabled && g.isTrackSelected(o.index), onPick = again { selectAudioTrack(g, o.index) })
+        }
+        val modes = EvenSound.Mode.entries.map { m ->
+            val (label, detail) = when (m) {
+                EvenSound.Mode.OFF -> R.string.sound_off to R.string.sound_off_detail
+                EvenSound.Mode.AUTO -> R.string.sound_auto to if (evenSound.headphones) R.string.sound_auto_headphones else R.string.sound_auto_speaker
+                EvenSound.Mode.DIALOGUE -> R.string.sound_dialogue to R.string.sound_dialogue_detail
+                EvenSound.Mode.NIGHT -> R.string.sound_night to R.string.sound_night_detail
+            }
+            DockRow("m:$m", getString(label), getString(detail), checked = evenSound.mode == m, onPick = again { evenSound.mode = m }, lines = 2)
+        }
         val levelling = evenSound.levelChannels
-        // Live TV: another channel's sound comes first (at the end of the list nobody would meet it).
-        val other = listOfNotNull(
-            detailed(
-                getString(R.string.other_sound),
-                otherSound.channel?.let { "${com.fahadali.lumora.ui.common.Titles.clean(it.name)} \u00B7 ${otherSound.offsetLabel()}" } ?: getString(R.string.other_sound_detail),
-            ).takeIf { isLive() },
+        val level = DockRow(
+            "level", getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off),
+            checked = levelling, onPick = again { evenSound.levelChannels = !levelling }, lines = 2,
         )
-        val items: List<CharSequence> = other + modes.map { detailed(label(it), detail(it)) } +
-            detailed(getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off))
-        val hasTracks = trackOptions(C.TRACK_TYPE_AUDIO).isNotEmpty()
-        sheet.list(
-            getString(if (hasTracks) R.string.audio_track else R.string.sound), items, other.size + modes.indexOf(evenSound.mode),
-            filters = audioChips().takeIf { hasTracks }, filter = 1, onFilter = { f -> if (f == 0) showAudioTracks() },
-            // Levelling is a toggle: a switch on its row.
-            switches = mapOf(other.size + modes.size to levelling),
-        ) { i ->
-            val m = modes.getOrNull(i - other.size)
-            if (i < other.size) {
-                if (otherSound.channel == null) pickOtherSound() else showOtherSound()
-            } else if (m != null) {
-                evenSound.mode = m
-                showBanner(getString(R.string.sound_now, label(m)))
-            } else {
-                evenSound.levelChannels = !levelling
-                showBanner(getString(if (!levelling) R.string.sound_level_now_on else R.string.sound_level_now_off))
+        val other = if (!isLive()) null else buildList {
+            val ch = otherSound.channel
+            if (ch == null) add(DockRow("pick", getString(R.string.other_sound_pick), getString(R.string.other_sound_detail), lines = 2, onPick = { sheet.close(); pickOtherSound() }))
+            else {
+                add(DockRow("own", getString(R.string.other_sound_off), onPick = again { otherSound.stop() }))
+                add(DockRow("of", com.fahadali.lumora.ui.common.Titles.clean(ch.name), checked = true) { sheet.close(); pickOtherSound() })
+                add(DockRow("time", getString(R.string.r2p_subs_sync_row, otherSound.offsetLabel()), steps = DockSteps(again { otherSound.moveBy(-200) }, again { otherSound.moveBy(200) })))
+                add(DockRow("hint", getString(R.string.other_sound_hint), lines = 3))
             }
         }
+        soundDock.lists = listOfNotNull(
+            (getString(R.string.audio_track) to tracks).takeIf { tracks.isNotEmpty() },
+            getString(R.string.sound) to modes + level,
+            other?.let { getString(R.string.other_sound) to it },
+        )
+    }
+
+    /** One of the film's audio tracks; the next episode keeps it: its language and role (commentary, SDH…). */
+    private fun selectAudioTrack(g: Tracks.Group, i: Int) {
+        val f = g.getTrackFormat(i)
+        sessionAudio = f.language
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+            .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
+            .setPreferredAudioLanguage(f.language)
+            .setPreferredAudioRoleFlags(f.roleFlags)
+            .build()
+    }
+
+    /** The picture's shape and its brightness boost, side by side: go through them and see each on the film. */
+    private fun showPicture() = openDock(getString(R.string.cine_player_picture_shape), pictureDock, ::fillPicture)
+
+    private fun fillPicture() {
+        pictureDock.lists = listOf(
+            getString(R.string.cine_player_picture_shape) to AspectMode.entries.mapIndexed { i, m ->
+                DockRow("s:$i", getString(m.label), checked = i == resizeModeIndex) {
+                    aspectTouched = true
+                    resizeModeIndex = i
+                    applyAspect()
+                    fillPicture()
+                }
+            },
+            getString(R.string.boost) to BOOST_STEPS.mapIndexed { i, (name, _) ->
+                DockRow("b:$i", if (i == 0) getString(R.string.off) else name, checked = i == boostLevel) {
+                    boostLevel = i
+                    settings.prefs.edit().putInt(KEY_BOOST, i).apply()
+                    applyBoost()
+                    actionsKey = null
+                    updateActions()
+                    fillPicture()
+                }
+            },
+        )
     }
 
     // ── The sound of another channel (OtherSound) ──
@@ -6095,30 +6131,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
         otherSoundFor = playing.url
         otherSound.start(ch, playlistUserAgent)
-        showOtherSound()
+        // Back to the dock: its timing is the next thing wanted.
+        showAudioTracks()
     }
-
-    /** Its timing against the picture, and the way back. */
-    private fun showOtherSound() {
-        val ch = otherSound.channel ?: return
-        sheet.stepper(
-            getString(R.string.other_sound_of, com.fahadali.lumora.ui.common.Titles.clean(ch.name)),
-            { otherSound.offsetLabel() }, getString(R.string.other_sound_hint),
-            listOf(
-                "\u22121" to { otherSound.moveBy(-1_000) },
-                "\u22120.2" to { otherSound.moveBy(-200) },
-                "+0.2" to { otherSound.moveBy(200) },
-                "+1" to { otherSound.moveBy(1_000) },
-            ),
-            getString(R.string.other_sound_off),
-        ) {
-            otherSound.stop()
-            sheet.close()
-        }
-    }
-
-    /** A panel row: the choice, and its supporting line saying what it does (the panel's second line). */
-    private fun detailed(label: CharSequence, detail: CharSequence): CharSequence = "$label\n$detail"
 
     private val pickSubtitle = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) subtitles.attach(uri, null)
@@ -6410,68 +6425,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         subtitles.attach(android.net.Uri.parse(s.url), s.lang)
     }
 
-    private fun showTrackPicker(
-        type: Int,
-        title: Int,
-        allowOff: Boolean,
-        filters: List<String>? = null,
-        filter: Int = 0,
-        onFilter: ((Int) -> Unit)? = null,
-    ) {
-        val options = buildList {
-            if (allowOff) add(TrackOption(getString(R.string.off), null, -1))
-            addAll(trackOptions(type))
-        }
-        if (options.isEmpty() || (allowOff && options.size == 1)) {
-            showBanner(getString(R.string.no_tracks))
-            return
-        }
-        val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(type)
-        val checked = options.indexOfFirst { o ->
-            if (o.group == null) disabled else !disabled && o.group.isTrackSelected(o.index)
-        }.coerceAtLeast(0)
-        sheet.list(getString(title), options.map { it.label }, checked, filters = filters, filter = filter, onFilter = onFilter) { i ->
-                val o = options[i]
-                val b = player.trackSelectionParameters.buildUpon()
-                if (o.group == null) {
-                    b.setTrackTypeDisabled(type, true)
-                    if (type == C.TRACK_TYPE_TEXT) sessionSubs = false
-                } else {
-                    b.setTrackTypeDisabled(type, false)
-                        .setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
-                    // The next episode keeps this choice: its language and role (commentary, SDH…),
-                    // where the settings' language used to win again.
-                    val f = o.group.getTrackFormat(o.index)
-                    if (type == C.TRACK_TYPE_AUDIO) {
-                        sessionAudio = f.language
-                        b.setPreferredAudioLanguage(f.language).setPreferredAudioRoleFlags(f.roleFlags)
-                    }
-                    if (type == C.TRACK_TYPE_TEXT) {
-                        sessionSubs = true
-                        sessionText = f.language
-                        b.setPreferredTextLanguage(f.language).setPreferredTextRoleFlags(f.roleFlags)
-                    }
-                }
-                player.trackSelectionParameters = b.build()
-            }
-    }
-
     // ── Brightness boost (dark / badly tone-mapped files) ──
 
     /** Index into [BOOST_STEPS]; remembered across videos. */
     private var boostLevel = 0
-
-    private fun showBoost() {
-        val labels = BOOST_STEPS.mapIndexed { i, (name, _) -> if (i == 0) getString(R.string.off) else name }
-        sheet.choices(getString(R.string.boost), labels, boostLevel) { i ->
-            boostLevel = i
-            settings.prefs.edit().putInt(KEY_BOOST, i).apply()
-            applyBoost()
-            showBanner(if (i == 0) getString(R.string.boost_off) else getString(R.string.boost_on, BOOST_STEPS[i].first))
-            actionsKey = null
-            updateActions()
-        }
-    }
 
     /**
      * Lifts the picture with a GPU effect: exposure gain (shadows and mid-tones up) and a touch less
