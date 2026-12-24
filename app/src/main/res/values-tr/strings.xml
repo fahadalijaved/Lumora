@@ -677,6 +677,13 @@
     <string name="hub_saved_hint">Listeme bir film veya dizi ekle, burada görünsün.</string>
     <string name="hub_nothing_dropped">Bırakılan yok</string>
     <string name="hub_dropped_hint">Beğenmedin mi? İzlemeye devam et bölümünde basılı tut ve Bırak’ı seç.</string>
+    <string name="other_sound">Başka kanalın sesi</string>
+    <string name="other_sound_detail">Bu görüntü, başka kanalın anlatımı. İkinci bir bağlantı kullanır</string>
+    <string name="other_sound_of">Ses: %1$s</string>
+    <string name="other_sound_pick">Duymak istediğin kanalı seç</string>
+    <string name="other_sound_hint">Ses erken mi? + düğmesine bas. Geç mi? − düğmesine bas.</string>
+    <string name="other_sound_off">Bu kanalın kendi sesi</string>
+    <string name="other_sound_lost">%1$s sesi alınamadı</string>
     <string name="cine_grids_actor">Oyuncu</string>
     <string name="cine_grids_quick_episodes">Bölümler</string>
     <string name="cine_grids_details_series">Ayrıntılar ve bölümler</string>

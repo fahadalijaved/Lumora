@@ -670,6 +670,13 @@
     <string name="hub_saved_hint">찜 목록에 영화나 시리즈를 추가하면 여기에 표시돼요.</string>
     <string name="hub_nothing_dropped">중단한 작품이 없어요</string>
     <string name="hub_dropped_hint">마음에 들지 않나요? 계속 시청하기에서 길게 누르고 그만 보기를 선택하세요.</string>
+    <string name="other_sound">다른 채널의 소리</string>
+    <string name="other_sound_detail">화면은 그대로, 해설은 다른 채널로. 연결을 하나 더 사용해요</string>
+    <string name="other_sound_of">소리: %1$s</string>
+    <string name="other_sound_pick">들을 채널을 선택하세요</string>
+    <string name="other_sound_hint">소리가 빠른가요? +를 누르세요. 늦나요? −를 누르세요.</string>
+    <string name="other_sound_off">이 채널의 소리 사용</string>
+    <string name="other_sound_lost">%1$s의 소리를 가져오지 못했어요</string>
     <string name="cine_grids_actor">배우</string>
     <string name="cine_grids_quick_episodes">에피소드</string>
     <string name="cine_grids_details_series">상세정보 및 에피소드</string>

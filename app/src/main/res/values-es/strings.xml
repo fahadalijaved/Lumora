@@ -684,6 +684,13 @@
     <string name="hub_saved_hint">Añade una película o serie a Mi lista y aparecerá aquí.</string>
     <string name="hub_nothing_dropped">Nada abandonado</string>
     <string name="hub_dropped_hint">¿No te gusta algo? Mantenlo pulsado en Seguir viendo y elige Abandonar.</string>
+    <string name="other_sound">Sonido de otro canal</string>
+    <string name="other_sound_detail">Esta imagen con los comentarios de otro canal. Usa una segunda conexión</string>
+    <string name="other_sound_of">Sonido: %1$s</string>
+    <string name="other_sound_pick">Elige el canal que quieres oír</string>
+    <string name="other_sound_hint">¿El sonido va adelantado? Pulsa +. ¿Atrasado? Pulsa −.</string>
+    <string name="other_sound_off">Usar el sonido de este canal</string>
+    <string name="other_sound_lost">No se pudo obtener el sonido de %1$s</string>
     <string name="cine_grids_actor">Reparto</string>
     <string name="cine_grids_quick_episodes">Episodios</string>
     <string name="cine_grids_details_series">Detalles y episodios</string>

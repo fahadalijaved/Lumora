@@ -677,6 +677,13 @@
     <string name="hub_saved_hint">আমার তালিকায় সিনেমা বা সিরিজ যোগ করলে তা এখানে দেখাবে।</string>
     <string name="hub_nothing_dropped">কিছু বাদ দেওয়া হয়নি</string>
     <string name="hub_dropped_hint">ভালো লাগছে না? দেখা চালিয়ে যান-এ সেটি চেপে ধরে বাদ দিন বেছে নিন।</string>
+    <string name="other_sound">অন্য চ্যানেলের শব্দ</string>
+    <string name="other_sound_detail">এই ছবি, অন্য চ্যানেলের ধারাভাষ্য। দ্বিতীয় সংযোগ লাগে</string>
+    <string name="other_sound_of">শব্দ: %1$s</string>
+    <string name="other_sound_pick">যে চ্যানেল শুনতে চান তা বেছে নিন</string>
+    <string name="other_sound_hint">শব্দ আগে আসছে? + চাপুন। দেরিতে? − চাপুন।</string>
+    <string name="other_sound_off">এই চ্যানেলের নিজের শব্দ</string>
+    <string name="other_sound_lost">%1$s-এর শব্দ পাওয়া যায়নি</string>
     <string name="cine_grids_actor">অভিনয়শিল্পী</string>
     <string name="cine_grids_quick_episodes">এপিসোড</string>
     <string name="cine_grids_details_series">বিবরণ ও এপিসোড</string>

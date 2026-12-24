@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -111,6 +113,7 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
         if (host.dialog == CLEAR_KEY) host.dismiss()
     }
     val query = search.query.trim()
+    val browseLabel = stringResource(R.string.r1_lib_browse_movies)
     var tab by rememberSaveable { mutableStateOf(start) }
     val repo = remember(context) { context.app.repository }
     val counts by remember(playlistId) { HubTab.counts(repo, playlistId) }.collectAsStateWithLifecycle(emptyMap())
@@ -142,17 +145,19 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 dismissLabel = context.getString(android.R.string.cancel),
             )
         }
-        item("tabs") { HubChips(counts, tab, inset = 0.dp) { tab = it } }
+        item("tabs") { HubChips(counts, tab, inset = PAGE_MARGIN, Modifier.overMargin(PAGE_MARGIN)) { tab = it } }
         fun nothingHere(icon: ImageVector, title: Int, hint: Int, action: Pair<String, () -> Unit>? = null) = item("empty") {
-            if (query.isNotEmpty()) {
-                EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.r2l_history_no_match, query), stringResource(R.string.r3_lists_no_match_hint))
-            } else EmptyState(icon, stringResource(title), stringResource(hint), action)
+            Box(Modifier.padding(top = 48.dp)) {
+                if (query.isNotEmpty()) {
+                    EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.r2l_history_no_match, query), stringResource(R.string.r3_lists_no_match_hint))
+                } else EmptyState(icon, stringResource(title), stringResource(hint), action)
+            }
         }
         fun menuOf(list: List<Pair<String, () -> Unit>>): List<MenuAction> {
             val icon = ItemActions.iconLookup(context)
             return list.map { (label, run) -> MenuAction(label, icon(label)) { run() } }
         }
-        val browse = context.getString(R.string.r1_lib_browse_movies) to { browse(activity, playlistId) }
+        val browse = browseLabel to { browse(activity, playlistId) }
         when (tab) {
             HubTab.WATCHING -> {
                 val all = watching ?: return@SettingsPage loading()
@@ -179,7 +184,7 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 group(key = "saved") {
                     for (ch in list) custom(ch.url, PageBlock.TYPE_LINK) { shapes ->
                         HubRow(
-                            Titles.clean(ch.name), context.getString(if (ch.kind == Kind.SERIES) R.string.r2l_series else R.string.r2l_film),
+                            Titles.clean(ch.name), stringResource(if (ch.kind == Kind.SERIES) R.string.r2l_series else R.string.r2l_film),
                             ch.logo, ch.kind, ch.url, shapes,
                             menu = { menuOf(ItemActions.channelActions(activity, activity.lifecycleScope, ch)) },
                         ) { Navigator.open(activity, ch) }
@@ -192,12 +197,14 @@ private fun HistoryPage(activity: AppCompatActivity, playlistId: Long, history: 
                 if (list.isEmpty()) return@SettingsPage nothingHere(tab.icon, R.string.hub_nothing_dropped, R.string.hub_dropped_hint)
                 group(key = "dropped") {
                     for (e in list) custom(e.key, PageBlock.TYPE_LINK) { shapes ->
+                        val chance = stringResource(R.string.hub_take_up)
+                        val taken = stringResource(R.string.hub_taken_up, e.name)
                         HubRow(
                             e.name, dates.line(e), e.poster, e.kind, e.key, shapes,
                             menu = {
-                                listOf(MenuAction(context.getString(R.string.hub_take_up), Icons.Rounded.Replay) {
+                                listOf(MenuAction(chance, Icons.Rounded.Replay) {
                                     repo.takeUp(playlistId, e.key)
-                                    notice(context.getString(R.string.hub_taken_up, e.name), null, null)
+                                    notice(taken, null, null)
                                 })
                             },
                         ) { HistoryActions.open(activity, activity.lifecycleScope, playlistId, e, notice) }
@@ -373,6 +380,9 @@ private class HistoryDates(private val context: Context, private val locale: Loc
     private fun formatter(skeleton: String): DateTimeFormatter =
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
 }
+
+/** The settings kit's margin beside its rows. */
+private val PAGE_MARGIN = 16.dp
 
 /** The Clear history confirm's dialog key (the page's saved state keeps it over a fold). */
 private const val CLEAR_KEY = "history_clear"

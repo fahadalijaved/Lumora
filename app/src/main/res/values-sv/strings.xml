@@ -677,6 +677,13 @@
     <string name="hub_saved_hint">Lägg till en film eller serie i Min lista så visas den här.</string>
     <string name="hub_nothing_dropped">Inget avbrutet</string>
     <string name="hub_dropped_hint">Gillar du inte något? Håll på det i Fortsätt titta och välj Sluta titta.</string>
+    <string name="other_sound">Ljud från en annan kanal</string>
+    <string name="other_sound_detail">Den här bilden, en annan kanals kommentarer. Använder en andra anslutning</string>
+    <string name="other_sound_of">Ljud: %1$s</string>
+    <string name="other_sound_pick">Välj kanalen du vill höra</string>
+    <string name="other_sound_hint">Ljudet för tidigt? Tryck +. För sent? Tryck −.</string>
+    <string name="other_sound_off">Använd kanalens eget ljud</string>
+    <string name="other_sound_lost">Kunde inte hämta ljudet från %1$s</string>
     <string name="cine_grids_actor">Skådespelare</string>
     <string name="cine_grids_quick_episodes">Avsnitt</string>
     <string name="cine_grids_details_series">Detaljer &amp; avsnitt</string>

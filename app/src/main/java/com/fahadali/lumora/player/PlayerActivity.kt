@@ -282,8 +282,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         setupControls()
         drawer = ChannelDrawer(
             binding.panelSlot, lifecycleScope, nowPlaying, drawerCatalog,
-            onPick = { pick -> pickFromDrawer(pick) },
-            onClosed = { picked -> drawerClosed(picked) },
+            onPick = { pick -> if (pickingSound) soundPicked(pick) else pickFromDrawer(pick) },
+            onClosed = { picked ->
+                pickingSound = false
+                drawerClosed(picked)
+            },
         )
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -823,6 +826,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             triedHlsFallback = false
         }
         setErrorShown(false)
+        // Another channel's sound belonged to the picture before.
+        if (otherSoundFor != channel.url) otherSound.stop()
         overlays.audio = null
         // The Up next card and its countdown belong to the item before; so does "Still watching?".
         cancelUpNextCountdown()
@@ -1531,7 +1536,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val want = textLanguage()
         transcriptJob = lifecycleScope.launch {
             val list = try { subs.await() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
-            val best = list.firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) } ?: return@launch
+            // Which release plays is known once the source is: its own subtitles say the right line at the right time.
+            kotlinx.coroutines.withTimeoutOrNull(SOURCE_WAIT_MS) { while (sourceSetFor != ch.url) kotlinx.coroutines.delay(250) }
+            if (current?.url != ch.url) return@launch
+            val best = fileSubs.ranked(list).firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) } ?: return@launch
             val lines = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(best.url, best.lang) } ?: return@launch
             if (current?.url != ch.url) return@launch
             transcript.setFile(ch.url, lines)
@@ -5930,23 +5938,82 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             EvenSound.Mode.NIGHT -> R.string.sound_night_detail
         })
         val levelling = evenSound.levelChannels
-        val items: List<CharSequence> = modes.map { detailed(label(it), detail(it)) } +
+        // Live TV: another channel's sound comes first (at the end of the list nobody would meet it).
+        val other = listOfNotNull(
+            detailed(
+                getString(R.string.other_sound),
+                otherSound.channel?.let { "${com.fahadali.lumora.ui.common.Titles.clean(it.name)} \u00B7 ${otherSound.offsetLabel()}" } ?: getString(R.string.other_sound_detail),
+            ).takeIf { isLive() },
+        )
+        val items: List<CharSequence> = other + modes.map { detailed(label(it), detail(it)) } +
             detailed(getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off))
         val hasTracks = trackOptions(C.TRACK_TYPE_AUDIO).isNotEmpty()
         sheet.list(
-            getString(if (hasTracks) R.string.audio_track else R.string.sound), items, modes.indexOf(evenSound.mode),
+            getString(if (hasTracks) R.string.audio_track else R.string.sound), items, other.size + modes.indexOf(evenSound.mode),
             filters = audioChips().takeIf { hasTracks }, filter = 1, onFilter = { f -> if (f == 0) showAudioTracks() },
             // Levelling is a toggle: a switch on its row.
-            switches = mapOf(modes.size to levelling),
+            switches = mapOf(other.size + modes.size to levelling),
         ) { i ->
-            val m = modes.getOrNull(i)
-            if (m != null) {
+            val m = modes.getOrNull(i - other.size)
+            if (i < other.size) {
+                if (otherSound.channel == null) pickOtherSound() else showOtherSound()
+            } else if (m != null) {
                 evenSound.mode = m
                 showBanner(getString(R.string.sound_now, label(m)))
             } else {
                 evenSound.levelChannels = !levelling
                 showBanner(getString(if (!levelling) R.string.sound_level_now_on else R.string.sound_level_now_off))
             }
+        }
+    }
+
+    // ── The sound of another channel (OtherSound) ──
+
+    private val otherSound by lazy {
+        OtherSound(this, sources, player) { ch -> showBanner(getString(R.string.other_sound_lost, com.fahadali.lumora.ui.common.Titles.clean(ch.name))) }
+    }
+
+    /** The channel whose picture has another one's sound. */
+    private var otherSoundFor: String? = null
+
+    /** The channel list is open to pick a sound, not a picture. */
+    private var pickingSound = false
+
+    private fun pickOtherSound() {
+        pickingSound = true
+        showBanner(getString(R.string.other_sound_pick))
+        drawer.open(channels, index, zapKey)
+    }
+
+    private fun soundPicked(pick: ChannelDrawer.Pick) {
+        pickingSound = false
+        val ch = pick.list.getOrNull(pick.index) ?: return
+        val playing = current ?: return
+        if (ch.url == playing.url) {
+            otherSound.stop()
+            return
+        }
+        otherSoundFor = playing.url
+        otherSound.start(ch, playlistUserAgent)
+        showOtherSound()
+    }
+
+    /** Its timing against the picture, and the way back. */
+    private fun showOtherSound() {
+        val ch = otherSound.channel ?: return
+        sheet.stepper(
+            getString(R.string.other_sound_of, com.fahadali.lumora.ui.common.Titles.clean(ch.name)),
+            { otherSound.offsetLabel() }, getString(R.string.other_sound_hint),
+            listOf(
+                "\u22121" to { otherSound.moveBy(-1_000) },
+                "\u22120.2" to { otherSound.moveBy(-200) },
+                "+0.2" to { otherSound.moveBy(200) },
+                "+1" to { otherSound.moveBy(1_000) },
+            ),
+            getString(R.string.other_sound_off),
+        ) {
+            otherSound.stop()
+            sheet.close()
         }
     }
 
@@ -6502,7 +6569,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener { a ->
                 val t = a.animatedValue as Float
-                player.volume = 1f - t
+                otherSound.setLevel(1f - t)
                 window.attributes = window.attributes.apply { screenBrightness = (from * (1f - t)).coerceAtLeast(0.01f) }
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
@@ -6520,7 +6587,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val fade = bedtimeFade ?: return
         bedtimeFade = null
         fade.cancel()
-        player.volume = 1f
+        otherSound.setLevel(1f)
         window.attributes = window.attributes.apply {
             screenBrightness = fadeBrightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
@@ -6808,6 +6875,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         handler.removeCallbacksAndMessages(null)
         framePreviews?.release()
         if (::sound.isInitialized) evenSound.stop()
+        otherSound.stop()
         mediaSession?.release()
         mediaSession = null
         player.release()
@@ -6943,6 +7011,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val UNLOCK_SHOWN_MS = 3_000L
         /** How long a source that is ready waits for the addons' subtitles to go in with it. */
         private const val AUTO_SUBS_WAIT_MS = 1_500L
+        /** "What was that?" waits this long for the source before it takes a subtitle by the title alone. */
+        private const val SOURCE_WAIT_MS = 30_000L
         /** activity_player.xml: the banner's bottom margin and the level pill's top margin. */
         private const val BANNER_MARGIN_DP = 72
         private const val LEVEL_MARGIN_DP = 28
