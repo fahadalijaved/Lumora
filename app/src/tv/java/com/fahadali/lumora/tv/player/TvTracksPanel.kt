@@ -272,8 +272,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         // Nothing to list for "Off": what the place is for, in it.
         if (l == null && languages.isNotEmpty()) columns[VERSIONS].submit(listOf(Row("n:versions", ctx.getString(R.string.tv_dock_pick_language))))
         else columns[VERSIONS].submit(buildList {
-            l?.versions.orEmpty().forEach { v -> add(Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) }) }
-            // Over the one that is on: only a file from the addons can be read next to the film.
+            // Over the one that is on: only a file from the addons can be read next to the film. First: a language can have thirty versions.
             val file = l?.versions?.firstOrNull { it.file && it.item.key.startsWith("http") }?.item
             if (file != null && onSecond != null) {
                 val on = isSecond(file)
@@ -282,6 +281,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
                     lay()
                 })
             }
+            l?.versions.orEmpty().forEach { v -> add(Row(v.id, v.label, v.detail, ticked = v.id == choice) { if (v.id != choice) pick(v) }) }
         })
     }
 
@@ -353,7 +353,7 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
                 val rtl = dock.layoutDirection == View.LAYOUT_DIRECTION_RTL
                 val step = if ((code == KeyEvent.KEYCODE_DPAD_RIGHT) != rtl) 1 else -1
                 // A column with nothing in it (Off has no versions) is stepped over.
-                generateSequence(at + step) { it + step }.takeWhile { it in columns.indices }.firstOrNull { columns[it].any() }?.let { enter(it) }
+                generateSequence(at + step) { it + step }.takeWhile { it in columns.indices }.firstOrNull { columns[it].any() }?.let { enter(it, if (it == VERSIONS) versionToEnter() else null) }
             }
         }
         return true
@@ -373,6 +373,13 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         at = column
         columns[column].enter(id)
         if (column != LOOK) showSample(false)
+    }
+
+    /** Among a language's versions: the one that is on, where you were, or the first of them. "Second language" stands over them, an Up away. */
+    private fun versionToEnter(): String? {
+        val l = languages.firstOrNull { it.key == shown } ?: return null
+        val ids = l.versions.map { it.id }
+        return choice.takeIf { it in ids } ?: columns[VERSIONS].last?.takeIf { it in ids } ?: ids.firstOrNull()
     }
 
     private fun showSample(on: Boolean) {
