@@ -5938,23 +5938,24 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             EvenSound.Mode.NIGHT -> R.string.sound_night_detail
         })
         val levelling = evenSound.levelChannels
-        val items: List<CharSequence> = modes.map { detailed(label(it), detail(it)) } +
-            detailed(getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off)) +
-            listOfNotNull(
-                detailed(
-                    getString(R.string.other_sound),
-                    otherSound.channel?.let { "${com.fahadali.lumora.ui.common.Titles.clean(it.name)} · ${otherSound.offsetLabel()}" } ?: getString(R.string.other_sound_detail),
-                ).takeIf { isLive() },
-            )
+        // Live TV: another channel's sound comes first (at the end of the list nobody would meet it).
+        val other = listOfNotNull(
+            detailed(
+                getString(R.string.other_sound),
+                otherSound.channel?.let { "${com.fahadali.lumora.ui.common.Titles.clean(it.name)} \u00B7 ${otherSound.offsetLabel()}" } ?: getString(R.string.other_sound_detail),
+            ).takeIf { isLive() },
+        )
+        val items: List<CharSequence> = other + modes.map { detailed(label(it), detail(it)) } +
+            detailed(getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off))
         val hasTracks = trackOptions(C.TRACK_TYPE_AUDIO).isNotEmpty()
         sheet.list(
-            getString(if (hasTracks) R.string.audio_track else R.string.sound), items, modes.indexOf(evenSound.mode),
+            getString(if (hasTracks) R.string.audio_track else R.string.sound), items, other.size + modes.indexOf(evenSound.mode),
             filters = audioChips().takeIf { hasTracks }, filter = 1, onFilter = { f -> if (f == 0) showAudioTracks() },
             // Levelling is a toggle: a switch on its row.
-            switches = mapOf(modes.size to levelling),
+            switches = mapOf(other.size + modes.size to levelling),
         ) { i ->
-            val m = modes.getOrNull(i)
-            if (i == modes.size + 1) {
+            val m = modes.getOrNull(i - other.size)
+            if (i < other.size) {
                 if (otherSound.channel == null) pickOtherSound() else showOtherSound()
             } else if (m != null) {
                 evenSound.mode = m
