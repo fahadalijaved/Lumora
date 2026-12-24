@@ -691,6 +691,14 @@
     <string name="other_sound_hint">¿El sonido va adelantado? Pulsa +. ¿Atrasado? Pulsa −.</string>
     <string name="other_sound_off">Usar el sonido de este canal</string>
     <string name="other_sound_lost">No se pudo obtener el sonido de %1$s</string>
+    <string name="local_title">Vídeos en este teléfono</string>
+    <string name="local_allow_title">Reproduce los vídeos de este teléfono</string>
+    <string name="local_allow_hint">Android te pedirá permiso primero. La lista nunca sale de este teléfono.</string>
+    <string name="local_allow">Permitir</string>
+    <string name="local_choose_more">Elegir más</string>
+    <string name="local_none">No se encontraron vídeos</string>
+    <string name="local_none_hint">Los vídeos que guardes o grabes aparecen aquí.</string>
+    <string name="local_open_failed">No se pudo abrir este vídeo</string>
     <string name="cine_grids_actor">Reparto</string>
     <string name="cine_grids_quick_episodes">Episodios</string>
     <string name="cine_grids_details_series">Detalles y episodios</string>

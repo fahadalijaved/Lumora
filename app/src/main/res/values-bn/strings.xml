@@ -684,6 +684,14 @@
     <string name="other_sound_hint">শব্দ আগে আসছে? + চাপুন। দেরিতে? − চাপুন।</string>
     <string name="other_sound_off">এই চ্যানেলের নিজের শব্দ</string>
     <string name="other_sound_lost">%1$s-এর শব্দ পাওয়া যায়নি</string>
+    <string name="local_title">এই ফোনের ভিডিও</string>
+    <string name="local_allow_title">এই ফোনের ভিডিও চালান</string>
+    <string name="local_allow_hint">Android আগে আপনার সম্মতি চাইবে। তালিকাটি কখনও এই ফোনের বাইরে যায় না।</string>
+    <string name="local_allow">অনুমতি দিন</string>
+    <string name="local_choose_more">আরও বেছে নিন</string>
+    <string name="local_none">কোনো ভিডিও পাওয়া যায়নি</string>
+    <string name="local_none_hint">আপনার সেভ বা রেকর্ড করা ভিডিও এখানে দেখাবে।</string>
+    <string name="local_open_failed">এই ভিডিওটি খোলা যায়নি</string>
     <string name="cine_grids_actor">অভিনয়শিল্পী</string>
     <string name="cine_grids_quick_episodes">এপিসোড</string>
     <string name="cine_grids_details_series">বিবরণ ও এপিসোড</string>

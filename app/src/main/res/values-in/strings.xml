@@ -677,6 +677,14 @@
     <string name="other_sound_hint">Suara terlalu cepat? Tekan +. Terlambat? Tekan −.</string>
     <string name="other_sound_off">Pakai suara saluran ini</string>
     <string name="other_sound_lost">Tidak bisa mendapatkan suara %1$s</string>
+    <string name="local_title">Video di ponsel ini</string>
+    <string name="local_allow_title">Putar video di ponsel ini</string>
+    <string name="local_allow_hint">Android meminta izin Anda dulu. Daftarnya tidak pernah keluar dari ponsel ini.</string>
+    <string name="local_allow">Izinkan</string>
+    <string name="local_choose_more">Pilih lagi</string>
+    <string name="local_none">Tidak ada video</string>
+    <string name="local_none_hint">Video yang Anda simpan atau rekam muncul di sini.</string>
+    <string name="local_open_failed">Tidak bisa membuka video ini</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Episode</string>
     <string name="cine_grids_details_series">Detail &amp; episode</string>

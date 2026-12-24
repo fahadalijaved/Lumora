@@ -684,6 +684,14 @@
     <string name="other_sound_hint">Ses erken mi? + düğmesine bas. Geç mi? − düğmesine bas.</string>
     <string name="other_sound_off">Bu kanalın kendi sesi</string>
     <string name="other_sound_lost">%1$s sesi alınamadı</string>
+    <string name="local_title">Bu telefondaki videolar</string>
+    <string name="local_allow_title">Bu telefondaki videoları oynat</string>
+    <string name="local_allow_hint">Android önce iznini ister. Liste bu telefondan asla çıkmaz.</string>
+    <string name="local_allow">İzin ver</string>
+    <string name="local_choose_more">Daha fazla seç</string>
+    <string name="local_none">Video bulunamadı</string>
+    <string name="local_none_hint">Kaydettiğin veya çektiğin videolar burada görünür.</string>
+    <string name="local_open_failed">Bu video açılamadı</string>
     <string name="cine_grids_actor">Oyuncu</string>
     <string name="cine_grids_quick_episodes">Bölümler</string>
     <string name="cine_grids_details_series">Ayrıntılar ve bölümler</string>

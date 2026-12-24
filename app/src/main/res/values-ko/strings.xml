@@ -677,6 +677,14 @@
     <string name="other_sound_hint">소리가 빠른가요? +를 누르세요. 늦나요? −를 누르세요.</string>
     <string name="other_sound_off">이 채널의 소리 사용</string>
     <string name="other_sound_lost">%1$s의 소리를 가져오지 못했어요</string>
+    <string name="local_title">이 휴대전화의 동영상</string>
+    <string name="local_allow_title">이 휴대전화의 동영상 재생</string>
+    <string name="local_allow_hint">먼저 Android에서 허용 여부를 물어봐요. 목록은 이 휴대전화를 벗어나지 않아요.</string>
+    <string name="local_allow">허용</string>
+    <string name="local_choose_more">더 선택</string>
+    <string name="local_none">동영상이 없어요</string>
+    <string name="local_none_hint">저장하거나 촬영한 동영상이 여기에 표시돼요.</string>
+    <string name="local_open_failed">이 동영상을 열 수 없어요</string>
     <string name="cine_grids_actor">배우</string>
     <string name="cine_grids_quick_episodes">에피소드</string>
     <string name="cine_grids_details_series">상세정보 및 에피소드</string>

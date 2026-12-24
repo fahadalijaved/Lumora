@@ -684,6 +684,14 @@
     <string name="other_sound_hint">आवाज़ पहले आ रही है? + दबाएँ। देर से? − दबाएँ।</string>
     <string name="other_sound_off">इसी चैनल की आवाज़</string>
     <string name="other_sound_lost">%1$s की आवाज़ नहीं मिली</string>
+    <string name="local_title">इस फ़ोन के वीडियो</string>
+    <string name="local_allow_title">इस फ़ोन के वीडियो चलाएँ</string>
+    <string name="local_allow_hint">Android पहले आपकी अनुमति माँगेगा। सूची कभी इस फ़ोन से बाहर नहीं जाती।</string>
+    <string name="local_allow">अनुमति दें</string>
+    <string name="local_choose_more">और चुनें</string>
+    <string name="local_none">कोई वीडियो नहीं मिला</string>
+    <string name="local_none_hint">आपके सेव या रिकॉर्ड किए वीडियो यहाँ दिखते हैं।</string>
+    <string name="local_open_failed">यह वीडियो नहीं खुल सका</string>
     <string name="cine_grids_actor">कलाकार</string>
     <string name="cine_grids_quick_episodes">एपिसोड</string>
     <string name="cine_grids_details_series">जानकारी और एपिसोड</string>

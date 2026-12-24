@@ -923,6 +923,14 @@ private fun SortMenu(open: Boolean, current: MyListSort, onDismiss: () -> Unit, 
  */
 @Composable
 private fun DownloadsSection(ui: LibraryUi, host: LibraryHost, m: LibraryMetrics) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        DownloadsList(ui, host, m)
+        LibraryLine(LumoraIcons.onThisPhone, stringResource(R.string.local_title), m, host::openLocal)
+    }
+}
+
+@Composable
+private fun DownloadsList(ui: LibraryUi, host: LibraryHost, m: LibraryMetrics) {
     val d = ui.downloads
     if (d == null || d.count == 0) {
         DownloadsNothingYet(host, m)
@@ -983,21 +991,26 @@ private val DOWNLOAD_ART_WIDTH = 44.dp
 
 /** No downloads in this profile: one compact line (the download glyph, the words, a chevron) that opens Downloads. */
 @Composable
-private fun DownloadsNothingYet(host: LibraryHost, m: LibraryMetrics) {
+private fun DownloadsNothingYet(host: LibraryHost, m: LibraryMetrics) =
+    LibraryLine(LumoraIcons.download, stringResource(R.string.dlv_lib_nothing_yet), m, host::openDownloads)
+
+/** One compact line: a glyph, the words, a chevron. */
+@Composable
+private fun LibraryLine(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, m: LibraryMetrics, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Box(Modifier.padding(horizontal = m.inset).widthIn(max = m.card.width)) {
         SegmentedListItem(
-            onClick = host::openDownloads,
+            onClick = onClick,
             shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
             verticalAlignment = Alignment.CenterVertically,
             leadingContent = {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(cs.secondaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(LumoraIcons.download, contentDescription = null, tint = cs.onSecondaryContainer, modifier = Modifier.size(24.dp))
+                    Icon(icon, contentDescription = null, tint = cs.onSecondaryContainer, modifier = Modifier.size(24.dp))
                 }
             },
             trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = cs.onSurfaceVariant) },
             colors = ListItemDefaults.segmentedColors(containerColor = cs.surfaceContainerHigh),
-            content = { Text(stringResource(R.string.dlv_lib_nothing_yet), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            content = { Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         )
     }
 }

@@ -677,6 +677,14 @@
     <string name="other_sound_hint">Bunyi terlalu awal? Tekan +. Terlalu lewat? Tekan −.</string>
     <string name="other_sound_off">Guna bunyi saluran ini</string>
     <string name="other_sound_lost">Tidak dapat bunyi %1$s</string>
+    <string name="local_title">Video dalam telefon ini</string>
+    <string name="local_allow_title">Main video dalam telefon ini</string>
+    <string name="local_allow_hint">Android akan meminta izin anda dahulu. Senarai ini tidak pernah keluar dari telefon ini.</string>
+    <string name="local_allow">Benarkan</string>
+    <string name="local_choose_more">Pilih lagi</string>
+    <string name="local_none">Tiada video ditemui</string>
+    <string name="local_none_hint">Video yang anda simpan atau rakam muncul di sini.</string>
+    <string name="local_open_failed">Tidak dapat membuka video ini</string>
     <string name="cine_grids_actor">Pelakon</string>
     <string name="cine_grids_quick_episodes">Episod</string>
     <string name="cine_grids_details_series">Butiran &amp; episod</string>

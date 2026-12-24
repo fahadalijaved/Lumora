@@ -691,6 +691,14 @@
     <string name="other_sound_hint">Son en avance ? Appuyez sur +. En retard ? Appuyez sur −.</string>
     <string name="other_sound_off">Utiliser le son de cette chaîne</string>
     <string name="other_sound_lost">Impossible d’obtenir le son de %1$s</string>
+    <string name="local_title">Vidéos sur ce téléphone</string>
+    <string name="local_allow_title">Lire les vidéos de ce téléphone</string>
+    <string name="local_allow_hint">Android vous demande d’abord votre accord. La liste ne quitte jamais ce téléphone.</string>
+    <string name="local_allow">Autoriser</string>
+    <string name="local_choose_more">En choisir d’autres</string>
+    <string name="local_none">Aucune vidéo trouvée</string>
+    <string name="local_none_hint">Les vidéos que vous enregistrez ou filmez apparaissent ici.</string>
+    <string name="local_open_failed">Impossible d’ouvrir cette vidéo</string>
     <string name="cine_grids_actor">Acteur ou actrice</string>
     <string name="cine_grids_quick_episodes">Épisodes</string>
     <string name="cine_grids_details_series">Détails et épisodes</string>

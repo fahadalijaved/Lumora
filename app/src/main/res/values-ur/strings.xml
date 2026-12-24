@@ -684,6 +684,14 @@
     <string name="other_sound_hint">آواز پہلے آ رہی ہے؟ + دبائیں۔ دیر سے؟ − دبائیں۔</string>
     <string name="other_sound_off">اسی چینل کی آواز</string>
     <string name="other_sound_lost">%1$s کی آواز نہیں ملی</string>
+    <string name="local_title">اس فون کی ویڈیوز</string>
+    <string name="local_allow_title">اس فون کی ویڈیوز چلائیں</string>
+    <string name="local_allow_hint">Android پہلے آپ کی اجازت مانگے گا۔ فہرست کبھی اس فون سے باہر نہیں جاتی۔</string>
+    <string name="local_allow">اجازت دیں</string>
+    <string name="local_choose_more">مزید چنیں</string>
+    <string name="local_none">کوئی ویڈیو نہیں ملی</string>
+    <string name="local_none_hint">آپ کی محفوظ یا ریکارڈ کی ہوئی ویڈیوز یہاں نظر آتی ہیں۔</string>
+    <string name="local_open_failed">یہ ویڈیو نہیں کھل سکی</string>
     <string name="cine_grids_actor">اداکار</string>
     <string name="cine_grids_quick_episodes">قسطیں</string>
     <string name="cine_grids_details_series">تفصیلات اور قسطیں</string>

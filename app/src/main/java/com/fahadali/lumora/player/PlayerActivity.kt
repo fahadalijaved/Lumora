@@ -3270,6 +3270,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         if (coverFor != null && !coverMedia) return null
         // A dead source's error clip: its few seconds are not where the film is.
         if (playingErrorClip()) return null
+        // Another app's file, lent for this once: it couldn't be opened from Continue watching.
+        if (!com.fahadali.lumora.ui.local.LocalVideos.keeps(this, ch.url)) return null
         val dur = player.duration
         if (dur == C.TIME_UNSET) return null
         // A doze being put away (goodnight, the end of the queue, "Still watching?" unanswered): the

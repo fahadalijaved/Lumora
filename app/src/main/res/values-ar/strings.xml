@@ -712,6 +712,14 @@
     <string name="other_sound_hint">الصوت مبكر؟ اضغط +. متأخر؟ اضغط −.</string>
     <string name="other_sound_off">استخدم صوت هذه القناة</string>
     <string name="other_sound_lost">تعذر الحصول على صوت %1$s</string>
+    <string name="local_title">الفيديوهات على هذا الهاتف</string>
+    <string name="local_allow_title">شغّل الفيديوهات على هذا الهاتف</string>
+    <string name="local_allow_hint">سيطلب Android موافقتك أولًا. القائمة لا تغادر هذا الهاتف أبدًا.</string>
+    <string name="local_allow">سماح</string>
+    <string name="local_choose_more">اختيار المزيد</string>
+    <string name="local_none">لم يُعثر على فيديوهات</string>
+    <string name="local_none_hint">الفيديوهات التي تحفظها أو تسجلها تظهر هنا.</string>
+    <string name="local_open_failed">تعذر فتح هذا الفيديو</string>
     <string name="cine_grids_actor">ممثل</string>
     <string name="cine_grids_quick_episodes">الحلقات</string>
     <string name="cine_grids_details_series">التفاصيل والحلقات</string>

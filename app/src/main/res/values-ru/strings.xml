@@ -698,6 +698,14 @@
     <string name="other_sound_hint">Звук спешит? Нажмите +. Отстаёт? Нажмите −.</string>
     <string name="other_sound_off">Вернуть звук этого канала</string>
     <string name="other_sound_lost">Не удалось получить звук: %1$s</string>
+    <string name="local_title">Видео на этом телефоне</string>
+    <string name="local_allow_title">Смотрите видео с этого телефона</string>
+    <string name="local_allow_hint">Сначала Android спросит разрешение. Список никогда не покидает этот телефон.</string>
+    <string name="local_allow">Разрешить</string>
+    <string name="local_choose_more">Выбрать ещё</string>
+    <string name="local_none">Видео не найдены</string>
+    <string name="local_none_hint">Здесь появятся видео, которые вы сохраните или снимете.</string>
+    <string name="local_open_failed">Не удалось открыть это видео</string>
     <string name="cine_grids_actor">Актёр</string>
     <string name="cine_grids_quick_episodes">Серии</string>
     <string name="cine_grids_details_series">Подробности и серии</string>

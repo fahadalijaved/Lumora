@@ -691,6 +691,14 @@
     <string name="other_sound_hint">Sunetul e prea devreme? Apasă +. Prea târziu? Apasă −.</string>
     <string name="other_sound_off">Folosește sunetul acestui canal</string>
     <string name="other_sound_lost">Nu s-a putut obține sunetul de la %1$s</string>
+    <string name="local_title">Videoclipuri pe acest telefon</string>
+    <string name="local_allow_title">Redă videoclipurile de pe acest telefon</string>
+    <string name="local_allow_hint">Android îți cere mai întâi acordul. Lista nu părăsește niciodată acest telefon.</string>
+    <string name="local_allow">Permite</string>
+    <string name="local_choose_more">Alege mai multe</string>
+    <string name="local_none">Niciun videoclip găsit</string>
+    <string name="local_none_hint">Videoclipurile salvate sau filmate apar aici.</string>
+    <string name="local_open_failed">Videoclipul nu a putut fi deschis</string>
     <string name="cine_grids_actor">Actor sau actriță</string>
     <string name="cine_grids_quick_episodes">Episoade</string>
     <string name="cine_grids_details_series">Detalii și episoade</string>

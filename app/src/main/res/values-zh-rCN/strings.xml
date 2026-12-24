@@ -677,6 +677,14 @@
     <string name="other_sound_hint">声音太早？按 +。太晚？按 −。</string>
     <string name="other_sound_off">使用本频道的声音</string>
     <string name="other_sound_lost">无法获取 %1$s 的声音</string>
+    <string name="local_title">此手机上的视频</string>
+    <string name="local_allow_title">播放此手机上的视频</string>
+    <string name="local_allow_hint">Android 会先征求你的同意。列表绝不会离开此手机。</string>
+    <string name="local_allow">允许</string>
+    <string name="local_choose_more">选择更多</string>
+    <string name="local_none">未找到视频</string>
+    <string name="local_none_hint">你保存或录制的视频会显示在这里。</string>
+    <string name="local_open_failed">无法打开此视频</string>
     <string name="cine_grids_actor">演员</string>
     <string name="cine_grids_quick_episodes">选集</string>
     <string name="cine_grids_details_series">详情和选集</string>
