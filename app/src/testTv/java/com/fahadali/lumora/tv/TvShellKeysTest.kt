@@ -29,12 +29,14 @@ class TvShellKeysTest {
     // ── View pages (the FocusFinder route, as before) ──
 
     @Test
-    fun viewPageRightIsAlwaysThePagesOwn() {
-        assertTrue(TvShellKeys.viewPassesFirst(Arrow.RIGHT, cursorAfterStart = false))
-        assertTrue(TvShellKeys.viewPassesFirst(Arrow.RIGHT, cursorAfterStart = true))
-        for (leaves in listOf(false, true)) for (first in listOf(false, true)) {
-            assertEquals(Route.PASS, TvShellKeys.viewRoute(Arrow.RIGHT, leaves, first))
-        }
+    fun viewPageRightStaysAtARowsEndOrWithOnlyTheBarFurtherRight() {
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.RIGHT, leaves = true, rowEnds = false))
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.RIGHT, leaves = false, rowEnds = true))
+        // The next card, or a page's own column on the right: the page's own move.
+        assertEquals(Route.PASS, TvShellKeys.viewRoute(Arrow.RIGHT, leaves = false, rowEnds = false))
+        // In a field it is the cursor's until the end.
+        assertTrue(TvShellKeys.viewPassesFirst(Arrow.RIGHT, cursorAfterStart = true, cursorBeforeEnd = true))
+        assertFalse(TvShellKeys.viewPassesFirst(Arrow.RIGHT, cursorAfterStart = true, cursorBeforeEnd = false))
     }
 
     @Test
@@ -50,20 +52,20 @@ class TvShellKeysTest {
 
     @Test
     fun viewPageLeftStaysAtARowStartOrWithNothingFurtherLeft() {
-        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, firstInRow = false))
-        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = false, firstInRow = true))
-        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, firstInRow = true))
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, rowEnds = false))
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = false, rowEnds = true))
+        assertEquals(Route.STAY, TvShellKeys.viewRoute(Arrow.LEFT, leaves = true, rowEnds = true))
         // A card further left in the same row: the row's own move.
-        assertEquals(Route.PASS, TvShellKeys.viewRoute(Arrow.LEFT, leaves = false, firstInRow = false))
+        assertEquals(Route.PASS, TvShellKeys.viewRoute(Arrow.LEFT, leaves = false, rowEnds = false))
     }
 
     @Test
     fun viewPageUpFromTheTopGoesToTheBarAndDownFromTheBottomStays() {
         for ((arrow, edge) in listOf(Arrow.UP to Route.OPEN_RAIL, Arrow.DOWN to Route.STAY)) {
-            // "First in row" is a Left-only idea: it never sends Up / Down anywhere.
+            // A row's end is for Left and Right only: it never sends Up / Down anywhere.
             for (first in listOf(false, true)) {
-                assertEquals(edge, TvShellKeys.viewRoute(arrow, leaves = true, firstInRow = first))
-                assertEquals(Route.PASS, TvShellKeys.viewRoute(arrow, leaves = false, firstInRow = first))
+                assertEquals(edge, TvShellKeys.viewRoute(arrow, leaves = true, rowEnds = first))
+                assertEquals(Route.PASS, TvShellKeys.viewRoute(arrow, leaves = false, rowEnds = first))
             }
         }
     }

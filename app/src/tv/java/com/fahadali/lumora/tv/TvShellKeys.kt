@@ -48,25 +48,24 @@ object TvShellKeys {
     }
 
     /**
-     * View pages, before any focus search. True: [Route.PASS] at once. Right is always the page's
-     * own (its next card, or the nearest view on the right), and so is Left in a text field whose
-     * cursor isn't at its start ([cursorAfterStart]): Left moves the cursor until it reaches the start.
+     * View pages, before any focus search. True: [Route.PASS] at once. In a text field Left moves the
+     * cursor until it is at the start ([cursorAfterStart]), Right until it is at the end ([cursorBeforeEnd]).
      */
-    fun viewPassesFirst(arrow: Arrow, cursorAfterStart: Boolean): Boolean =
-        arrow == Arrow.RIGHT || (arrow == Arrow.LEFT && cursorAfterStart)
+    fun viewPassesFirst(arrow: Arrow, cursorAfterStart: Boolean, cursorBeforeEnd: Boolean = false): Boolean =
+        (arrow == Arrow.LEFT && cursorAfterStart) || (arrow == Arrow.RIGHT && cursorBeforeEnd)
 
     /**
      * View pages, after the focus search. [leaves]: it found nothing inside the page that way (or
-     * only the bar, or the focused view itself). [firstInRow]: Left on a card of a horizontal row
-     * that is the row's first, or whose next view that way isn't in the same row (only its own
-     * row's cards count as "further left"): it stays, it doesn't jump to another row.
+     * only the bar, or the focused view itself). [rowEnds]: Left or Right on a card of a horizontal
+     * row with no further card of its own that way: it stays, it doesn't jump to another row. Right
+     * went into the bar from a row's last card (GitHub #47: a saved show alone in its row, and the
+     * next OK opened another page).
      */
-    fun viewRoute(arrow: Arrow, leaves: Boolean, firstInRow: Boolean): Route = when (arrow) {
-        Arrow.LEFT -> if (leaves || firstInRow) Route.STAY else Route.PASS
+    fun viewRoute(arrow: Arrow, leaves: Boolean, rowEnds: Boolean): Route = when (arrow) {
+        Arrow.LEFT, Arrow.RIGHT -> if (leaves || rowEnds) Route.STAY else Route.PASS
         Arrow.UP -> if (leaves) Route.OPEN_RAIL else Route.PASS
         // Down from the bottom: stay put.
         Arrow.DOWN -> if (leaves) Route.STAY else Route.PASS
-        Arrow.RIGHT -> Route.PASS
     }
 
     /** Compose pages: the arrow went to Compose first, and [consumed] is what it said. */

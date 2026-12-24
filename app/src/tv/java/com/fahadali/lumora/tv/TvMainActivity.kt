@@ -823,14 +823,21 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         val f = currentFocus ?: return false
         val arrow = TvShellKeys.arrow(code) ?: return false
         if (currentPage?.onArrow(arrow) == true) return true
-        // Right is the page's own. Typing in a field: Left moves the cursor until it reaches the start.
-        if (TvShellKeys.viewPassesFirst(arrow, cursorAfterStart = f is EditText && f.selectionStart > 0)) return false
+        // Typing in a field: Left and Right move the cursor until it reaches that end.
+        if (TvShellKeys.viewPassesFirst(arrow, cursorAfterStart = f is EditText && f.selectionStart > 0,
+                cursorBeforeEnd = f is EditText && f.selectionEnd < f.length())) return false
         val dir = when (code) {
             KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> View.FOCUS_RIGHT
             KeyEvent.KEYCODE_DPAD_UP -> View.FOCUS_UP
             else -> View.FOCUS_DOWN
         }
         var next = f.focusSearch(dir)
+        // Right from a row's last card: nothing. Not the bar, and not another row's card further right.
+        if (arrow == TvShellKeys.Arrow.RIGHT) {
+            val row = rowOf(f)
+            if (row != null && (next == null || !isInside(next, row))) return true
+        }
         // The bar is looked into only when the page has nothing further that way.
         if (next != null && rail.contains(next)) {
             next = (pageHost as? android.view.ViewGroup)?.let { android.view.FocusFinder.getInstance().findNextFocus(it, f, dir) }
@@ -838,12 +845,12 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         }
         val leaves = next == null || next === f || rail.contains(next) || !isInside(next, pageHost)
         // A card in a row: only its own row's cards count as "further left".
-        val firstInRow = arrow == TvShellKeys.Arrow.LEFT && run {
+        val rowEnds = arrow == TvShellKeys.Arrow.LEFT && run {
             val row = f.parent as? androidx.recyclerview.widget.RecyclerView
             val horizontal = row?.layoutManager?.canScrollHorizontally() == true
             horizontal && (row!!.getChildAdapterPosition(f) == 0 || next?.parent !== row)
         }
-        return when (TvShellKeys.viewRoute(arrow, leaves, firstInRow)) {
+        return when (TvShellKeys.viewRoute(arrow, leaves, rowEnds)) {
             TvShellKeys.Route.OPEN_RAIL -> {
                 openRail()
                 true
@@ -876,6 +883,16 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         val consumed = super.dispatchKeyEvent(event)
         if (TvShellKeys.composeRoute(arrow, consumed) == TvShellKeys.Route.OPEN_RAIL) openRail()
         return true
+    }
+
+    /** The sideways list [v] is a card of (or in a card of), inside the page. */
+    private fun rowOf(v: View): androidx.recyclerview.widget.RecyclerView? {
+        var p = v.parent as? View
+        while (p != null && p !== pageHost) {
+            if (p is androidx.recyclerview.widget.RecyclerView) return p.takeIf { it.layoutManager?.canScrollHorizontally() == true }
+            p = p.parent as? View
+        }
+        return null
     }
 
     private fun isInside(v: View, parent: View): Boolean {
