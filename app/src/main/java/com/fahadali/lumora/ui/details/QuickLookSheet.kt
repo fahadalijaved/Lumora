@@ -39,7 +39,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -77,6 +76,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.size.Precision
 import coil3.toBitmap
+import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.WatchProgressEntity
@@ -405,7 +405,7 @@ private fun QuickLookContent(
                 .clip(RoundedCornerShape(20.dp))
                 .combinedClickableCompat(onClick = { Navigator.open(activity, row); close(null) }, onLongClick = null),
         )
-        SnackbarHost(snackbar, Modifier.padding(horizontal = 12.dp))
+        LumoraSnackbarHost(snackbar, Modifier.padding(horizontal = 12.dp))
     }
 }
 

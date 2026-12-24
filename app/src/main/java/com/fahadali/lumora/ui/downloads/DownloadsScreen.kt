@@ -67,7 +67,6 @@ import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -91,6 +90,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.lumen.DeskMetrics
 import com.fahadali.lumora.ui.m3e.settings.MaxPageWidth
 import androidx.compose.ui.draw.clip
@@ -265,7 +265,7 @@ private fun DownloadsPageView(a: DownloadsActivity, ui: DownloadsUi, host: Setti
         // the bar one tone up (surfaceContainer) once it collapses.
         containerColor = cs.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { SnackbarHost(host.snackbar, Modifier.windowInsetsPadding(bottomInsets)) },
+        snackbarHost = { LumoraSnackbarHost(host.snackbar, Modifier.windowInsetsPadding(bottomInsets)) },
         topBar = {
             // The bar's row lines up with the list's column (at most MaxPageWidth, centred, unfolded):
             // the back, the big title, the storage line and the actions sit over the rows, not at the

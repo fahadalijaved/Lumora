@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import android.app.Activity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.m3e.findActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -99,7 +100,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
@@ -624,7 +624,7 @@ fun DetailsScreen(ui: DetailsUi, host: DetailsHost) {
                     },
             )
         }
-        SnackbarHost(
+        LumoraSnackbarHost(
             ui.snackbar,
             Modifier
                 .align(Alignment.BottomCenter)

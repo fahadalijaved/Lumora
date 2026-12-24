@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.m3e.components.LumoraTopAppBarSearch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
@@ -40,7 +41,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -144,7 +144,7 @@ private fun SettingsPageBody(
         containerColor = rest,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
-            SnackbarHost(host.snackbar, Modifier.windowInsetsPadding(bottomInsets))
+            LumoraSnackbarHost(host.snackbar, Modifier.windowInsetsPadding(bottomInsets))
         },
         topBar = {
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
