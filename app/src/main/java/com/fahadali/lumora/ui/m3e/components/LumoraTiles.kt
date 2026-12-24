@@ -576,7 +576,10 @@ private class TilePress(base: Shape, private val morphPx: Float) {
     private val shapes = arrayOfNulls<Shape>(morphPx.roundToInt().coerceAtLeast(0) + 1)
 
     // Both the clip and the halo read this in their own draw/layer phase.
-    val currentShape: () -> Shape = { shapeAt(value) }
+    val currentShape: () -> Shape = { shapeAt(value).let { s -> edge?.shape(s) ?: s } }
+
+    /** Where the tile's row ends, when it narrows there. A state: the layers that read the shape hear of a new one. */
+    var edge by mutableStateOf<RowEdge?>(null)
 
     private fun shapeAt(p: Float): Shape {
         val i = (p.coerceIn(0f, 1f) * morphPx).roundToInt().coerceIn(0, shapes.size - 1)
@@ -592,6 +595,7 @@ private fun rememberTilePress(press: InteractionSource, shape: Shape, on: Boolea
     // Kept across a new shape (the press and its Animatable survive a recomposition mid-press).
     val tp = remember(morph) { TilePress(shape, morph) }
     tp.base = shape
+    tp.edge = LocalRowEdge.current
     tp.spec = MaterialTheme.motionScheme.fastSpatialSpec()
     LaunchedEffect(press, tp) {
         var presses = 0

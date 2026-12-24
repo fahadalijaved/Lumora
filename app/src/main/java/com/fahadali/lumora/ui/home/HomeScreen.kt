@@ -2,6 +2,8 @@
 
 package com.fahadali.lumora.ui.home
 
+import com.fahadali.lumora.ui.m3e.components.RowEdge
+import com.fahadali.lumora.ui.m3e.components.LocalRowEdge
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -1008,6 +1010,7 @@ private fun HomeRowItem(row: HomeRow, ui: HomeUi, host: HomeHost, longPress: Til
                 }
             }
         }
+        val edgePx = with(LocalDensity.current) { ROW_EDGE.toPx() }
         LazyRow(
             state = state,
             contentPadding = PaddingValues(horizontal = inset),
@@ -1018,7 +1021,9 @@ private fun HomeRowItem(row: HomeRow, ui: HomeUi, host: HomeHost, longPress: Til
                 items(PLACEHOLDERS, key = { "placeholder:$it" }) { Placeholder(row.style, tile, ui.posterTitles) }
             } else {
                 itemsIndexed(shown, key = { _, c -> c.key }, contentType = { _, _ -> row.style }) { i, card ->
-                    Tile(row, card, i, tile, ui, host, longPress)
+                    CompositionLocalProvider(LocalRowEdge provides remember(state, i, edgePx) { RowEdge(state, i, edgePx) }) {
+                        Tile(row, card, i, tile, ui, host, longPress)
+                    }
                 }
             }
         }
@@ -1032,6 +1037,9 @@ internal fun settledIndex(state: LazyListState): Int {
 }
 
 private const val PLACEHOLDERS = 6
+
+/** The rows' pictures end this far from the screen's sides, in round corners. */
+private val ROW_EDGE = 6.dp
 
 /** The Because rows' key prefix (HomeRowsModel.becauseRows) and how far their header may step down to fit. */
 private const val BECAUSE_KEY = "because:"
