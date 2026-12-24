@@ -31,6 +31,10 @@ object TvSound {
     }
 
     fun key(act: Activity, event: KeyEvent, handle: () -> Boolean): Boolean {
+        // Android clicks by itself when a view is pressed. The theme's switch for it is only read by views made from a
+        // layout, not by those made in code (all our cards), so whatever is about to be pressed is told here: with the
+        // sounds off OK still clicked, and with them on it clicked twice (the owner's TV, 2026-12-24).
+        quiet(act.currentFocus)
         if (event.action != KeyEvent.ACTION_DOWN) return handle()
         val arrow = effectOf(event.keyCode)
         val before = act.currentFocus
@@ -45,6 +49,21 @@ object TvSound {
         }
         if (sound != null && on(act)) act.getSystemService(AudioManager::class.java)?.playSoundEffect(sound)
         return used
+    }
+
+    /** [v] is about to be pressed for an arrow (a panel's chips): it moved something, and Android keeps quiet. */
+    fun press(v: View) {
+        quiet(v)
+        moved()
+    }
+
+    /** [v] and what it is in: a card may pass the press on to its row. */
+    internal fun quiet(v: View?) {
+        var at = v
+        while (at != null) {
+            if (at.isSoundEffectsEnabled) at.isSoundEffectsEnabled = false
+            at = at.parent as? View
+        }
     }
 
     /** An arrow sounds when it did something: at an edge it is silent. */

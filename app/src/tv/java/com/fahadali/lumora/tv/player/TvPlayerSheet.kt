@@ -483,8 +483,8 @@ class TvPlayerSheet(
                     }
                     KeyEvent.KEYCODE_DPAD_DOWN -> if (pos != RecyclerView.NO_POSITION && pos < liveAdapter.itemCount - 1) TvPanelKit.focusAt(liveRv, pos + 1)
                     // Left / Right: the addon before / after, right from the list (as on the Sources page).
-                    KeyEvent.KEYCODE_DPAD_LEFT -> if (chips.isVisible) chipRow.getChildAt(chosenChip - 1)?.performClick()
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> if (chips.isVisible) chipRow.getChildAt(chosenChip + 1)?.performClick()
+                    KeyEvent.KEYCODE_DPAD_LEFT -> if (chips.isVisible) chipRow.getChildAt(chosenChip - 1)?.also(com.fahadali.lumora.tv.TvSound::press)?.performClick()
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> if (chips.isVisible) chipRow.getChildAt(chosenChip + 1)?.also(com.fahadali.lumora.tv.TvSound::press)?.performClick()
                 }
             }
             f != null && TvPanelKit.inside(f, chipRow) -> {
