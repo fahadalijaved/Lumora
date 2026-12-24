@@ -40,6 +40,32 @@ class SettingsScreenTest {
 
     @Test fun main() = render(SettingsActivity.Page.MAIN)
     @Test fun plugins() = render(SettingsActivity.Page.PLUGINS)
+
+    /** Each plugin says how it is doing, and the ones that keep failing can go at once. */
+    @Test @Config(qualifiers = "w384dp-h1500dp-port-night-450dpi")
+    fun pluginsHowTheyDo() {
+        val app = Screens.app()
+        val url = "https://plugins.example/manifest.json"
+        fun one(id: String, name: String) = "{\"id\":\"$id\",\"name\":\"$name\",\"version\":\"1\",\"filename\":\"$id.js\",\"supportedTypes\":[\"movie\",\"tv\"]}"
+        val repo = com.fahadali.lumora.data.plugins.PluginManifests.parse(
+            url, "{\"name\":\"Test plugins\",\"scrapers\":[${one("fox", "Quick Fox")},${one("owl", "Quiet Owl")},${one("bear", "Slow Bear")},${one("mole", "Dead Mole")}]}",
+        ).copy(updatedAt = System.currentTimeMillis())
+        val key = repo.scrapers.associate { it.id to it.key }
+        app.getSharedPreferences("plugin_health", android.content.Context.MODE_PRIVATE).edit().putInt(key.getValue("mole"), 7).commit()
+        val plugins = com.fahadali.lumora.data.plugins.Plugins
+        val until = System.currentTimeMillis() + 10_000
+        while (plugins.store == null && System.currentTimeMillis() < until) Thread.sleep(50)
+        val state = com.fahadali.lumora.data.plugins.PluginStore::class.java.getDeclaredField("_state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (state.get(plugins.store!!) as kotlinx.coroutines.flow.MutableStateFlow<com.fahadali.lumora.data.plugins.PluginStore.State>).value =
+            com.fahadali.lumora.data.plugins.PluginStore.State(loaded = true, repos = listOf(repo))
+        val found = com.fahadali.lumora.data.plugins.PluginStream.parseAll("[{\"url\":\"https://a.example/1.mp4\"},{\"url\":\"https://a.example/2.mp4\"}]")
+        plugins.lastRun[key.getValue("fox")] = com.fahadali.lumora.data.plugins.PluginRuntime.Outcome(found, null, emptyList())
+        plugins.lastRun[key.getValue("owl")] = com.fahadali.lumora.data.plugins.PluginRuntime.Outcome(emptyList(), null, emptyList())
+        plugins.lastRun[key.getValue("bear")] = com.fahadali.lumora.data.plugins.PluginRuntime.Outcome(emptyList(), null, emptyList(), timedOut = true)
+        plugins.lastRun[key.getValue("mole")] = com.fahadali.lumora.data.plugins.PluginRuntime.Outcome(emptyList(), "HTTP 403", emptyList())
+        render(SettingsActivity.Page.PLUGINS, "doing_dark")
+    }
     @Test fun services() = render(SettingsActivity.Page.SERVICES)
 
     /** The open Fold: the list with a page beside it. */
