@@ -756,7 +756,9 @@ class TvChannelDrawer(
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(ctx.dp(6), 0, ctx.dp(14), 0)
-                layoutParams = RecyclerView.LayoutParams(-1, ctx.dp(ROW_DP)).apply { bottomMargin = ctx.dp(4); marginStart = ctx.dp(8); marginEnd = ctx.dp(8) }
+                // As tall as its lines when they need more: Hindi or Urdu in the guide, larger text on the TV.
+                minimumHeight = ctx.dp(ROW_DP)
+                layoutParams = RecyclerView.LayoutParams(-1, -2).apply { bottomMargin = ctx.dp(4); marginStart = ctx.dp(8); marginEnd = ctx.dp(8) }
                 com.fahadali.lumora.tv.TvHalo.attach(this, ctx.dp(20).toFloat(), ctx.dp(20).toFloat())
                 addView(bar, LinearLayout.LayoutParams(ctx.dp(4), ctx.dp(44)))
                 addView(number, LinearLayout.LayoutParams(ctx.dp(44), -2).apply { marginStart = ctx.dp(6) })

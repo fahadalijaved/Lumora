@@ -178,7 +178,8 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
                 addView(number, LinearLayout.LayoutParams(act.dp(32), -2).apply { marginEnd = act.dp(12) })
                 addView(logo, LinearLayout.LayoutParams(act.dp(84), act.dp(50)))
                 addView(texts, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = act.dp(16) })
-                layoutParams = RecyclerView.LayoutParams(-1, act.dp(74)).apply { bottomMargin = act.dp(8) }
+                minimumHeight = act.dp(74)
+                layoutParams = RecyclerView.LayoutParams(-1, -2).apply { bottomMargin = act.dp(8) }
             }
             val h = object : RecyclerView.ViewHolder(row) {}
             TvFocus.row(row, 20f) { has ->
