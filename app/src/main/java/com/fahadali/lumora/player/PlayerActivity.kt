@@ -2607,6 +2607,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             } catch (e: Exception) {
                 emptyList()
             }
+            // Put in order here, not at the first look on the screen's thread.
+            kotlinx.coroutines.withContext(Dispatchers.Default) { fileSubs.ranked(list) }
             if (addonSubsFor == url) addonSubsReady = url to list
             list
         }

@@ -41,8 +41,14 @@ object SubtitleMatch {
 
     /** [list], the ones made for [file] first; what fits equally well keeps the addons' order (25 fps after the rest). */
     fun rank(list: List<SubtitleItem>, file: VideoFile?): List<SubtitleItem> =
-        if (list.none { it.exact || it.release != null }) list
-        else list.sortedWith(compareBy({ fit(it, file).ordinal }, { if (it.fpsMilli == PAL) 1 else 0 }))
+        judged(list, file).map { it.first }
+
+    /** [rank] with what each was found to be. Each is judged ONCE: inside the comparison, a few hundred files froze the player (2026-12-25). */
+    fun judged(list: List<SubtitleItem>, file: VideoFile?): List<Pair<SubtitleItem, Fit>> {
+        val all = list.map { it to fit(it, file) }
+        return if (list.none { it.exact || it.release != null }) all
+        else all.sortedWith(compareBy({ it.second.ordinal }, { if (it.first.fpsMilli == PAL) 1 else 0 }))
+    }
 
     /** What tells one from another in few words: "BluRay · WiKi"; its release's name when that says neither. */
     fun short(s: SubtitleItem): String? {

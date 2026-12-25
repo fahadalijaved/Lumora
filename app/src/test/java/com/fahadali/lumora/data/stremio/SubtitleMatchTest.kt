@@ -19,6 +19,17 @@ class SubtitleMatchTest {
 
     private val file = VideoFile("The.Matrix.1999.1080p.BluRay.x264-WiKi.mkv")
 
+    /** An open panel asks at every tap: the same question is answered from memory, a new list is put in order again. */
+    @Test fun theOrderIsWorkedOutOnce() {
+        val files = FileSubtitles(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Job()), OkHttpClient()) { error("not asked") }
+        val list = List(300) { sub("The.Film.2024.1080p.WEB-DL.x264-G$it") } + sub("The.Film.2024.1080p.BluRay.x264-WiKi")
+        val first = files.ranked(list)
+        org.junit.Assert.assertSame(first, files.ranked(list))
+        assertEquals(list.toSet(), first.toSet())
+        assertEquals(SubtitleMatch.rank(list, null), first)
+        assertEquals(2, files.ranked(list.takeLast(2)).size)
+    }
+
     @Test fun howWellEachFits() {
         assertEquals(Fit.EXACT, SubtitleMatch.fit(sub(null, exact = true), null))
         assertEquals(Fit.RELEASE, SubtitleMatch.fit(sub("BluRay.1080p.x264.DTS-WiKi", "WiKi", "BluRay"), file))
