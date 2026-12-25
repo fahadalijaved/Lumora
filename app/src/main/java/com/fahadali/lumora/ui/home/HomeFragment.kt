@@ -261,6 +261,9 @@ class HomeFragment : Fragment(), MainActivity.Section {
             loadExtra = { repo.heroExtra(it) },
             loadPrint = { repo.heroPrint(it) },
         ).also { hero = it }
+        val section = sectionId
+        val mark = activity?.let { com.fahadali.lumora.ui.main.ShellTopStrip.of(it)?.mark }
+        h.state.markInShell = { mark?.page == section }
         val u = HomeUi(h, m, pageDp).also { ui = it }
         u.themeShown = !isHidden
         u.mood.inset = u.insetDp.toFloat().let { androidx.compose.ui.unit.Dp(it) }

@@ -363,10 +363,10 @@ object HeroShowcaseSizes {
     const val EDGE_FROM_DP = 600f
 
     /**
-     * The header's type unfolded ([HeroSizes.headerScale]): the wordmark goes 13sp -> ~18sp and
+     * The header's type unfolded ([HeroSizes.headerScale]): the wordmark goes 18sp -> ~22sp and
      * Tonight's line with it. The chip line is 52dp, so the taller text still sits in it.
      */
-    const val WIDE_HEADER_SCALE = 1.35f
+    const val WIDE_HEADER_SCALE = 1.2f
 
     /**
      * [base]'s widths again for the page's REAL width [pageDp] (the showcase's own constraints):
@@ -422,6 +422,9 @@ class HeroShowcaseState(
 
     /** Tonight's line beside the wordmark ("You have 1h 40m"), null: none. */
     var tonightLine by mutableStateOf<String?>(null)
+
+    /** The shell draws LUMORA for this page (ShellMark): the header keeps its room, not its letters. Read where it draws. */
+    var markInShell: () -> Boolean = { false }
     var menu by mutableStateOf<HeroMenu?>(null)
 
     /** The pull at the top of the page (px): the card grows by it. */
@@ -583,7 +586,7 @@ private fun HeroHeader(state: HeroShowcaseState) {
                 style = MaterialTheme.typography.wordmark.scaled(),
                 color = scheme.onSurface,
                 maxLines = 1,
-                modifier = Modifier.clearAndSetSemantics { },
+                modifier = Modifier.graphicsLayer { alpha = if (state.markInShell()) 0f else 1f }.clearAndSetSemantics { },
             )
             state.tonightLine?.let { line ->
                 Text(

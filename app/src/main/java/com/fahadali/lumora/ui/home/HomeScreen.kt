@@ -564,7 +564,7 @@ internal fun HomeScreen(ui: HomeUi, host: HomeHost, activity: Activity?) {
                                         style = MaterialTheme.typography.wordmark,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
-                                        modifier = Modifier.clearAndSetSemantics { },
+                                        modifier = Modifier.graphicsLayer { alpha = if (ui.hero.state.markInShell()) 0f else 1f }.clearAndSetSemantics { },
                                     )
                                 }
                             }
