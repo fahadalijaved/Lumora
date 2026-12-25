@@ -100,17 +100,32 @@ class TvDetailsSection(
         isVisible = true
     }
 
-    /** The row's titles; fewer than [least] and the section goes. It opens on the card [at]. */
-    fun show(title: CharSequence, items: List<Item>, least: Int = MIN_ITEMS, at: Int = 0) {
+    private var shown: List<Item> = emptyList()
+
+    /** Takes the titles [keys] out (another row has them), unless the remote is among them now. */
+    fun without(keys: Set<String>) {
+        if (!hasItems || list.hasFocus() || shown.none { it.key in keys }) return
+        show(header.text, shown.filterNot { it.key in keys })
+    }
+
+    /**
+     * The row's titles; fewer than [least] and the section goes. [at]: the card the remote comes to first. Such a row stands
+     * still while all of it fits (its first cards stood half cut at the left edge); a longer one can bring any card to the edge.
+     */
+    fun show(title: CharSequence, items: List<Item>, least: Int = MIN_ITEMS, at: Int? = null) {
+        shown = items
         if (items.size < least) {
             hide()
             return
         }
         header.text = title
         cards.submit(items)
-        if (at > 0) {
+        if (at != null) {
             anchor.position = at
-            (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(at, 0)
+            val room = resources.displayMetrics.widthPixels - contentStart
+            val fits = items.size * dp(CARD_W_DP + 14) <= room
+            list.setPadding(contentStart, list.paddingTop, if (fits) 0 else room - dp(CARD_W_DP), list.paddingBottom)
+            if (!fits) (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(at, 0)
         }
         isVisible = true
     }

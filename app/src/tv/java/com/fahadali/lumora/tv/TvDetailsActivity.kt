@@ -599,7 +599,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             else more.show(title, found.mapIndexed { i, p ->
                 val row = p.toTransientRow(ch.playlistId, i)
                 TvDetailsSection.Item(row.url, p.name, p.poster, row)
-            })
+            }.filterNot { it.key in filmKeys })
             return
         }
         val group = ch.groupTitle.takeIf { it.isNotBlank() } ?: return
@@ -617,6 +617,8 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     }
 
     private var filmRowStarted = false
+    /** The films in that row: More like this leaves them out. */
+    private var filmKeys: Set<String> = emptySet()
 
     /** The films of this film's series, first to last, once per page and after what is asked of the addons. */
     private suspend fun loadFilmRow() {
@@ -627,10 +629,15 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         kotlinx.coroutines.delay(1100)
         val films = app.filmSeries.of(imdb, online = !app.isMetered())
         val here = films.indexOfFirst { it.id == imdb }
-        filmRow.show(getString(R.string.series_in_order), films.mapIndexed { i, p ->
+        val cards = films.mapIndexed { i, p ->
             val row = p.toTransientRow(channel.playlistId, i)
             TvDetailsSection.Item(row.url, p.name, p.poster, row, watched.isWatched(row.url), "${i + 1} · " + if (i == here) getString(R.string.series_this_film) else p.releaseInfo.orEmpty())
-        }, least = 2, at = here.coerceAtLeast(0))
+        }
+        filmRow.show(getString(R.string.series_in_order), cards, least = 2, at = here.coerceAtLeast(0))
+        if (cards.size >= 2) {
+            filmKeys = cards.map { it.key }.toSet()
+            more.without(filmKeys)
+        }
     }
 
     /** Watched or in Continue watching since the saved row was made ([Related.defaultExclude] keys). */
