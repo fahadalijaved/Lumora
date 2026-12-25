@@ -74,7 +74,8 @@ class Filmography(private val ask: suspend (url: String, read: (Reader) -> Unit)
         var year: Int? = null
         var seasons = false
         val kinds = HashSet<String>()
-        val people = HashMap<String, HashSet<String>>()
+        /** In the answer's order: the first language is the one it was made in. */
+        val people = HashMap<String, LinkedHashSet<String>>()
     }
 
     companion object {
@@ -117,7 +118,7 @@ class Filmography(private val ask: suspend (url: String, read: (Reader) -> Unit)
             return out
         }
 
-        private val WANTED = setOf("P345", "P31", "P577", "P580", "P2437", "P179") + listOf("P161", "P725", "P57", "P58")
+        private val WANTED = setOf("P345", "P31", "P577", "P580", "P2437", "P179", "P136", "P364") + listOf("P161", "P725", "P57", "P58")
 
         private fun claim(r: JsonReader, p: String, e: Entity) = r.obj { k ->
             if (k != "mainsnak") r.skipValue() else r.obj { s ->
@@ -127,7 +128,7 @@ class Filmography(private val ask: suspend (url: String, read: (Reader) -> Unit)
                     else if (r.peek() != JsonToken.BEGIN_OBJECT) r.skipValue()
                     else r.obj { f ->
                         when {
-                            f == "id" && r.peek() == JsonToken.STRING -> { val v = r.nextString(); if (p == "P31") e.kinds += v else e.people.getOrPut(p) { HashSet() } += v }
+                            f == "id" && r.peek() == JsonToken.STRING -> { val v = r.nextString(); if (p == "P31") e.kinds += v else e.people.getOrPut(p) { LinkedHashSet() } += v }
                             // "+1999-03-31T00:00:00Z"
                             f == "time" -> { val y = r.nextString().drop(1).take(4).toIntOrNull(); if (y != null && (e.year == null || y < e.year!!)) e.year = y }
                             f == "amount" -> { r.skipValue(); if (p == "P2437") e.seasons = true }

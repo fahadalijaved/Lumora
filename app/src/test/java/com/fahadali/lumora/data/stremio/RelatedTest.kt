@@ -1042,7 +1042,7 @@ class RelatedTest {
             engine(fake, dir = dir).forTitle(matrix, matrixExclude)
             val file = dir.listFiles().orEmpty().single { it.name.endsWith(".json") }
             val saved = JsonParser.parseString(file.readText()).asJsonObject
-            assertEquals(2, saved.get("v").asInt)
+            assertEquals(3, saved.get("v").asInt)
             assertEquals("SIMILAR", saved.get("via").asString)
             assertEquals(matrixKept, ids(engine(fake, dir = dir).cached(key)))
 
