@@ -124,11 +124,12 @@ class TvTypeTest {
         assertEquals(FontWeight.SemiBold, TvType.sheetTitle.fontWeight)
         assertEquals(FontWeight.SemiBold, TvType.wordmark.fontWeight)
         assertEquals(FontWeight.Bold, TvType.heroTitle.fontWeight)
-        // Above the phone's (22 / 24 / 13sp), the row header under the page title.
+        // Above the phone's (22 / 24 / 18sp), the row header under the page title.
         assertTrue(TvType.rowHeader.fontSize.value >= phone.rowHeader.fontSize.value * 1.15f)
         assertTrue(TvType.rowHeader.fontSize.value < TvType.pageTitle.fontSize.value)
         assertTrue(TvType.pageTitle.fontSize.value >= phone.pageTitle.fontSize.value * 1.2f)
-        assertTrue(TvType.wordmark.fontSize.value >= phone.wordmark.fontSize.value * 1.2f)
+        // The phone's grew to 18sp (2026-12-25); the TV's is never under it.
+        assertTrue(TvType.wordmark.fontSize.value >= phone.wordmark.fontSize.value)
         assertTrue("the wordmark stays tracked", TvType.wordmark.letterSpacing.value >= 0.15f)
         // Clocks never jitter.
         assertEquals("tnum", TvType.clock.fontFeatureSettings)
@@ -144,7 +145,7 @@ class TvTypeTest {
         assertEquals(LumoraTypography(LumoraHeaders.FACE).all().map { it.second }, phone.all().map { it.second })
         // And the TV scale is its own object, never the phone's.
         assertTrue(tv !== phone)
-        assertEquals(13f, phone.wordmark.fontSize.value, 0.01f)
+        assertEquals(18f, phone.wordmark.fontSize.value, 0.01f)
     }
 }
 
