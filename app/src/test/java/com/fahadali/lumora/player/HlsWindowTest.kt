@@ -70,6 +70,31 @@ class HlsWindowTest {
         assertEquals(10, w.all.size)
     }
 
+    @Test fun aServerThatLagsBehindLosesNothing() {
+        val w = HlsWindow().apply { keeping = true }
+        w.merge(list(10), url)
+        w.merge(list(13), url)
+        assertEquals("the older list adds nothing and takes nothing", (10..15).toList(), numbers(w.merge(list(12), url)))
+        assertEquals((10..16).toList(), numbers(w.merge(list(14), url)))
+    }
+
+    @Test fun aPieceKeepsItsAddressWhenEveryListIsSignedAnew() {
+        fun signed(from: Int, token: String) = list(from).replace(".ts", ".ts?sig=$token")
+        val w = HlsWindow().apply { keeping = true }
+        w.merge(signed(10, "a"), url)
+        val given = HlsWindow.read(w.merge(signed(11, "b"), url), url)
+        assertEquals(listOf("a", "a", "a", "b"), given.map { it.uri.substringAfter("sig=") })
+    }
+
+    @Test fun theTargetDurationIsFoundBehindTagsWeDontKnow() {
+        val text = "#EXTM3U\n# made by a server\n#EXT-X-SERVER-CONTROL:HOLD-BACK=18\n#EXT-X-PROGRAM-DATE-TIME:2026-12-25T20:00:00Z\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:5\n#EXTINF:6,\na.ts\n"
+        val w = HlsWindow().apply { keeping = true }
+        val given = w.merge(text, url)
+        assertTrue(given, "#EXT-X-TARGETDURATION:6\n" in given)
+        assertTrue("before the first piece", given.indexOf("TARGETDURATION") < given.indexOf("EXTINF"))
+        assertFalse(given, "SERVER-CONTROL" in given)
+    }
+
     @Test fun whatCannotBeKeptIsLeftAlone() {
         assertFalse(HlsWindow.plainLive("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\na.m3u8\n"))
         assertFalse("a film", HlsWindow.plainLive(list(1) + "#EXT-X-ENDLIST\n"))

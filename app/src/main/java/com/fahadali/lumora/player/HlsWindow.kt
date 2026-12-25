@@ -16,6 +16,9 @@ internal class HlsWindow {
     /** Pieces are kept beyond the channel's own list. */
     var keeping = false
 
+    /** The first piece worth fetching ([HlsHold]); null: not said yet. */
+    var from: Long? = null
+
     /** What the list names now, oldest first. */
     val all: List<Piece> get() = pieces.values.toList()
 
@@ -25,13 +28,19 @@ internal class HlsWindow {
         val fresh = read(text, url)
         if (fresh.isEmpty()) return text
         val first = fresh.first().sequence
-        // Counted anew (the provider's encoder restarted): what is known belongs to another life.
-        if (pieces.isNotEmpty() && fresh.last().sequence < pieces.lastKey()) pieces.clear()
+        if (pieces.isNotEmpty() && fresh.last().sequence < pieces.lastKey()) {
+            // A little older than what is known: one of the provider's servers lags behind the others. Nothing new in it.
+            val lags = pieces.lastKey() - fresh.last().sequence <= fresh.size && fresh.last().sequence >= pieces.firstKey()
+            if (lags) return if (keeping) write(text) else text
+            // Counted anew (the encoder restarted): what is known belongs to another life.
+            restart()
+        }
         // A hole between what is known and what comes: the player can't cross it by number.
-        if (pieces.isNotEmpty() && first > pieces.lastKey() + 1) pieces.clear()
+        if (pieces.isNotEmpty() && first > pieces.lastKey() + 1) restart()
         if (!keeping) pieces.headMap(first).clear()
-        fresh.forEach { pieces[it.sequence] = it }
-        return if (pieces.firstKey() == first) text else write(text)
+        // A known piece keeps the address it was fetched under: some providers sign every list anew.
+        fresh.forEach { if (!keeping || it.sequence !in pieces) pieces[it.sequence] = it }
+        return if (keeping) write(text) else text
     }
 
     /** Lets go of pieces older than [seconds] before the end. The ones dropped. */
@@ -39,17 +48,26 @@ internal class HlsWindow {
         var sum = 0.0
         val keep = pieces.descendingMap().values.takeWhile { p -> (sum < seconds).also { sum += p.seconds } }.lastOrNull()?.sequence ?: return emptyList()
         val old = pieces.headMap(keep)
-        return old.values.toList().also { old.clear() }
+        return old.values.toList().also { gone ->
+            old.clear()
+            gone.lastOrNull()?.let { last -> from = from?.coerceAtLeast(last.sequence + 1) }
+        }
     }
 
-    fun forget() {
-        keeping = false
+    /** The first of the pieces that make up the last [seconds]. */
+    fun tail(seconds: Double): Long {
+        var sum = 0.0
+        return pieces.descendingMap().values.takeWhile { p -> (sum < seconds).also { sum += p.seconds } }.lastOrNull()?.sequence ?: 0L
+    }
+
+    private fun restart() {
         pieces.clear()
+        from = null
     }
 
     private fun write(text: String): String = buildString {
-        val head = text.lineSequence().map { it.trim() }.takeWhile { l -> l.isEmpty() || HEAD.any { l.startsWith(it) } }
-            .filter { it.isNotEmpty() && !it.startsWith(SEQUENCE) && !it.startsWith(BREAKS) }
+        // Wherever they stand: a tag we don't know before the target duration hid it, and the player asked without a pause.
+        val head = text.lineSequence().map { it.trim() }.filter { l -> HEAD.any { l.startsWith(it) } && !l.startsWith(SEQUENCE) && !l.startsWith(BREAKS) }
         head.forEach { append(it).append('\n') }
         val oldest = pieces.firstEntry()!!.value
         append(SEQUENCE).append(oldest.sequence).append('\n')
@@ -77,7 +95,13 @@ internal class HlsWindow {
         private const val MAP = "#EXT-X-MAP"
         private const val RANGE = "#EXT-X-BYTERANGE:"
         private const val INF = "#EXTINF:"
-        private val HEAD = listOf("#EXTM3U", "#EXT-X-VERSION", "#EXT-X-TARGETDURATION", SEQUENCE, BREAKS, "#EXT-X-INDEPENDENT-SEGMENTS", "#EXT-X-ALLOW-CACHE", "#EXT-X-START", "##")
+        private val HEAD = listOf("#EXTM3U", "#EXT-X-VERSION", "#EXT-X-TARGETDURATION", SEQUENCE, BREAKS, "#EXT-X-INDEPENDENT-SEGMENTS", "#EXT-X-ALLOW-CACHE", "#EXT-X-START")
+
+        /** About the provider's own list, not about a piece. */
+        private val LEFT_OUT = listOf("#EXT-X-SERVER-CONTROL", "#EXT-X-RENDITION-REPORT", "##")
+
+        /** The address in a key's or an init part's tag. */
+        fun address(tag: String): String? = Regex("URI=\"([^\"]*)\"").find(tag)?.groupValues?.get(1)
 
         fun isMaster(text: String) = "#EXT-X-STREAM-INF" in text
 
@@ -114,7 +138,7 @@ internal class HlsWindow {
                     l.startsWith(MAP) -> map = fullIn(l)
                     l.startsWith(RANGE) -> range = l
                     l.startsWith(INF) -> { seconds = l.substringAfter(':').substringBefore(',').trim().toDoubleOrNull() ?: 0.0; tags += l }
-                    l.startsWith("#") -> if (HEAD.none { l.startsWith(it) }) tags += l
+                    l.startsWith("#") -> if ((HEAD + LEFT_OUT).none { l.startsWith(it) }) tags += l
                     else -> {
                         out += Piece(sequence++, seconds, full(l), range, key, map, tags.toList(), breaks, isBreak)
                         tags.clear()

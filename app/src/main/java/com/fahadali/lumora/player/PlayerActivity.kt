@@ -3584,6 +3584,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         override fun onPlayerError(error: PlaybackException) {
             when {
                 error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
+                    // Live from here on: nothing is kept any more, and the badge says so.
+                    liveHold.toLive()
+                    controlsUi.behindLive = null
                     player.seekToDefaultPosition()
                     player.prepare()
                 }
@@ -3778,7 +3781,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     }
 
     /** Pausing live TV: a paused channel goes on coming in and is played on from there. */
-    private val liveHold by lazy { LiveHold(java.io.File(cacheDir, "live-hold")).apply { clean() } }
+    private val liveHold by lazy { LiveHold(java.io.File(cacheDir, "live-hold"), unmetered = ::unmetered).apply { clean() } }
+
+    private fun unmetered() = getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered == false
 
     /** The live badge says how far behind it is, once that is worth saying. */
     private fun sayBehind() {
@@ -3797,8 +3802,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     private fun holdLive(paused: Boolean) {
         if (!isLive() || !liveHold.possible) return
         if (paused) {
-            val metered = getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered != false
-            if (!metered && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
+            if (unmetered() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
         } else {
             liveHold.release()
             sayBehind()
@@ -7100,6 +7104,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         mediaSession = null
         tallyClock.stop()
         player.release()
+        // A closed picture-in-picture never came through onStop's way out.
+        liveHold.leave()
         ownLook.release()
         // Leaving the player: the stream lets go of its torrent. Unconditionally — the old check
         // only looked at the sources we had picked, so a torrent that was still resolving (or one
