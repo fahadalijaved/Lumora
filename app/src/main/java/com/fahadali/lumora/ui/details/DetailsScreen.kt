@@ -1469,7 +1469,13 @@ private fun TitleBlock(ui: DetailsUi, m: PageMetrics, modifier: Modifier) {
                             .background(Color(0xFFF5C518))
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                     ) {
-                        Text("IMDb", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                        // A line of its own height: the page's (24sp) didn't fit in this row and pushed the letters to the badge's foot.
+                        Text(
+                            "IMDb",
+                            color = Color.Black,
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
+                            fontWeight = FontWeight.Black,
+                        )
                     }
                     Text(
                         imdb,
