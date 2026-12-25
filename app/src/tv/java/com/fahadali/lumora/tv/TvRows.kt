@@ -190,6 +190,9 @@ class TvRowsView(
     /** A lazily loaded row filled in (the page may be waiting to put focus on it). */
     var onContentChanged: (() -> Unit)? = null
 
+    /** [focusFirst] doesn't pass by a first row that stands there while its cards aren't in yet: false then, ask again. */
+    var firstRowOnly = false
+
     /**
      * Puts focus where it was, else on the first row's first card, or the first genre.
      */
@@ -198,7 +201,10 @@ class TvRowsView(
         val lm = layoutManager as LinearLayoutManager
         val first = lm.findFirstVisibleItemPosition()
         if (first < 0) return false
-        for (pos in first..lm.findLastVisibleItemPosition()) if (focusAt(pos)) return true
+        for (pos in first..lm.findLastVisibleItemPosition()) {
+            if (focusAt(pos)) return true
+            if (firstRowOnly && lm.findViewByPosition(pos)?.let { it.isShown && it.height > 0 } == true) return false
+        }
         return false
     }
 
