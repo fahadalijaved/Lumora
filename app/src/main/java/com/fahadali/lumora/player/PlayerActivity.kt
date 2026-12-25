@@ -3475,6 +3475,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 if (resumeOffer != null) skipTick()
             }
             if (state == Player.STATE_READY) maybeAutoSubtitles()
+            // Another channel, or live again: the badge follows.
+            if (state == Player.STATE_READY) sayBehind()
             if (state == Player.STATE_READY && recapFor != null) scheduleRecapEnd()
             // Live and stuck buffering for a while after it had played: another feed (LiveRescue).
             when (state) {
@@ -3662,6 +3664,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             scheduleHide()
         }
 
+        override fun onBackToLive() {
+            skipToLive()
+            scheduleHide()
+        }
+
         override fun onSide(forward: Boolean, xInWindow: Float, yInWindow: Float) {
             centreSide(forward, xInWindow, yInWindow)
             scheduleHide()
@@ -3770,6 +3777,18 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     /** Pausing live TV: a paused channel goes on coming in and is played on from there. */
     private val liveHold by lazy { LiveHold(java.io.File(cacheDir, "live-hold")).apply { clean() } }
 
+    /** The live badge says how far behind it is, once that is worth saying. */
+    private fun sayBehind() {
+        controlsUi.behindLive = liveHold.behindMs.takeIf { isLive() && liveHold.possible && it >= LIVE_BEHIND_MS }
+            ?.let { "\u2212" + android.text.format.DateUtils.formatElapsedTime(it / 1000) }
+    }
+
+    private fun skipToLive() {
+        controlsUi.behindLive = null
+        player.seekToDefaultPosition()
+        player.play()
+    }
+
     /** Paused or playing again, by whatever did it. Not on mobile data: a paused channel would eat it unseen. */
     private fun holdLive(paused: Boolean) {
         if (!isLive() || !liveHold.possible) return
@@ -3778,7 +3797,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             if (!metered && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
         } else if (liveHold.held) {
             liveHold.release()
-            handler.post { updateActions() }
+            sayBehind()
         }
     }
 
@@ -3947,12 +3966,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
         // Live: the programme from its start (catch-up); watching that: back to live.
         if (fromStart != null && live) add(ActionId.FROM_START, PlayerIcons.fromStart, getString(R.string.cine_player_from_start), null, getString(R.string.from_start)) { playFromStart() }
-        if (live && liveHold.behindMs >= LIVE_BEHIND_MS) add(ActionId.BACK_TO_LIVE, LumoraIcons.live, getString(R.string.back_to_live), null, getString(R.string.back_to_live),
-            value = "\u2212" + android.text.format.DateUtils.formatElapsedTime(liveHold.behindMs / 1000)) {
-                player.seekToDefaultPosition()
-                player.play()
-                handler.postDelayed({ updateActions() }, 2_000)
-            }
         if (liveReturn != null && queueMode) add(ActionId.BACK_TO_LIVE, LumoraIcons.live, getString(R.string.back_to_live), null, getString(R.string.back_to_live)) { backToLive() }
         channels.getOrNull(previousIndex)?.takeIf { !queueMode }?.let { prev ->
             add(ActionId.LAST_CHANNEL, PlayerIcons.lastChannel, getString(R.string.cine_player_last_channel), null,
