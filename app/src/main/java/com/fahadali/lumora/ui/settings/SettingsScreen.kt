@@ -89,8 +89,10 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(page: SettingsActivity.Page, shell: PlaylistHost) {
     // Unfolded (the Fold's inner screen and wider): the main list and the page side by side.
     val wide = LocalConfiguration.current.screenWidthDp >= DeskMetrics.UNFOLDED_DP
-    if (page == SettingsActivity.Page.MAIN && wide) {
-        SettingsTwoPane(shell)
+    // The section open over the main list on a narrow screen; unfolding shows it beside the list.
+    val grown = rememberSaveable { mutableStateOf<String?>(null) }
+    if (page == SettingsActivity.Page.MAIN) {
+        if (wide) SettingsTwoPane(shell, grown.value ?: SettingsActivity.Page.SOURCES.name) else SettingsInPlace(shell, grown)
         return
     }
     val context = LocalContext.current
@@ -116,10 +118,10 @@ private val ListPaneWidth = 360.dp
  * rotation keeps it; folding shows the plain main list.
  */
 @Composable
-private fun SettingsTwoPane(shell: PlaylistHost) {
+private fun SettingsTwoPane(shell: PlaylistHost, start: String) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() as FragmentActivity }
-    val shown = rememberSaveable { mutableStateOf(SettingsActivity.Page.SOURCES.name) }
+    val shown = rememberSaveable { mutableStateOf(start) }
     val selected = SettingsActivity.Page.entries.firstOrNull { it.name == shown.value } ?: SettingsActivity.Page.SOURCES
     val listEnv = remember(activity, shell) {
         SettingsEnv(activity, shell) { p -> (p in PanePages).also { if (it) shown.value = p.name } }
@@ -138,6 +140,28 @@ private fun SettingsTwoPane(shell: PlaylistHost) {
             }
         }
     }
+}
+
+/** Settings on a phone's screen: a section's page grows out of its tile and goes back into it ([SettingsGrow]). */
+@Composable
+private fun SettingsInPlace(shell: PlaylistHost, grown: androidx.compose.runtime.MutableState<String?>) {
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() as FragmentActivity }
+    val listEnv = remember(activity, shell) {
+        SettingsEnv(activity, shell) { p -> (p in PanePages).also { if (it) grown.value = p.name } }
+    }
+    val pageEnv = remember(activity, shell) { SettingsEnv(activity, shell) }
+    val open = PanePages.firstOrNull { it.name == grown.value }?.let(::sectionOf)
+    com.fahadali.lumora.ui.m3e.settings.SettingsGrow(
+        open = open,
+        onClose = { grown.value = null },
+        list = {
+            SettingsPageContent(SettingsActivity.Page.MAIN, listEnv, rememberSettingsHost(onBack = { activity.onBackPressedDispatcher.onBackPressed() }))
+        },
+        page = { section ->
+            SettingsPageContent(PanePages.first { sectionOf(it) == section }, pageEnv, rememberSettingsHost(onBack = { grown.value = null }))
+        },
+    )
 }
 
 /** One page with its host: rebuilt on any change it shows, its saved defaults written once. */

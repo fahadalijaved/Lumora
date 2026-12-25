@@ -140,6 +140,7 @@ fun SettingsTile(
         color = Color.Transparent,
         contentColor = c.ink,
         modifier = modifier
+            .growsWith(section)
             .lumoraPressScale(press, 0.97f)
             // Solid colour and nothing else (the owner, 2026-12-25, of a halo behind each: "too much glow. Simple would be nice").
             .background(c.card, card)
