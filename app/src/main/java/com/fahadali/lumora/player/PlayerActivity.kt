@@ -2655,8 +2655,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         return subtitles.configs()
     }
 
+    /** Empty for a track that doesn't say ("und" was read out as its language). */
     private fun languageName(lang: String?): String =
-        lang?.let { runCatching { Locale.forLanguageTag(it).displayLanguage }.getOrNull()?.takeIf { n -> n.isNotBlank() } ?: it }.orEmpty()
+        lang?.takeIf { it != C.LANGUAGE_UNDETERMINED }?.let { runCatching { Locale.forLanguageTag(it).displayLanguage }.getOrNull()?.takeIf { n -> n.isNotBlank() } ?: it }.orEmpty()
 
     /**
      * READY, once per video, subtitles on: the video's own track in your language wins (it's timed
