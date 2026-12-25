@@ -2462,6 +2462,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         override fun onPlayerError(error: PlaybackException) {
             when {
                 error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
+                    // Live from here on: nothing is kept any more.
+                    liveHold.toLive()
                     player.seekToDefaultPosition()
                     player.prepare()
                 }
@@ -3301,14 +3303,15 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     /** Pausing live TV (LiveHold): a TV has little room of its own, so it may take half of what is free. */
-    private val liveHold by lazy { com.fahadali.lumora.player.LiveHold(java.io.File(cacheDir, "live-hold"), share = 2).apply { clean() } }
+    private val liveHold by lazy { com.fahadali.lumora.player.LiveHold(java.io.File(cacheDir, "live-hold"), share = 2, unmetered = ::unmetered).apply { clean() } }
+
+    private fun unmetered() = getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered == false
 
     /** Paused or playing again, by whatever did it; not on a metered network. */
     private fun holdLive(paused: Boolean) {
         if (!isLive() || !liveHold.possible) return
         if (!paused) return liveHold.release()
-        val metered = getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered != false
-        if (!metered && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
+        if (unmetered() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
     }
 
     /** How far behind live the channel is played ("−3:20"); null: live. */
@@ -5126,6 +5129,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         releaseSession()
         tallyClock.stop()
         player.release()
+        liveHold.leave()
         ownLook.release()
         // Leaving the player: drop the torrent and its downloaded data (also one whose source
         // failed and was forgotten; the TV app has no downloads to keep).
