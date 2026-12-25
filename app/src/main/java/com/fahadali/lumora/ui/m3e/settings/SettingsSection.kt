@@ -122,6 +122,8 @@ fun SettingsTile(
     minHeight: Dp = 132.dp,
     /** As tall as its line of tiles (never in a column of them: the first would take it all). */
     fill: Boolean = false,
+    /** Two tiles tall: its shape is as large as the room it has. */
+    tall: Boolean = false,
     /** Its page is open beside the list. */
     selected: Boolean = false,
     onClick: () -> Unit,
@@ -148,8 +150,8 @@ fun SettingsTile(
                 Box(
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .offset(x = 34.dp, y = 38.dp)
-                        .requiredSize(132.dp)
+                        .offset(x = if (tall) 72.dp else 34.dp, y = if (tall) (-64).dp else 38.dp)
+                        .requiredSize(if (tall) 196.dp else 132.dp)
                         .clip(shape)
                         .background(c.mark.copy(alpha = WATERMARK)),
                 )

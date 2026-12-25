@@ -214,8 +214,8 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
     val theme = env.array(SettingsKeys.THEME.entries).getOrNull(env.array(SettingsKeys.THEME.values).indexOf(SettingsKeys.THEME.get(env.prefs))).orEmpty()
     val colour = env.s(com.fahadali.lumora.ui.lumen.AppColour.of(SettingsKeys.APP_COLOUR.get(env.prefs)).label)
     @Composable
-    fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp, fill: Boolean = false) =
-        SettingsTile(section, env.s(title), line, modifier, min, fill, selected = page == selected) { env.open(page) }
+    fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp, fill: Boolean = false, tall: Boolean = false) =
+        SettingsTile(section, env.s(title), line, modifier, min, fill, tall, selected = page == selected) { env.open(page) }
     val gap = Arrangement.spacedBy(10.dp)
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
         tile(
@@ -223,7 +223,7 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
             env.s(if (stremio) R.string.settings_sources_summary_stremio else R.string.settings_sources_summary), Modifier.fillMaxWidth(),
         )
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = gap) {
-            tile(SettingsSection.APPEARANCE, SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, "$theme \u00b7 $colour", Modifier.weight(1f).fillMaxHeight(), fill = true)
+            tile(SettingsSection.APPEARANCE, SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, "$theme \u00b7 $colour", Modifier.weight(1f).fillMaxHeight(), fill = true, tall = true)
             Column(Modifier.weight(1f), verticalArrangement = gap) {
                 tile(SettingsSection.PLAYBACK, SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Modifier.fillMaxWidth())
                 tile(SettingsSection.SUBTITLES, SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Modifier.fillMaxWidth())
@@ -498,7 +498,7 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
             listPref(env, host, SettingsKeys.TAB_BAR_SCROLL, R.string.tab_bar_scroll)
             // Top: the avatar in the top strip. Bottom: an M3E FAB menu above the bar (W4-PROFILE);
             // MainActivity reads it again when it comes back from Settings.
-            listPref(env, host, SettingsKeys.PROFILE_BUTTON, R.string.w4p_profile_button)
+            pickPref(env, SettingsKeys.PROFILE_BUTTON, R.string.w4p_profile_button)
             // No Liquid glass row any more: Lumora has no iOS glass (docs/M3E_MIGRATION.md).
         }
     }
