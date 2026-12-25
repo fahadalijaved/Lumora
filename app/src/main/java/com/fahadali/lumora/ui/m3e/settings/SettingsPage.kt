@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import androidx.compose.ui.draw.clipToBounds
 import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.m3e.components.LumoraTopAppBarSearch
 import androidx.compose.ui.graphics.Color
@@ -133,15 +134,17 @@ private fun SettingsPageBody(
     // the brush's top colour once it collapses. Living art off: the plain surface, the bar one tone
     // up (surfaceContainer) once it collapses; the cards above it.
     val light = com.fahadali.lumora.ui.m3e.rememberLumoraPageLight()
-    val rest = if (light != null) Color.Transparent else cs.surface
+    val rest = Color.Transparent
     val scrolled = light?.top ?: cs.surfaceContainer
+    val section = LocalSettingsSection.current
+    Box(Modifier.fillMaxSize().then(if (light != null) Modifier.background(light.brush) else Modifier.background(cs.surface)).clipToBounds()) {
+    if (section != null) SectionBackdrop(section) { scrollBehavior.state.collapsedFraction }
     Scaffold(
         // The list's scroll reaches the bar first (exitUntilCollapsed): it collapses before the rows move under it.
         modifier = Modifier
             .fillMaxSize()
-            .then(if (light != null) Modifier.background(light.brush) else Modifier)
             .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = rest,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
             LumoraSnackbarHost(host.snackbar, Modifier.windowInsetsPadding(bottomInsets))
@@ -225,6 +228,7 @@ private fun SettingsPageBody(
                 Box(Modifier.fillMaxSize().padding(padding).padding(24.dp), contentAlignment = Alignment.Center) { empty() }
             }
         }
+    }
     }
     // Search open: Back closes it first (and clears what was typed).
     if (search != null) androidx.activity.compose.BackHandler(enabled = search.active) { search.close() }

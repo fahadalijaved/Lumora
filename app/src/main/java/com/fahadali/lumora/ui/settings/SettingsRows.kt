@@ -114,6 +114,11 @@ fun GroupScope.listPref(
     }
 }
 
+/** The theme as three small screens to tap (System, Light, Dark). */
+fun GroupScope.themePref(env: SettingsEnv, choose: (String) -> Unit) = custom(SettingsKeys.THEME.key) { shapes ->
+    ThemeRow(env.s(R.string.appearance_theme), env.array(SettingsKeys.THEME.entries).zip(env.array(SettingsKeys.THEME.values)), SettingsKeys.THEME.get(env.prefs), shapes, choose)
+}
+
 /** [listPref] for two or three short names: all of them on the row, one tap instead of a sheet. */
 fun GroupScope.pickPref(env: SettingsEnv, pref: SettingsKeys.Str, title: Int, choose: (String) -> Unit = { pref.set(env.prefs, it) }) =
     buttons(pref.key, env.s(title), env.array(pref.entries).zip(env.array(pref.values)), pref.get(env.prefs), onSelect = choose)

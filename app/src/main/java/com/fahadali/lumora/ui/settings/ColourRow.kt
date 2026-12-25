@@ -2,6 +2,12 @@
 
 package com.fahadali.lumora.ui.settings
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -111,3 +117,66 @@ private fun Swatch(c: AppColour.Choice, name: String, on: Boolean, living: Boole
 private val INK = Color(0xFF1B1416)
 
 private val WALK = (AppColour.Choice.entries.filter { it.seed != 0 }.map { Color(it.seed) }).let { it + it.first() }
+
+/** The theme as small screens, each wearing what it stands for; System is half and half. The one in use is framed and lit. */
+@Composable
+internal fun ThemeRow(title: String, all: List<Pair<String, String>>, now: String?, shapes: ListItemShapes, onPick: (String) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    SegmentedListItem(
+        shapes = shapes,
+        supportingContent = {
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                all.forEach { (name, value) ->
+                    val on = value == now
+                    val press = remember(value) { MutableInteractionSource() }
+                    val frame = MaterialTheme.shapes.large
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .lumoraPressScale(press, 0.95f)
+                            .selectable(selected = on, interactionSource = press, indication = null, role = Role.RadioButton) { if (!on) onPick(value) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .widthIn(max = 96.dp)
+                                .fillMaxWidth()
+                                .height(112.dp)
+                                .lumoraGlow(frame, rest = if (on) 0.8f else 0f, halo = 12.dp, rim = false)
+                                .border(if (on) 3.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, frame)
+                                .clip(frame),
+                        ) {
+                            Row(Modifier.fillMaxSize()) {
+                                if (value != "DARK") MiniScreen(false, Modifier.weight(1f))
+                                if (value != "LIGHT") MiniScreen(true, Modifier.weight(1f))
+                            }
+                            if (on) Icon(
+                                Icons.Rounded.Check, contentDescription = null, tint = cs.onPrimary,
+                                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(20.dp).clip(CircleShape).background(cs.primary).padding(3.dp),
+                            )
+                        }
+                        Text(name, style = MaterialTheme.typography.labelLarge, color = if (on) cs.primary else cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        },
+        colors = settingsRowColors(),
+        content = { Text(title) },
+    )
+}
+
+/** Lumora in little: the big card, a row of posters, the bar. */
+@Composable
+private fun MiniScreen(dark: Boolean, modifier: Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    val page = if (dark) Color(0xFF14100F) else Color(0xFFF7F1EC)
+    val block = if (dark) Color(0xFF3B3431) else Color(0xFFDDD3CB)
+    Column(modifier.fillMaxSize().background(page).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)).background(Brush.verticalGradient(listOf(lerp(accent, page, 0.25f), block))))
+        Row(Modifier.fillMaxWidth().height(20.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(2) { Box(Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(4.dp)).background(block)) }
+        }
+        Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(lerp(accent, page, 0.4f)))
+    }
+}
