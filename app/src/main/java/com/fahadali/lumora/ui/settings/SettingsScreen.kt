@@ -199,7 +199,7 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ProfileHero(card, env, env.owner?.id ?: -1L) { env.openProfiles() }
                 QuickButtons(env, host, stremio)
-                SectionTiles(env, stremio, selected)
+                SectionTiles(env, host, stremio, selected)
             }
         }
     }
@@ -207,7 +207,9 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
 
 /** The sections as tiles: two to a line, the looks one tall beside two (it says what is on), the first and the last wide. */
 @Composable
-private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsActivity.Page?) {
+private fun SectionTiles(env: SettingsEnv, host: SettingsHost, stremio: Boolean, selected: SettingsActivity.Page?) {
+    // Appearance's line says what is on now.
+    host.version
     val theme = env.array(SettingsKeys.THEME.entries).getOrNull(env.array(SettingsKeys.THEME.values).indexOf(SettingsKeys.THEME.get(env.prefs))).orEmpty()
     val colour = env.s(com.fahadali.lumora.ui.lumen.AppColour.of(SettingsKeys.APP_COLOUR.get(env.prefs)).label)
     @Composable

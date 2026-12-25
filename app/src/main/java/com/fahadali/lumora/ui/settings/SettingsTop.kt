@@ -176,6 +176,8 @@ private class Quick(val title: String, val state: String, val icon: ImageVector,
 /** What is changed most, one tap each, two to a line: IPTV or Stremio, the theme, and the switches people look for. */
 @Composable
 internal fun QuickButtons(env: SettingsEnv, host: SettingsHost, stremio: Boolean) {
+    // Read here: nothing passed in changes with a setting, so without it a button saved and kept saying what it said.
+    host.version
     val prefs = env.prefs
     fun state(on: Boolean) = env.s(if (on) R.string.on else R.string.off)
     fun flip(title: Int, icon: ImageVector, key: SettingsKeys.Bool, set: (Boolean) -> Unit = { key.set(prefs, it) }): Quick {
