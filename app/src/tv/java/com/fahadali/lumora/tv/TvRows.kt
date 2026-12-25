@@ -373,7 +373,12 @@ class TvRowsView(
             holder.root.isVisible = shown
             holder.root.layoutParams.height = if (shown) ViewGroup.LayoutParams.WRAP_CONTENT else 0
             // A hidden row builds no cards.
-            holder.cards.submitList(if (shown) slots(row, cards, real) else emptyList())
+            // Standing at its start and not in use, the row stays at its start: what is newer goes in front of the first card,
+            // and the list, holding on to that card, kept it out of sight.
+            val atStart = sameRow && !holder.list.hasFocus() && (holder.list.layoutManager as? LinearLayoutManager)?.findFirstCompletelyVisibleItemPosition() == 0
+            holder.cards.submitList(if (shown) slots(row, cards, real) else emptyList()) {
+                if (atStart && holder.key == row.key && !holder.list.hasFocus()) holder.list.scrollToPosition(0)
+            }
             if (!sameRow) {
                 val lm = holder.list.layoutManager as LinearLayoutManager
                 val state = scrollStates[row.key]
