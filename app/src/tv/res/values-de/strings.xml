@@ -112,6 +112,8 @@
     <string name="tv_dock_your_file">Deine Datei</string>
     <string name="tv_dock_edge">Kontur</string>
     <string name="tv_dock_later">Später zeigen</string>
+    <string name="tv_sound_later">Ton später</string>
+    <string name="tv_sound_earlier">Ton früher</string>
     <string name="tv_dock_earlier">Früher zeigen</string>
     <string name="tv_dock_sample">So sehen deine Untertitel aus</string>
     <string name="tv_dock_picture">Bild</string>
@@ -194,6 +196,8 @@
     <string name="tv_photo_page_pick">Foto auswählen</string>
     <string name="tv_sounds">Töne der Fernbedienung</string>
     <string name="tv_sounds_summary">Ein leises Klicken beim Bewegen und bei OK</string>
+    <string name="tv_dolby_by_tv">Dolby vom Fernseher decodieren lassen</string>
+    <string name="tv_dolby_by_tv_summary">Für die eigenen Lautsprecher des Fernsehers. Bei manchen Geräten läuft der Ton dann nicht synchron zum Bild. Eine Soundbar bekommt immer echtes Dolby</string>
     <string name="tv_rest">Bildschirmschoner</string>
     <string name="tv_rest_summary">Bilder aus deinen Titeln und die Uhrzeit, nach 4 Minuten ohne Tastendruck</string>
     <string name="tv_peek_checking">Quellen werden geprüft…</string>

@@ -112,6 +112,8 @@
     <string name="tv_dock_your_file">آپ کی فائل</string>
     <string name="tv_dock_edge">حروف کا کنارہ</string>
     <string name="tv_dock_later">بعد میں دکھائیں</string>
+    <string name="tv_sound_later">آواز بعد میں</string>
+    <string name="tv_sound_earlier">آواز پہلے</string>
     <string name="tv_dock_earlier">پہلے دکھائیں</string>
     <string name="tv_dock_sample">آپ کے سب ٹائٹلز ایسے نظر آتے ہیں</string>
     <string name="tv_dock_picture">تصویر</string>
@@ -194,6 +196,8 @@
     <string name="tv_photo_page_pick">تصویر منتخب کریں</string>
     <string name="tv_sounds">ریموٹ کی آوازیں</string>
     <string name="tv_sounds_summary">آگے بڑھنے یا OK دبانے پر ہلکی سی کلک</string>
+    <string name="tv_dolby_by_tv">Dolby کو ٹی وی ڈیکوڈ کرے</string>
+    <string name="tv_dolby_by_tv_summary">ٹی وی کے اپنے اسپیکرز کے لیے۔ کچھ ٹی ویز پر تب آواز تصویر سے میل نہیں کھاتی۔ ساؤنڈ بار کو ہمیشہ اصلی Dolby ملتا ہے</string>
     <string name="tv_rest">اسکرین سیور</string>
     <string name="tv_rest_summary">4 منٹ تک کوئی بٹن نہ دبانے پر آپ کے ٹائٹلز کی تصاویر اور وقت</string>
     <string name="tv_peek_checking">سورسز چیک ہو رہے ہیں…</string>

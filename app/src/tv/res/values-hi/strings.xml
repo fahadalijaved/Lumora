@@ -112,6 +112,8 @@
     <string name="tv_dock_your_file">आपकी फ़ाइल</string>
     <string name="tv_dock_edge">अक्षरों का किनारा</string>
     <string name="tv_dock_later">बाद में दिखाएं</string>
+    <string name="tv_sound_later">आवाज़ देर से</string>
+    <string name="tv_sound_earlier">आवाज़ पहले</string>
     <string name="tv_dock_earlier">पहले दिखाएं</string>
     <string name="tv_dock_sample">आपके सबटाइटल ऐसे दिखते हैं</string>
     <string name="tv_dock_picture">तस्वीर</string>
@@ -194,6 +196,8 @@
     <string name="tv_photo_page_pick">फ़ोटो चुनें</string>
     <string name="tv_sounds">रिमोट की आवाज़ें</string>
     <string name="tv_sounds_summary">आगे बढ़ने या OK दबाने पर हल्की क्लिक</string>
+    <string name="tv_dolby_by_tv">Dolby को टीवी डिकोड करे</string>
+    <string name="tv_dolby_by_tv_summary">टीवी के अपने स्पीकर के लिए। कुछ टीवी पर तब आवाज़ तस्वीर से मेल नहीं खाती। साउंडबार को हमेशा असली Dolby मिलता है</string>
     <string name="tv_rest">स्क्रीनसेवर</string>
     <string name="tv_rest_summary">4 मिनट तक कोई बटन न दबाने पर आपके टाइटल की तस्वीरें और समय</string>
     <string name="tv_peek_checking">सोर्स देखे जा रहे हैं…</string>

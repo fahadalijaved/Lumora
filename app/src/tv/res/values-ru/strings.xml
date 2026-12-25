@@ -116,6 +116,8 @@
     <string name="tv_dock_your_file">Ваш файл</string>
     <string name="tv_dock_edge">Контур</string>
     <string name="tv_dock_later">Показывать позже</string>
+    <string name="tv_sound_later">Звук позже</string>
+    <string name="tv_sound_earlier">Звук раньше</string>
     <string name="tv_dock_earlier">Показывать раньше</string>
     <string name="tv_dock_sample">Так выглядят ваши субтитры</string>
     <string name="tv_dock_picture">Изображение</string>
@@ -200,6 +202,8 @@
     <string name="tv_photo_page_pick">Выбрать фото</string>
     <string name="tv_sounds">Звуки пульта</string>
     <string name="tv_sounds_summary">Тихий щелчок при перемещении и нажатии OK</string>
+    <string name="tv_dolby_by_tv">Декодировать Dolby на телевизоре</string>
+    <string name="tv_dolby_by_tv_summary">Для динамиков самого телевизора. На некоторых телевизорах звук тогда расходится с изображением. Саундбар всегда получает настоящий Dolby</string>
     <string name="tv_rest">Заставка</string>
     <string name="tv_rest_summary">Кадры из ваших фильмов и сериалов и время, если 4 минуты не нажимать кнопки</string>
     <string name="tv_peek_checking">Проверяем источники…</string>

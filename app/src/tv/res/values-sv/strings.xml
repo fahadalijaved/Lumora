@@ -112,6 +112,8 @@
     <string name="tv_dock_your_file">Din fil</string>
     <string name="tv_dock_edge">Kant</string>
     <string name="tv_dock_later">Visa senare</string>
+    <string name="tv_sound_later">Ljudet senare</string>
+    <string name="tv_sound_earlier">Ljudet tidigare</string>
     <string name="tv_dock_earlier">Visa tidigare</string>
     <string name="tv_dock_sample">Så här ser dina undertexter ut</string>
     <string name="tv_dock_picture">Bild</string>
@@ -194,6 +196,8 @@
     <string name="tv_photo_page_pick">Välj ett foto</string>
     <string name="tv_sounds">Fjärrkontrollens ljud</string>
     <string name="tv_sounds_summary">Ett mjukt klick när du flyttar dig eller trycker på OK</string>
+    <string name="tv_dolby_by_tv">Låt tv:n avkoda Dolby</string>
+    <string name="tv_dolby_by_tv_summary">För tv:ns egna högtalare. På vissa tv-apparater hamnar ljudet då i otakt med bilden. En soundbar får alltid äkta Dolby</string>
     <string name="tv_rest">Skärmsläckare</string>
     <string name="tv_rest_summary">Bilder från dina titlar och klockan, efter 4 minuter utan knapptryckning</string>
     <string name="tv_peek_checking">Kontrollerar källor…</string>

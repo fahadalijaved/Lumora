@@ -116,6 +116,8 @@
     <string name="tv_dock_your_file">Twój plik</string>
     <string name="tv_dock_edge">Kontur</string>
     <string name="tv_dock_later">Pokaż później</string>
+    <string name="tv_sound_later">Opóźnij dźwięk</string>
+    <string name="tv_sound_earlier">Przyspiesz dźwięk</string>
     <string name="tv_dock_earlier">Pokaż wcześniej</string>
     <string name="tv_dock_sample">Tak wyglądają twoje napisy</string>
     <string name="tv_dock_picture">Obraz</string>
@@ -200,6 +202,8 @@
     <string name="tv_photo_page_pick">Wybierz zdjęcie</string>
     <string name="tv_sounds">Dźwięki pilota</string>
     <string name="tv_sounds_summary">Ciche kliknięcie przy ruchu i po naciśnięciu OK</string>
+    <string name="tv_dolby_by_tv">Dekodowanie Dolby przez telewizor</string>
+    <string name="tv_dolby_by_tv_summary">Dla głośników telewizora. Na niektórych telewizorach dźwięk nie zgadza się wtedy z obrazem. Soundbar zawsze dostaje prawdziwe Dolby</string>
     <string name="tv_rest">Wygaszacz ekranu</string>
     <string name="tv_rest_summary">Obrazy z Twoich tytułów i godzina, po 4 minutach bez naciśnięcia przycisku</string>
     <string name="tv_peek_checking">Sprawdzanie źródeł…</string>

@@ -110,6 +110,8 @@
     <string name="tv_dock_your_file">你的文件</string>
     <string name="tv_dock_edge">文字效果</string>
     <string name="tv_dock_later">延后显示</string>
+    <string name="tv_sound_later">声音延后</string>
+    <string name="tv_sound_earlier">声音提前</string>
     <string name="tv_dock_earlier">提前显示</string>
     <string name="tv_dock_sample">你的字幕就是这个样子</string>
     <string name="tv_dock_picture">图片</string>
@@ -191,6 +193,8 @@
     <string name="tv_photo_page_pick">选择照片</string>
     <string name="tv_sounds">遥控器声音</string>
     <string name="tv_sounds_summary">移动或按 OK 时的轻微点击声</string>
+    <string name="tv_dolby_by_tv">由电视解码 Dolby</string>
+    <string name="tv_dolby_by_tv_summary">用于电视自带的扬声器。在部分电视上，声音会与画面不同步。回音壁始终获得真正的 Dolby</string>
     <string name="tv_rest">屏幕保护</string>
     <string name="tv_rest_summary">4 分钟没有按键后，显示您的影片画面和时间</string>
     <string name="tv_peek_checking">正在检查片源…</string>

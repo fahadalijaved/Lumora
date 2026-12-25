@@ -112,6 +112,8 @@
     <string name="tv_dock_your_file">Sizin dosyanız</string>
     <string name="tv_dock_edge">Dış çizgi</string>
     <string name="tv_dock_later">Daha geç göster</string>
+    <string name="tv_sound_later">Sesi geciktir</string>
+    <string name="tv_sound_earlier">Sesi öne al</string>
     <string name="tv_dock_earlier">Daha erken göster</string>
     <string name="tv_dock_sample">Altyazılarınız böyle görünüyor</string>
     <string name="tv_dock_picture">Resim</string>
@@ -194,6 +196,8 @@
     <string name="tv_photo_page_pick">Fotoğraf seç</string>
     <string name="tv_sounds">Kumanda sesleri</string>
     <string name="tv_sounds_summary">Gezinirken veya OK’a basınca hafif bir tık</string>
+    <string name="tv_dolby_by_tv">Dolby kodunu TV çözsün</string>
+    <string name="tv_dolby_by_tv_summary">TV\'nin kendi hoparlörleri için. Bazı TV\'lerde ses görüntüyle uyuşmaz. Soundbar her zaman gerçek Dolby alır</string>
     <string name="tv_rest">Ekran koruyucu</string>
     <string name="tv_rest_summary">4 dakika hiçbir tuşa basılmazsa, içeriklerinizden görseller ve saat</string>
     <string name="tv_peek_checking">Kaynaklar denetleniyor…</string>

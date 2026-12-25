@@ -110,6 +110,8 @@
     <string name="tv_dock_your_file">내 파일</string>
     <string name="tv_dock_edge">글자 효과</string>
     <string name="tv_dock_later">더 늦게</string>
+    <string name="tv_sound_later">소리 늦추기</string>
+    <string name="tv_sound_earlier">소리 앞당기기</string>
     <string name="tv_dock_earlier">더 빠르게</string>
     <string name="tv_dock_sample">자막이 이렇게 표시돼요</string>
     <string name="tv_dock_picture">이미지</string>
@@ -191,6 +193,8 @@
     <string name="tv_photo_page_pick">사진 선택</string>
     <string name="tv_sounds">리모컨 소리</string>
     <string name="tv_sounds_summary">이동하거나 OK를 누를 때 나는 가벼운 클릭음</string>
+    <string name="tv_dolby_by_tv">TV에서 Dolby 디코딩</string>
+    <string name="tv_dolby_by_tv_summary">TV 자체 스피커용입니다. 일부 TV에서는 소리와 화면이 맞지 않게 됩니다. 사운드바에는 항상 실제 Dolby가 전달됩니다</string>
     <string name="tv_rest">화면 보호기</string>
     <string name="tv_rest_summary">4분 동안 버튼을 누르지 않으면 내 작품의 사진과 시간을 보여 줍니다</string>
     <string name="tv_peek_checking">소스를 확인하는 중…</string>

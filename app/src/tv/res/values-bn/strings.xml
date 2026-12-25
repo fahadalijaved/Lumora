@@ -112,6 +112,8 @@
     <string name="tv_dock_your_file">আপনার ফাইল</string>
     <string name="tv_dock_edge">অক্ষরের কিনারা</string>
     <string name="tv_dock_later">পরে দেখান</string>
+    <string name="tv_sound_later">শব্দ পরে</string>
+    <string name="tv_sound_earlier">শব্দ আগে</string>
     <string name="tv_dock_earlier">আগে দেখান</string>
     <string name="tv_dock_sample">আপনার সাবটাইটেল এমন দেখায়</string>
     <string name="tv_dock_picture">ছবি</string>
@@ -194,6 +196,8 @@
     <string name="tv_photo_page_pick">ছবি বেছে নিন</string>
     <string name="tv_sounds">রিমোটের শব্দ</string>
     <string name="tv_sounds_summary">সরলে বা OK চাপলে হালকা ক্লিক</string>
+    <string name="tv_dolby_by_tv">টিভিকে Dolby ডিকোড করতে দিন</string>
+    <string name="tv_dolby_by_tv_summary">টিভির নিজের স্পিকারের জন্য। কিছু টিভিতে তখন শব্দ ছবির সঙ্গে মেলে না। সাউন্ডবার সবসময় আসল Dolby পায়</string>
     <string name="tv_rest">স্ক্রিনসেভার</string>
     <string name="tv_rest_summary">৪ মিনিট কোনো বোতাম না চাপলে আপনার শিরোনামগুলোর ছবি আর সময়</string>
     <string name="tv_peek_checking">সোর্স দেখা হচ্ছে…</string>

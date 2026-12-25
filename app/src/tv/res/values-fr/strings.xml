@@ -114,6 +114,8 @@
     <string name="tv_dock_your_file">Votre fichier</string>
     <string name="tv_dock_edge">Contour</string>
     <string name="tv_dock_later">Retarder</string>
+    <string name="tv_sound_later">Retarder le son</string>
+    <string name="tv_sound_earlier">Avancer le son</string>
     <string name="tv_dock_earlier">Avancer</string>
     <string name="tv_dock_sample">Voilà à quoi ressemblent vos sous-titres</string>
     <string name="tv_dock_picture">Image</string>
@@ -197,6 +199,8 @@
     <string name="tv_photo_page_pick">Choisir une photo</string>
     <string name="tv_sounds">Sons de la télécommande</string>
     <string name="tv_sounds_summary">Un léger clic quand vous vous déplacez ou appuyez sur OK</string>
+    <string name="tv_dolby_by_tv">Laisser la TV décoder le Dolby</string>
+    <string name="tv_dolby_by_tv_summary">Pour les haut-parleurs de la TV. Sur certaines TV, le son est alors décalé par rapport à l\'image. Une barre de son reçoit toujours le vrai Dolby</string>
     <string name="tv_rest">Économiseur d’écran</string>
     <string name="tv_rest_summary">Des images de vos titres et l’heure, après 4 minutes sans appuyer sur un bouton</string>
     <string name="tv_peek_checking">Vérification des sources…</string>

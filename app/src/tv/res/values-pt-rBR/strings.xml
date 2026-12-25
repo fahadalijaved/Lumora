@@ -114,6 +114,8 @@
     <string name="tv_dock_your_file">Seu arquivo</string>
     <string name="tv_dock_edge">Contorno</string>
     <string name="tv_dock_later">Atrasar</string>
+    <string name="tv_sound_later">Atrasar o som</string>
+    <string name="tv_sound_earlier">Adiantar o som</string>
     <string name="tv_dock_earlier">Adiantar</string>
     <string name="tv_dock_sample">É assim que suas legendas aparecem</string>
     <string name="tv_dock_picture">Imagem</string>
@@ -197,6 +199,8 @@
     <string name="tv_photo_page_pick">Escolher uma foto</string>
     <string name="tv_sounds">Sons do controle remoto</string>
     <string name="tv_sounds_summary">Um clique suave ao mover ou apertar OK</string>
+    <string name="tv_dolby_by_tv">Deixar a TV decodificar Dolby</string>
+    <string name="tv_dolby_by_tv_summary">Para os alto-falantes da própria TV. Em algumas TVs, o som fica fora de sincronia com a imagem. Uma soundbar sempre recebe Dolby de verdade</string>
     <string name="tv_rest">Protetor de tela</string>
     <string name="tv_rest_summary">Imagens dos seus títulos e a hora, após 4 minutos sem apertar nenhum botão</string>
     <string name="tv_peek_checking">Verificando fontes…</string>

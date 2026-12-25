@@ -112,6 +112,8 @@
     <string name="tv_dock_your_file">Je bestand</string>
     <string name="tv_dock_edge">Rand</string>
     <string name="tv_dock_later">Later tonen</string>
+    <string name="tv_sound_later">Geluid later</string>
+    <string name="tv_sound_earlier">Geluid eerder</string>
     <string name="tv_dock_earlier">Eerder tonen</string>
     <string name="tv_dock_sample">Zo ziet je ondertiteling eruit</string>
     <string name="tv_dock_picture">Beeld</string>
@@ -194,6 +196,8 @@
     <string name="tv_photo_page_pick">Kies een foto</string>
     <string name="tv_sounds">Geluiden van de afstandsbediening</string>
     <string name="tv_sounds_summary">Een zachte klik als je beweegt of op OK drukt</string>
+    <string name="tv_dolby_by_tv">Dolby door de tv laten decoderen</string>
+    <string name="tv_dolby_by_tv_summary">Voor de eigen luidsprekers van de tv. Op sommige tv\'s loopt het geluid dan niet gelijk met het beeld. Een soundbar krijgt altijd echte Dolby</string>
     <string name="tv_rest">Screensaver</string>
     <string name="tv_rest_summary">Beelden uit je titels en de tijd, na 4 minuten zonder een knop in te drukken</string>
     <string name="tv_peek_checking">Bronnen controleren…</string>

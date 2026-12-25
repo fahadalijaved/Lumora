@@ -114,6 +114,8 @@
     <string name="tv_dock_your_file">Tu archivo</string>
     <string name="tv_dock_edge">Borde</string>
     <string name="tv_dock_later">Retrasar</string>
+    <string name="tv_sound_later">Retrasar el sonido</string>
+    <string name="tv_sound_earlier">Adelantar el sonido</string>
     <string name="tv_dock_earlier">Adelantar</string>
     <string name="tv_dock_sample">Así se ven tus subtítulos</string>
     <string name="tv_dock_picture">Imagen</string>
@@ -197,6 +199,8 @@
     <string name="tv_photo_page_pick">Elegir una foto</string>
     <string name="tv_sounds">Sonidos del mando</string>
     <string name="tv_sounds_summary">Un clic suave al moverte o pulsar OK</string>
+    <string name="tv_dolby_by_tv">Dejar que la TV decodifique Dolby</string>
+    <string name="tv_dolby_by_tv_summary">Para los altavoces de la propia TV. En algunas TV el sonido no va entonces sincronizado con la imagen. Una barra de sonido siempre recibe Dolby real</string>
     <string name="tv_rest">Salvapantallas</string>
     <string name="tv_rest_summary">Imágenes de tus títulos y la hora, tras 4 minutos sin pulsar ningún botón</string>
     <string name="tv_peek_checking">Consultando fuentes…</string>

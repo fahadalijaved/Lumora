@@ -110,6 +110,8 @@
     <string name="tv_dock_your_file">File kamu</string>
     <string name="tv_dock_edge">Efek teks</string>
     <string name="tv_dock_later">Lebih lambat</string>
+    <string name="tv_sound_later">Tunda suara</string>
+    <string name="tv_sound_earlier">Majukan suara</string>
     <string name="tv_dock_earlier">Lebih awal</string>
     <string name="tv_dock_sample">Beginilah tampilan subtitle kamu</string>
     <string name="tv_dock_picture">Gambar</string>
@@ -191,6 +193,8 @@
     <string name="tv_photo_page_pick">Pilih foto</string>
     <string name="tv_sounds">Suara remote</string>
     <string name="tv_sounds_summary">Klik lembut saat berpindah atau menekan OK</string>
+    <string name="tv_dolby_by_tv">Biarkan TV mendekode Dolby</string>
+    <string name="tv_dolby_by_tv_summary">Untuk speaker bawaan TV. Di beberapa TV, suara jadi tidak selaras dengan gambar. Soundbar selalu mendapat Dolby asli</string>
     <string name="tv_rest">Screensaver</string>
     <string name="tv_rest_summary">Gambar dari judul Anda dan jam, setelah 4 menit tanpa menekan tombol</string>
     <string name="tv_peek_checking">Memeriksa sumber…</string>

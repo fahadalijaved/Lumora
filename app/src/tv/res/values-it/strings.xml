@@ -114,6 +114,8 @@
     <string name="tv_dock_your_file">Il tuo file</string>
     <string name="tv_dock_edge">Bordo</string>
     <string name="tv_dock_later">Ritarda</string>
+    <string name="tv_sound_later">Ritarda l\'audio</string>
+    <string name="tv_sound_earlier">Anticipa l\'audio</string>
     <string name="tv_dock_earlier">Anticipa</string>
     <string name="tv_dock_sample">Ecco come appaiono i sottotitoli</string>
     <string name="tv_dock_picture">Immagine</string>
@@ -197,6 +199,8 @@
     <string name="tv_photo_page_pick">Scegli una foto</string>
     <string name="tv_sounds">Suoni del telecomando</string>
     <string name="tv_sounds_summary">Un clic leggero quando ti sposti o premi OK</string>
+    <string name="tv_dolby_by_tv">Lascia decodificare il Dolby alla TV</string>
+    <string name="tv_dolby_by_tv_summary">Per gli altoparlanti della TV. Su alcune TV l\'audio non è più sincronizzato con l\'immagine. Una soundbar riceve sempre il vero Dolby</string>
     <string name="tv_rest">Salvaschermo</string>
     <string name="tv_rest_summary">Immagini dai tuoi titoli e l’ora, dopo 4 minuti senza premere un tasto</string>
     <string name="tv_peek_checking">Controllo delle fonti…</string>

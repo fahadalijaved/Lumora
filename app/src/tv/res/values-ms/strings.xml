@@ -110,6 +110,8 @@
     <string name="tv_dock_your_file">Fail anda</string>
     <string name="tv_dock_edge">Kesan teks</string>
     <string name="tv_dock_later">Lebih lewat</string>
+    <string name="tv_sound_later">Lewatkan bunyi</string>
+    <string name="tv_sound_earlier">Awalkan bunyi</string>
     <string name="tv_dock_earlier">Lebih awal</string>
     <string name="tv_dock_sample">Beginilah rupa sari kata anda</string>
     <string name="tv_dock_picture">Gambar</string>
@@ -191,6 +193,8 @@
     <string name="tv_photo_page_pick">Pilih foto</string>
     <string name="tv_sounds">Bunyi alat kawalan</string>
     <string name="tv_sounds_summary">Klik lembut apabila bergerak atau menekan OK</string>
+    <string name="tv_dolby_by_tv">Biarkan TV menyahkod Dolby</string>
+    <string name="tv_dolby_by_tv_summary">Untuk pembesar suara TV sendiri. Pada sesetengah TV, bunyi menjadi tidak selari dengan gambar. Bar bunyi sentiasa mendapat Dolby sebenar</string>
     <string name="tv_rest">Penyelamat skrin</string>
     <string name="tv_rest_summary">Gambar daripada tajuk anda dan waktu, selepas 4 minit tanpa menekan butang</string>
     <string name="tv_peek_checking">Menyemak sumber…</string>
