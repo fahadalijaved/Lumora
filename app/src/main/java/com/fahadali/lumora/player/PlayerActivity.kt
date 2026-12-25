@@ -3770,7 +3770,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             if (state == Player.STATE_IDLE) player.prepare()
             // Resuming a paused live stream jumps back to the live edge, unless it went on coming in (LiveHold): then it goes
             // on where it was paused. A finished one restarts.
-            if (state == Player.STATE_ENDED || (isLive() && !liveHold.held)) player.seekToDefaultPosition()
+            if (state == Player.STATE_ENDED || (isLive() && !liveHold.held)) {
+                liveHold.toLive()
+                player.seekToDefaultPosition()
+            }
             player.play()
         }
     }
