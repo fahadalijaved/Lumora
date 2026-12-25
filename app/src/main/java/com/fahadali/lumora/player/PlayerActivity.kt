@@ -6119,19 +6119,19 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     private fun trackOptions(type: Int): List<TrackOption> =
         player.currentTracks.groups.filter { it.type == type }.flatMap { g ->
-            (0 until g.length).filter { g.isTrackSupported(it) }.map { i ->
-                val f = g.getTrackFormat(i)
-                val lang = f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage }?.takeIf { it.isNotBlank() }
-                val channels = when {
-                    f.channelCount > 2 -> "${f.channelCount - 1}.1"
-                    f.channelCount == 2 -> getString(R.string.audio_stereo)
-                    f.channelCount == 1 -> getString(R.string.audio_mono)
-                    else -> null
-                }
-                val extra = listOfNotNull(channels, f.codecs?.substringBefore('.')?.uppercase()).joinToString(" / ")
-                val name = f.label ?: lang ?: getString(R.string.track_n, i + 1)
-                TrackOption(if (extra.isEmpty()) name else "$name  ($extra)", g, i)
+            (0 until g.length).filter { g.isTrackSupported(it) }.map { g to it }
+        }.mapIndexed { n, (g, i) ->
+            val f = g.getTrackFormat(i)
+            val lang = f.language?.takeIf { it != C.LANGUAGE_UNDETERMINED }?.let { java.util.Locale.forLanguageTag(it).displayLanguage }?.takeIf { it.isNotBlank() }
+            val channels = when {
+                f.channelCount > 2 -> "${f.channelCount - 1}.1"
+                f.channelCount == 2 -> getString(R.string.audio_stereo)
+                f.channelCount == 1 -> getString(R.string.audio_mono)
+                else -> null
             }
+            val extra = listOfNotNull(channels, f.codecs?.substringBefore('.')?.uppercase()).joinToString(" / ")
+            val name = PlayerRules.trackName(f.label, lang, n) { getString(R.string.track_n, it) }
+            TrackOption(if (extra.isEmpty()) name else "$name  ($extra)", g, i)
         }
 
     // ── Sound and picture: docks that stay open, like the subtitles' ──
@@ -6478,7 +6478,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 val from = subtitles.sourceOf(f.id)
                 if (from != null && files.orEmpty().any { it.url == from }) continue
                 val lang = languageName(f.language).ifEmpty { null }
-                val name = f.label ?: lang ?: getString(R.string.track_n, i + 1)
+                // The first row is "Off".
+                val name = PlayerRules.trackName(f.label, lang, rows.size - 1) { getString(R.string.track_n, it) }
                 val label = when {
                     SubtitleController.AUTO in f.id.orEmpty() -> getString(R.string.r2p_subs_online_row, lang ?: name)
                     SubtitleController.SIDELOADED in f.id.orEmpty() -> getString(R.string.r2p_subs_added_row, lang ?: name)

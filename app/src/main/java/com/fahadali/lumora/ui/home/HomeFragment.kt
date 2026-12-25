@@ -445,14 +445,13 @@ class HomeFragment : Fragment(), MainActivity.Section {
         val m = model ?: return
         val base = baseRows ?: return
         val forPlaylist = baseFor
-        val shown = when {
+        // Continue watching is whole, also when the hero has its first title: the hero moves on, and that title was nowhere
+        // (the owner, 2026-12-25: "still i dont see the one in home").
+        val rows = when {
             remoteOn -> remoteRows(base)
             u.strip -> classicRows(base)
             else -> base
         }
-        // A hero led by "Continue watching: X" (its Now card): the row doesn't show X a second time.
-        val heroResume = (nowItem as? NowItem.Resume)?.p?.url?.takeIf { nowModel != null }
-        val rows = HomeRowsModel.withoutHeroResume(shown, heroResume)
         if (!force && rows == lastShown) return
         lastShown = rows
         if (pendingSwitch) {
@@ -1697,7 +1696,8 @@ class HomeFragment : Fragment(), MainActivity.Section {
 
     /**
      * Pull to refresh, telling the truth: offline it says so, a refresh that takes long carries on in
-     * the background with a word, and a failure says why with Retry.
+     * the background with a word, and a failure says why with Retry. Signed in to Stremio, the indicator goes as soon as the
+     * account's films are in; the addons' rows follow behind it (one slow addon held it up).
      */
     private fun startPullRefresh() {
         val u = ui ?: return
@@ -1705,6 +1705,9 @@ class HomeFragment : Fragment(), MainActivity.Section {
         val ctx = requireContext()
         val r = com.fahadali.lumora.work.RefreshScheduler
         u.refreshing = true
+        // A newer pull has the indicator: the one before it, still waiting for its rows, leaves it alone.
+        val mine = ++pulls
+        val pulledAt = android.os.SystemClock.elapsedRealtime()
         r.refreshNow(ctx, p.id, replace = true, requiresNetwork = !r.isLocal(p.source))
         // MLT2: rows that failed (offline) are asked again, with their placeholders back meanwhile.
         if (model?.retryFailed() == true) u.retries++
@@ -1714,14 +1717,21 @@ class HomeFragment : Fragment(), MainActivity.Section {
                 val state = r.observeState(ctx, p.id)
                 val started = kotlinx.coroutines.withTimeoutOrNull(START_WAIT_MS) { state.first { it != com.fahadali.lumora.work.RefreshScheduler.RefreshState.Idle } }
                 if (started is com.fahadali.lumora.work.RefreshScheduler.RefreshState.Waiting && started.noNetwork) {
-                    ui?.refreshing = false
+                    if (mine == pulls) ui?.refreshing = false
                     Hud.show(ctx, R.string.home_pull_offline)
                     return@launch
                 }
-                val finished = kotlinx.coroutines.withTimeoutOrNull(PULL_SPIN_MS) { state.first { it == com.fahadali.lumora.work.RefreshScheduler.RefreshState.Idle } }
-                ui?.refreshing = false
+                val films = kotlinx.coroutines.withTimeoutOrNull(PULL_SPIN_MS) {
+                    combine(state, repo.accountIn) { s, account ->
+                        val inNow = (account[p.id] ?: 0L) >= pulledAt
+                        if (inNow || s == com.fahadali.lumora.work.RefreshScheduler.RefreshState.Idle) inNow else null
+                    }.first { it != null }
+                } == true
+                if (films && mine == pulls) ui?.refreshing = false
+                val finished = kotlinx.coroutines.withTimeoutOrNull(if (films) BEHIND_MS else PULL_SPIN_MS) { state.first { it == com.fahadali.lumora.work.RefreshScheduler.RefreshState.Idle } }
+                if (mine == pulls) ui?.refreshing = false
                 if (finished == null) {
-                    Hud.show(ctx, R.string.home_pull_background)
+                    if (!films) Hud.show(ctx, R.string.home_pull_background)
                     return@launch
                 }
                 val after = repo.getPlaylist(p.id) ?: return@launch
@@ -1733,10 +1743,12 @@ class HomeFragment : Fragment(), MainActivity.Section {
                 }
             } finally {
                 // Whatever ends this wait (a failure, the view going), the indicator never stays up.
-                ui?.refreshing = false
+                if (mine == pulls) ui?.refreshing = false
             }
         }
     }
+
+    private var pulls = 0
 
     /**
      * The hero follows the status bar's height (its wordmark line sits under it); no hero: the rows
@@ -2491,6 +2503,8 @@ class HomeFragment : Fragment(), MainActivity.Section {
         private const val HERO_ITEMS = 10
         private const val START_WAIT_MS = 3_000L
         private const val PULL_SPIN_MS = 20_000L
+        /** How long a failure of the rows is still told after the indicator went. */
+        private const val BEHIND_MS = 60_000L
         /** Cards per row whose title art is warmed when they are composed (ArtPrefetch). */
         private const val ART_PREFETCH_CARDS = 12
         /** [ART_PREFETCH_CARDS]' warm-up set: a card warmed for its logo only. */

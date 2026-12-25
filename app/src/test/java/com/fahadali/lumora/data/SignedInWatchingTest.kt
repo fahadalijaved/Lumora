@@ -10,6 +10,8 @@ import com.fahadali.lumora.data.db.WatchProgressEntity
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -20,6 +22,7 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +36,12 @@ import java.util.concurrent.ConcurrentHashMap
 object FakeAccount : Interceptor {
     val items = ConcurrentHashMap<String, JsonObject>()
     val puts = java.util.concurrent.atomic.AtomicInteger()
+
+    /** Set: the addons are there too, and each catalog takes this long to answer. */
+    @Volatile var catalogMs: Long? = null
+
+    private const val MANIFEST = """{"id":"slow","name":"Slow","version":"1.0.0","resources":["catalog"],"types":["movie"],"idPrefixes":["tt"],
+        "catalogs":[{"type":"movie","id":"a","name":"A"},{"type":"movie","id":"b","name":"B"}]}"""
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val req = chain.request()
@@ -50,6 +59,15 @@ object FakeAccount : Interceptor {
             }
             else -> null
         }
+        val slow = catalogMs
+        val addon = when {
+            slow == null || result != null -> null
+            req.url.pathSegments.last() == "manifest.json" -> MANIFEST
+            "catalog" in req.url.pathSegments -> { Thread.sleep(slow); """{"metas":[{"id":"tt0000001","type":"movie","name":"One"}]}""" }
+            else -> null
+        }
+        if (addon != null) return Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("x")
+            .body(addon.toResponseBody("application/json".toMediaType())).build()
         val text = result?.let { JsonObject().apply { add("result", it) }.toString() }.orEmpty()
         return Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(if (result == null) 404 else 200).message("x")
             .body(text.toResponseBody("application/json".toMediaType())).build()
@@ -80,6 +98,7 @@ class SignedInWatchingTest {
     @Before fun clean() {
         FakeAccount.items.clear()
         FakeAccount.puts.set(0)
+        FakeAccount.catalogMs = null
     }
 
     private suspend fun device(name: String): PlaylistEntity {
@@ -116,6 +135,32 @@ class SignedInWatchingTest {
         assertEquals(listOf(film to hour), watching(phone))
         assertEquals(listOf(film to hour), watching(tv))
         assertEquals("Play resumes", hour, repo.progressFor(phone.id, film)?.positionMs)
+    }
+
+    /** A pull's indicator waits for this, not for the catalogs. */
+    @Test fun theAccountsAnswerIsTold() = runBlocking {
+        val tv = device("TV"); val phone = device("Phone")
+        watch(tv, film, hour, 2 * hour)
+        assertEquals(null, repo.accountIn.value[phone.id])
+        opens(phone)
+        assertEquals(android.os.SystemClock.elapsedRealtime(), repo.accountIn.value[phone.id])
+        assertEquals("already in the row by then", listOf(film to hour), watching(phone))
+    }
+
+    /** The owner, 2026-12-25: "why updating takes so much if i swipe down to update". */
+    @Test fun aSwipeDownHasTheFilmsLongBeforeASlowAddonAnswers() = runBlocking {
+        val tv = device("TV"); val phone = device("Phone")
+        watch(tv, film, hour, 2 * hour)
+        FakeAccount.catalogMs = 4_000
+        val start = System.nanoTime()
+        fun ms() = (System.nanoTime() - start) / 1_000_000
+        val whole = async(Dispatchers.IO) { repo.refresh(phone.id); ms() }
+        withTimeout(20_000) { repo.accountIn.first { phone.id in it } }
+        val films = ms()
+        assertEquals(listOf(film to hour), watching(phone))
+        val rows = whole.await()
+        println("swipe down: films in $films ms, every row in $rows ms")
+        assertTrue("films $films ms, rows $rows ms", rows >= 4_000 && films < rows - 1_500)
     }
 
     @Test fun aFilmTheAccountCallsFinishedOrRemovedIsWatchedAgain() = runBlocking {
