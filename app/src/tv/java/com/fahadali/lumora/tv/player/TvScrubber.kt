@@ -325,9 +325,11 @@ class TvScrubber(
             canvas.drawText(time, bl + padH, baseline, text)
 
             // The jump beside it (right of the bubble, or left when there's no room).
-            val t = target ?: return
+            // The chapter's name stays as long as the bar does: with the jump alone it was gone before it was read.
+            val beside = listOfNotNull(target?.let { TvPlayerRules.delta(it - anchorMs) }, chapterAt(knobAt))
+            if (beside.isEmpty()) return
             font(15f, TvColors.TEXT2, bold = true)
-            val jump = listOfNotNull(TvPlayerRules.delta(t - anchorMs), chapterAt(t)).joinToString("  ·  ")
+            val jump = beside.joinToString("  ·  ")
             val jw = text.measureText(jump)
             val gap = 10 * d
             val jx = if (bl + bw + gap + jw <= w - side) bl + bw + gap else (bl - gap - jw).coerceAtLeast(side)
