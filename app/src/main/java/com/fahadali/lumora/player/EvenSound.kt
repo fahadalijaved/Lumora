@@ -88,6 +88,21 @@ class EvenSound(context: Context) {
     var headphones = false
         private set
 
+    /** Bluetooth is late by its own nature: its delay is kept apart from the speaker's and the cable's. */
+    var bluetooth = false
+        private set
+
+    /** How much later (or, below 0, earlier) the sound comes than the picture ([SoundDelay]), for what is listened with now. */
+    var delayMs: Long
+        get() = prefs.getLong(if (bluetooth) KEY_DELAY_BLUETOOTH else KEY_DELAY, 0L)
+        set(value) {
+            prefs.edit { putLong(if (bluetooth) KEY_DELAY_BLUETOOTH else KEY_DELAY, value) }
+            delayNow = value
+        }
+
+    /** [delayMs] as the playback thread reads it. */
+    @Volatile private var delayNow = 0L
+
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) = route()
         override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>?) = route()
@@ -105,6 +120,8 @@ class EvenSound(context: Context) {
     private fun route() {
         val outs = runCatching { audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS) }.getOrNull().orEmpty()
         headphones = outs.any { it.type in ELSEWHERE }
+        bluetooth = outs.any { it.type in BLUETOOTH }
+        delayNow = delayMs
         outputs.forEach { it.apply() }
     }
 
@@ -125,11 +142,11 @@ class EvenSound(context: Context) {
         /** The player's renderers, with Even sound in their audio sink. */
         val renderersFactory: DefaultRenderersFactory = object : DefaultRenderersFactory(app) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-                wrap(DefaultAudioSink.Builder(context)
+                wrap(SoundDelay.Sink(DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
                     .setAudioProcessors(arrayOf<AudioProcessor>(processor))
-                    .build())
+                    .build()) { delayNow })
         }
 
         /** A new stream ([url]; levelled when it's a [live] channel). The same one again (a retry) carries on. */
@@ -184,6 +201,11 @@ class EvenSound(context: Context) {
 
     companion object {
         const val KEY_MODE = "even_sound"
+        const val KEY_DELAY = "sound_delay_ms"
+        const val KEY_DELAY_BLUETOOTH = "sound_delay_bluetooth_ms"
+
+        /** A2DP, a hearing aid, and LE Audio's headset, speaker and broadcast (by number: newer than minSdk). */
+        private val BLUETOOTH = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, 23, 26, 27, 30)
         const val KEY_LEVEL = "even_sound_level"
         private const val LEVELS_FILE = "even_sound_levels"
         private const val MAX_LEVELS = 600

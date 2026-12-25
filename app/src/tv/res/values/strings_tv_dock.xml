@@ -15,6 +15,9 @@
     <string name="tv_dock_edge">Edge</string>
     <!-- Timing: the subtitles are shown a little later / earlier. -->
     <string name="tv_dock_later">Show later</string>
+    <!-- The sound against the picture, by OK presses (a soundbar that is always a little late). -->
+    <string name="tv_sound_later">Sound later</string>
+    <string name="tv_sound_earlier">Sound earlier</string>
     <string name="tv_dock_earlier">Show earlier</string>
     <!-- The sample line over the film while the look is changed. -->
     <string name="tv_dock_sample">This is how your subtitles look</string>

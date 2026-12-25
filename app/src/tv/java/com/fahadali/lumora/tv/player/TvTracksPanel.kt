@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.fahadali.lumora.player.SoundDelay
 import com.fahadali.lumora.R
 import com.fahadali.lumora.data.PerfLog
 import com.fahadali.lumora.data.stremio.SubtitleItem
@@ -203,6 +204,25 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         lay()
     }
 
+    /** The sound against the picture ([SoundDelay]), under the tracks: [ms] now. */
+    fun setSoundDelay(ms: Long, onDelay: (Long) -> Unit) {
+        soundMs = ms
+        onSoundDelay = onDelay
+        lay()
+    }
+
+    private var soundMs: Long? = null
+    private var onSoundDelay: ((Long) -> Unit)? = null
+
+    private fun nudgeSound(direction: Int) {
+        val now = soundMs ?: return
+        val next = SoundDelay.next(now, direction)
+        if (next == now) return
+        soundMs = next
+        lay()
+        onSoundDelay?.invoke(next)
+    }
+
     /** A language's file can be shown over the subtitles that are on: [isIt] says whether it is, [onPick] switches it (null: off). */
     fun setSecond(isIt: (Item) -> Boolean, onPick: (Item?) -> Unit) {
         isSecond = isIt
@@ -253,7 +273,13 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         languages = TvDockRules.languages(filmSubs, addons, want, ctx.getString(R.string.tv_dock_in_film))
         columns[AUDIO].submit(
             if (audioItems.isEmpty()) listOf(Row("n:audio", ctx.getString(R.string.tv_r3pnl_no_audio)))
-            else audioItems.map { a -> Row(a.key, a.label.toString(), a.detail?.toString(), ticked = a.key == audioChoice) { pickAudio(a) } },
+            else audioItems.map { a -> Row(a.key, a.label.toString(), a.detail?.toString(), ticked = a.key == audioChoice) { pickAudio(a) } } +
+                soundMs?.let { ms ->
+                    listOf(
+                        Row(SOUND_LATER, ctx.getString(R.string.tv_sound_later), value = SoundDelay.label(ms)) { },
+                        Row(SOUND_EARLIER, ctx.getString(R.string.tv_sound_earlier)) { },
+                    )
+                }.orEmpty(),
         )
         columns[SUBS].submit(buildList {
             add(Row(TvDockRules.OFF, ctx.getString(R.string.off), ticked = choice == TvDockRules.OFF) { pick(null) })
@@ -347,6 +373,10 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         // Earlier / later: OK nudges, held OK repeats (whole seconds after a second).
         if (TvPanelKit.isOk(code) && (id == LATER || id == EARLIER)) {
             if (e.action == KeyEvent.ACTION_DOWN) press.accept(e.downTime, e.eventTime, e.repeatCount)?.let { held -> nudge(if (id == LATER) 1 else -1, held) }
+            return true
+        }
+        if (TvPanelKit.isOk(code) && (id == SOUND_LATER || id == SOUND_EARLIER)) {
+            if (e.action == KeyEvent.ACTION_DOWN) press.accept(e.downTime, e.eventTime, e.repeatCount)?.let { nudgeSound(if (id == SOUND_LATER) 1 else -1) }
             return true
         }
         if (!TvPanelKit.isArrow(code)) return false
@@ -566,6 +596,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         private const val EDGE_DP = 16
         private const val FOLLOW_MS = 120L
         private const val LATER = "s:later"
+        private const val SOUND_LATER = "a:later"
+        private const val SOUND_EARLIER = "a:earlier"
         private const val SECOND = "second"
         private const val EARLIER = "s:earlier"
         private const val RESET = "s:reset"

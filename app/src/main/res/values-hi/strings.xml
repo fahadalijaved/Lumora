@@ -273,6 +273,9 @@
     <string name="no_archive">इस शो की रिकॉर्डिंग उपलब्ध नहीं है</string>
     <string name="more_options">ज़्यादा विकल्प</string>
     <string name="audio_track">ऑडियो ट्रैक</string>
+    <string name="sound_delay_row">आवाज़ में देरी · %1$s</string>
+    <string name="sound_delay_detail">अगर आवाज़ होंठ हिलने से पहले या बाद में आए</string>
+    <string name="sound_delay_bluetooth">ब्लूटूथ के लिए अलग से याद रहता है</string>
     <string name="subtitles">सबटाइटल</string>
     <string name="playback_speed">प्लेबैक स्पीड</string>
     <string name="sleep_timer">स्लीप टाइमर</string>

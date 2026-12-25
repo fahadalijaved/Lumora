@@ -3935,6 +3935,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             },
         )
         tracks().setLook(subtitles.look)
+        tracks().setSoundDelay(evenSound.delayMs) { evenSound.delayMs = it }
         tracks().setSecond({ item -> second.isIt(addonSubList.firstOrNull { it.url == item.key }?.lang) }) { item ->
             if (second.pick(item?.let { i -> addonSubList.firstOrNull { it.url == i.key }?.lang })) loadSecond()
         }

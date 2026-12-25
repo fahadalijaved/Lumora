@@ -276,6 +276,9 @@
     <string name="no_archive">Nessuna registrazione disponibile per questo programma</string>
     <string name="more_options">Altre opzioni</string>
     <string name="audio_track">Traccia audio</string>
+    <string name="sound_delay_row">Ritardo audio · %1$s</string>
+    <string name="sound_delay_detail">Se le voci arrivano prima o dopo le labbra</string>
+    <string name="sound_delay_bluetooth">Salvato a parte per il Bluetooth</string>
     <string name="subtitles">Sottotitoli</string>
     <string name="playback_speed">Velocità di riproduzione</string>
     <string name="sleep_timer">Timer spegnimento</string>
