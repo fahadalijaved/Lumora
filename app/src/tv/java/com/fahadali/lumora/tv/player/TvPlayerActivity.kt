@@ -2335,7 +2335,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 return
             }
             // Loading cover: this item's own stream is ready (short fade), or ended before it was.
-            if (coverMedia && state == Player.STATE_READY) hideCover(fade = true)
+            // Behind it the sound is started twice (WarmSound): in step with the picture from the first second.
+            if (coverMedia && state == Player.STATE_READY) warmSound.begin { hideCover(fade = true) }
             if (coverMedia && state == Player.STATE_ENDED) hideCover(fade = false)
             if (state == Player.STATE_READY) firstFrameShown = true // audio-only streams never render a frame
             if (state == Player.STATE_READY) maybeAutoSubtitles()
@@ -3614,6 +3615,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      * sound behind the cover, and no READY of its own to lift it.
      */
     private fun showCover(ch: ChannelEntity) {
+        // The film before may still be warming its sound: its end must not lift this one's cover.
+        warmSound.cancel()
         coverFor = ch.url
         coverMedia = false
         coverBase = 0f
@@ -3674,11 +3677,14 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         }
     }
 
+    private val warmSound by lazy { WarmSound(player, handler) }
+
     /** Down: [fade] once its stream is ready, at once otherwise (an error, live, a hand-off). */
     private fun hideCover(fade: Boolean) {
         if (coverFor == null) return
         coverFor = null
         coverMedia = false
+        warmSound.cancel()
         handler.removeCallbacks(coverTick)
         cover.hide(fade)
         if (fade) sayAge()
