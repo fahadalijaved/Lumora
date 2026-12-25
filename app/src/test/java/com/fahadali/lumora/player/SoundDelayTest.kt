@@ -26,6 +26,6 @@ class SoundDelayTest {
         assertEquals(-25, SoundDelay.next(0, -1))
         assertEquals(SoundDelay.MOST_MS, SoundDelay.next(SoundDelay.MOST_MS, 1))
         assertEquals(-SoundDelay.MOST_MS, SoundDelay.next(-SoundDelay.MOST_MS, -1))
-        assertEquals(listOf("0 ms", "+75 ms", "\u2212150 ms"), listOf(0L, 75L, -150L).map(SoundDelay::label))
+        assertEquals(listOf("0\u00A0ms", "+75\u00A0ms", "\u2212150\u00A0ms"), listOf(0L, 75L, -150L).map(SoundDelay::label))
     }
 }
