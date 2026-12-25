@@ -2152,6 +2152,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
     /** More like this, once per page: the profile's addons for a Stremio title, the category for IPTV. */
     private fun startRelated() {
         startMoreFrom()
+        startSeries()
         if (relatedStarted || DetailsSection.MORE !in sections) return
         val ch = channel
         val loader: suspend (Boolean) -> List<RelatedSection.Pick>?
@@ -2230,6 +2231,26 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
      * "More from <director>" (P18): a Stremio film with one director whose addons can search; asked
      * once the page has settled, shown with three or more titles, at the end of Details & cast.
      */
+    private var seriesAsked = false
+
+    /** The films of this film's series, once the page is still; on mobile data only what is kept. */
+    private fun startSeries() {
+        if (seriesAsked || stremio == null || channel.kind != Kind.MOVIE) return
+        val meta = stremioMeta ?: return
+        val imdb = (meta.preview.imdbId ?: meta.preview.id).takeIf { it.startsWith("tt") } ?: return
+        seriesAsked = true
+        lifecycleScope.launch {
+            delay(MORE_FROM_DELAY_MS)
+            val films = app.filmSeries.of(imdb, online = !app.isMetered())
+            if (films.size < 2) return@launch
+            val pid = channel.playlistId
+            ui.series = MoreFrom(getString(R.string.series_in_order), tilesOf(pid, films, emptySet()).mapIndexed { i, t ->
+                val here = films[i].id == imdb
+                t.copy(subtitle = "${i + 1} · " + if (here) getString(R.string.series_this_film) else films[i].releaseInfo.orEmpty())
+            }, at = (films.indexOfFirst { it.id == imdb } - 1).coerceAtLeast(0))
+        }
+    }
+
     private fun startMoreFrom() {
         if (moreFromAsked || stremio == null || channel.kind != Kind.MOVIE || !ui.peopleTappable) return
         val director = stremioMeta?.director?.map(String::trim)?.filter { it.isNotEmpty() }?.distinct()?.singleOrNull() ?: return

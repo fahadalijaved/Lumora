@@ -702,6 +702,8 @@
     <string name="chapters">챕터</string>
     <string name="chapter_n">챕터 %1$d</string>
     <string name="subs_own_look">영상 고유 스타일</string>
+    <string name="series_in_order">시리즈 순서대로</string>
+    <string name="series_this_film">이 영화</string>
     <string name="cine_grids_actor">배우</string>
     <string name="cine_grids_quick_episodes">에피소드</string>
     <string name="cine_grids_details_series">상세정보 및 에피소드</string>

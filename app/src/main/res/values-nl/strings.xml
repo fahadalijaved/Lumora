@@ -709,6 +709,8 @@
     <string name="chapters">Hoofdstukken</string>
     <string name="chapter_n">Hoofdstuk %1$d</string>
     <string name="subs_own_look">Eigen stijl van de film</string>
+    <string name="series_in_order">De reeks op volgorde</string>
+    <string name="series_this_film">Deze film</string>
     <string name="cine_grids_actor">Acteur</string>
     <string name="cine_grids_quick_episodes">Afleveringen</string>
     <string name="cine_grids_details_series">Details &amp; afleveringen</string>

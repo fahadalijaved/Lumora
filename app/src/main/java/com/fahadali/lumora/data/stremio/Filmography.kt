@@ -84,15 +84,15 @@ class Filmography(private val ask: suspend (url: String, read: (Reader) -> Unit)
         private val WROTE = listOf("P58")
         private val PEOPLE = listOf("actor", "actress", "director", "comedian", "filmmaker", "producer", "screenwriter", "writer", "singer", "presenter", "model", "wrestler", "rapper", "musician")
         /** Kinds of thing (P31) that are series; seasons (P2437) tell the rest. */
-        private val SERIES = setOf("Q5398426", "Q1259759", "Q581714", "Q63952888", "Q526877", "Q15416", "Q117467246", "Q7725310", "Q21232614", "Q336181")
+        internal val SERIES = setOf("Q5398426", "Q1259759", "Q581714", "Q63952888", "Q526877", "Q15416", "Q117467246", "Q7725310", "Q21232614", "Q336181")
         /** A game, an episode, a season, a web page: in the answer for their IMDb id, but nothing to open. */
-        private val NOT_TITLES = setOf("Q7889", "Q21191270", "Q3464665", "Q21664088", "Q4167410", "Q1983062")
+        internal val NOT_TITLES = setOf("Q7889", "Q21191270", "Q3464665", "Q21664088", "Q4167410", "Q1983062")
 
-        private fun api(vararg what: Pair<String, String>): String =
+        internal fun api(vararg what: Pair<String, String>): String =
             "https://www.wikidata.org/w/api.php?format=json&formatversion=2&" + what.joinToString("&") { (k, v) -> k + "=" + java.net.URLEncoder.encode(v, "UTF-8") }
 
-        private fun com.google.gson.JsonArray?.orEmpty(): Iterable<com.google.gson.JsonElement> = this ?: emptyList()
-        private fun com.google.gson.JsonObject.text(k: String) = get(k)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+        internal fun com.google.gson.JsonArray?.orEmpty(): Iterable<com.google.gson.JsonElement> = this ?: emptyList()
+        internal fun com.google.gson.JsonObject.text(k: String) = get(k)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
 
         /**
          * The few facts wanted out of an answer of several megabytes (forty famous films with everything Wikidata knows about
@@ -117,7 +117,7 @@ class Filmography(private val ask: suspend (url: String, read: (Reader) -> Unit)
             return out
         }
 
-        private val WANTED = setOf("P345", "P31", "P577", "P580", "P2437") + listOf("P161", "P725", "P57", "P58")
+        private val WANTED = setOf("P345", "P31", "P577", "P580", "P2437", "P179") + listOf("P161", "P725", "P57", "P58")
 
         private fun claim(r: JsonReader, p: String, e: Entity) = r.obj { k ->
             if (k != "mainsnak") r.skipValue() else r.obj { s ->

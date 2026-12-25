@@ -126,6 +126,9 @@ class DetailsUi {
     var filmTitle by mutableStateOf<String?>(null)
     var moreFrom by mutableStateOf<MoreFrom?>(null)
 
+    /** The films of this film's series, in order; null: it stands alone. */
+    var series by mutableStateOf<MoreFrom?>(null)
+
     // ── More like this ──
     var related by mutableStateOf<RelatedView>(RelatedView.Loading)
     /** "More like this", or an IPTV title's "More in <category>" (the page's lone section). */
@@ -212,7 +215,7 @@ data class GenreChip(val name: String, val browse: (() -> Unit)?)
 data class PosterTile(val row: ChannelEntity, val subtitle: String?, val preview: MetaPreview?, val favorite: Boolean)
 
 @Immutable
-data class MoreFrom(val title: String, val tiles: List<PosterTile>)
+data class MoreFrom(val title: String, val tiles: List<PosterTile>, /** The tile it opens on. */ val at: Int = 0)
 
 /** More like this: what its place shows. */
 sealed interface RelatedView {

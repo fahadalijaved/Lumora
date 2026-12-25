@@ -702,6 +702,8 @@
     <string name="chapters">章节</string>
     <string name="chapter_n">第 %1$d 章</string>
     <string name="subs_own_look">影片自带样式</string>
+    <string name="series_in_order">系列按顺序</string>
+    <string name="series_this_film">本片</string>
     <string name="cine_grids_actor">演员</string>
     <string name="cine_grids_quick_episodes">选集</string>
     <string name="cine_grids_details_series">详情和选集</string>

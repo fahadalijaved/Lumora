@@ -709,6 +709,8 @@
     <string name="chapters">अध्याय</string>
     <string name="chapter_n">अध्याय %1$d</string>
     <string name="subs_own_look">फ़िल्म का अपना स्टाइल</string>
+    <string name="series_in_order">क्रम से पूरी सीरीज़</string>
+    <string name="series_this_film">यह फ़िल्म</string>
     <string name="cine_grids_actor">कलाकार</string>
     <string name="cine_grids_quick_episodes">एपिसोड</string>
     <string name="cine_grids_details_series">जानकारी और एपिसोड</string>

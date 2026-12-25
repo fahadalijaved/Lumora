@@ -737,6 +737,8 @@
     <string name="chapters">الفصول</string>
     <string name="chapter_n">الفصل %1$d</string>
     <string name="subs_own_look">نمط الفيلم الأصلي</string>
+    <string name="series_in_order">السلسلة بالترتيب</string>
+    <string name="series_this_film">هذا الفيلم</string>
     <string name="cine_grids_actor">ممثل</string>
     <string name="cine_grids_quick_episodes">الحلقات</string>
     <string name="cine_grids_details_series">التفاصيل والحلقات</string>
