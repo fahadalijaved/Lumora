@@ -69,7 +69,7 @@ class SameLanguageTest {
     private fun engine(find: suspend (String, Boolean, Boolean) -> List<SameLanguage.Title>) = RelatedEngine(1L, { emptyList() }, fetchText = { url: String ->
         val id = url.substringAfterLast('/').removeSuffix(".json")
         when {
-            "/meta/movie/tt10" in url -> "{\"meta\":{\"id\":\"$id\",\"type\":\"movie\",\"name\":\"Kabhi Khushi Kabhie Gham\",\"poster\":\"p\",\"genres\":[\"Drama\"]}}"
+            "/meta/movie/tt10" in url -> "{\"meta\":{\"id\":\"$id\",\"type\":\"movie\",\"name\":\"Kabhi Khushi Kabhie Gham\",\"poster\":\"p\",\"releaseInfo\":\"2025\",\"genres\":[\"Drama\"]}}"
             "/meta/movie/tt11" in url -> "{\"meta\":{\"id\":\"$id\",\"type\":\"movie\",\"name\":\"A Cartoon\",\"poster\":\"p\",\"genres\":[\"Animation\",\"Drama\"]}}"
             else -> null
         }
@@ -81,6 +81,7 @@ class SameLanguageTest {
         assertEquals(RelatedVia.LANGUAGE, got.via)
         assertEquals("no cartoon, nothing watched", listOf("tt10", "tt12", "tt14", "tt15"), got.items.map { it.id })
         assertEquals(listOf("Kabhi Khushi Kabhie Gham", "Wikidata's tt12"), got.items.take(2).map { it.name })
+        assertEquals("the year it came out, not when it was shown again", "2001", got.items.first().releaseInfo)
         assertEquals("kept", got.items, e.cached("stremio:movie:tt0346723"))
     }
 

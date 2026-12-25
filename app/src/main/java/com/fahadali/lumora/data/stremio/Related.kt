@@ -401,6 +401,8 @@ class RelatedEngine internal constructor(
                         gate.withPermit { withTimeoutOrNull(pageTimeoutMs) { fetchText("$PUBLIC_CINEMETA_BASE/meta/$type/${t.imdb}.json") } }
                             ?.let { text -> (JsonParser.parseString(text) as? JsonObject)?.get("meta") as? JsonObject }
                             ?.let { StremioClient.parsePreview(it, type) }
+                            // Cinemeta gives a film shown again its new year (Dilwale Dulhania Le Jayenge: 2025).
+                            ?.let { if (type == Stremio.TYPE_MOVIE && t.year != null) it.copy(releaseInfo = t.year.toString()) else it }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
