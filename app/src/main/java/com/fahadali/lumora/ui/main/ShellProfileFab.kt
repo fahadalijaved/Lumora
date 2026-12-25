@@ -469,9 +469,9 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     val v = item.icon
-                    // Each action in an M3E shape of its own, plain: no light round the rows (the owner, 2026-12-25: "cleaner").
+                    // Every action in the SAME M3E shape (a different one each felt weird), plain: no light round the rows (the owner, 2026-12-25: "cleaner").
                     if (v != null) Box(
-                        Modifier.size(40.dp).clip(ITEM_SHAPES[i % ITEM_SHAPES.size].toShape()).background(cs.onPrimaryContainer.copy(alpha = 0.14f)),
+                        Modifier.size(40.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(cs.onPrimaryContainer.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) { Icon(v, contentDescription = null, tint = cs.onPrimaryContainer, modifier = Modifier.size(24.dp)) }
                     else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { MiniFace(ui) }
@@ -482,10 +482,6 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
         // The last row's gap to the button: inside the scroll, so a row on its way in is never cut there.
         Spacer(Modifier.height(ItemGap - ItemGap / 3))
     }
-}
-
-private val ITEM_SHAPES by lazy {
-    listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Gem, MaterialShapes.Cookie7Sided)
 }
 
 /** A row starts at this much less than its size, and this far under its place. */
