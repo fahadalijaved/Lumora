@@ -274,13 +274,27 @@ class TvHomePage(
 
     // ── Focus ──
 
+    /** Since when the first row's cards have been waited for; 0: not waiting. */
+    private var firstRowAsked = 0L
+
     /** Content came. On a slow TV it may not be laid out yet when this asks: again, a few times ([tries]), until it lands. */
     private fun takeFocusIfWanted(tries: Int = FOCUS_TRIES) {
         if (act.currentPage !== this || act.overlayOpen) return
         val waiting = act.wantsPageFocus || (!act.railHasFocus() && root.findFocus() == null)
+        if (!waiting) firstRowAsked = 0L
         if (waiting) root.post {
             if (act.currentPage !== this) return@post
-            if (focusDefault()) act.wantsPageFocus = false
+            // A row stands a moment before its cards do: on a slow TV the page opened on its second row. A row whose
+            // cards take longer than this (they come from the network) is passed by, as before.
+            val now = android.os.SystemClock.uptimeMillis()
+            if (firstRowAsked == 0L) firstRowAsked = now
+            rows.firstRowOnly = act.wantsPageFocus && tries > 0 && now - firstRowAsked < FIRST_ROW_MS
+            val landed = focusDefault()
+            rows.firstRowOnly = false
+            if (landed) {
+                firstRowAsked = 0L
+                act.wantsPageFocus = false
+            }
             else if (tries > 0 && act.wantsPageFocus) root.postDelayed({ takeFocusIfWanted(tries - 1) }, FOCUS_AGAIN_MS)
         }
     }
@@ -573,6 +587,7 @@ class TvHomePage(
         const val SLIDE_MS = 360L
         const val FOCUS_TRIES = 10
         const val FOCUS_AGAIN_MS = 150L
+        const val FIRST_ROW_MS = 1_500L
         const val LIGHT_AFTER_MS = 240L
         const val MOOD_DOWN_MS = 60L
         const val MOOD_AGAIN_MS = 200L
