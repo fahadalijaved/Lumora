@@ -305,6 +305,12 @@ class R3PlayerTest {
         assertFalse("no length", PlayerRules.keepsPlace(40 * 60_000L, 0, null))
     }
 
+    @Test fun namelessTracksAreCountedDownTheList() {
+        val names = listOf(null to null, "" to "", null to "Hindi", "Commentary" to "English", null to null)
+            .mapIndexed { n, (label, language) -> PlayerRules.trackName(label, language, n) { "Track $it" } }
+        assertEquals(listOf("Track 1", "Track 2", "Hindi", "Commentary", "Track 5"), names)
+    }
+
     @Test fun startedAgainOnlyWhenEnoughIsLoadedAndNotForEver() {
         assertTrue(PlayerRules.stuckLoaded(12_000, 0))
         assertFalse("a slow source or torrent is waited for", PlayerRules.stuckLoaded(2_000, 0))

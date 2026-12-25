@@ -318,6 +318,13 @@ object PlayerRules {
     fun keepsPlace(positionMs: Long, durationMs: Long, creditsMs: Long?): Boolean =
         durationMs > 0 && positionMs >= 30_000 && positionMs < durationMs * 0.9 && (creditsMs == null || positionMs < creditsMs)
 
+    /**
+     * What a track is called: its own name, else its language, else "Track n" by its place in the LIST ([before] rows are above
+     * it). Each track is a group of its own, so counted inside its group every nameless one was "Track 1".
+     */
+    fun trackName(label: String?, language: String?, before: Int, numbered: (Int) -> String): String =
+        label?.takeIf { it.isNotBlank() } ?: language?.takeIf { it.isNotBlank() } ?: numbered(before + 1)
+
     // ── P64: Open in (another app) ──
 
     /**
