@@ -3109,6 +3109,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             TvPlayerActions.Action.SOURCES -> showSources()
             TvPlayerActions.Action.CHANNELS -> openChannels(a)
             TvPlayerActions.Action.BACK_TO_LIVE -> {
+                liveHold.toLive()
                 player.seekToDefaultPosition()
                 player.play()
             }
@@ -3325,7 +3326,10 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         } else {
             if (state == Player.STATE_IDLE) player.prepare()
             // Resuming a paused live stream should jump back to the live edge, unless it went on coming in (LiveHold).
-            if (isLive() && !liveHold.held) player.seekToDefaultPosition()
+            if (isLive() && !liveHold.held) {
+                liveHold.toLive()
+                player.seekToDefaultPosition()
+            }
             player.play()
         }
     }
@@ -4854,7 +4858,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         super.onStop()
         if (!isInPip()) {
             player.pause()
-            liveHold.release()
+            liveHold.leave()
             // Not pulling a film nobody is watching.
             app.torrentsIfStarted?.pauseStream()
         }
