@@ -167,7 +167,7 @@ class SignedInWatchingTest {
     }
 
     /** "its quicker the first time": the second swipe's films waited for the whole first refresh. */
-    @Test fun aSecondSwipeDoesNotWaitForTheFirstOnesRows() = runBlocking {
+    @Test fun aSecondSwipeDoesNotWaitForTheFirstOnesRows() = runBlocking<Unit> {
         val tv = device("TV"); val phone = device("Phone")
         FakeAccount.catalogMs = 3_000
         assertTrue(repo.askAccount(phone.id))
