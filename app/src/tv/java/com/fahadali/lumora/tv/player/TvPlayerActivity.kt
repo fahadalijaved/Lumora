@@ -1613,7 +1613,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             // What the user added for this title, plus the addons' match if it's back in time.
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
-            val source = sources.create(target, playlistUserAgent, forceHls, side, ownLook)
+            val source = sources.create(target, playlistUserAgent, forceHls, side, ownLook, liveHold.takeIf { !queueMode && current?.kind == Kind.LIVE })
             // Only on screen: a source found after Home played its sound over the TV's home.
             lifecycle.withStarted {
                 if (token != playToken) return@withStarted
@@ -2444,6 +2444,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         // The button shows what the user asked for (play / pause), not isPlaying: that flips off
         // and on during every buffering stall and restarted the morph half way (the glitch).
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            holdLive(paused = !playWhenReady)
             setPlayIcon(playWhenReady)
             binding.root.keepScreenOn = playWhenReady
             if (playWhenReady) hidePause() else scheduleHide()
@@ -3000,6 +3001,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             hasLast = live && last != null && last.url != ch.url,
             favourite = live && playlistId >= 0 && ch.id > 0,
             channels = live && (playlistId >= 0 || channels.size > 1),
+            behind = live && behindLive() != null,
         )
     }
 
@@ -3009,6 +3011,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         TvPlayerActions.Action.AUDIO_SUBS -> getString(R.string.tv_r3pnl_audio_subs)
         TvPlayerActions.Action.SOURCES -> getString(R.string.sources)
         TvPlayerActions.Action.CHANNELS -> getString(R.string.channels)
+        TvPlayerActions.Action.BACK_TO_LIVE -> getString(R.string.back_to_live) + "  " + behindLive().orEmpty()
         TvPlayerActions.Action.LAST_CHANNEL -> getString(R.string.last_channel, lastChannel?.name.orEmpty())
         TvPlayerActions.Action.FAVOURITE -> getString(if (favouriteOn == true) R.string.tv_r3pl_unfavourite else R.string.tv_r3pl_favourite)
         TvPlayerActions.Action.MORE -> getString(R.string.tv_r3pl_more)
@@ -3021,6 +3024,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         TvPlayerActions.Action.AUDIO_SUBS -> R.drawable.tv_ic_subtitles
         TvPlayerActions.Action.SOURCES -> R.drawable.tv_ic_sources
         TvPlayerActions.Action.CHANNELS -> R.drawable.tv_ic_list
+        TvPlayerActions.Action.BACK_TO_LIVE -> R.drawable.tv_ic_live
         TvPlayerActions.Action.LAST_CHANNEL -> R.drawable.tv_ic_swap
         TvPlayerActions.Action.FAVOURITE -> if (favouriteOn == true) R.drawable.tv_ic_favourite else R.drawable.tv_ic_favourite_off
         TvPlayerActions.Action.MORE -> R.drawable.tv_ic_more
@@ -3104,6 +3108,10 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             TvPlayerActions.Action.AUDIO_SUBS -> openTracks(a)
             TvPlayerActions.Action.SOURCES -> showSources()
             TvPlayerActions.Action.CHANNELS -> openChannels(a)
+            TvPlayerActions.Action.BACK_TO_LIVE -> {
+                player.seekToDefaultPosition()
+                player.play()
+            }
             TvPlayerActions.Action.LAST_CHANNEL -> backToLast()
             TvPlayerActions.Action.FAVOURITE -> toggleFavourite()
             TvPlayerActions.Action.MORE -> showMore()
@@ -3289,6 +3297,21 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         if (at >= 0) jumpTo(at) else switchToFeed(last)
     }
 
+    /** Pausing live TV (LiveHold): a TV has little room of its own, so it may take half of what is free. */
+    private val liveHold by lazy { com.fahadali.lumora.player.LiveHold(java.io.File(cacheDir, "live-hold"), share = 2).apply { clean() } }
+
+    /** Paused or playing again, by whatever did it; not on a metered network. */
+    private fun holdLive(paused: Boolean) {
+        if (!isLive() || !liveHold.possible) return
+        if (!paused) return liveHold.release()
+        val metered = getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered != false
+        if (!metered && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
+    }
+
+    /** How far behind live the channel is played ("−3:20"); null: live. */
+    private fun behindLive(): String? = liveHold.behindMs.takeIf { liveHold.possible && it >= 5_000 }
+        ?.let { "\u2212" + android.text.format.DateUtils.formatElapsedTime(it / 1000) }
+
     private fun togglePlayPause() {
         // Nothing of this item in the player yet (a source being found: play() emptied it, or the
         // loading cover stopped the old one): never prepare that. An empty player reaches ENDED at
@@ -3301,8 +3324,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             player.pause()
         } else {
             if (state == Player.STATE_IDLE) player.prepare()
-            // Resuming a paused live stream should jump back to the live edge.
-            if (isLive()) player.seekToDefaultPosition()
+            // Resuming a paused live stream should jump back to the live edge, unless it went on coming in (LiveHold).
+            if (isLive() && !liveHold.held) player.seekToDefaultPosition()
             player.play()
         }
     }
@@ -4304,7 +4327,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         updateClock()
         refreshBadges()
         val live = isLive()
-        binding.liveBadge.isVisible = live
+        binding.liveBadge.isVisible = live && behindLive() == null
         binding.seekBar.isVisible = !live
         binding.position.isVisible = !live
         binding.duration.isVisible = !live
@@ -4831,6 +4854,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         super.onStop()
         if (!isInPip()) {
             player.pause()
+            liveHold.release()
             // Not pulling a film nobody is watching.
             app.torrentsIfStarted?.pauseStream()
         }

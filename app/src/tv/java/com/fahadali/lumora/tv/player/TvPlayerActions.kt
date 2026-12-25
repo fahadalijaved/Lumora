@@ -13,7 +13,7 @@ import java.util.Locale
  *
  * THE ROW (start to end): the play / pause circle, then the pills [order] gives, More always last.
  * Films and episodes: Episodes (a show), Next episode (when there is one), Audio & subtitles,
- * Sources (Stremio), More. Live TV: Channels, Back to <last channel> (when there is one),
+ * Sources (Stremio), More. Live TV: Back to live (paused before and played on: LiveHold), Channels, Back to <last channel> (when there is one),
  * Favourite / Unfavourite, Audio & subtitles, More. At most [MAX_STOPS] focus stops with play /
  * pause; the rarely used things (quality, speed, picture shape, sleep timer, stream info, cast) are
  * in More ([more]).
@@ -21,7 +21,7 @@ import java.util.Locale
 object TvPlayerActions {
 
     /** A labelled pill under the seek bar. */
-    enum class Action { EPISODES, NEXT_EPISODE, AUDIO_SUBS, SOURCES, CHANNELS, LAST_CHANNEL, FAVOURITE, MORE }
+    enum class Action { EPISODES, NEXT_EPISODE, AUDIO_SUBS, SOURCES, BACK_TO_LIVE, CHANNELS, LAST_CHANNEL, FAVOURITE, MORE }
 
     /** Focus stops in the row, the play / pause circle included. */
     const val MAX_STOPS = 7
@@ -41,9 +41,11 @@ object TvPlayerActions {
         hasLast: Boolean,
         favourite: Boolean = true,
         channels: Boolean = true,
+        behind: Boolean = false,
     ): List<Action> {
         val out = ArrayList<Action>(MAX_STOPS - 1)
         if (live) {
+            if (behind) out += Action.BACK_TO_LIVE
             if (channels) out += Action.CHANNELS
             if (hasLast) out += Action.LAST_CHANNEL
             if (favourite) out += Action.FAVOURITE

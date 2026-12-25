@@ -150,7 +150,11 @@ internal class LiveQueue(
  * length are left alone. One per player; [hold] and [release] from the main thread.
  */
 @OptIn(UnstableApi::class)
-class LiveHold(private val root: File) {
+class LiveHold(
+    private val root: File,
+    /** It may take one part in this many of what is free. */
+    private val share: Int = 4,
+) {
     @Volatile private var queue: LiveQueue? = null
     private var heldAt = 0L
 
@@ -187,7 +191,7 @@ class LiveHold(private val root: File) {
         if (queue == null) root.deleteRecursively()
     }
 
-    private fun room(): Long = minOf(MOST_BYTES, (root.parentFile?.usableSpace ?: 0L) / 4)
+    private fun room(): Long = minOf(MOST_BYTES, (root.parentFile?.usableSpace ?: 0L) / share)
 
     private inner class Source(private val from: DataSource) : DataSource {
         private var mine: LiveQueue? = null
@@ -242,7 +246,7 @@ class LiveHold(private val root: File) {
     }
 
     internal companion object {
-        /** Half an hour of a good channel (8 Mbit/s); never more than a quarter of what is free. */
+        /** Half an hour of a good channel (8 Mbit/s); never more than its share of what is free. */
         const val MOST_BYTES = 1_900L shl 20
 
         fun isPlaylist(uri: Uri?, headers: Map<String, List<String>>): Boolean {
