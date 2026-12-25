@@ -2196,6 +2196,35 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         }
     }
 
+    private var keeping: Job? = null
+    private val placeTick: Runnable = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, PlayerRules.KEEP_PLACE_MS)
+            keepPlace()
+        }
+    }
+
+    /** The title's place while it plays ([PlayerRules.KEEP_PLACE_MS]): here only, the account hears it on leaving ([saveProgress]). */
+    private fun keepPlace() {
+        if (!::player.isInitialized || !player.isPlaying || dozing) return
+        val ch = current ?: return
+        if (ch.kind == Kind.LIVE || player.isCurrentMediaItemLive || sourceSetFor != ch.url) return
+        if ((coverFor != null && !coverMedia) || playingErrorClip()) return
+        val dur = player.duration
+        val pos = player.currentPosition
+        if (dur == C.TIME_UNSET || !PlayerRules.keepsPlace(pos, dur, creditsStart(dur))) return
+        val item = queueItems.getOrNull(index)
+        val meta = WatchProgressEntity(
+            url = ch.url, positionMs = pos, durationMs = dur,
+            playlistId = playlistId.takeIf { it >= 0 },
+            title = item?.title ?: ch.name,
+            subtitle = item?.subtitle ?: ch.groupTitle,
+            poster = item?.poster ?: ch.logo,
+            detailsChannelId = item?.detailsChannelId,
+        )
+        keeping = app.appScope.launch { repo.saveProgress(playlistId, ch.url, pos, dur, meta, push = false) }
+    }
+
     /**
      * Saves where the item is, on the app's scope (this often runs while the activity finishes). The
      * save: null when nothing was saved. [finished]: the one left is over (the next card, autoplay):
@@ -2206,6 +2235,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      */
     private fun saveProgress(finished: Boolean = false): Job? {
         if (!::player.isInitialized) return null
+        // This one has the last word.
+        keeping?.cancel()
         val ch = current ?: return null
         if (ch.kind == Kind.LIVE || player.isCurrentMediaItemLive) return null
         // Another item's stream still in the player (a source being found): not this one's place.
@@ -4725,6 +4756,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         scanForTvs(active = false)
         handler.removeCallbacks(partsTick)
         handler.post(partsTick)
+        handler.removeCallbacks(placeTick)
+        handler.postDelayed(placeTick, PlayerRules.KEEP_PLACE_MS)
         second.run(true)
     }
 
@@ -4733,6 +4766,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         // The TV home screen's Continue watching follows (after the resume point is saved).
         com.fahadali.lumora.tv.TvWatchNext.sync(applicationContext, delayMs = 1500)
         handler.removeCallbacks(partsTick)
+        handler.removeCallbacks(placeTick)
         // Nothing typed or waiting zaps behind a stopped player.
         cancelNumber()
         handler.removeCallbacks(infoFallback)
