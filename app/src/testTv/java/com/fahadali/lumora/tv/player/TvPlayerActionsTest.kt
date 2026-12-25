@@ -83,6 +83,7 @@ class TvPlayerActionsTest {
             listOf(MoreItem.QUALITY, MoreItem.SOUND, MoreItem.PICTURE_SHAPE, MoreItem.SLEEP_TIMER, MoreItem.STREAM_INFO, MoreItem.CAST),
             TvPlayerActions.more(live = true, cast = true),
         )
+        assertEquals(MoreItem.CHAPTERS, TvPlayerActions.more(live = false, cast = false, chapters = true).first())
     }
 
     // ── Focus after a rebuild ──

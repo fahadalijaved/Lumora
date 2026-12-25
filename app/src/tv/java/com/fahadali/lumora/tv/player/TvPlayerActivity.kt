@@ -1590,6 +1590,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             val target = if (channel.url.startsWith("stremio:")) resolveStremio(channel, token) ?: return@launch else channel
             if (token != playToken) return@launch
             resolved = target
+            findChapters(target)
             // What the user added for this title, plus the addons' match if it's back in time.
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
@@ -2894,8 +2895,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val target = if (partsReady()) scrubber.targetMs else null
         binding.tvButtonHint.text = when {
             focused !== binding.seekBar -> ""
-            target != null -> getString(R.string.tv_r3pl_scrub_hint, TvPlayerRules.delta(target - player.currentPosition))
-            else -> getString(R.string.tv_r3pl_seek_hint)
+            target != null -> getString(R.string.tv_r3pl_scrub_hint, listOfNotNull(TvPlayerRules.delta(target - player.currentPosition), chapterAt(target)).joinToString(" · "))
+            else -> listOfNotNull(chapterAt(player.currentPosition), getString(R.string.tv_r3pl_seek_hint)).joinToString(" · ")
         }
     }
 
@@ -3033,9 +3034,10 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** [from]: the one of its menus Back came from. */
     private fun showMore(from: TvPlayerActions.MoreItem? = null) {
         val cast = com.fahadali.lumora.player.cast.Casting.context(this) != null
-        val items = TvPlayerActions.more(live = isLive(), cast = cast, page = titlePage() != null)
+        val items = TvPlayerActions.more(live = isLive(), cast = cast, page = titlePage() != null, chapters = chapters.isNotEmpty())
         sheet.menu(getString(R.string.tv_r3pl_more), items.map(::moreChoice), start = items.indexOf(from).coerceAtLeast(0)) { i ->
             when (items[i]) {
+                TvPlayerActions.MoreItem.CHAPTERS -> showChapters()
                 TvPlayerActions.MoreItem.QUALITY -> showQuality()
                 TvPlayerActions.MoreItem.SOUND -> showSound()
                 TvPlayerActions.MoreItem.DETAILS -> titlePage()?.let { com.fahadali.lumora.tv.TvNav.open(this, it); finish() }
@@ -3049,6 +3051,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     private fun moreChoice(m: TvPlayerActions.MoreItem): TvPlayerSheet.Choice = when (m) {
+        TvPlayerActions.MoreItem.CHAPTERS -> TvPlayerSheet.Choice(getString(R.string.chapters), chapterAt(player.currentPosition), R.drawable.tv_ic_list)
         TvPlayerActions.MoreItem.QUALITY -> {
             val playing = player.videoFormat?.let { qualityName(it.width, it.height) }.orEmpty()
             val auto = !player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_VIDEO }
@@ -4914,6 +4917,45 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     private var boostApplied = false
+
+    /** The film's own chapters (its file's); empty: none, or not read yet. */
+    private var chapters: List<com.fahadali.lumora.player.Chapter> = emptyList()
+    private var chaptersJob: Job? = null
+
+    private fun chapterName(i: Int): String? = chapters.getOrNull(i)?.let { it.name ?: getString(R.string.chapter_n, i + 1) }
+
+    private fun chapterAt(ms: Long): String? = chapterName(com.fahadali.lumora.player.Chapters.at(chapters, ms))
+
+    /** Reads [target]'s chapters once the film runs with something in hand, so it never competes with the start. */
+    private fun findChapters(target: ChannelEntity) {
+        chaptersJob?.cancel()
+        chapters = emptyList()
+        binding.seekBar.foreground = null
+        if (partsReady()) scrubber.cuts = emptyList()
+        val bytes = TvChapters.bytes(target.url, isStremio, sources, sources.headersOf(target, playlistUserAgent)) ?: return
+        chaptersJob = lifecycleScope.launch {
+            while (!firstFrameShown || player.duration <= 0 || player.totalBufferedDuration < minOf(10_000L, player.duration - player.currentPosition - 1000)) kotlinx.coroutines.delay(1000)
+            val found = TvChapters.read(bytes).filter { it.startMs < player.duration }
+            if (found.size < 2) return@launch
+            chapters = found
+            val cuts = com.fahadali.lumora.player.Chapters.cuts(found, player.duration)
+            val d = resources.displayMetrics.density
+            binding.seekBar.foreground = TvChapters.Cuts(cuts, 2 * d, 8 * d)
+            if (partsReady()) {
+                scrubber.cuts = cuts
+                scrubber.chapterAt = ::chapterAt
+            }
+        }
+    }
+
+    /** More › Chapters: OK goes there. */
+    private fun showChapters() {
+        val at = com.fahadali.lumora.player.Chapters.at(chapters, player.currentPosition)
+        val list = chapters
+        sheet.list(getString(R.string.chapters), list.mapIndexed { i, c -> "${formatTime(c.startMs)}  ·  ${chapterName(i)}" }, at, back = { showMore(TvPlayerActions.MoreItem.CHAPTERS) }) { i ->
+            player.seekTo(list[i].startMs)
+        }
+    }
 
     private fun showSpeed() {
         val speeds = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)

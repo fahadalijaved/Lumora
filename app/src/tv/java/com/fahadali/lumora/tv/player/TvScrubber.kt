@@ -49,6 +49,10 @@ class TvScrubber(
     private val probe: TvPlaybackProbe,
     private val onSeek: (Long) -> Unit,
 ) {
+    /** The film's chapters: where its track is cut (fractions), and the name of the one at a spot. */
+    var cuts: List<Float> = emptyList()
+    var chapterAt: (Long) -> String? = { null }
+
     private val ctx = host.context
     private val d = ctx.resources.displayMetrics.density
     private val handler = Handler(Looper.getMainLooper())
@@ -292,6 +296,8 @@ class TvScrubber(
                 rect.set(x0, trackY - r, xOf(pos).coerceAtLeast(x0 + 2 * r), trackY + r)
                 canvas.drawRoundRect(rect, r, r, paint)
             }
+            fill(TvColors.BG)
+            for (x in TvChapters.places(cuts, x1 - x0, 2 * d)) canvas.drawRect(x0 + x, trackY - r, x0 + x + 2 * d, trackY + r, paint)
             // Where it is playing: a small tick.
             fill(TvColors.TEXT)
             val tx = xOf(pos)
@@ -321,7 +327,7 @@ class TvScrubber(
             // The jump beside it (right of the bubble, or left when there's no room).
             val t = target ?: return
             font(15f, TvColors.TEXT2, bold = true)
-            val jump = TvPlayerRules.delta(t - anchorMs)
+            val jump = listOfNotNull(TvPlayerRules.delta(t - anchorMs), chapterAt(t)).joinToString("  ·  ")
             val jw = text.measureText(jump)
             val gap = 10 * d
             val jx = if (bl + bw + gap + jw <= w - side) bl + bw + gap else (bl - gap - jw).coerceAtLeast(side)
