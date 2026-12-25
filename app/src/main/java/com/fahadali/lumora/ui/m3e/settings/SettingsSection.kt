@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.offset
@@ -210,9 +211,10 @@ internal fun SectionTheme(content: @Composable () -> Unit) {
 
 /** Behind a section page's title: its card's colour and its faded shape, going as the title folds ([fold] 0 to 1). */
 @Composable
-internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Float) {
+internal fun BoxScope.SectionBackdrop(section: SettingsSection?, fold: () -> Float) {
     val turn = LocalSlowTurn.current
-    val c = rememberSectionColours(section)
+    // The main page (null): a gear, in the film's own colour (Playback's, no step from it).
+    val c = rememberSectionColours(section ?: SettingsSection.PLAYBACK)
     Box(
         Modifier
             .matchParentSize()
@@ -231,13 +233,13 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
                 alpha = 1f - f
                 rotationZ = f * 40f + turn()
             }
-            .clip(section.shape.toShape())
+            .clip((section?.shape ?: MaterialShapes.Cookie12Sided).toShape())
             .background(c.mark.copy(alpha = FADED)),
     )
     Box(
         Modifier.align(Alignment.TopEnd).offset(x = 72.dp, y = (-64).dp).size(248.dp).graphicsLayer { alpha = 1f - fold() },
         contentAlignment = Alignment.Center,
-    ) { Icon(section.icon, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(84.dp)) }
+    ) { Icon(section?.icon ?: Icons.Rounded.Settings, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(84.dp)) }
 }
 
 /** How much of the large shape shows. */

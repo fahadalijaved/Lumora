@@ -141,9 +141,9 @@ private fun SettingsPageBody(
     // A section's page is lit by the section (SectionBackdrop), not by the title's brush.
     val light = com.fahadali.lumora.ui.m3e.rememberLumoraPageLight().takeIf { section == null && LocalSettingsAccent.current == null }
     val rest = Color.Transparent
-    val scrolled = light?.top ?: section?.let { rememberSectionColours(it).card } ?: cs.surfaceContainer
+    val scrolled = light?.top ?: (section ?: SettingsSection.PLAYBACK.takeIf { LocalSettingsAccent.current != null })?.let { rememberSectionColours(it).card } ?: cs.surfaceContainer
     Box(Modifier.fillMaxSize().tapFelt().then(if (light != null) Modifier.background(light.brush) else Modifier.background(cs.surface)).clipToBounds()) {
-    if (section != null) SectionBackdrop(section) { scrollBehavior.state.collapsedFraction }
+    if (section != null || LocalSettingsAccent.current != null) SectionBackdrop(section) { scrollBehavior.state.collapsedFraction }
     Scaffold(
         // The list's scroll reaches the bar first (exitUntilCollapsed): it collapses before the rows move under it.
         modifier = Modifier
