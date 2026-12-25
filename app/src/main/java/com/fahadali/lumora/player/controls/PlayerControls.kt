@@ -832,13 +832,13 @@ private fun SeekRow(state: PlayerControlsState, listener: PlayerControlsListener
             if (programme == null) {
                 // No guide: the live mark has the row's centre, not a lone badge at its start.
                 Spacer(Modifier.weight(1f))
-                LiveBadge()
+                LiveBadge(state.behindLive, listener::onBackToLive)
                 Spacer(Modifier.weight(1f))
             } else {
                 // The programme on now: its start, how far in it is, its end (the same row as a
                 // film's position, bar and length; the bar redraws on the tick, nothing recomposes).
                 val cs = MaterialTheme.colorScheme
-                LiveBadge()
+                LiveBadge(state.behindLive, listener::onBackToLive)
                 Text(
                     programme.start,
                     style = MaterialTheme.typography.labelLarge.merge(Tabular),
@@ -934,8 +934,21 @@ private fun SeekRow(state: PlayerControlsState, listener: PlayerControlsListener
  * before the word. The one LIVE mark of the player's area: the seek row here and the Cast remote's.
  */
 @Composable
-internal fun LiveBadge() {
+internal fun LiveBadge(
+    /** How far behind live it is played (LiveHold): said here instead, and a tap goes back to live. */
+    behind: String? = null,
+    onBackToLive: () -> Unit = {},
+) {
     val cs = MaterialTheme.colorScheme
+    if (behind != null) {
+        Surface(onClick = onBackToLive, shape = CircleShape, color = cs.secondaryContainer, contentColor = cs.onSecondaryContainer) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(behind, style = MaterialTheme.typography.labelLarge.merge(Tabular), maxLines = 1)
+                Text(stringResource(R.string.back_to_live), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(start = 10.dp))
+            }
+        }
+        return
+    }
     Surface(shape = CircleShape, color = cs.primary, contentColor = cs.onPrimary) {
         Row(Modifier.padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).background(cs.onPrimary, CircleShape))
