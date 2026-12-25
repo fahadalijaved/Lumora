@@ -1077,7 +1077,9 @@ class PlaylistRepository(
      * wins), so a reinstall picks up where you were. A title removed from Continue watching here
      * stays out unless it was watched again since ([DismissLog]).
      */
-    private suspend fun pullStremioLibrary(playlist: PlaylistEntity) = pullLock.withLock {
+    private suspend fun pullStremioLibrary(playlist: PlaylistEntity, unlessWithinMs: Long = 0) = pullLock.withLock {
+        // Asked a moment ago (the swipe that started this refresh did): the same answer again helps nobody.
+        accountIn.value[playlist.id]?.let { if (android.os.SystemClock.elapsedRealtime() - it < unlessWithinMs) return@withLock }
         caughtUpAt[playlist.id] = android.os.SystemClock.elapsedRealtime()
         pullStremioLibraryNow(playlist)
     }
@@ -1101,6 +1103,17 @@ class PlaylistRepository(
         val last = caughtUpAt[p.id]
         if (last != null && android.os.SystemClock.elapsedRealtime() - last < CATCH_UP_MS) return
         pullStremioLibrary(p)
+    }
+
+    /**
+     * A swipe down asks the account itself, beside the refresh: a second swipe's refresh runs AFTER the first one's, with all its
+     * catalogs. True when the account answered; false signed out, offline or not filled yet (the refresh does it all then).
+     */
+    suspend fun askAccount(playlistId: Long): Boolean {
+        val p = playlists.get(playlistId)?.takeIf { it.isStremio && it.updatedAt > 0 } ?: return false
+        val asked = android.os.SystemClock.elapsedRealtime()
+        withContext(Dispatchers.IO) { pullStremioLibrary(p) }
+        return (accountIn.value[p.id] ?: -1L) >= asked
     }
 
     private suspend fun pullStremioLibraryNow(playlist: PlaylistEntity) {
@@ -1690,7 +1703,7 @@ class PlaylistRepository(
         val stremio = stremioFor(playlist.id)
         // What was watched and saved elsewhere is what a pull is mostly for: at once, not after every catalog, nor after the
         // addon list (Stremio's server looks at every addon again before it answers that one).
-        val account = async { if (playlist.updatedAt > 0) { pullStremioLibrary(playlist); true } else false }
+        val account = async { if (playlist.updatedAt > 0) { pullStremioLibrary(playlist, JUST_ASKED_MS); true } else false }
         val defaultsIn = stremio.ensureDefaults()
         val catalogs = stremio.browsableCatalogsWithDefaults()
         // Cinemeta didn't answer: that is the network's fault, not the addon list's.
@@ -2199,6 +2212,7 @@ class PlaylistRepository(
         private const val CATALOG_PARALLEL = 6
         /** How long one catalog may take in a refresh, and in the first import. */
         private const val CATALOG_WAIT_MS = 12_000L
+        private const val JUST_ASKED_MS = 10_000L
         private const val CATALOG_FIRST_WAIT_MS = 40_000L
         private const val GENRE_PARALLEL = 3
         /** How long genre pages may still take once the catalogs are in (the first import's curtain waits). */

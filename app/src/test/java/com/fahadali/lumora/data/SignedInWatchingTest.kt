@@ -166,6 +166,29 @@ class SignedInWatchingTest {
         assertTrue("films $films ms, rows $rows ms", rows >= 5_500 && films < 1_500)
     }
 
+    /** "its quicker the first time": the second swipe's films waited for the whole first refresh. */
+    @Test fun aSecondSwipeDoesNotWaitForTheFirstOnesRows() = runBlocking {
+        val tv = device("TV"); val phone = device("Phone")
+        FakeAccount.catalogMs = 3_000
+        assertTrue(repo.askAccount(phone.id))
+        val first = async(Dispatchers.IO) { repo.refresh(phone.id) }
+        delay(200)
+        watch(tv, film, hour, 2 * hour)
+        val start = System.nanoTime()
+        assertTrue(repo.askAccount(phone.id))
+        val ms = (System.nanoTime() - start) / 1_000_000
+        assertEquals(listOf(film to hour), watching(phone))
+        assertTrue("the first refresh is still on its way", first.isActive)
+        assertTrue("$ms ms", ms < 1_500)
+        first.await()
+    }
+
+    @Test fun aSignedOutProfileLeavesItToTheRefresh() = runBlocking {
+        val p = repo.createStremioProfile("Guest")
+        app.database.playlists().updateAfterRefresh(p.id, 10, System.currentTimeMillis())
+        assertEquals(false, repo.askAccount(p.id))
+    }
+
     @Test fun aFilmTheAccountCallsFinishedOrRemovedIsWatchedAgain() = runBlocking {
         val tv = device("TV"); val phone = device("Phone")
         // Seen to its end long ago, and taken out of the Library.

@@ -1707,11 +1707,15 @@ class HomeFragment : Fragment(), MainActivity.Section {
         u.refreshing = true
         // A newer pull has the indicator: the one before it, still waiting for its rows, leaves it alone.
         val mine = ++pulls
-        val pulledAt = android.os.SystemClock.elapsedRealtime()
         r.refreshNow(ctx, p.id, replace = true, requiresNetwork = !r.isLocal(p.source))
         // MLT2: rows that failed (offline) are asked again, with their placeholders back meanwhile.
         if (model?.retryFailed() == true) u.retries++
         val errorBefore = p.lastError
+        var films = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            films = repo.askAccount(p.id)
+            if (films && mine == pulls) ui?.refreshing = false
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val state = r.observeState(ctx, p.id)
@@ -1721,14 +1725,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
                     Hud.show(ctx, R.string.home_pull_offline)
                     return@launch
                 }
-                val films = kotlinx.coroutines.withTimeoutOrNull(PULL_SPIN_MS) {
-                    combine(state, repo.accountIn) { s, account ->
-                        val inNow = (account[p.id] ?: 0L) >= pulledAt
-                        if (inNow || s == com.fahadali.lumora.work.RefreshScheduler.RefreshState.Idle) inNow else null
-                    }.first { it != null }
-                } == true
-                if (films && mine == pulls) ui?.refreshing = false
-                val finished = kotlinx.coroutines.withTimeoutOrNull(if (films) BEHIND_MS else PULL_SPIN_MS) { state.first { it == com.fahadali.lumora.work.RefreshScheduler.RefreshState.Idle } }
+                val finished = kotlinx.coroutines.withTimeoutOrNull(PULL_SPIN_MS) { state.first { it == com.fahadali.lumora.work.RefreshScheduler.RefreshState.Idle } }
                 if (mine == pulls) ui?.refreshing = false
                 if (finished == null) {
                     if (!films) Hud.show(ctx, R.string.home_pull_background)
@@ -2503,8 +2500,6 @@ class HomeFragment : Fragment(), MainActivity.Section {
         private const val HERO_ITEMS = 10
         private const val START_WAIT_MS = 3_000L
         private const val PULL_SPIN_MS = 20_000L
-        /** How long a failure of the rows is still told after the indicator went. */
-        private const val BEHIND_MS = 60_000L
         /** Cards per row whose title art is warmed when they are composed (ArtPrefetch). */
         private const val ART_PREFETCH_CARDS = 12
         /** [ART_PREFETCH_CARDS]' warm-up set: a card warmed for its logo only. */
