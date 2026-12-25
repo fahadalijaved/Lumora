@@ -502,7 +502,7 @@
     <string name="pref_download_folder">مجلد التنزيل</string>
     <string name="download_folder_choose">اختيار مجلد…</string>
     <string name="download_folder_app">استخدام مجلد Lumora</string>
-    <string name="download_folder_app_summary">مجلد Lumora ‏(Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">داخل Lumora. اختر مجلدًا لرؤية الملفات في التطبيقات الأخرى</string>
     <string name="download_done">تم التنزيل: %1$s</string>
     <string name="gesture_play">تشغيل</string>
     <string name="gesture_pause">إيقاف مؤقت</string>

@@ -492,7 +492,7 @@
     <string name="pref_download_folder">Folder pobierania</string>
     <string name="download_folder_choose">Wybierz folder…</string>
     <string name="download_folder_app">Użyj folderu aplikacji Lumora</string>
-    <string name="download_folder_app_summary">Folder aplikacji (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Wewnątrz aplikacji Lumora. Wybierz folder, aby widzieć pliki w innych aplikacjach</string>
     <string name="download_done">Pobrano: %1$s</string>
     <string name="gesture_play">Odtwarzanie</string>
     <string name="gesture_pause">Wstrzymano</string>

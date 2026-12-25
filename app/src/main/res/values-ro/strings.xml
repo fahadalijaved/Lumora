@@ -487,7 +487,7 @@
     <string name="pref_download_folder">Dosar pentru descărcări</string>
     <string name="download_folder_choose">Alege un dosar…</string>
     <string name="download_folder_app">Folosește dosarul Lumora</string>
-    <string name="download_folder_app_summary">Dosarul Lumora (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">În interiorul Lumora. Alege un dosar ca să vezi fișierele în alte aplicații</string>
     <string name="download_done">Descărcat: %1$s</string>
     <string name="gesture_play">Redare</string>
     <string name="gesture_pause">Pauză</string>

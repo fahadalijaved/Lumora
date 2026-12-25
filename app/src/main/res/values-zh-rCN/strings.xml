@@ -477,7 +477,7 @@
     <string name="pref_download_folder">下载文件夹</string>
     <string name="download_folder_choose">选择文件夹…</string>
     <string name="download_folder_app">使用 Lumora 自己的文件夹</string>
-    <string name="download_folder_app_summary">Lumora 的文件夹（Android › data › com.fahadali.lumora）</string>
+    <string name="download_folder_app_summary">保存在 Lumora 内部。选择文件夹后可在其他应用中查看文件</string>
     <string name="download_done">已下载：%1$s</string>
     <string name="gesture_play">播放中</string>
     <string name="gesture_pause">已暂停</string>

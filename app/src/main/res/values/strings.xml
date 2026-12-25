@@ -505,7 +505,7 @@
     <string name="pref_download_folder">Download folder</string>
     <string name="download_folder_choose">Choose a folder…</string>
     <string name="download_folder_app">Use Lumora\'s own folder</string>
-    <string name="download_folder_app_summary">Lumora\'s folder (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Inside Lumora. Choose a folder to see the files in other apps</string>
     <string name="download_done">Downloaded: %1$s</string>
     <string name="gesture_play">Playing</string>
     <string name="gesture_pause">Paused</string>

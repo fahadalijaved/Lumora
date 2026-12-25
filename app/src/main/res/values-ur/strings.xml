@@ -482,7 +482,7 @@
     <string name="pref_download_folder">ڈاؤن لوڈ فولڈر</string>
     <string name="download_folder_choose">فولڈر منتخب کریں…</string>
     <string name="download_folder_app">Lumora کا اپنا فولڈر استعمال کریں</string>
-    <string name="download_folder_app_summary">Lumora کا فولڈر (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Lumora کے اندر۔ فائلیں دوسری ایپس میں دیکھنے کے لیے فولڈر منتخب کریں</string>
     <string name="download_done">ڈاؤن لوڈ ہو گیا: %1$s</string>
     <string name="gesture_play">چل رہا ہے</string>
     <string name="gesture_pause">رک گیا</string>

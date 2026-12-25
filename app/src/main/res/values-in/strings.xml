@@ -477,7 +477,7 @@
     <string name="pref_download_folder">Folder unduhan</string>
     <string name="download_folder_choose">Pilih folder…</string>
     <string name="download_folder_app">Pakai folder milik Lumora</string>
-    <string name="download_folder_app_summary">Folder Lumora (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Di dalam Lumora. Pilih folder agar file terlihat di aplikasi lain</string>
     <string name="download_done">Terunduh: %1$s</string>
     <string name="gesture_play">Diputar</string>
     <string name="gesture_pause">Dijeda</string>

@@ -477,7 +477,7 @@
     <string name="pref_download_folder">다운로드 폴더</string>
     <string name="download_folder_choose">폴더 선택…</string>
     <string name="download_folder_app">Lumora 전용 폴더 사용</string>
-    <string name="download_folder_app_summary">Lumora 폴더(Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Lumora 내부. 다른 앱에서 파일을 보려면 폴더를 선택하세요</string>
     <string name="download_done">다운로드 완료: %1$s</string>
     <string name="gesture_play">재생 중</string>
     <string name="gesture_pause">일시중지됨</string>
