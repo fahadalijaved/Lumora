@@ -636,7 +636,6 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     // A card that comes to the middle under a finger has its note (SoftSounds); one that turns by itself is silent.
     val byHand = remember { booleanArrayOf(false) }
     val soundContext = LocalContext.current
-    LaunchedEffect(state.held) { if (state.held) byHand[0] = true }
     LaunchedEffect(carousel) {
         HeroMotionRules.middlePages(snapshotFlow { carousel.currentItem })
             .collect { page ->
@@ -733,6 +732,8 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                         state.held = true
+                        // Here, not in an effect a frame later: a quick swipe is over the next card by then.
+                        byHand[0] = true
                         try {
                             while (true) {
                                 val e = awaitPointerEvent(PointerEventPass.Initial)

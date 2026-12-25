@@ -56,6 +56,7 @@ internal object SoftSounds {
         if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.isMusicActive) return
         line.execute {
             try {
+                android.util.Log.i("Lumora", "soft sound ${if (note == TICK) "tick" else "note $note"}")
                 val t = tracks.getOrPut(note) { track(if (note == TICK) tick() else pluck(SCALE[note])) }
                 if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
                 t.reloadStaticData()
@@ -76,7 +77,7 @@ internal object SoftSounds {
         .also { it.write(pcm, 0, pcm.size) }
 
     /** A soft string: the note, a little of its octave and twelfth, a quick start and a long fall to nothing. */
-    internal fun pluck(hz: Double): ShortArray = wave(0.42, 0.2) { t ->
+    internal fun pluck(hz: Double): ShortArray = wave(0.42, 0.42) { t ->
         (sin(2 * PI * hz * t) + 0.28 * sin(4 * PI * hz * t) * exp(-t / 0.05) + 0.1 * sin(6 * PI * hz * t) * exp(-t / 0.03)) * exp(-t / 0.1)
     }
 

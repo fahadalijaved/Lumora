@@ -16,7 +16,7 @@ class SoftSoundsTest {
             assertEquals(0, pcm.first().toInt())
             assertEquals(0, pcm.last().toInt())
             val loudest = pcm.maxOf { abs(it.toInt()) }
-            assertTrue("$loudest", loudest in 1_500..10_000)
+            assertTrue("$loudest", loudest in 1_500..18_000)
         }
     }
 }
