@@ -3786,6 +3786,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     private fun skipToLive() {
         controlsUi.behindLive = null
+        liveHold.toLive()
         player.seekToDefaultPosition()
         player.play()
     }
@@ -3796,7 +3797,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         if (paused) {
             val metered = getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered != false
             if (!metered && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
-        } else if (liveHold.held) {
+        } else {
             liveHold.release()
             sayBehind()
         }
@@ -6138,8 +6139,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         super.onStop()
         if (!isInPip()) {
             player.pause()
-            // Nothing goes on coming in with nobody there: back here a channel starts live again.
-            liveHold.release()
+            liveHold.leave()
+            controlsUi.behindLive = null
             // A recap's timer mustn't start it in the background; "Missed that?" stops too, and
             // "What was that?" gives the subtitles back.
             endRecap(play = false)
