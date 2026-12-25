@@ -186,6 +186,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         // Even sound sits in the audio sink: voices up, or a calmer night (the phone's EvenSound).
         // Dolby for the TV's own speakers is decoded here: the clock of the TV's own decoding put every film out of step.
         sound = evenSound.output { SpeakerSound.wrap(this, it) }
+        // What is listened with, and the sound delay kept for it, from the first film on.
+        evenSound.start()
         val renderers = sound.renderersFactory.setEnableDecoderFallback(true)
             // FFmpeg after the device's own decoders: only used for audio the phone can't play
             // (DTS / TrueHD / some AC3 tracks played silent before).
@@ -5091,6 +5093,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         handler.removeCallbacksAndMessages(null)
         stopWatchingUnder()
         otherSound.stop()
+        evenSound.stop()
         // The session talks to the player: released first (T53).
         releaseSession()
         tallyClock.stop()
