@@ -127,6 +127,8 @@ fun SettingsTile(
     fill: Boolean = false,
     /** Two tiles tall: its faded shape is larger. */
     tall: Boolean = false,
+    /** Half a line wide: its faded shape is in the top corner, beside the mark, where there are no words. */
+    half: Boolean = false,
     /** Its page is open beside the list. */
     selected: Boolean = false,
     onClick: () -> Unit,
@@ -156,9 +158,9 @@ fun SettingsTile(
             Box(Modifier.matchParentSize()) {
                 Box(
                     Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = if (tall) 64.dp else 36.dp, y = if (tall) (-56).dp else 40.dp)
-                        .requiredSize(if (tall) 200.dp else 140.dp)
+                        .align(if (half) Alignment.TopEnd else Alignment.BottomEnd)
+                        .offset(x = if (tall) 64.dp else if (half) 34.dp else 36.dp, y = if (tall) (-56).dp else if (half) (-34).dp else 40.dp)
+                        .requiredSize(if (tall) 200.dp else if (half) 124.dp else 140.dp)
                         .graphicsLayer { rotationZ = turn() }
                         .clip(shape)
                         .background(c.mark.copy(alpha = FADED)),
@@ -166,11 +168,11 @@ fun SettingsTile(
                 // Its symbol, upright in the turning shape, as if cut out of it.
                 Box(
                     Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = if (tall) 64.dp else 36.dp, y = if (tall) (-56).dp else 40.dp)
-                        .requiredSize(if (tall) 200.dp else 140.dp),
+                        .align(if (half) Alignment.TopEnd else Alignment.BottomEnd)
+                        .offset(x = if (tall) 64.dp else if (half) 34.dp else 36.dp, y = if (tall) (-56).dp else if (half) (-34).dp else 40.dp)
+                        .requiredSize(if (tall) 200.dp else if (half) 124.dp else 140.dp),
                     contentAlignment = Alignment.Center,
-                ) { Icon(section.icon, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(if (tall) 92.dp else 60.dp)) }
+                ) { Icon(section.icon, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(if (tall) 92.dp else if (half) 48.dp else 60.dp)) }
             }
             Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight() else Modifier).heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Box(
@@ -222,7 +224,7 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
     Box(
         Modifier
             .align(Alignment.TopEnd)
-            .offset(x = 72.dp, y = (-40).dp)
+            .offset(x = 72.dp, y = (-64).dp)
             .size(248.dp)
             .graphicsLayer {
                 val f = fold()
@@ -233,9 +235,9 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
             .background(c.mark.copy(alpha = FADED)),
     )
     Box(
-        Modifier.align(Alignment.TopEnd).offset(x = 72.dp, y = (-40).dp).size(248.dp).graphicsLayer { alpha = 1f - fold() },
+        Modifier.align(Alignment.TopEnd).offset(x = 72.dp, y = (-64).dp).size(248.dp).graphicsLayer { alpha = 1f - fold() },
         contentAlignment = Alignment.Center,
-    ) { Icon(section.icon, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(104.dp)) }
+    ) { Icon(section.icon, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(84.dp)) }
 }
 
 /** How much of the large shape shows. */
