@@ -1011,6 +1011,15 @@ private fun HomeRowItem(row: HomeRow, ui: HomeUi, host: HomeHost, longPress: Til
             }
         }
         val edgePx = with(LocalDensity.current) { ROW_EDGE.toPx() }
+        // A row standing at its start stays there: by itself the list holds on to its first card, and what is newer goes in
+        // front of it, out of sight (the owner, 2026-12-25: Home's Continue watching "still shows old shows").
+        val lead = shown?.firstOrNull()?.key
+        val ledBy = remember(state) { arrayOf(lead) }
+        SideEffect {
+            if (ledBy[0] == lead) return@SideEffect
+            ledBy[0] = lead
+            if (!state.isScrollInProgress && state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) state.requestScrollToItem(0)
+        }
         LazyRow(
             state = state,
             contentPadding = PaddingValues(horizontal = inset),
