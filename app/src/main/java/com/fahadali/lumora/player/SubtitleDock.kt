@@ -95,11 +95,14 @@ class SubtitleDockState(
     val onStyle: (SubtitleStyle) -> Unit,
     val onNudge: (Long) -> Unit,
     val onResetSync: () -> Unit,
+    val onOwnLook: (Boolean) -> Unit,
 ) {
     var subtitles by mutableStateOf<List<DockRow>>(emptyList())
     /** Empty: nothing to offer here (an IPTV title), and no column. */
     var second by mutableStateOf<List<DockRow>>(emptyList())
     var style by mutableStateOf(SubtitleStyle())
+    /** The subtitles have a look of their own, and it is on or off; null: they have none. */
+    var ownLook by mutableStateOf<Boolean?>(null)
     /** How far the subtitles showing are moved; null: they can't be. */
     var sync by mutableStateOf<String?>(null)
 }
@@ -195,6 +198,9 @@ private fun DockLook(s: SubtitleDockState, modifier: Modifier) {
             Value(s.sync ?: "–")
             Step(true, "+0.1", s.sync != null) { s.onNudge(100) }
         }
+        s.ownLook?.let { on -> Line(stringResource(R.string.subs_own_look)) { Switch(checked = on, onCheckedChange = s.onOwnLook) } }
+        // Theirs: nothing below would change anything.
+        if (s.ownLook == true) return@Column
         Line(stringResource(R.string.subs_size)) {
             Step(false, null, size > 0) { s.onStyle(style.copy(size = sizes[size - 1])) }
             Value(res.getStringArray(R.array.subs_sizes)[size])

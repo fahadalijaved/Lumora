@@ -273,6 +273,9 @@ dependencies {
     // decode itself: the video played but the audio was silent (Nuvio handles these). Prebuilt by
     // Jellyfin, versioned to match Media3.
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
+    // Styled subtitles (ASS / SSA) in their own look: libass (OwnLook.kt).
+    implementation("io.github.peerless2012:ass-media:0.5.1")
+    implementation("io.github.peerless2012:ass-kt:0.5.1")
     // Chromecast / Google TV: hand the stream to the TV, phone becomes the remote.
     implementation("com.google.android.gms:play-services-cast-framework:22.1.0")
 

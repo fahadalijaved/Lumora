@@ -7,6 +7,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.Tracks
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.ui.SubtitleView
@@ -138,6 +141,8 @@ class SubtitleController(
      */
     fun keepFor(url: String) {
         if (url == attachedFor) return
+        choosing?.let(player::removeListener)
+        choosing = null
         attached.clear()
         auto = null
         originals.clear()
@@ -187,24 +192,46 @@ class SubtitleController(
             // a CP-1256 Arabic or Latin-1 one came out as gibberish).
             val mime = mimeFor(uri)
             val use = if (uri.scheme == "content" || uri.scheme == "file") normalized(uri, mime, language) ?: uri else uri
-            attached += configFor(use, language, "$SIDELOADED${attached.size}", default = true, mime = mime)
-            reload(language)
+            val id = "$SIDELOADED${attached.size}"
+            attached += configFor(use, language, id, default = true, mime = mime)
+            reload(language, id)
             if (!quiet) toast(R.string.subs_loaded)
         }
     }
 
-    /** The stream again with [configs] at the same place; [language] becomes the one to show. */
-    private fun reload(language: String? = null) {
+    /** The stream again with [configs] at the same place, showing the file [id] (in [language]). */
+    private fun reload(language: String?, id: String) {
         val source = rebuild(configs()) ?: return
         val pos = player.currentPosition
         val playing = player.playWhenReady
+        choose(id)
         player.setMediaSource(source, pos)
         player.prepare()
         player.playWhenReady = playing
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
             .apply { if (language != null) setPreferredTextLanguage(language) }
             .build()
+    }
+
+    private var choosing: Player.Listener? = null
+
+    /** The file [id] itself once its track is in: by language alone the film's own subtitles in the same one won (2026-12-25). */
+    private fun choose(id: String) {
+        choosing?.let(player::removeListener)
+        val l = object : Player.Listener {
+            override fun onTracksChanged(tracks: Tracks) {
+                val g = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.length > 0 && configOf(it.getTrackFormat(0).id)?.id == id } ?: return
+                player.removeListener(this)
+                choosing = null
+                if (!g.isTrackSelected(0)) player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                    .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, 0))
+                    .build()
+            }
+        }
+        choosing = l
+        player.addListener(l)
     }
 
     private val subsDir get() = java.io.File(activity.cacheDir, "subtitles").apply { mkdirs() }
@@ -330,7 +357,7 @@ class SubtitleController(
             val moved = configFor(shifted, cfg.language, id, default = true, mime = cfg.mimeType ?: MimeTypes.APPLICATION_SUBRIP)
             val i = attached.indexOfFirst { it.id == id }
             if (i >= 0) attached[i] = moved else if (auto?.id == id) auto = moved else return@launch
-            reload(cfg.language)
+            reload(cfg.language, id)
             notify(activity.getString(R.string.subs_sync_done, offsetLabel()), false)
         }
     }

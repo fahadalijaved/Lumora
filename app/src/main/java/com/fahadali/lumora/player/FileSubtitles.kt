@@ -58,10 +58,21 @@ class FileSubtitles(private val scope: CoroutineScope, private val http: OkHttpC
         file = null
     }
 
-    fun fit(s: SubtitleItem): Fit = SubtitleMatch.fit(s, file)
+    fun fit(s: SubtitleItem): Fit = order?.takeIf { it.file == file }?.fits?.get(s) ?: SubtitleMatch.fit(s, file)
 
     /** [list] with this file's own first. */
-    fun ranked(list: List<SubtitleItem>): List<SubtitleItem> = SubtitleMatch.rank((made + list).distinctBy { it.url }, file)
+    fun ranked(list: List<SubtitleItem>): List<SubtitleItem> {
+        val own = made
+        val f = file
+        order?.takeIf { it.from === list && it.made === own && it.file == f }?.let { return it.list }
+        val judged = SubtitleMatch.judged((own + list).distinctBy { it.url }, f)
+        return Order(list, own, f, judged.map { it.first }, judged.toMap()).also { order = it }.list
+    }
+
+    /** The last order worked out, and what for: an open panel asks for it at every tap. */
+    private class Order(val from: List<SubtitleItem>, val made: List<SubtitleItem>, val file: VideoFile?, val list: List<SubtitleItem>, val fits: Map<SubtitleItem, Fit>)
+
+    @Volatile private var order: Order? = null
 
     /**
      * The best of [asked] that [wanted] takes, within [waitMs]. A same-release one is as good as made for it and isn't

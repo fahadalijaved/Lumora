@@ -283,6 +283,7 @@ class NoticesTest {
             "com.google.code.gson" to "gson",
             "org.libtorrent4j" to "libtorrent4j",
             "io.github.dokar3" to "quickjs",
+            "io.github.peerless2012" to "libass",
             "com.google.zxing" to "zxing",
         )
     }

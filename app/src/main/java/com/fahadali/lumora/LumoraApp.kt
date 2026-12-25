@@ -277,6 +277,8 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        // Robolectric's looper stands still: not in unit tests.
+        if (BuildConfig.DEBUG && android.os.Build.FINGERPRINT != "robolectric") com.fahadali.lumora.data.StuckLog.start()
         com.fahadali.lumora.ui.main.AvatarDrawable.roundFace = { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.google_sans_rounded_bold) }
         // The room for a torrent, where it is written while it plays; a list asks for each of its rows.
         com.fahadali.lumora.data.stremio.SourcePrefs.freeBytes = object : () -> Long? {
