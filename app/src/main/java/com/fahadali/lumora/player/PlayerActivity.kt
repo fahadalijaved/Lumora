@@ -956,7 +956,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             findChapters(target, link = Stremio.parseKey(channel.url) != null)
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
-            val source = sources.create(target, playlistUserAgent, forceHls, side, ownLook)
+            val source = sources.create(target, playlistUserAgent, forceHls, side, ownLook, liveHold.takeIf { !queueMode && channel.kind == Kind.LIVE })
             // Only once the player is actually on screen (PiP counts as started). Resolving a source
             // can take a minute; finishing it after the user had left started the sound with nothing
             // to see. The resolve itself keeps running, so coming back is instant.
@@ -3563,6 +3563,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // The button shows what the user asked for (play / pause), not isPlaying: that flips off
         // and on during every buffering stall and restarted the morph half way (the glitch).
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            holdLive(paused = !playWhenReady)
             setPlayIcon(playWhenReady)
             // Auto-enter follows playWhenReady + state, so both have to refresh the params.
             updatePipParams()
@@ -3759,9 +3760,25 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             player.pause()
         } else {
             if (state == Player.STATE_IDLE) player.prepare()
-            // Resuming a paused live stream jumps back to the live edge; a finished one restarts.
-            if (state == Player.STATE_ENDED || isLive()) player.seekToDefaultPosition()
+            // Resuming a paused live stream jumps back to the live edge, unless it went on coming in (LiveHold): then it goes
+            // on where it was paused. A finished one restarts.
+            if (state == Player.STATE_ENDED || (isLive() && !liveHold.held)) player.seekToDefaultPosition()
             player.play()
+        }
+    }
+
+    /** Pausing live TV: a paused channel goes on coming in and is played on from there. */
+    private val liveHold by lazy { LiveHold(java.io.File(cacheDir, "live-hold")).apply { clean() } }
+
+    /** Paused or playing again, by whatever did it. Not on mobile data: a paused channel would eat it unseen. */
+    private fun holdLive(paused: Boolean) {
+        if (!isLive() || !liveHold.possible) return
+        if (paused) {
+            val metered = getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered != false
+            if (!metered && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) liveHold.hold()
+        } else if (liveHold.held) {
+            liveHold.release()
+            handler.post { updateActions() }
         }
     }
 
@@ -3930,6 +3947,12 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
         // Live: the programme from its start (catch-up); watching that: back to live.
         if (fromStart != null && live) add(ActionId.FROM_START, PlayerIcons.fromStart, getString(R.string.cine_player_from_start), null, getString(R.string.from_start)) { playFromStart() }
+        if (live && liveHold.behindMs >= LIVE_BEHIND_MS) add(ActionId.BACK_TO_LIVE, LumoraIcons.live, getString(R.string.back_to_live), null, getString(R.string.back_to_live),
+            value = "\u2212" + android.text.format.DateUtils.formatElapsedTime(liveHold.behindMs / 1000)) {
+                player.seekToDefaultPosition()
+                player.play()
+                handler.postDelayed({ updateActions() }, 2_000)
+            }
         if (liveReturn != null && queueMode) add(ActionId.BACK_TO_LIVE, LumoraIcons.live, getString(R.string.back_to_live), null, getString(R.string.back_to_live)) { backToLive() }
         channels.getOrNull(previousIndex)?.takeIf { !queueMode }?.let { prev ->
             add(ActionId.LAST_CHANNEL, PlayerIcons.lastChannel, getString(R.string.cine_player_last_channel), null,
@@ -6101,6 +6124,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         super.onStop()
         if (!isInPip()) {
             player.pause()
+            // Nothing goes on coming in with nobody there: back here a channel starts live again.
+            liveHold.release()
             // A recap's timer mustn't start it in the background; "Missed that?" stops too, and
             // "What was that?" gives the subtitles back.
             endRecap(play = false)
@@ -7160,6 +7185,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val MAX_RETRIES = 3
         /** Video buffered before playback starts (the load control's bufferForPlaybackMs). */
         private const val START_BUFFER_MS = 1_500
+        /** Behind live by less than this is not worth a button. */
+        private const val LIVE_BEHIND_MS = 5_000L
         private const val COVER_TICK_MS = 250L
         /** Bedtime: a doze is offered for this long; the PIN's purpose for tonight's limit. */
         private const val DOZE_KEEP_MS = 3 * 24 * 60 * 60_000L
