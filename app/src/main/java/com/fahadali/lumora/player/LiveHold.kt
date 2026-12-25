@@ -62,7 +62,8 @@ internal class LiveQueue(
     fun put(bytes: ByteArray, n: Int): Boolean = synchronized(lock) {
         while (!closed) {
             // In order: behind parts on disk everything goes to disk too.
-            if (!frozen && onDisk == 0L && inMemory + n <= memoryBytes) {
+            // (An empty queue takes anything: a piece larger than its room would wait for ever.)
+            if (!frozen && onDisk == 0L && (inMemory == 0L || inMemory + n <= memoryBytes)) {
                 parts.addLast(Memory(bytes.copyOf(n), n))
                 inMemory += n
                 lock.notifyAll()
@@ -157,11 +158,23 @@ internal class LiveQueue(
  * ([HlsHold]). DASH and anything with a length are left alone. One per player; [hold] and [release] from the main thread.
  */
 @OptIn(UnstableApi::class)
-class LiveHold(private val root: File) {
+class LiveHold(
+    private val root: File,
+    /** It may take one part in this many of what is free. */
+    private val share: Int = 4,
+    /** Not on mobile data. */
+    private val unmetered: () -> Boolean = { true },
+) {
     @Volatile private var queue: LiveQueue? = null
     private var heldAt = 0L
-    private val hls = HlsHold(File(root, "hls")) { room() }
+    private val hls = HlsHold(root, unmetered) { room() }
     @Volatile private var hlsHeld = false
+
+    /** Which channel's streams these are; one that is still closing says nothing about the next. */
+    @Volatile private var turn = 0
+
+    /** This channel comes as a playlist: its pieces are never the endless stream, whatever they say of their length. */
+    @Volatile private var listed = false
 
     /** This stream can be held: it is one endless piece, or a plain live playlist. */
     val possible: Boolean get() = queue != null || hls.ready
@@ -207,20 +220,26 @@ class LiveHold(private val root: File) {
 
     /** One channel's streams, made anew for every channel. */
     fun factory(upstream: DataSource.Factory): DataSource.Factory {
+        val mine = ++turn
+        listed = false
+        // The channel before was paused: it is over, and its time behind isn't this one's.
+        queue?.holding = false
+        queue = null
         hlsHeld = false
         hls.newChannel()
         behindMs = 0
-        return DataSource.Factory { Source(upstream.createDataSource(), upstream) }
+        return DataSource.Factory { Source(upstream.createDataSource(), upstream, mine) }
     }
 
     /** Left over from a time the app was ended by the system. */
     fun clean() {
-        if (queue == null) root.deleteRecursively()
+        val old = root.listFiles().orEmpty()
+        if (queue == null && old.isNotEmpty()) Thread({ old.forEach { it.deleteRecursively() } }, "live-hold-clean").apply { isDaemon = true }.start()
     }
 
-    private fun room(): Long = minOf(MOST_BYTES, (root.parentFile?.usableSpace ?: 0L) / 4)
+    private fun room(): Long = minOf(MOST_BYTES, (root.parentFile?.usableSpace ?: 0L) / share)
 
-    private inner class Source(private val from: DataSource, private val upstream: DataSource.Factory) : DataSource {
+    private inner class Source(private val from: DataSource, private val upstream: DataSource.Factory, private val turnOf: Int) : DataSource {
         /** A list of ours, or a piece kept: read from here instead. */
         private var kept: java.io.InputStream? = null
         private var keptUri: Uri? = null
@@ -231,6 +250,7 @@ class LiveHold(private val root: File) {
         override fun addTransferListener(listener: TransferListener) = from.addTransferListener(listener)
 
         override fun open(spec: DataSpec): Long {
+            if (turnOf != turn) return from.open(spec)
             hls.piece(spec.uri.toString())?.let { file ->
                 val stream = file.inputStream()
                 stream.skip(spec.position)
@@ -241,6 +261,8 @@ class LiveHold(private val root: File) {
                 return if (spec.length == C.LENGTH_UNSET.toLong()) left else minOf(left, spec.length)
             }
             val length = from.open(spec)
+            if (turnOf != turn) return length
+            if (isPlaylist(from.uri, from.responseHeaders)) listed = true
             if (spec.position == 0L && isHls(from.uri, from.responseHeaders)) {
                 val at = from.uri ?: spec.uri
                 val given = try { hls.list(String(HlsHold.readAll(from)), spec.uri.toString(), at.toString(), upstream).toByteArray() } finally { from.close() }
@@ -248,7 +270,7 @@ class LiveHold(private val root: File) {
                 keptUri = at
                 return given.size.toLong()
             }
-            if (length != C.LENGTH_UNSET.toLong() || spec.position != 0L || isPlaylist(from.uri, from.responseHeaders)) return length
+            if (length != C.LENGTH_UNSET.toLong() || spec.position != 0L || listed) return length
             val dir = File(root, System.nanoTime().toString())
             val q = LiveQueue(dir) { room() }
             mine = q
@@ -293,15 +315,21 @@ class LiveHold(private val root: File) {
             mine = null
             if (queue === q) queue = null
             q.close()
-            // Its thread closes the connection: it may be waiting in it right now.
-            thread?.interrupt()
+            // Its thread closes the connection: it may be waiting in it right now. Waited for a moment, so the old one is closed
+            // before the player opens the next: many IPTV accounts allow only one. (The player's loading thread, never the main one.)
+            val reader = thread
             thread = null
+            reader?.interrupt()
+            var told = Thread.interrupted()
+            try { reader?.join(CLOSE_MS) } catch (_: InterruptedException) { told = true }
+            if (told) Thread.currentThread().interrupt()
         }
     }
 
     internal companion object {
-        /** Half an hour of a good channel (8 Mbit/s); never more than a quarter of what is free. */
+        /** Half an hour of a good channel (8 Mbit/s); never more than its share of what is free. */
         const val MOST_BYTES = 1_900L shl 20
+        private const val CLOSE_MS = 600L
 
         fun isHls(uri: Uri?, headers: Map<String, List<String>>): Boolean =
             uri?.lastPathSegment.orEmpty().lowercase().endsWith(".m3u8") || "mpegurl" in headers.entries.firstOrNull { it.key.equals("Content-Type", true) }?.value?.firstOrNull().orEmpty().lowercase()
