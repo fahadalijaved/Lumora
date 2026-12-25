@@ -702,6 +702,8 @@
     <string name="chapters">Bab</string>
     <string name="chapter_n">Bab %1$d</string>
     <string name="subs_own_look">Gaya asli film</string>
+    <string name="series_in_order">Seri filmnya berurutan</string>
+    <string name="series_this_film">Film ini</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Episode</string>
     <string name="cine_grids_details_series">Detail &amp; episode</string>

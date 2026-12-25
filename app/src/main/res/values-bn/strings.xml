@@ -709,6 +709,8 @@
     <string name="chapters">অধ্যায়</string>
     <string name="chapter_n">অধ্যায় %1$d</string>
     <string name="subs_own_look">ফিল্মের নিজস্ব স্টাইল</string>
+    <string name="series_in_order">ক্রমানুসারে সিরিজ</string>
+    <string name="series_this_film">এই ফিল্ম</string>
     <string name="cine_grids_actor">অভিনয়শিল্পী</string>
     <string name="cine_grids_quick_episodes">এপিসোড</string>
     <string name="cine_grids_details_series">বিবরণ ও এপিসোড</string>

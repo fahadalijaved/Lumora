@@ -786,4 +786,7 @@
     <string name="chapter_n">Chapter %1$d</string>
     <!-- A switch in the player's subtitle panel: subtitles that bring their own fonts, colours and places (anime) keep them -->
     <string name="subs_own_look">Film\'s own style</string>
+    <!-- A film's page: a row with every film of its series, first to last; under the film whose page it is -->
+    <string name="series_in_order">The series in order</string>
+    <string name="series_this_film">This film</string>
 </resources>

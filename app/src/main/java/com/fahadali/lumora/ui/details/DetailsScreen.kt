@@ -234,6 +234,7 @@ internal sealed interface PageRow {
     data object Trailers : PageRow { override val key = "trailers" }
     data object Genres : PageRow { override val key = "genres" }
     data object MoreFromRow : PageRow { override val key = "morefrom" }
+    data object SeriesRow : PageRow { override val key = "series" }
     data object FindHold : PageRow { override val key = "findhold" }
 }
 
@@ -680,7 +681,8 @@ internal fun pageRows(ui: DetailsUi, m: PageMetrics, labels: RowLabels): List<Pa
         DetailsSection.MORE -> {
             if (sections.size == 1) rows += PageRow.Header(ui.relatedTitle, "related")
             when (val r = ui.related) {
-                is RelatedView.Shown -> r.tiles.chunked(m.gridColumns).forEachIndexed { i, c -> rows += PageRow.Posters(c, i) }
+                // The series' films have their own row.
+                is RelatedView.Shown -> r.tiles.filter { t -> ui.filmSeries?.tiles.orEmpty().none { it.row.url == t.row.url } }.chunked(m.gridColumns).forEachIndexed { i, c -> rows += PageRow.Posters(c, i) }
                 else -> rows += PageRow.RelatedNote(r)
             }
         }
@@ -690,6 +692,10 @@ internal fun pageRows(ui: DetailsUi, m: PageMetrics, labels: RowLabels): List<Pa
                 rows += PageRow.Cast
             }
             ui.crew?.let { rows += PageRow.Fact(it, "crew") }
+            ui.filmSeries?.let {
+                rows += PageRow.Header(it.title, "series")
+                rows += PageRow.SeriesRow
+            }
             if (ui.trailers.isNotEmpty()) {
                 rows += PageRow.Header(labels.trailers, "trailers")
                 rows += PageRow.Trailers
@@ -750,7 +756,8 @@ private fun LazyListScope.pageItems(
             is PageRow.Fact -> FactItem(row.row, "fact:${row.id}", ui, host, m)
             PageRow.Trailers -> TrailerRowView(ui, host, m)
             PageRow.Genres -> GenreChips(ui, m)
-            PageRow.MoreFromRow -> MoreFromRowView(ui, host, m)
+            PageRow.MoreFromRow -> ui.moreFrom?.let { MoreFromRowView(it, "mf", ui, host, m) }
+            PageRow.SeriesRow -> ui.filmSeries?.let { MoreFromRowView(it, "se", ui, host, m) }
             PageRow.FindHold -> Spacer(Modifier.height((m.heightDp * 0.7f).dp))
         }
     }

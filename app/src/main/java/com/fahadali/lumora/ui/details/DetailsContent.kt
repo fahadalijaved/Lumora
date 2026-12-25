@@ -724,16 +724,16 @@ internal fun GenreChips(ui: DetailsUi, m: PageMetrics, modifier: Modifier = Modi
     }
 }
 
-/** "More from <director>": a row of posters at the end of Details & cast. */
+/** A sideways row of posters: "More from <director>" at the end of Details & cast, the series' films over More like this. */
 @Composable
-internal fun MoreFromRowView(ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
-    val mf = ui.moreFrom ?: return
+internal fun MoreFromRowView(mf: MoreFrom, tag: String, ui: DetailsUi, host: DetailsHost, m: PageMetrics) {
     LazyRow(
+        state = androidx.compose.foundation.lazy.rememberLazyListState(mf.at),
         contentPadding = PaddingValues(horizontal = m.inset),
         horizontalArrangement = Arrangement.spacedBy(POSTER_GAP_DP.dp),
     ) {
         items(mf.tiles, key = { it.row.url }) { t ->
-            Box(Modifier.width(MORE_FROM_TILE_DP.dp)) { RelatedPoster(t, ui, host, quickLook = false, anchor = "mf:${t.row.url}") }
+            Box(Modifier.width(MORE_FROM_TILE_DP.dp)) { RelatedPoster(t, ui, host, quickLook = false, anchor = "$tag:${t.row.url}") }
         }
     }
 }

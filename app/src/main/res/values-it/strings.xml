@@ -716,6 +716,8 @@
     <string name="chapters">Capitoli</string>
     <string name="chapter_n">Capitolo %1$d</string>
     <string name="subs_own_look">Stile proprio del film</string>
+    <string name="series_in_order">La saga in ordine</string>
+    <string name="series_this_film">Questo film</string>
     <string name="cine_grids_actor">Cast</string>
     <string name="cine_grids_quick_episodes">Episodi</string>
     <string name="cine_grids_details_series">Dettagli ed episodi</string>
