@@ -488,7 +488,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         }
         // Below the fold, after the page itself: never on its first frame.
         lifecycleScope.launch { loadMore() }
-        lifecycleScope.launch { loadSeries() }
+        lifecycleScope.launch { loadFilmRow() }
     }
 
     private fun showInfo(meta: TvMeta.Info?, director: String?, cast: String?) {
@@ -616,14 +616,14 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         })
     }
 
-    private var seriesStarted = false
+    private var filmRowStarted = false
 
     /** The films of this film's series, first to last, once per page and after what is asked of the addons. */
-    private suspend fun loadSeries() {
-        if (seriesStarted || !::channel.isInitialized || stremio == null || channel.kind != Kind.MOVIE) return
+    private suspend fun loadFilmRow() {
+        if (filmRowStarted || !::channel.isInitialized || stremio == null || channel.kind != Kind.MOVIE) return
         val meta = stremioMeta ?: return
         val imdb = (meta.preview.imdbId ?: meta.preview.id).takeIf { it.startsWith("tt") } ?: return
-        seriesStarted = true
+        filmRowStarted = true
         kotlinx.coroutines.delay(1100)
         val films = app.filmSeries.of(imdb, online = !app.isMetered())
         val here = films.indexOfFirst { it.id == imdb }
