@@ -6199,8 +6199,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             }
         }
         soundDock.lists = listOfNotNull<Pair<String, List<DockRow>>>(
-            (getString(R.string.audio_track) to tracks).takeIf { tracks.isNotEmpty() },
-            getString(R.string.sound) to modes + level + delay,
+            // The delay under the tracks: in sight, where the other list would hide it below five rows.
+            (getString(R.string.audio_track) to tracks + delay).takeIf { tracks.isNotEmpty() },
+            getString(R.string.sound) to modes + level,
             other?.let { getString(R.string.other_sound) to it },
         )
     }
