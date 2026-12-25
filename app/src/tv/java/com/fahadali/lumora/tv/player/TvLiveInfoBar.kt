@@ -28,7 +28,7 @@ import com.fahadali.lumora.ui.common.accentColor
  * Live TV's info bar (R3-10, T49; TiviMate): what's on, shown on every zap and on Right / INFO
  * (R3-11 shows it).
  *
- * LOOK: an OPAQUE bar along the bottom (a solid near-black, 120dp tall, 48dp in from both sides
+ * LOOK: an OPAQUE bar along the bottom (a solid near-black, 120dp tall or as tall as its lines need, 48dp in from both sides
  * and 32dp up from the bottom, 20dp corners; no gradient, no shadow): the channel's logo on
  * [TvColors.SURFACE_HI], its number and name in 22sp, the programme on now in 17sp, a 3dp progress
  * line with "until 21:30" beside it, "Next: 21:30 News" in 15sp TEXT2, and the clock at the
@@ -76,6 +76,8 @@ class TvLiveInfoBar(private val host: FrameLayout) {
         isClickable = false
         descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        // Four lines don't fit in 120dp ("Next" was cut in half), and Hindi or Urdu letters stand taller still.
+        minimumHeight = ctx.dp(BAR_H_DP)
         val title = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -112,7 +114,7 @@ class TvLiveInfoBar(private val host: FrameLayout) {
     }
 
     init {
-        host.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, ctx.dp(BAR_H_DP), Gravity.BOTTOM).apply {
+        host.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
             leftMargin = ctx.dp(48)
             rightMargin = ctx.dp(48)
             bottomMargin = ctx.dp(BOTTOM_DP)
@@ -179,7 +181,7 @@ class TvLiveInfoBar(private val host: FrameLayout) {
             }.start()
     }
 
-    private fun offscreen(): Float = ((bar.height.takeIf { it > 0 } ?: ctx.dp(BAR_H_DP)) + ctx.dp(BOTTOM_DP)).toFloat()
+    private fun offscreen(): Float = ((bar.height.takeIf { it > 0 } ?: ctx.dp(BAR_H_DP * 3 / 2)) + ctx.dp(BOTTOM_DP)).toFloat()
 
     private fun showTime() {
         val nowMs = System.currentTimeMillis()
