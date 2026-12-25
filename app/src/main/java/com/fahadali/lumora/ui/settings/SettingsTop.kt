@@ -133,12 +133,12 @@ internal fun ProfileHero(card: SettingsEnv.Card, env: SettingsEnv, id: Long, onT
                 if (b != null) Image(b, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
             }
             // The words' ground: the profile's own deep colour coming up over the picture.
-            if (art != null) Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to deep.copy(alpha = 0.15f), 0.45f to deep.copy(alpha = 0.6f), 1f to deep.copy(alpha = 0.96f))))
+            if (art != null) Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to deep.copy(alpha = 0f), 0.35f to deep.copy(alpha = 0.2f), 0.62f to deep.copy(alpha = 0.82f), 1f to deep)))
             Icon(
                 Icons.Rounded.SwapHoriz, contentDescription = null, tint = Color.White,
                 modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).size(40.dp).background(deep.copy(alpha = 0.6f), CircleShape).padding(8.dp),
             )
-            Column(Modifier.fillMaxWidth().heightIn(min = 212.dp).padding(20.dp), verticalArrangement = Arrangement.Bottom) {
+            Column(Modifier.fillMaxWidth().heightIn(min = 256.dp).padding(20.dp), verticalArrangement = Arrangement.Bottom) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(88.dp)) {
                         card.avatar?.let { Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
