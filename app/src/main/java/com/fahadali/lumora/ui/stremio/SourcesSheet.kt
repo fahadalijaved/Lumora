@@ -7,6 +7,8 @@
 
 package com.fahadali.lumora.ui.stremio
 
+import com.fahadali.lumora.ui.m3e.components.LumoraDropMenuItem
+import com.fahadali.lumora.ui.m3e.components.LumoraDropMenu
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -1028,22 +1030,23 @@ private fun SortButton(session: SourcesSession) {
         IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
             Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.sources_sort))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        LumoraDropMenu(expanded = open, onDismiss = { open = false }) {
             val now = SourcePrefs.sortBy(session.prefs)
             listOf(
                 SourcePrefs.SORT_BEST to R.string.sources_sort_best,
                 SourcePrefs.SORT_SIZE to R.string.sources_sort_size,
                 SourcePrefs.SORT_SEEDERS to R.string.sources_sort_seeders,
-            ).forEach { (key, label) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
+            ).forEachIndexed { i, (key, label) ->
+                LumoraDropMenuItem(
+                    label = stringResource(label),
                     onClick = {
                         open = false
                         session.prefs.edit().putString(SourcePrefs.KEY_SORT, key).apply()
                         // A new order: from the top, ranked afresh.
                         session.resort()
                     },
-                    leadingIcon = { RadioButton(selected = key == now, onClick = null) },
+                    index = i, count = 3,
+                    checked = key == now,
                 )
             }
         }

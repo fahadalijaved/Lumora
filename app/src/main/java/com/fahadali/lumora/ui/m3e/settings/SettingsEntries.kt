@@ -120,7 +120,7 @@ private fun EntryRow(
                 }
             },
             verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
-            colors = if (selected) settingsRowColors(MaterialTheme.colorScheme.secondaryContainer) else settingsRowColors(),
+            colors = if (selected) settingsRowColors(MaterialTheme.colorScheme.primaryContainer) else settingsRowColors(),
             content = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         )
         if (menu != null) RowMenu(open, { open = false }, menu)

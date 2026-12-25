@@ -148,17 +148,9 @@ fun TonightPlanCard(
                         // Tinted explicitly (round 4: LocalContentColor drew it near-black on the wash).
                         Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.lumora_tonight_more), tint = scheme.onSurfaceVariant)
                     }
-                    DropdownMenu(expanded = state.menuOpen, onDismissRequest = { state.menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.lumora_tonight_bedtime)) },
-                            leadingIcon = { Icon(Icons.Rounded.Bedtime, contentDescription = null) },
-                            onClick = { state.menuOpen = false; onBedtime() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.lumora_tonight_hide)) },
-                            leadingIcon = { Icon(Icons.Rounded.VisibilityOff, contentDescription = null) },
-                            onClick = { state.menuOpen = false; onHide() },
-                        )
+                    LumoraDropMenu(expanded = state.menuOpen, onDismiss = { state.menuOpen = false }) {
+                        LumoraDropMenuItem(stringResource(R.string.lumora_tonight_bedtime), { state.menuOpen = false; onBedtime() }, 0, 2, icon = Icons.Rounded.Bedtime)
+                        LumoraDropMenuItem(stringResource(R.string.lumora_tonight_hide), { state.menuOpen = false; onHide() }, 1, 2, icon = Icons.Rounded.VisibilityOff)
                     }
                 }
             }

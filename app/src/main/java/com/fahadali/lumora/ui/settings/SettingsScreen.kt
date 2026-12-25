@@ -2,6 +2,9 @@
 
 package com.fahadali.lumora.ui.settings
 
+import androidx.compose.ui.graphics.Brush
+import com.fahadali.lumora.ui.m3e.components.lumoraGlow
+import com.fahadali.lumora.ui.m3e.settings.SectionMark
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -204,12 +207,12 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
             // even when a summary wraps (a large font, a translation): M3 top-aligns a 3-line
             // item, and the icon / chevron columns zig-zagged down the list (round 3 critics).
             // The summaries are kept to one line at the cover screen's 384dp.
-            fun row(key: String, page: SettingsActivity.Page, title: Int, summary: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tone: Tone) =
+            fun row(key: String, page: SettingsActivity.Page, title: Int, summary: String, icon: androidx.compose.ui.graphics.vector.ImageVector, at: Int) =
                 entry(
                     key = key,
                     title = env.s(title),
                     subtitle = AnnotatedString(summary),
-                    leading = { RowIcon(icon, IconStyle.TONAL, tone) },
+                    leading = { SectionMark(icon, at, SECTIONS) },
                     trailing = { RowAffordance(Icons.AutoMirrored.Rounded.KeyboardArrowRight) },
                     maxLines = 3,
                     verticalAlignment = Alignment.CenterVertically,
@@ -218,23 +221,30 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
             row(
                 "page_sources", SettingsActivity.Page.SOURCES, R.string.settings_sources,
                 env.s(if (stremio) R.string.settings_sources_summary_stremio else R.string.settings_sources_summary),
-                Icons.Rounded.SwapHoriz, Tone.PRIMARY,
+                Icons.Rounded.SwapHoriz, 0,
             )
-            row("page_appearance", SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, env.s(R.string.settings_look_summary), Icons.Rounded.Palette, Tone.PRIMARY)
-            row("page_playback", SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Icons.Rounded.PlayCircle, Tone.PRIMARY)
-            row("page_subtitles", SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Icons.Rounded.ClosedCaption, Tone.PRIMARY)
-            row("page_downloads", SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.s(R.string.settings_downloads_summary), Icons.Rounded.Download, Tone.PRIMARY)
-            row("page_parental", SettingsActivity.Page.PARENTAL, R.string.pref_cat_parental, env.s(if (stremio) R.string.w3pa_parental_summary_stremio else R.string.settings_parental_summary), Icons.Rounded.FamilyRestroom, Tone.PRIMARY)
+            row("page_appearance", SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, env.s(R.string.settings_look_summary), Icons.Rounded.Palette, 1)
+            row("page_playback", SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Icons.Rounded.PlayCircle, 2)
+            row("page_subtitles", SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Icons.Rounded.ClosedCaption, 3)
+            row("page_downloads", SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.s(R.string.settings_downloads_summary), Icons.Rounded.Download, 4)
+            row("page_parental", SettingsActivity.Page.PARENTAL, R.string.pref_cat_parental, env.s(if (stremio) R.string.w3pa_parental_summary_stremio else R.string.settings_parental_summary), Icons.Rounded.FamilyRestroom, 5)
         }
         group("about") {
-            pageLink(
-                "page_about", env.s(R.string.settings_about), env.s(R.string.pref_version, BuildConfig.VERSION_NAME),
-                Icons.Rounded.Info, IconStyle.TONAL, Tone.PRIMARY,
+            entry(
+                key = "page_about",
+                title = env.s(R.string.settings_about),
+                subtitle = AnnotatedString(env.s(R.string.pref_version, BuildConfig.VERSION_NAME)),
+                leading = { SectionMark(Icons.Rounded.Info, SECTIONS - 1, SECTIONS) },
+                trailing = { RowAffordance(Icons.AutoMirrored.Rounded.KeyboardArrowRight) },
+                verticalAlignment = Alignment.CenterVertically,
                 selected = selected == SettingsActivity.Page.ABOUT,
             ) { env.open(SettingsActivity.Page.ABOUT) }
         }
     }
 }
+
+/** The main list's marks, About's included ([SectionMark]). */
+private const val SECTIONS = 7
 
 /**
  * The main page's first card (R3-08, P48): the profile (Stremio) or playlist (IPTV) in use, its
@@ -244,17 +254,20 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
 @Composable
 private fun ProfileCard(card: SettingsEnv.Card, onTap: () -> Unit) {
     val cs = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.extraLarge
     Surface(
         onClick = onTap,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp)
+            .lumoraGlow(shape, rest = 0.55f)
+            .background(Brush.linearGradient(listOf(cs.primaryContainer, com.fahadali.lumora.ui.m3e.settings.settingsCardColor())), shape)
             .semantics { onClick(label = card.tapLabel) { onTap(); true } },
-        shape = MaterialTheme.shapes.extraLarge,
-        color = com.fahadali.lumora.ui.m3e.settings.settingsCardColor(),
+        shape = shape,
+        color = Color.Transparent,
     ) {
         Row(
-            Modifier.heightIn(min = 96.dp).padding(horizontal = 20.dp, vertical = 16.dp),
+            Modifier.heightIn(min = 104.dp).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The profile's own picture in its own colour (W4-PROFILE): its character on its tile,
@@ -434,7 +447,7 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
         group("display") {
             languagePref(env, host)
             // In releases since 0.1.2: the owner signed light mode off on his Fold (2026-12-22). Dark is the default.
-            listPref(env, host, SettingsKeys.THEME, R.string.appearance_theme) { value ->
+            pickPref(env, SettingsKeys.THEME, R.string.appearance_theme) { value ->
                 com.fahadali.lumora.data.ThemePrefs.set(env.activity, com.fahadali.lumora.data.ThemePrefs.Mode.valueOf(value))
                 host.changed()
             }
@@ -457,7 +470,7 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
         header(env.s(R.string.lumora_pref_cat), "lumora")
         group("lumora") {
             switchPref(env, SettingsKeys.LIVING_ART, R.string.lumora_pref_living_art, R.string.lumora_pref_living_art_summary)
-            colourPref(env, host)
+            colourPref(env)
             switchPref(env, SettingsKeys.PROFILE_FOLLOWS, R.string.profile_follows, R.string.profile_follows_summary)
             switchPref(env, SettingsKeys.GLOW, R.string.appearance_glow) {
                 com.fahadali.lumora.ui.lumen.LumoraPrefs.setGlow(env.activity, it)
@@ -474,7 +487,7 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
         header(env.s(R.string.pref_cat_navigation), "navigation")
         group("navigation") {
             // Lumora's own (the default) or the Material ones the bar had before; the bar follows at once.
-            listPref(env, host, SettingsKeys.TAB_ICONS, R.string.tab_icons)
+            pickPref(env, SettingsKeys.TAB_ICONS, R.string.tab_icons)
             listPref(env, host, SettingsKeys.TAB_BAR_SCROLL, R.string.tab_bar_scroll)
             // Top: the avatar in the top strip. Bottom: an M3E FAB menu above the bar (W4-PROFILE);
             // MainActivity reads it again when it comes back from Settings.

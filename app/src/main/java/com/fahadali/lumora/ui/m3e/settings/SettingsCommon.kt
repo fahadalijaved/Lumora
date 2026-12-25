@@ -2,6 +2,10 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import com.fahadali.lumora.ui.m3e.components.lumoraGlow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -44,6 +48,37 @@ import androidx.compose.ui.unit.dp
 enum class IconStyle { PLAIN, TONAL }
 
 enum class Tone { PRIMARY, SECONDARY, TERTIARY }
+
+/** The shapes of a list's section marks, one after the other: M3E's own, no two alike beside each other. */
+private val MARK_SHAPES by lazy {
+    listOf(
+        MaterialShapes.Cookie9Sided, MaterialShapes.Flower, MaterialShapes.Sunny, MaterialShapes.Cookie4Sided,
+        MaterialShapes.Gem, MaterialShapes.Clover8Leaf, MaterialShapes.Cookie7Sided,
+    )
+}
+
+/**
+ * The mark of section [index] of [count] (Settings' main list; the owner, 2026-12-25: "too much of compose is old style", of
+ * seven equal brown discs). Each has an M3E shape of its own, lit in the page's colour, which walks from the scheme's primary to
+ * its tertiary down the list: one light on the page, not a rainbow.
+ */
+@Composable
+fun SectionMark(icon: ImageVector, index: Int, count: Int) {
+    val cs = MaterialTheme.colorScheme
+    val t = if (count > 1) index / (count - 1f) else 0f
+    val fill = lerp(cs.primary, cs.tertiary, t)
+    val shape = MARK_SHAPES[index % MARK_SHAPES.size].toShape()
+    Box(
+        Modifier
+            .size(44.dp)
+            .lumoraGlow(CircleShape, color = fill, rest = 0.45f, halo = 10.dp, rim = false)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(lerp(fill, Color.White, 0.18f), fill))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = lerp(cs.onPrimary, cs.onTertiary, t))
+    }
+}
 
 @Composable
 fun RowIcon(icon: ImageVector, style: IconStyle = IconStyle.PLAIN, tone: Tone = Tone.PRIMARY, tint: Color = Color.Unspecified) {
@@ -142,7 +177,10 @@ fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, under: Color = Col
  * Not composable, so the contrast tests judge the colour a card really has (PlaylistWarningToneTest).
  */
 fun settingsCardOf(cs: androidx.compose.material3.ColorScheme): Color =
-    if (cs.surface.luminance() < 0.5f) cs.surfaceBright else cs.surfaceContainerLow
+    lerp(if (cs.surface.luminance() < 0.5f) cs.surfaceBright else cs.surfaceContainerLow, cs.primaryContainer, CARD_TINT)
+
+/** How much of the page's own colour a card wears: bare surfaceBright read as a grey box on a lit page (2026-12-25). */
+private const val CARD_TINT = 0.3f
 
 /** [settingsCardOf] for the scheme in use. */
 @Composable

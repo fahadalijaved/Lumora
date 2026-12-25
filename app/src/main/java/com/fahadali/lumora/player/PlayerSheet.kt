@@ -6,6 +6,8 @@
 
 package com.fahadali.lumora.player
 
+import com.fahadali.lumora.ui.m3e.components.LumoraDropMenuItem
+import com.fahadali.lumora.ui.m3e.components.LumoraDropMenu
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
@@ -1418,28 +1420,30 @@ class PlayerSheet(
             FilledTonalIconButton(onClick = { if (l.isShowing) open = true }, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                 Icon(LumoraIcons.sort, contentDescription = menu.description.toString())
             }
-            DropdownMenu(expanded = open && l.isShowing, onDismissRequest = { open = false }) {
+            LumoraDropMenu(expanded = open && l.isShowing, onDismiss = { open = false }) {
                 val now = menu.current()
-                menu.choices.forEach { c ->
-                    DropdownMenuItem(
-                        text = { Text(c.label.toString()) },
+                val rows = menu.choices.size + if (menu.onFilters != null && menu.filtersLabel != null) 1 else 0
+                menu.choices.forEachIndexed { i, c ->
+                    LumoraDropMenuItem(
+                        label = c.label.toString(),
+                        index = i, count = rows,
                         onClick = {
                             open = false
                             if (l.isShowing) menu.onSort(c.key)
                         },
-                        leadingIcon = { RadioButton(selected = c.key == now, onClick = null) },
+                        checked = c.key == now,
                     )
                 }
                 val filters = menu.onFilters
                 if (filters != null && menu.filtersLabel != null) {
-                    HorizontalDivider()
-                    DropdownMenuItem(
-                        text = { Text(menu.filtersLabel.toString()) },
+                    LumoraDropMenuItem(
+                        label = menu.filtersLabel.toString(),
+                        index = rows - 1, count = rows,
                         onClick = {
                             open = false
                             if (l.isShowing) filters()
                         },
-                        leadingIcon = { Icon(LumoraIcons.configure, contentDescription = null) },
+                        icon = LumoraIcons.configure,
                     )
                 }
             }

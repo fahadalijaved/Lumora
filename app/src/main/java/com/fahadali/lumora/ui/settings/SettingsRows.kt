@@ -2,14 +2,11 @@ package com.fahadali.lumora.ui.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
@@ -117,6 +114,10 @@ fun GroupScope.listPref(
     }
 }
 
+/** [listPref] for two or three short names: all of them on the row, one tap instead of a sheet. */
+fun GroupScope.pickPref(env: SettingsEnv, pref: SettingsKeys.Str, title: Int, choose: (String) -> Unit = { pref.set(env.prefs, it) }) =
+    buttons(pref.key, env.s(title), env.array(pref.entries).zip(env.array(pref.values)), pref.get(env.prefs), onSelect = choose)
+
 /** App language ([AppLanguage]): the phone's, or one Lumora speaks, each by its own name. Android keeps the choice. */
 fun GroupScope.languagePref(env: SettingsEnv, host: SettingsHost) {
     val picked = AppLanguage.current()
@@ -144,31 +145,17 @@ fun GroupScope.languagePref(env: SettingsEnv, host: SettingsHost) {
  * App colour ([AppColour]): the titles' own, or one that stays. With Living art off the first choice is what the app wears
  * then, the neutral. The themes are built once per screen: this one is made again now, the others when they come back.
  */
-fun GroupScope.colourPref(env: SettingsEnv, host: SettingsHost) {
+fun GroupScope.colourPref(env: SettingsEnv) {
     val now = AppColour.of(SettingsKeys.APP_COLOUR.get(env.prefs))
     val living = SettingsKeys.LIVING_ART.get(env.prefs)
     fun name(c: AppColour.Choice) = env.s(if (c == AppColour.Choice.WATCHING && !living) R.string.app_colour_neutral else c.label)
-    val dialogKey = "list:${AppColour.KEY}"
-    choice(AppColour.KEY, env.s(R.string.app_colour), name(now)) { host.open(dialogKey) }
-    dialog(dialogKey) {
-        val all = AppColour.Choice.entries
-        com.fahadali.lumora.ui.m3e.components.ChoiceSheet(
-            title = env.s(R.string.app_colour),
-            items = remember(living) {
-                all.map { c ->
-                    if (c == AppColour.Choice.WATCHING) ChoiceItem(name(c), icon = if (living) Icons.Rounded.AutoAwesome else Icons.Rounded.Contrast)
-                    else ChoiceItem(name(c), colour = Color(c.seed))
-                }
-            },
-            checked = all.indexOf(now),
-            onPick = { i ->
-                if (all[i] != now) {
-                    AppColour.set(env.activity, all[i])
-                    env.activity.recreate()
-                }
-            },
-            onDismiss = { host.dismiss() },
-        )
+    custom(AppColour.KEY) { shapes ->
+        ColourRow(env.s(R.string.app_colour), name(now), AppColour.Choice.entries.map { it to name(it) }, now, living, shapes) { c ->
+            if (c != now) {
+                AppColour.set(env.activity, c)
+                env.activity.recreate()
+            }
+        }
     }
 }
 

@@ -1738,11 +1738,9 @@ private fun ActionRow(available: List<Action>, h: Dp, ui: DetailsUi) {
             val more = Action("more", stringResource(R.string.cine_title_more), stringResource(R.string.more_options),
                 Icons.Rounded.MoreVert, false, false, { open = true })
             Box(Modifier.align(Alignment.BottomEnd)) {
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    overflow.asReversed().forEach { action ->
-                        DropdownMenuItem(text = { Text(action.description) },
-                            leadingIcon = { Icon(action.icon, contentDescription = null) },
-                            onClick = { open = false; action.onClick() })
+                LumoraDropMenu(expanded = open, onDismiss = { open = false }) {
+                    overflow.asReversed().forEachIndexed { i, action ->
+                        LumoraDropMenuItem(action.description, { open = false; action.onClick() }, i, overflow.size, icon = action.icon)
                     }
                 }
             }
