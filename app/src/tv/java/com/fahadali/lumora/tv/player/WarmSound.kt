@@ -6,7 +6,7 @@ import android.util.Log
 import androidx.media3.common.Player
 
 /**
- * A film's sound started twice, the first time unheard behind the loading cover (the owner, 2026-12-25: "on almost all apps on
+ * A film's sound started twice when it goes out raw (Dolby to a soundbar or receiver), the first time unheard behind the loading cover (the owner, 2026-12-25: "on almost all apps on
  * tv ... if i load a movie sometimes audio is ahead or behind. And scrolling a few seconds back fixes it").
  *
  * The picture is timed by what the TV says of the sound it is putting out. While its sound path wakes up (a soundbar, a switch to
@@ -20,17 +20,22 @@ internal class WarmSound(private val player: Player, private val handler: Handle
     private var began = 0L
     private var volume = 1f
     private var back = false
+    private var raw: () -> Boolean = { true }
 
     val running: Boolean get() = then != null
 
-    /** The stream is ready under its cover: [done] once the film may be seen (at once when it isn't playing). */
-    fun begin(done: () -> Unit) {
+    /**
+     * The stream is ready under its cover: [done] once the film may be seen (at once when it isn't playing, a moment later when
+     * its sound isn't [raw]: which it is, is known just after the stream is ready).
+     */
+    fun begin(raw: () -> Boolean, done: () -> Unit) {
         if (running) return
         if (!player.playWhenReady || !player.isCurrentMediaItemSeekable) return done()
         then = done
         from = player.currentPosition
         began = SystemClock.elapsedRealtime()
         back = false
+        this.raw = raw
         volume = player.volume
         player.volume = 0f
         handler.postDelayed(tick, TICK_MS)
@@ -47,7 +52,7 @@ internal class WarmSound(private val player: Player, private val handler: Handle
     private val tick: Runnable = object : Runnable {
         override fun run() {
             val at = player.currentPosition
-            when (step(back, player.isPlaying, player.playWhenReady, player.playbackState == Player.STATE_READY, at - from, SystemClock.elapsedRealtime() - began)) {
+            when (if (!back && !raw()) Step.SHOW else step(back, player.isPlaying, player.playWhenReady, player.playbackState == Player.STATE_READY, at - from, SystemClock.elapsedRealtime() - began)) {
                 Step.WAIT -> handler.postDelayed(this, TICK_MS)
                 Step.GO_BACK -> {
                     back = true

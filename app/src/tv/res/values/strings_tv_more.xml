@@ -83,6 +83,9 @@
     <!-- Settings: the soft click of the remote's buttons. -->
     <string name="tv_sounds">Remote sounds</string>
     <string name="tv_sounds_summary">A soft click when you move or press OK</string>
+    <!-- Settings, Playback: Dolby on the TV's built-in speakers. Off: Lumora decodes it. -->
+    <string name="tv_dolby_by_tv">Let the TV decode Dolby</string>
+    <string name="tv_dolby_by_tv_summary">For the TV\'s own speakers. On some TVs the sound is then out of step with the picture. A soundbar always gets real Dolby</string>
     <!-- Settings: the pictures that come up when nobody has pressed a button for a while. -->
     <string name="tv_rest">Screensaver</string>
     <string name="tv_rest_summary">Pictures from your titles and the time, after 4 minutes without a button press</string>

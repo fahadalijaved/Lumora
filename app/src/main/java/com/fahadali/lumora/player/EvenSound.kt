@@ -109,13 +109,14 @@ class EvenSound(context: Context) {
     }
 
     /** One player's sound (multi-view has one per tile). */
-    fun output(): Output = Output().also { outputs += it; it.apply() }
+    /** [sink]: what a player puts round its audio sink (the TV: SpeakerSound); as it is without one. */
+    fun output(sink: (AudioSink) -> AudioSink = { it }): Output = Output(sink).also { outputs += it; it.apply() }
 
     fun remove(output: Output) {
         outputs -= output
     }
 
-    inner class Output internal constructor() {
+    inner class Output internal constructor(private val wrap: (AudioSink) -> AudioSink) {
         internal val processor = EvenSoundProcessor { token, loudness -> main.post { measured(token, loudness) } }
         private var key: String? = null
         private var live = false
@@ -124,11 +125,11 @@ class EvenSound(context: Context) {
         /** The player's renderers, with Even sound in their audio sink. */
         val renderersFactory: DefaultRenderersFactory = object : DefaultRenderersFactory(app) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-                DefaultAudioSink.Builder(context)
+                wrap(DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
                     .setAudioProcessors(arrayOf<AudioProcessor>(processor))
-                    .build()
+                    .build())
         }
 
         /** A new stream ([url]; levelled when it's a [live] channel). The same one again (a retry) carries on. */

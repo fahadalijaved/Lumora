@@ -184,7 +184,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         sources = StreamSourceFactory(this, app.http)
         val bufferMs = settings.bufferSeconds * 1000
         // Even sound sits in the audio sink: voices up, or a calmer night (the phone's EvenSound).
-        sound = evenSound.output()
+        // Dolby for the TV's own speakers is decoded here: the clock of the TV's own decoding put every film out of step.
+        sound = evenSound.output { SpeakerSound.wrap(this, it) }
         val renderers = sound.renderersFactory.setEnableDecoderFallback(true)
             // FFmpeg after the device's own decoders: only used for audio the phone can't play
             // (DTS / TrueHD / some AC3 tracks played silent before).
@@ -214,6 +215,12 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             .build()
         player.addListener(playerListener)
         player.addListener(tallyClock)
+        player.addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {
+            override fun onAudioTrackInitialized(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, audioTrackConfig: androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig) {
+                rawSound = !androidx.media3.common.util.Util.isEncodingLinearPcm(audioTrackConfig.encoding)
+                android.util.Log.i("Lumora", "sound out: " + if (rawSound) "raw (${audioTrackConfig.encoding}), decoded by the device" else "decoded here")
+            }
+        })
         setPlayIcon(player.playWhenReady)
         // Your languages (Settings: audio_language, subtitle_language, subtitles_on). The subtitles
         // used to follow the AUDIO language. A pick made in the player this session wins from the
@@ -2335,8 +2342,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 return
             }
             // Loading cover: this item's own stream is ready (short fade), or ended before it was.
-            // Behind it the sound is started twice (WarmSound): in step with the picture from the first second.
-            if (coverMedia && state == Player.STATE_READY) warmSound.begin { hideCover(fade = true) }
+            // Sound handed over raw (a soundbar) is started twice behind it (WarmSound); decoded here it is in step as it is.
+            if (coverMedia && state == Player.STATE_READY) warmSound.begin({ rawSound }) { hideCover(fade = true) }
             if (coverMedia && state == Player.STATE_ENDED) hideCover(fade = false)
             if (state == Player.STATE_READY) firstFrameShown = true // audio-only streams never render a frame
             if (state == Player.STATE_READY) maybeAutoSubtitles()
@@ -3678,6 +3685,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     private val warmSound by lazy { WarmSound(player, handler) }
+
+    /** The sound now playing goes out undecoded (Dolby to a soundbar): its clock is the device's word. */
+    private var rawSound = false
 
     /** Down: [fade] once its stream is ready, at once otherwise (an error, live, a hand-off). */
     private fun hideCover(fade: Boolean) {

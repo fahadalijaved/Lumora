@@ -526,6 +526,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         val key = SettingsKeys.EVEN_SOUND
         val modes = listOf("off" to R.string.sound_off, "dialogue" to R.string.sound_dialogue, "night" to R.string.sound_night)
         val now = prefs.getString(key.key, key.default)
+        val byTv = com.fahadali.lumora.tv.player.SpeakerSound.byTv(act)
+        row(act.getString(R.string.tv_dolby_by_tv), act.getString(R.string.tv_dolby_by_tv_summary), R.drawable.tv_ic_volume, byTv) {
+            com.fahadali.lumora.tv.player.SpeakerSound.setByTv(act, !byTv)
+            refresh()
+        }
         row(act.getString(R.string.pref_even_sound), act.getString((modes.firstOrNull { it.first == now } ?: modes.first()).second), R.drawable.tv_ic_volume) {
             TvMenu.show(act, act.getString(R.string.pref_even_sound), null, modes.map { (v, name) -> TvMenu.Item(act.getString(name), if (v == now) R.drawable.tv_ic_check else null) { prefs.edit().putString(key.key, v).apply(); refresh() } })
         }
