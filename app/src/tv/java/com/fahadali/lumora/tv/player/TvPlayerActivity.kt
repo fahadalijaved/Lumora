@@ -591,7 +591,18 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
     /** This item's segments, fitted to the stream playing (times past its end are another cut's). */
     private fun segmentsHere(): List<SkipSegments.Segment> =
-        if (segmentsFor == current?.url) SkipSegments.fit(segments, player.duration.coerceAtLeast(0)) else emptyList()
+        if (segmentsFor == current?.url) SkipSegments.fit(com.fahadali.lumora.player.ChapterSkips.over(segments, chapterSkips()), player.duration.coerceAtLeast(0)) else emptyList()
+
+    /** The file's own ([com.fahadali.lumora.player.ChapterSkips]), worked out once per film: asked for on every tick. */
+    private fun chapterSkips(): List<SkipSegments.Segment> {
+        val dur = player.duration
+        if (chapters.isEmpty() || dur <= 0) return emptyList()
+        ownSkips?.takeIf { it.first === chapters && it.second == dur }?.let { return it.third }
+        val movie = current?.url?.let { Stremio.parseKey(it)?.first } == Stremio.TYPE_MOVIE
+        return com.fahadali.lumora.player.ChapterSkips.of(chapters, dur, movie).also { ownSkips = Triple(chapters, dur, it) }
+    }
+
+    private var ownSkips: Triple<List<com.fahadali.lumora.player.Chapter>, Long, List<SkipSegments.Segment>>? = null
 
     /** Where the credits start in a file of [durationMs], when SkipSegments knows (and believes) it. */
     private fun creditsStart(durationMs: Long): Long? =
