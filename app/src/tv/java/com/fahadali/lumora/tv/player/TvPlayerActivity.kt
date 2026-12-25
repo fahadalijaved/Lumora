@@ -3462,6 +3462,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         binding.pauseMeta.text = sub
         binding.pauseMeta.isVisible = sub.isNotBlank()
         binding.pauseDesc.text = ""
+        binding.pauseCast.isVisible = false
         binding.pauseLogo.isVisible = false
         binding.pauseTitle.isVisible = true
         binding.pauseClock.text = clockFormat.format(java.util.Date())
@@ -3500,6 +3501,13 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     })
                 }
             }
+            // Who that is on the screen: the question a paused film gets asked most.
+            val (type, id) = Stremio.parseKey(ch.url) ?: return@launch
+            val names = app.stremioFor(ch.playlistId).meta(type, id, saved = true)?.cast.orEmpty()
+                .map(com.fahadali.lumora.ui.details.PersonRows::clean).filter { it.isNotEmpty() }.distinct().take(PAUSE_CAST)
+            if (names.isEmpty()) return@launch
+            binding.pauseCast.text = getString(R.string.cast_label) + "   " + names.joinToString("  ·  ")
+            binding.pauseCast.isVisible = true
         }
     }
 
@@ -5078,6 +5086,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     companion object {
+        /** The paused screen names this many of the cast. */
+        private const val PAUSE_CAST = 4
         /** Kept free beyond a torrent's own size before the engine may stream it. */
         private const val TORRENT_SPARE_BYTES = 512L * 1024 * 1024
         /** The film ended on its post-play card: it stays this long (from the last key), then the player closes. */
