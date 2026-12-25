@@ -287,6 +287,11 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         })
     }
 
+    /** The subtitles showing now have a look of their own, or no longer: its row comes or goes in place. */
+    fun lookChanged() {
+        if (isOpen) layLook()
+    }
+
     private fun layLook() {
         columns[LOOK].title(ctx.getString(if (syncMs == null) R.string.tv_dock_look else R.string.tv_dock_timing_look))
         layLookRows()

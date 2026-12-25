@@ -2016,6 +2016,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         ownLook.wear()
         binding.playerView.subtitleView?.visibility = if (ownLook.shows) View.INVISIBLE else View.VISIBLE
         subtitles.ownLook = if (ownLook.there) ownLook.wanted else null
+        tracksPanel?.lookChanged()
     }
 
     private fun applyAspect() {
