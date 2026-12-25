@@ -2,13 +2,9 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.offset
-import com.fahadali.lumora.ui.m3e.components.litFromBehind
-import com.fahadali.lumora.ui.m3e.components.HaloRest
-import com.fahadali.lumora.ui.m3e.components.HaloLit
-import com.fahadali.lumora.ui.m3e.components.HaloLayer
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow
 import com.fahadali.lumora.ui.m3e.LumoraSchemes
@@ -94,8 +90,8 @@ enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
             (hue + away.coerceIn(-LEAN, LEAN) + 360) % 360
         }
         fun c(chroma: Double, tone: Double) = Color(Hct.from(h, chroma, tone).toInt())
-        return if (dark) SectionColours(c(9.0, 9.0), c(18.0, 93.0), c(24.0, 82.0), c(56.0, 80.0), c(40.0, 18.0), c(72.0, 62.0))
-        else SectionColours(c(8.0, 97.0), c(40.0, 14.0), c(36.0, 30.0), c(56.0, 42.0), c(6.0, 99.0), c(60.0, 60.0))
+        return if (dark) SectionColours(c(30.0, 22.0), c(18.0, 93.0), c(24.0, 82.0), c(52.0, 80.0), c(72.0, 62.0))
+        else SectionColours(c(26.0, 90.0), c(40.0, 14.0), c(36.0, 30.0), c(56.0, 36.0), c(60.0, 60.0))
     }
 
     private companion object {
@@ -103,9 +99,9 @@ enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
     }
 }
 
-/** A tile's plain [card], its title in [ink], its line in [quiet]; the mark [mark] under [onMark]; its light [glow]. */
+/** A tile's plain [card], its title in [ink], its line in [quiet]; the mark in [mark]; [glow] seeds its page's scheme. */
 @Immutable
-class SectionColours(val card: Color, val ink: Color, val quiet: Color, val mark: Color, val onMark: Color, val glow: Color)
+class SectionColours(val card: Color, val ink: Color, val quiet: Color, val mark: Color, val glow: Color)
 
 /** The part of Settings the page being composed belongs to; null: the main page, or a page elsewhere. */
 val LocalSettingsSection = staticCompositionLocalOf<SettingsSection?> { null }
@@ -117,11 +113,9 @@ fun rememberSectionColours(section: SettingsSection): SectionColours {
     return remember(section, cs.primary, dark) { section.colours(cs.primary, dark) }
 }
 
-/** One section on the main page: its mark in its shape and what it holds, on a solid card with its shape faded into it, lit from behind. */
+/** One section on the main page: its mark in its shape and what it holds, on a solid card with its shape faded into it. */
 @Composable
 fun SettingsTile(
-    /** Where its light is painted, behind every tile. */
-    layer: HaloLayer,
     section: SettingsSection,
     title: String,
     line: String,
@@ -147,9 +141,9 @@ fun SettingsTile(
         contentColor = c.ink,
         modifier = modifier
             .lumoraPressScale(press, 0.97f)
-            // Plain and solid; its light comes from behind it (HaloLayer), as the hero card's.
-            .litFromBehind(layer, section, c.glow, 28.dp, if (selected) HaloLit else HaloRest)
+            // Solid colour and nothing else (the owner, 2026-12-25, of a halo behind each: "too much glow. Simple would be nice").
             .background(c.card, card)
+            .then(if (selected) Modifier.border(2.dp, c.mark, card) else Modifier)
             .semantics { this.selected = selected },
     ) {
         Box {
@@ -167,10 +161,10 @@ fun SettingsTile(
             }
             Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight() else Modifier).heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Box(
-                    Modifier.size(44.dp).clip(shape).background(c.mark),
+                    Modifier.size(44.dp).clip(shape).background(c.mark.copy(alpha = 0.22f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(section.icon, contentDescription = null, tint = c.onMark, modifier = Modifier.size(22.dp))
+                    Icon(section.icon, contentDescription = null, tint = c.mark, modifier = Modifier.size(24.dp))
                 }
                 Column(Modifier.padding(top = 12.dp)) {
                     Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -197,7 +191,7 @@ internal fun SectionTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Behind a section page: its light from the top, under every card, going as the title folds ([fold] 0 to 1). */
+/** Behind a section page's title: its card's colour and its faded shape, going as the title folds ([fold] 0 to 1). */
 @Composable
 internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Float) {
     val c = rememberSectionColours(section)
@@ -206,8 +200,7 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
             .matchParentSize()
             .graphicsLayer { alpha = 1f - fold() }
             .drawBehind {
-                val at = Offset(size.width - 60.dp.toPx(), 100.dp.toPx())
-                drawCircle(Brush.radialGradient(0f to c.glow.copy(alpha = 0.34f), 0.5f to c.glow.copy(alpha = 0.12f), 1f to c.glow.copy(alpha = 0f), center = at, radius = 380.dp.toPx()), 380.dp.toPx(), at)
+                drawRect(Brush.verticalGradient(listOf(c.card, c.card.copy(alpha = 0f)), endY = 260.dp.toPx()), size = size.copy(height = 260.dp.toPx()))
             },
     )
     Box(

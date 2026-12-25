@@ -2,10 +2,6 @@
 
 package com.fahadali.lumora.ui.main
 
-import androidx.compose.ui.graphics.isSpecified
-import com.fahadali.lumora.ui.m3e.components.litFromBehind
-import com.fahadali.lumora.ui.m3e.components.haloLayer
-import com.fahadali.lumora.ui.m3e.components.HaloLayer
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.view.ViewGroup
@@ -436,8 +432,6 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
     val cs = MaterialTheme.colorScheme
     val corner = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TransformOrigin(0f, 1f) else TransformOrigin(1f, 1f)
     val n = ui.items.size
-    val layer = remember { HaloLayer() }
-    val light = com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow.current.takeIf { it.isSpecified } ?: cs.primary
     Column(
         modifier
             .semantics {
@@ -445,8 +439,6 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                 traversalIndex = -0.9f
             }
             .width(IntrinsicSize.Max)
-            // Behind the rows, all of it before any of them; outside the scroll, which cut it off in a line above and below.
-            .haloLayer(layer, shown = { shown() * rows().coerceIn(0f, 1f) })
             .verticalScroll(rememberScrollState(), enabled = open),
         verticalArrangement = Arrangement.spacedBy(ItemGap),
     ) {
@@ -455,11 +447,10 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                 // A row on its way out takes no more taps.
                 onClick = { if (open) onPick(item.id) },
                 shape = CircleShape,
-                color = Color.Transparent,
-                contentColor = cs.onSurface,
+                color = cs.primaryContainer,
+                contentColor = cs.onPrimaryContainer,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .litFromBehind(layer, item.id, light, ItemHeight / 2, ITEM_LIGHT)
                     .graphicsLayer {
                         val t = FabFollow.row(rows(), n - 1 - i, n)
                         alpha = (t * 2f).coerceIn(0f, 1f) * shown()
@@ -470,7 +461,6 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                         transformOrigin = corner
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
-                    .background(com.fahadali.lumora.ui.m3e.settings.settingsCardOf(cs), CircleShape)
                     .semantics { role = Role.Button },
             ) {
                 Row(
@@ -479,11 +469,11 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     val v = item.icon
-                    // Each action in an M3E shape of its own, lit (flat pills read as old: the owner, 2026-12-25).
+                    // Each action in an M3E shape of its own, plain: no light round the rows (the owner, 2026-12-25: "cleaner").
                     if (v != null) Box(
-                        Modifier.size(40.dp).clip(ITEM_SHAPES[i % ITEM_SHAPES.size].toShape()).background(cs.primary),
+                        Modifier.size(40.dp).clip(ITEM_SHAPES[i % ITEM_SHAPES.size].toShape()).background(cs.onPrimaryContainer.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(v, contentDescription = null, tint = cs.onPrimary, modifier = Modifier.size(22.dp)) }
+                    ) { Icon(v, contentDescription = null, tint = cs.onPrimaryContainer, modifier = Modifier.size(24.dp)) }
                     else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { MiniFace(ui) }
                     Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -493,9 +483,6 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
         Spacer(Modifier.height(ItemGap - ItemGap / 3))
     }
 }
-
-/** The rows' light: over a dimmed page a full one is a white cloud. */
-private const val ITEM_LIGHT = 0.45f
 
 private val ITEM_SHAPES by lazy {
     listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Gem, MaterialShapes.Cookie7Sided)
@@ -584,7 +571,7 @@ private fun FabButton(ui: FabUi, expanded: Boolean, scale: () -> Float, onToggle
         // The page's light behind the face, gone with it when the menu opens.
         if (own != null) Box(
             Modifier.matchParentSize().padding(6.dp).graphicsLayer { alpha = 1f - shapeAt }
-                .lumoraGlow(CircleShape, color = Color(own.light), rest = 0.8f, halo = 14.dp, rim = false),
+                .lumoraGlow(CircleShape, color = Color(own.light), rest = 0.35f, halo = 10.dp, rim = false),
         )
         ToggleFloatingActionButton(
             checked = expanded,
