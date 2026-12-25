@@ -276,6 +276,10 @@
     <!-- Player extras -->
     <string name="more_options">More options</string>
     <string name="audio_track">Audio track</string>
+    <!-- The player's Sound panel: the sound earlier or later than the picture; %1$s "+75 ms". -->
+    <string name="sound_delay_row">Sound delay · %1$s</string>
+    <string name="sound_delay_detail">If voices come before or after the lips move</string>
+    <string name="sound_delay_bluetooth">Kept for Bluetooth on its own</string>
     <string name="subtitles">Subtitles</string>
     <string name="playback_speed">Playback speed</string>
     <string name="sleep_timer">Sleep timer</string>

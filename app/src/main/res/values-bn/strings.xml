@@ -273,6 +273,9 @@
     <string name="no_archive">এই শো-এর কোনো রেকর্ডিং নেই</string>
     <string name="more_options">আরও বিকল্প</string>
     <string name="audio_track">অডিও ট্র্যাক</string>
+    <string name="sound_delay_row">শব্দের বিলম্ব · %1$s</string>
+    <string name="sound_delay_detail">কণ্ঠ যদি ঠোঁট নড়ার আগে বা পরে আসে</string>
+    <string name="sound_delay_bluetooth">ব্লুটুথের জন্য আলাদা রাখা হয়</string>
     <string name="subtitles">সাবটাইটেল</string>
     <string name="playback_speed">প্লেব্যাক স্পিড</string>
     <string name="sleep_timer">স্লিপ টাইমার</string>
