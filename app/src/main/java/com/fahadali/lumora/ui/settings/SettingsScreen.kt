@@ -215,7 +215,7 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
     val colour = env.s(com.fahadali.lumora.ui.lumen.AppColour.of(SettingsKeys.APP_COLOUR.get(env.prefs)).label)
     @Composable
     fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp, fill: Boolean = false, tall: Boolean = false) =
-        SettingsTile(section, env.s(title), line, modifier, min, fill, tall, selected = page == selected) { env.open(page) }
+        SettingsTile(section, env.s(title), line, modifier, min, fill, tall, half = section in HALF_TILES, selected = page == selected) { env.open(page) }
     // Room for each tile's halo.
     val gap = Arrangement.spacedBy(14.dp)
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
@@ -240,6 +240,8 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
         tile(SettingsSection.ABOUT, SettingsActivity.Page.ABOUT, R.string.settings_about, env.s(R.string.pref_version, BuildConfig.VERSION_NAME), Modifier.fillMaxWidth(), 112.dp)
     }
 }
+
+private val HALF_TILES = setOf(SettingsSection.PLAYBACK, SettingsSection.SUBTITLES, SettingsSection.DOWNLOADS, SettingsSection.PARENTAL)
 
 /** The part of Settings a page belongs to (its colour and shape behind the title). */
 private fun sectionOf(page: SettingsActivity.Page): SettingsSection? = when (page) {

@@ -129,6 +129,8 @@ fun SettingsTile(
     fill: Boolean = false,
     /** Two tiles tall: its shape is as large as the room it has. */
     tall: Boolean = false,
+    /** Half a line wide: its shape sits in the top corner, beside the mark, so its edge never runs through the words. */
+    half: Boolean = false,
     /** Its page is open beside the list. */
     selected: Boolean = false,
     onClick: () -> Unit,
@@ -162,9 +164,9 @@ fun SettingsTile(
             Box(Modifier.matchParentSize()) {
                 Box(
                     Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = if (tall) 72.dp else 34.dp, y = if (tall) (-64).dp else 38.dp)
-                        .requiredSize(if (tall) 196.dp else 132.dp)
+                        .align(if (half) Alignment.TopEnd else Alignment.BottomEnd)
+                        .offset(x = if (tall) 72.dp else if (half) 42.dp else 34.dp, y = if (tall) (-64).dp else if (half) (-46).dp else 38.dp)
+                        .requiredSize(if (tall) 196.dp else if (half) 116.dp else 132.dp)
                         .litShape(shape, c),
                 )
             }
@@ -217,22 +219,22 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
     Box(
         Modifier
             .align(Alignment.TopEnd)
-            .offset(x = 64.dp, y = (-24).dp)
+            .offset(x = 84.dp, y = (-56).dp)
             .size(248.dp)
             .graphicsLayer {
                 val f = fold()
                 alpha = 1f - f
                 rotationZ = f * 40f
             }
-            .litShape(section.shape.toShape(), c),
+            .litShape(section.shape.toShape(), c, edge = 0.4f),
     )
 }
 
 /** A large faint shape as a light: brighter inside, a thin lit edge. */
-private fun Modifier.litShape(shape: Shape, c: SectionColours): Modifier = this
+private fun Modifier.litShape(shape: Shape, c: SectionColours, edge: Float = 0.75f): Modifier = this
     .clip(shape)
     .background(Brush.linearGradient(listOf(c.mark.copy(alpha = 0.3f), c.mark.copy(alpha = 0.05f))))
-    .border(1.5.dp, Brush.linearGradient(listOf(c.mark.copy(alpha = 0.75f), c.mark.copy(alpha = 0.15f))), shape)
+    .border(1.5.dp, Brush.linearGradient(listOf(c.mark.copy(alpha = edge), c.mark.copy(alpha = edge / 5))), shape)
 
 /** A tile's halo at rest. */
 private const val TILE_REST = 0.5f
