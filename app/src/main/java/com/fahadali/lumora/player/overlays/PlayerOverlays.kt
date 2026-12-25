@@ -972,13 +972,6 @@ private fun androidx.compose.foundation.layout.BoxScope.IndicatorLayer(o: Player
                 .semantics { liveRegion = LiveRegionMode.Polite },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-        // Where the swipe would land, as the timeline's bubble shows it.
-        o.indicatorFrame?.takeIf { i.kind == PlayerOverlaysState.IndicatorKind.SEEK_BACK || i.kind == PlayerOverlaysState.IndicatorKind.SEEK_FORWARD }?.let {
-            androidx.compose.foundation.Image(
-                it, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = if (o.indicatorFrameExact) 1f else 0.6f,
-                modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 8.dp).size(INDICATOR_FRAME_W, INDICATOR_FRAME_W * 9f / 16f).clip(MaterialTheme.shapes.medium),
-            )
-        }
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
             // Centred: the min width keeps the pill steady while the time changes, never lopsided.
@@ -1521,7 +1514,6 @@ private val LEVEL_LONG = 196.dp
 /** From this many percent the light is behind the icon. */
 private const val LEVEL_ICON_LIT = 15
 private val INDICATOR_MIN_W = 180.dp
-private val INDICATOR_FRAME_W = 160.dp
 
 /** "42:10  (+80s)" -> the time, the jump. */
 private val SEEK_TEXT = Regex("""^(.*?)\s+\(([+\-\u2212][^)]*)\)$""")

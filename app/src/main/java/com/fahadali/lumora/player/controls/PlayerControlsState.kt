@@ -21,7 +21,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.fahadali.lumora.player.PlayerActions
 import com.fahadali.lumora.ui.m3e.components.LumoraSeekState
@@ -115,12 +114,6 @@ class PlayerControlsState {
     var scrubJump by mutableStateOf("")
     /** The chapter the finger is in; null: the film has none. */
     var scrubChapter by mutableStateOf<String?>(null)
-
-    /** This title has frame previews (a file on the phone): the frame's box is there from the start. */
-    var scrubFrames by mutableStateOf(false)
-    var scrubFrame by mutableStateOf<ImageBitmap?>(null)
-    /** [scrubFrame] is of the very spot; false: of the nearest one there is, drawn quieter. */
-    var scrubFrameExact by mutableStateOf(true)
 
     // ── Actions ──
 

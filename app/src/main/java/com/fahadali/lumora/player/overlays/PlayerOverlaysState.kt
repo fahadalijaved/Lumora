@@ -60,10 +60,6 @@ class PlayerOverlaysState {
     /** The seek preview and the zap ("Next channel"); null: none. */
     var indicator by mutableStateOf<Indicator?>(null)
 
-    /** The film where a swipe across it would land, over [indicator]'s words; null: none (or not yet). */
-    var indicatorFrame by mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
-    var indicatorFrameExact by mutableStateOf(true)
-
     /** Paused with the controls up: the last lines said (a tap plays from one). Empty: none. */
     var said by mutableStateOf<List<SaidLine>>(emptyList())
 

@@ -146,12 +146,6 @@ class R2PlayerTest {
         assertEquals(ScrubText.endsAtMs(5_000, 12_000, 90_000, 1.25f), ScrubText.endsAt(5_000, 12_000, 90_000, 1.25f))
     }
 
-    @Test fun framesAreCachedPerTenSeconds() {
-        assertEquals(2L, ScrubText.bucket(25_000))
-        assertEquals(ScrubText.bucket(20_000), ScrubText.bucket(29_999))
-        assertEquals(0L, ScrubText.bucket(-5))
-    }
-
     // ── Seek bar: intro / credits marks (P60) ──
 
     @Test fun anIntrosStartAndEndAndTheCreditsStart() {
