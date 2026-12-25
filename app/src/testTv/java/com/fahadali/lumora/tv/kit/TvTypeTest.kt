@@ -128,8 +128,7 @@ class TvTypeTest {
         assertTrue(TvType.rowHeader.fontSize.value >= phone.rowHeader.fontSize.value * 1.15f)
         assertTrue(TvType.rowHeader.fontSize.value < TvType.pageTitle.fontSize.value)
         assertTrue(TvType.pageTitle.fontSize.value >= phone.pageTitle.fontSize.value * 1.2f)
-        // The phone's grew to 18sp (2026-12-25); the TV's is never under it.
-        assertTrue(TvType.wordmark.fontSize.value >= phone.wordmark.fontSize.value)
+        assertTrue(TvType.wordmark.fontSize.value >= phone.wordmark.fontSize.value * 1.2f)
         assertTrue("the wordmark stays tracked", TvType.wordmark.letterSpacing.value >= 0.15f)
         // Clocks never jitter.
         assertEquals("tnum", TvType.clock.fontFeatureSettings)

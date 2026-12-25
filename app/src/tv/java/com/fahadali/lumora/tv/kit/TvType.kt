@@ -104,10 +104,10 @@ object TvType {
         h.copy(fontSize = (28f * scale).sp, lineHeight = (34f * scale).sp)
     }
 
-    /** The LUMORA wordmark (the text is written in caps): 16sp tracked caps on the header face, SemiBold. */
+    /** The LUMORA wordmark (the text is written in caps): 22sp tracked caps on the header face, SemiBold. */
     val wordmark: TextStyle = LumoraTypography(LumoraHeaders.FACE).wordmark.copy(
-        fontSize = 16.sp,
-        lineHeight = 20.sp,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
         fontWeight = FontWeight.SemiBold,
     )
 
