@@ -40,9 +40,9 @@ class HlsWindowTest {
         val w = HlsWindow()
         w.merge(list(10, extra = { if (it == 10) key else "" }), url)
         w.keeping = true
-        val given = w.merge(list(12, extra = { if (it == 12) key.replace("k1", "k2") else "" }), url)
+        val given = w.merge(list(13, extra = { if (it == 13) key.replace("k1", "k2") else "" }), url)
         val back = HlsWindow.read(given, url)
-        assertEquals(listOf("k1", "k1", "k2", "k2", "k2"), back.map { Regex("/(k\\d)\\.key").find(it.key!!)!!.groupValues[1] })
+        assertEquals(listOf("k1", "k1", "k1", "k2", "k2", "k2"), back.map { Regex("/(k\\d)\\.key").find(it.key!!)!!.groupValues[1] })
         assertTrue("https://tv.example.com/live/7/k1.key" in given)
     }
 
@@ -68,6 +68,31 @@ class HlsWindowTest {
         w.merge(list(10, count = 20), url)
         assertEquals((10..19).toList(), w.trim(60.0).map { it.sequence.toInt() })
         assertEquals(10, w.all.size)
+    }
+
+    @Test fun aServerThatLagsBehindLosesNothing() {
+        val w = HlsWindow().apply { keeping = true }
+        w.merge(list(10), url)
+        w.merge(list(13), url)
+        assertEquals("the older list adds nothing and takes nothing", (10..15).toList(), numbers(w.merge(list(12), url)))
+        assertEquals((10..16).toList(), numbers(w.merge(list(14), url)))
+    }
+
+    @Test fun aPieceKeepsItsAddressWhenEveryListIsSignedAnew() {
+        fun signed(from: Int, token: String) = list(from).replace(".ts", ".ts?sig=$token")
+        val w = HlsWindow().apply { keeping = true }
+        w.merge(signed(10, "a"), url)
+        val given = HlsWindow.read(w.merge(signed(11, "b"), url), url)
+        assertEquals(listOf("a", "a", "a", "b"), given.map { it.uri.substringAfter("sig=") })
+    }
+
+    @Test fun theTargetDurationIsFoundBehindTagsWeDontKnow() {
+        val text = "#EXTM3U\n# made by a server\n#EXT-X-SERVER-CONTROL:HOLD-BACK=18\n#EXT-X-PROGRAM-DATE-TIME:2026-12-25T20:00:00Z\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:5\n#EXTINF:6,\na.ts\n"
+        val w = HlsWindow().apply { keeping = true }
+        val given = w.merge(text, url)
+        assertTrue(given, "#EXT-X-TARGETDURATION:6\n" in given)
+        assertTrue("before the first piece", given.indexOf("TARGETDURATION") < given.indexOf("EXTINF"))
+        assertFalse(given, "SERVER-CONTROL" in given)
     }
 
     @Test fun whatCannotBeKeptIsLeftAlone() {

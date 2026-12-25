@@ -40,7 +40,7 @@ class LiveQueueTest {
         assertEquals("played is gone", 0, dir.listFiles().orEmpty().size)
     }
 
-    @Test fun playingOnWhileMoreComesIn() {
+    @Test(timeout = 20_000) fun playingOnWhileMoreComesIn() {
         val q = queue().apply { holding = true }
         val all = Random(2).nextBytes(300_000)
         val writer = thread {
@@ -63,6 +63,13 @@ class LiveQueueTest {
         q.take(ByteArray(600), 0, 600)
         second.join(3_000)
         assertFalse(second.isAlive)
+        q.close()
+    }
+
+    @Test(timeout = 20_000) fun anEmptyQueueTakesAPieceLargerThanItsRoom() {
+        val q = queue()
+        assertTrue(q.put(ByteArray(1_500), 1_500))
+        assertEquals(1_500, q.waiting)
         q.close()
     }
 
