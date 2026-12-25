@@ -197,6 +197,9 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     /** An actor's or director's titles, and what age a film is for (one of each for every profile). */
     private val filmography by lazy { com.fahadali.lumora.data.stremio.Filmography(::askWikidata) }
+    /** What goes with a title that isn't in English. */
+    val sameLanguage by lazy { com.fahadali.lumora.data.stremio.SameLanguage(::askWikidata) }
+
     /** The films of a film's series, asked once a month at most. */
     val filmSeries by lazy { com.fahadali.lumora.data.stremio.SeriesShelf(java.io.File(cacheDir, "series"), com.fahadali.lumora.data.stremio.FilmSeries(::askWikidata)::of) }
     val ageRatings by lazy { com.fahadali.lumora.data.stremio.AgeRating(::askWikidata) }

@@ -67,6 +67,7 @@ object Related {
             addons = { app.stremioFor(profileId).addons.value },
             http = app.http,
             dir = File(app.cacheDir, "related/$profileId"),
+            sameLanguage = { id, series, light -> app.sameLanguage.like(id, series, light) },
         )
         return engines.putIfAbsent(profileId, made) ?: made
     }
@@ -107,6 +108,8 @@ object Related {
 enum class RelatedVia {
     /** An installed addon's own similar list ([SimilarCatalogs]), in its order. */
     SIMILAR,
+    /** Not in English: titles made in its language, the same people first ([SameLanguage]). */
+    LANGUAGE,
     /** The keyless fallback: genre pages ranked by plot, franchise, people, genre and year. */
     CONTENT,
 }
@@ -152,6 +155,8 @@ class RelatedEngine internal constructor(
     private val now: () -> Long = System::currentTimeMillis,
     /** How long one page may take (6 s; tests shorten it). */
     private val pageTimeoutMs: Long = 6_000L,
+    /** Titles in the seed's own language (IMDb id, series, light); null: not asked. */
+    private val sameLanguage: (suspend (String, Boolean, Boolean) -> List<SameLanguage.Title>)? = null,
 ) {
     internal constructor(
         profileId: Long,
@@ -159,7 +164,8 @@ class RelatedEngine internal constructor(
         http: OkHttpClient,
         dir: File?,
         now: () -> Long = System::currentTimeMillis,
-    ) : this(profileId, addons, { url: String -> httpText(http, url) }, dir, now)
+        sameLanguage: (suspend (String, Boolean, Boolean) -> List<SameLanguage.Title>)? = null,
+    ) : this(profileId, addons, { url: String -> httpText(http, url) }, dir, now, sameLanguage = sameLanguage)
 
     /** One page at a time per three: the shared client allows 5 per host and meta() uses it too. */
     private val gate = Semaphore(PARALLEL)
@@ -324,6 +330,17 @@ class RelatedEngine internal constructor(
         val filter = Filter(seed, withTitleKeys(exclude))
         val tally = Tally()
 
+        // Not in English: its own language's titles, or the row is the whole world's favourites of its genre.
+        val spoken = inItsLanguage(seed, filter, limit, metered, seedKey)
+        if (spoken != null && spoken.size >= MIN_SIMILAR) {
+            rememberArt(spoken)
+            val saved = Saved(now(), emptyList(), spoken.map { it.preview }, RelatedVia.LANGUAGE, noSimilar = false)
+            results[seedKey] = saved
+            withContext(Dispatchers.IO) { persist(seedKey, saved, spoken) }
+            PerfLog.log("related $seedKey: ${spoken.size} titles in its language, +${PerfLog.now() - t0}ms")
+            return RelatedResult(saved.items, RelatedVia.LANGUAGE, null, failed = false)
+        }
+
         // 0. The addons' own similar lists. 1. The content fallback, only for what they couldn't fill.
         val similar = similarLists(seed, filter, seedKey, tally)
         val content = if (similar.kept.size >= MIN_SIMILAR) null else contentRow(seed, filter, metered, similar.kept, seedKey, tally, t0)
@@ -344,12 +361,13 @@ class RelatedEngine internal constructor(
         val sourceName = when (via) {
             RelatedVia.SIMILAR -> similar.source?.addon?.manifest?.name
             RelatedVia.CONTENT -> content?.sourceName
-            null -> null
+            RelatedVia.LANGUAGE, null -> null
         }
         rememberArt(row)
         // Only a complete row is kept: one the fallback had to fill and couldn't (it failed) is
         // asked again next time.
-        if (row.isNotEmpty() && (content == null || content.complete)) {
+        // Nor one made without its language's titles because nobody answered for them.
+        if (row.isNotEmpty() && spoken != null && (content == null || content.complete)) {
             val bases = (listOfNotNull(similar.source?.addon?.base) + content?.bases.orEmpty()).distinct()
             val saved = Saved(now(), bases, row.map { it.preview }, via, noSimilar = !similar.answered)
             results[seedKey] = saved
@@ -357,6 +375,49 @@ class RelatedEngine internal constructor(
         }
         PerfLog.log("related $seedKey: ${row.size} titles via ${via?.name?.lowercase() ?: "nothing"}, +${PerfLog.now() - t0}ms")
         return RelatedResult(row.map { it.preview }, via, sourceName, failed = false)
+    }
+
+    /**
+     * [SameLanguage]'s titles for [seed], each as Cinemeta knows it (Wikidata's names are translated: "Sometimes Happiness Sometimes
+     * Sadness"), less what [filter] leaves out. Empty: in English, or none known; null: nobody answered.
+     */
+    private suspend fun inItsLanguage(seed: Meta, filter: Filter, limit: Int, light: Boolean, seedKey: String): List<Meta>? {
+        val find = sameLanguage ?: return emptyList()
+        val id = (seed.imdbId ?: seed.preview.imdbId ?: seed.preview.id).takeIf { it.startsWith("tt") } ?: return emptyList()
+        if (SameLanguage.surelyEnglish(seed.country)) return emptyList()
+        val type = seed.preview.type
+        val found = try {
+            withTimeoutOrNull(LANGUAGE_MS) { find(id, type == Stremio.TYPE_SERIES, light) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            PerfLog.log("related $seedKey: its language didn't answer (${e.message})")
+            null
+        } ?: return null
+        val known = coroutineScope {
+            found.take(limit + SPARE).map { t ->
+                async {
+                    val full = try {
+                        gate.withPermit { withTimeoutOrNull(pageTimeoutMs) { fetchText("$PUBLIC_CINEMETA_BASE/meta/$type/${t.imdb}.json") } }
+                            ?.let { text -> (JsonParser.parseString(text) as? JsonObject)?.get("meta") as? JsonObject }
+                            ?.let { StremioClient.parsePreview(it, type) }
+                            // Cinemeta gives a film shown again its new year (Dilwale Dulhania Le Jayenge: 2025).
+                            ?.let { if (type == Stremio.TYPE_MOVIE && t.year != null) it.copy(releaseInfo = t.year.toString()) else it }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
+                    val p = full ?: MetaPreview(
+                        id = t.imdb, type = type, name = t.name, poster = "https://images.metahub.space/poster/small/${t.imdb}/img", background = null,
+                        logo = null, description = null, releaseInfo = t.year?.toString(), imdbRating = null, genres = emptyList(), imdbId = t.imdb,
+                    )
+                    Meta(p, null, emptyList(), emptyList(), emptyList(), imdbId = t.imdb)
+                }
+            }.awaitAll()
+        }
+        return known.filter { filter.basic(it) && (it.preview.genres.isEmpty() || filter.genres.isEmpty() || filter.kind(it.preview.genres)) }
+            .distinctBy { titleId(it) }.take(limit)
     }
 
     /**
@@ -1035,7 +1096,10 @@ class RelatedEngine internal constructor(
         /** [CINEMETA_MANIFEST]'s [Addon.base]. */
         private const val PUBLIC_CINEMETA_BASE = "https://v3-cinemeta.strem.io"
         /** The disk copy's format: 2 = similar lists first. 1 (genre pages only) is never read. */
-        private const val FORMAT = 2
+        private const val FORMAT = 3
+        private const val LANGUAGE_MS = 14_000L
+        /** Titles looked at beyond the ones wanted: some were watched, or are of another kind. */
+        private const val SPARE = 6
         /** A finished row is kept on disk this long. */
         private const val TTL_MS = 24L * 60 * 60 * 1000
         private const val STALE_TMP_MS = 60_000L
