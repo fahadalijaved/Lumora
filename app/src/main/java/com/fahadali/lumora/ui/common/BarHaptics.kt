@@ -24,7 +24,10 @@ internal object BarHaptics {
     fun over(view: View) = click(view, OVER)
 
     /** A tab was opened. */
-    fun opened(view: View) = click(view, FULL)
+    fun opened(view: View) {
+        click(view, FULL)
+        SoftSounds.tap(view.context)
+    }
 
     private fun click(view: View, strength: Float) {
         val now = SystemClock.uptimeMillis()

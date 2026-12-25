@@ -633,6 +633,10 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     // The card in the middle, live (half way through a swipe): the dashes, the overlay and the
     // host's lookup of its buttons' state (onMiddle: it lands while the overlay is faded out, so
     // the overlay fades back in at rest with the right Play / Resume, My List and progress).
+    // A card that comes to the middle under a finger has its note (SoftSounds); one that turns by itself is silent.
+    val byHand = remember { booleanArrayOf(false) }
+    val soundContext = LocalContext.current
+    LaunchedEffect(state.held) { if (state.held) byHand[0] = true }
     LaunchedEffect(carousel) {
         HeroMotionRules.middlePages(snapshotFlow { carousel.currentItem })
             .collect { page ->
@@ -642,6 +646,7 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
                 state.focusedIndex = i
                 state.focusedKey = list[i].key
                 act.onMiddle(list[i])
+                if (byHand[0]) com.fahadali.lumora.ui.common.SoftSounds.card(soundContext, i)
             }
     }
     // ... and for the host only once the cards are at rest (W5-HERO): the page's palette change,
@@ -691,6 +696,7 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     LaunchedEffect(canRun, page) {
         if (!canRun) return@LaunchedEffect
         delay(AUTO_MS)
+        byHand[0] = false
         // Its own scope: the move changes the page half way, which restarts this effect.
         scope.launch { carousel.animateScrollToItem(carousel.currentItem + 1, turnSpec) }
     }

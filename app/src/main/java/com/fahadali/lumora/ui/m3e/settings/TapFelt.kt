@@ -24,7 +24,10 @@ internal fun Modifier.tapFelt(): Modifier {
                 val c = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
                 if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
                 if (!c.pressed) {
-                    if (c.isConsumed && c.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis) BarHaptics.over(view)
+                    if (c.isConsumed && c.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis) {
+                        BarHaptics.over(view)
+                        com.fahadali.lumora.ui.common.SoftSounds.tap(view.context)
+                    }
                     return@awaitEachGesture
                 }
             }

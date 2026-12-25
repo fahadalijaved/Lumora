@@ -36,6 +36,8 @@ class SettingsKeysTest {
         "lumora_living_art" to Old.Bool(true),
         "lumora_breathing" to Old.Bool(true),
         "lumora_glow" to Old.Bool(true),
+        // New 2026-12-25 (soft sounds, the owner): off, so nobody's app changes on update.
+        "lumora_sounds" to Old.Bool(false),
         "lumora_theme_mode" to Old.Str("DARK"),
         // New 2026-12-21 (Pure black, asked for on X): off, so nobody's app changes on update.
         "lumora_pure_black" to Old.Bool(false),

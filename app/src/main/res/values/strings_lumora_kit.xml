@@ -7,6 +7,8 @@
     <string name="appearance_pure_black_summary">A true black page for OLED screens, which saves battery. The title\'s colours stay.</string>
     <string name="appearance_font">App font</string>
     <string name="appearance_glow">Glow around controls</string>
+    <string name="soft_sounds">Soft sounds</string>
+    <string name="soft_sounds_summary">A note for each big card you swipe to, and a tick when you tap. Quiet while something plays or the phone is on silent</string>
     <string name="appearance_motion_summary">Move the backdrop and advance featured titles automatically</string>
     <string-array name="theme_options">
         <item>System</item><item>Light</item><item>Dark</item>

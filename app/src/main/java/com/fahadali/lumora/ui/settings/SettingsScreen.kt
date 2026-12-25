@@ -429,6 +429,7 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
             }
             switchPref(env, SettingsKeys.BREATHING, R.string.lumora_pref_breathing, R.string.appearance_motion_summary)
             listPref(env, host, SettingsKeys.TRAILERS, R.string.lumora_pref_trailers)
+            switchPref(env, SettingsKeys.SOUNDS, R.string.soft_sounds, R.string.soft_sounds_summary)
         }
         header(env.s(R.string.r2hp_pref_cat_home), "home")
         group("home") {
