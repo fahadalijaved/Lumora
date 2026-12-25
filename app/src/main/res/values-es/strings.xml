@@ -713,6 +713,8 @@
     <string name="place_hold">Mostrar atajos</string>
     <string name="place_speak">Hablar</string>
     <string name="place_type">Escribir</string>
+    <string name="chapters">Capítulos</string>
+    <string name="chapter_n">Capítulo %1$d</string>
     <string name="cine_grids_actor">Reparto</string>
     <string name="cine_grids_quick_episodes">Episodios</string>
     <string name="cine_grids_details_series">Detalles y episodios</string>

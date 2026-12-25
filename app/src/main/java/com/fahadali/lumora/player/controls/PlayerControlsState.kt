@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.ViewTimeline
 import androidx.compose.runtime.Stable
@@ -112,10 +113,14 @@ class PlayerControlsState {
 
     var scrubTime by mutableStateOf("")
     var scrubJump by mutableStateOf("")
+    /** The chapter the finger is in; null: the film has none. */
+    var scrubChapter by mutableStateOf<String?>(null)
 
     /** This title has frame previews (a file on the phone): the frame's box is there from the start. */
     var scrubFrames by mutableStateOf(false)
     var scrubFrame by mutableStateOf<ImageBitmap?>(null)
+    /** [scrubFrame] is of the very spot; false: of the nearest one there is, drawn quieter. */
+    var scrubFrameExact by mutableStateOf(true)
 
     // ── Actions ──
 
@@ -247,6 +252,7 @@ interface PlayerControlsListener {
  * has no word for (Material Symbols, Rounded). Never One UI's drawables.
  */
 object PlayerIcons {
+    val chapters: ImageVector get() = Icons.Rounded.Bookmarks
     val episodes: ImageVector get() = Icons.Rounded.VideoLibrary
     val channels: ImageVector get() = Icons.AutoMirrored.Rounded.FormatListBulleted
     val sources: ImageVector get() = Icons.Rounded.Link

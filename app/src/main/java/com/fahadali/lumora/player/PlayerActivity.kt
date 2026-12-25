@@ -82,8 +82,12 @@ import coil3.request.target
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -944,8 +948,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             }
             if (token != playToken) return@launch
             resolved = target
-            // The scrub bubble's frames: a file on the phone only (no extra traffic on a link).
-            scrubFrames(target.url)
+            // The scrub bubble's frames: a file's, or a Stremio title's own link (never an IPTV account's: it may allow one connection).
+            scrubFrames(target, link = Stremio.parseKey(channel.url) != null)
+            findChapters(target, link = Stremio.parseKey(channel.url) != null)
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
             val source = sources.create(target, playlistUserAgent, forceHls, side)
@@ -1594,17 +1599,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         subtitles.second = s
         s.over(player.currentCues)
         s.run(lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
-    }
-
-    /** Off, and every language the addons have for this title. */
-    private fun showSecondLanguages(ch: ChannelEntity) {
-        val codes = readyAddonSubs(ch.url).orEmpty().map { it.lang }.distinctBy { languageName(it).ifEmpty { it } }.sortedBy { languageName(it).lowercase() }
-        val now = settings.secondSubtitles
-        val checked = if (now == null) 0 else codes.indexOfFirst { com.fahadali.lumora.data.Lang.same(it, now) } + 1
-        sheet.list(getString(R.string.subs_second), listOf(getString(R.string.off)) + codes.map { languageName(it).ifEmpty { it.uppercase() } }, if (now != null && checked == 0) -1 else checked) { i ->
-            settings.secondSubtitles = codes.getOrNull(i - 1)
-            loadSecond(ch, said = true)
-        }
     }
 
     /** A subtitle file's lines: from the cache, else fetched, decoded and kept (the last 30). */
@@ -2686,46 +2680,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
     }
 
-    /**
-     * The addons' subtitles: your subtitle language first, a chip per language ([language]: the one
-     * shown; null = yours, or the first), each row "English · OpenSubtitles" (numbered when an addon
-     * has several).
-     */
-    private fun showAddonSubtitleList(subs: List<com.fahadali.lumora.data.stremio.SubtitleItem>, language: String?) {
-        val want = textLanguage()
-        fun mine(lang: String?) = com.fahadali.lumora.data.Lang.same(lang, want)
-        val byLang = subs.groupBy { languageName(it.lang).ifEmpty { it.lang.uppercase() } }
-        val langs = byLang.keys.sortedWith(compareBy({ k -> if (byLang.getValue(k).any { mine(it.lang) }) 0 else 1 }, { it }))
-        val shown = language?.takeIf { it in byLang } ?: langs.first()
-        val items = byLang.getValue(shown).take(80)
-        val counts = HashMap<String, Int>()
-        val labels = items.map { s ->
-            val base = listOfNotNull(shown, s.source).joinToString(" \u00B7 ")
-            val n = counts.merge(base, 1, Int::plus)!!
-            (if (items.count { listOfNotNull(shown, it.source).joinToString(" \u00B7 ") == base } > 1) "$base $n" else base) + subtitleLine(s)
-        }
-        sheet.list(
-            getString(R.string.subs_pick), labels,
-            filters = langs.takeIf { it.size > 1 }, filter = langs.indexOf(shown),
-            onFilter = { f -> showAddonSubtitleList(subs, langs[f]) },
-        ) { i -> attachOnlineSubtitles(items[i]) }
-    }
-
-    /** Subtitle sync: nudge the showing (added or addon) subtitles earlier / later. */
-    private fun showSync() {
-        subtitles.beginSync(selectedText()?.id)
-        sheet.stepper(
-            getString(R.string.subs_sync), { subtitles.offsetLabel() }, getString(R.string.subs_sync_hint),
-            listOf(
-                "\u22120.5" to { subtitles.nudge(-500) },
-                "\u22120.1" to { subtitles.nudge(-100) },
-                "+0.1" to { subtitles.nudge(100) },
-                "+0.5" to { subtitles.nudge(500) },
-            ),
-            getString(R.string.subs_sync_reset),
-        ) { subtitles.nudge(-subtitles.offsetMs) }
-    }
-
     // ── Screen lock ──
 
     /** Locked (the top bar's Lock): nothing on the screen reacts until unlocked (bed, kids). */
@@ -3443,6 +3397,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             val said = cueGroup.cues.mapNotNull { it.text?.toString() }.joinToString("\n")
             transcript.onCues(player.currentPosition, said)
             secondSubs?.over(said, cueGroup.cues.isNotEmpty())
+            // After the player's own view has them.
+            if (dockUp) handler.post { if (dockUp) dockSample() }
         }
 
         override fun onPlaybackStateChanged(state: Int) {
@@ -3523,6 +3479,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             // The actions say what's on (audio language, subtitles, quality choice).
             tracksVersion++
             updateActions()
+            if (dockUp) fillDock()
+            dockFill?.invoke()
             // Sound but no picture (radio, audio-only files): artwork instead of a black screen.
             val groups = tracks.groups
             if (groups.isEmpty()) return
@@ -3654,6 +3612,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         override fun onSeek(ms: Long) {
             scrubFromSet = false
             controlsUi.scrubFrame = null
+            framePreviews?.done()
             // The bar's dispose ends a drag too, and that can come as the page is torn down.
             if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
             // Nothing known about the length yet (still loading): a drag here restarted the film.
@@ -3768,6 +3727,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // The overlay brings them in (and out) on the motion scheme's springs: the bars slide, the
         // actions rise in start to end.
         controlsUi.shown = show
+        if (show) framePreviews?.warm(player.duration) { player.totalBufferedDuration >= WARM_BUFFER_MS || player.currentPosition + player.totalBufferedDuration >= player.duration - 1000 }
         subtitles.liftForControls(show)
         overlaysForControls = show
         placeOverlays()
@@ -3850,6 +3810,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         h = h * 31 + (if (guideWanted()) 1 else 0)
         h = h * 31 + (if (zapKey != null) 1 else 0)
         h = h * 31 + (if (externalTarget() != null) 1 else 0)
+        h = h * 31 + chapters.size
         h = h * 31 + resources.configuration.screenWidthDp
         return h
     }
@@ -3905,6 +3866,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             add(ActionId.SPEED, LumoraIcons.speed, getString(R.string.cine_player_speed), state,
                 said(getString(R.string.playback_speed), state), value = state ?: speedText(1f)) { showSpeed() }
         }
+        if (chapters.isNotEmpty()) add(ActionId.CHAPTERS, PlayerIcons.chapters, getString(R.string.chapters), null, getString(R.string.chapters)) { showChapters() }
         // Quality only when there's a choice (one track made it an action that did nothing).
         val qualities = player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.sumOf { g -> (0 until g.length).count { g.isTrackSupported(it) } }
         if (qualities > 1) {
@@ -3921,7 +3883,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // Always in More: Boost, Sleep timer, Stream info, Open in, Multi-view, the picture shape.
         val boost = BOOST_STEPS.getOrNull(boostLevel)?.first?.takeIf { boostLevel > 0 }
         add(ActionId.BOOST, PlayerIcons.boost, getString(R.string.boost), boost,
-            boost?.let { getString(R.string.boost_on, it) } ?: getString(R.string.boost), value = boost ?: off) { showBoost() }
+            boost?.let { getString(R.string.boost_on, it) } ?: getString(R.string.boost), value = boost ?: off) { showPicture() }
         val sleep = sleepState()
         add(ActionId.SLEEP, LumoraIcons.sleep, getString(R.string.sleep_timer), sleep,
             said(getString(R.string.sleep_timer), sleep), value = sleep ?: off) { showSleepTimer() }
@@ -3938,7 +3900,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
         val shape = getString(AspectMode.from(resizeModeIndex).label)
         add(ActionId.ASPECT, LumoraIcons.aspect, getString(R.string.cine_player_picture_shape), shape,
-            said(getString(R.string.cine_player_picture_shape), shape)) { showPictureShape() }
+            said(getString(R.string.cine_player_picture_shape), shape)) { showPicture() }
         return out
     }
 
@@ -3988,17 +3950,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         if (items.isEmpty()) return
         sheet.menu(getString(R.string.cine_player_more), items.map { PlayerSheet.MenuItem(it.icon, it.name, it.value) }) { i ->
             items.getOrNull(i)?.run?.invoke()
-        }
-    }
-
-    /** The picture's shape, from More (pinch and two-finger swipes walk the same five): the one on ticked. */
-    private fun showPictureShape() {
-        val modes = AspectMode.entries
-        sheet.list(getString(R.string.cine_player_picture_shape), modes.map { getString(it.label) }, resizeModeIndex.coerceIn(0, modes.lastIndex)) { i ->
-            aspectTouched = true
-            resizeModeIndex = i
-            applyAspect()
-            showBanner(getString(AspectMode.from(resizeModeIndex).label))
         }
     }
 
@@ -4154,22 +4105,81 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // The tick writes the position again once the finger lets go.
         shownPositionS = -2L
         val frames = framePreviews?.available == true
-        controlsUi.scrubFrames = frames
+        controlsUi.scrubFrames = framePreviews?.shows == true
         controlsUi.scrubTime = ScrubText.clock(target)
         controlsUi.scrubJump = ScrubText.jump(target - scrubFromMs)
-        if (frames) framePreviews?.request(target) { slot, bitmap ->
-            if (controlsUi.seek.scrubbing && ScrubText.bucket(scrubAtMs) == slot) controlsUi.scrubFrame = bitmap.asImageBitmap()
+        controlsUi.scrubChapter = chapterName(Chapters.at(chapters, target))
+        if (frames) framePreviews?.request(target) { bitmap, exact ->
+            if (controlsUi.seek.scrubbing) {
+                controlsUi.scrubFrames = true
+                controlsUi.scrubFrame = bitmap.asImageBitmap()
+                controlsUi.scrubFrameExact = exact
+            }
         }
     }
 
-    /** What plays now is [url]: frame previews when it's a file on the phone, none for a link. */
-    private fun scrubFrames(url: String) {
-        val local = url.takeIf { it.startsWith("/") || it.startsWith("file:") || it.startsWith("content:") }
-        if (local == null) {
+    /** The chapters of what plays (its file's own); empty: none, or not read yet. */
+    private var chapters: List<Chapter> = emptyList()
+    private var chaptersJob: Job? = null
+    private val chapterStrip = ChapterStripState({ Chapters.at(chapters, player.currentPosition) }) { i -> jumpToChapter(i) }
+
+    private fun chapterName(i: Int): String? = chapters.getOrNull(i)?.let { it.name ?: getString(R.string.chapter_n, i + 1) }
+
+    /**
+     * Reads [target]'s chapters once the film runs with something in hand, so it never competes with the start. A file or a Stremio
+     * title only ([link]): an IPTV account may allow one connection.
+     */
+    private fun findChapters(target: ChannelEntity, link: Boolean) {
+        chaptersJob?.cancel()
+        chapters = emptyList()
+        chapterStrip.cards = emptyList()
+        chapterStrip.playing = -1
+        controlsUi.scrubChapter = null
+        controlsUi.seek.setChapters(emptyList())
+        val url = target.url
+        val local = url.startsWith("/") || url.startsWith("file:") || url.startsWith("content:")
+        if (!local && !link) return
+        val torrent = url.startsWith("http://127.") || url.startsWith("http://localhost")
+        if (!local && !torrent && !ScrubText.framesFrom(url)) return
+        val bytes = sources.bytesOf(url, if (local) emptyMap() else sources.headersOf(target, playlistUserAgent), if (torrent) TORRENT_HEAD else Long.MAX_VALUE)
+        chaptersJob = lifecycleScope.launch {
+            while (!firstFrameShown || !hasTimeline() || player.totalBufferedDuration < minOf(10_000L, player.duration - player.currentPosition - 1000)) delay(1000)
+            val found = try {
+                withTimeoutOrNull(12_000) { runInterruptible(Dispatchers.IO) { Chapters.read(bytes) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }.orEmpty().filter { it.startMs < player.duration }
+            if (found.size < 2) return@launch
+            chapters = found
+            controlsUi.seek.setChapters(Chapters.cuts(found, player.duration))
+            updateActions()
+        }
+    }
+
+    private fun jumpToChapter(i: Int) {
+        val c = chapters.getOrNull(i) ?: return
+        player.seekTo(c.startMs)
+        chapterStrip.playing = i
+    }
+
+    private fun showChapters() {
+        chapterStrip.cards = chapters.mapIndexed { i, c -> ChapterStripState.Card(chapterName(i).orEmpty(), ScrubText.clock(c.startMs)) }
+        chapterStrip.playing = chapterStrip.at()
+        openDock(getString(R.string.chapters), CHAPTER_STRIP_DP, {}) { ChapterStrip(chapterStrip) }
+    }
+
+    /** What plays now is [target]: frame previews when it's a file on the phone or ([link]) a direct link. */
+    private fun scrubFrames(target: ChannelEntity, link: Boolean) {
+        val url = target.url
+        val local = url.startsWith("/") || url.startsWith("file:") || url.startsWith("content:")
+        if (!local && !(link && ScrubText.framesFrom(url))) {
             framePreviews?.open(null)
             return
         }
-        (framePreviews ?: FramePreviews(applicationContext, lifecycleScope, app.appScope).also { framePreviews = it }).open(local)
+        val headers = if (local) emptyMap() else sources.headersOf(target, playlistUserAgent)
+        (framePreviews ?: FramePreviews(applicationContext, lifecycleScope, app.appScope) { !app.isMetered() }.also { framePreviews = it }).open(url, headers)
     }
 
     /**
@@ -5741,7 +5751,14 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // Full-width swipe = 2 minutes, scaled down for short content.
         val range = minOf(120_000L, player.duration)
         val target = (player.currentPosition + (total * range).toLong()).coerceIn(0, player.duration)
+        if (seekPreviewMs == null) overlays.indicatorFrame = null
         seekPreviewMs = target
+        if (framePreviews?.available == true) framePreviews?.request(target) { bitmap, exact ->
+            if (seekPreviewMs != null) {
+                overlays.indicatorFrame = bitmap.asImageBitmap()
+                overlays.indicatorFrameExact = exact
+            }
+        }
         val diff = (target - player.currentPosition) / 1000
         val sign = if (diff >= 0) "+" else "-"
         showIndicator(
@@ -5758,6 +5775,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             seekPreviewMs?.let(player::seekTo)
         }
         seekPreviewMs = null
+        framePreviews?.done()
     }
 
     // ── Multi-finger ──
@@ -6045,59 +6063,107 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             }
         }
 
-    /** The Audio pill: its tracks, then Sound (Even sound) as the second chip. */
-    private fun showAudioTracks() {
-        if (trackOptions(C.TRACK_TYPE_AUDIO).isEmpty()) { showSound(); return }
-        showTrackPicker(C.TRACK_TYPE_AUDIO, R.string.audio_track, allowOff = false, filters = audioChips(), filter = 0) { f ->
-            if (f == 1) showSound()
+    // ── Sound and picture: docks that stay open, like the subtitles' ──
+
+    private val soundDock = DockLists()
+    private val pictureDock = DockLists()
+    /** What the dock that is up says, asked again after every change; null: none is up (the subtitles' has its own). */
+    private var dockFill: (() -> Unit)? = null
+
+    private fun openDock(title: String, dock: DockLists, fill: () -> Unit) = openDock(title, null, fill) { ListsDock(dock) }
+
+    private fun openDock(title: String, heightDp: Float?, fill: () -> Unit, content: @androidx.compose.runtime.Composable () -> Unit) {
+        // The subtitles stand over it, whatever it is about.
+        sheet.onDock = { px ->
+            if (px == 0) dockFill = null
+            val h = binding.playerView.height
+            subtitles.dock(if (px > 0 && h > 0) px.toFloat() / h else 0f)
         }
+        fill()
+        sheet.dock(title, heightDp, content)
+        dockFill = fill
     }
 
-    private fun audioChips() = listOf(getString(R.string.sound_tracks), getString(R.string.sound))
+    /** The Audio pill: the film's tracks, how it sounds, and on live TV another channel's sound, side by side. */
+    private fun showAudioTracks() = openDock(getString(R.string.sound), soundDock, ::fillSound)
 
-    /** Even sound: Off / Auto / Dialogue / Night, and levelling for live channels. */
-    private fun showSound() {
-        val modes = EvenSound.Mode.entries
-        fun label(m: EvenSound.Mode) = getString(when (m) {
-            EvenSound.Mode.OFF -> R.string.sound_off
-            EvenSound.Mode.AUTO -> R.string.sound_auto
-            EvenSound.Mode.DIALOGUE -> R.string.sound_dialogue
-            EvenSound.Mode.NIGHT -> R.string.sound_night
-        })
-        fun detail(m: EvenSound.Mode) = getString(when (m) {
-            EvenSound.Mode.OFF -> R.string.sound_off_detail
-            EvenSound.Mode.AUTO -> if (evenSound.headphones) R.string.sound_auto_headphones else R.string.sound_auto_speaker
-            EvenSound.Mode.DIALOGUE -> R.string.sound_dialogue_detail
-            EvenSound.Mode.NIGHT -> R.string.sound_night_detail
-        })
+    private fun fillSound() {
+        fun again(change: () -> Unit): () -> Unit = {
+            change()
+            fillSound()
+        }
+        val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_AUDIO)
+        val tracks = trackOptions(C.TRACK_TYPE_AUDIO).mapIndexedNotNull { n, o ->
+            val g = o.group ?: return@mapIndexedNotNull null
+            DockRow("a:$n", o.label.toString(), checked = !disabled && g.isTrackSelected(o.index), onPick = again { selectAudioTrack(g, o.index) })
+        }
+        val modes = EvenSound.Mode.entries.map { m ->
+            val (label, detail) = when (m) {
+                EvenSound.Mode.OFF -> R.string.sound_off to R.string.sound_off_detail
+                EvenSound.Mode.AUTO -> R.string.sound_auto to if (evenSound.headphones) R.string.sound_auto_headphones else R.string.sound_auto_speaker
+                EvenSound.Mode.DIALOGUE -> R.string.sound_dialogue to R.string.sound_dialogue_detail
+                EvenSound.Mode.NIGHT -> R.string.sound_night to R.string.sound_night_detail
+            }
+            DockRow("m:$m", getString(label), getString(detail), checked = evenSound.mode == m, onPick = again { evenSound.mode = m }, lines = 2)
+        }
         val levelling = evenSound.levelChannels
-        // Live TV: another channel's sound comes first (at the end of the list nobody would meet it).
-        val other = listOfNotNull(
-            detailed(
-                getString(R.string.other_sound),
-                otherSound.channel?.let { "${com.fahadali.lumora.ui.common.Titles.clean(it.name)} \u00B7 ${otherSound.offsetLabel()}" } ?: getString(R.string.other_sound_detail),
-            ).takeIf { isLive() },
+        val level = DockRow(
+            "level", getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off),
+            checked = levelling, onPick = again { evenSound.levelChannels = !levelling }, lines = 2,
         )
-        val items: List<CharSequence> = other + modes.map { detailed(label(it), detail(it)) } +
-            detailed(getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off))
-        val hasTracks = trackOptions(C.TRACK_TYPE_AUDIO).isNotEmpty()
-        sheet.list(
-            getString(if (hasTracks) R.string.audio_track else R.string.sound), items, other.size + modes.indexOf(evenSound.mode),
-            filters = audioChips().takeIf { hasTracks }, filter = 1, onFilter = { f -> if (f == 0) showAudioTracks() },
-            // Levelling is a toggle: a switch on its row.
-            switches = mapOf(other.size + modes.size to levelling),
-        ) { i ->
-            val m = modes.getOrNull(i - other.size)
-            if (i < other.size) {
-                if (otherSound.channel == null) pickOtherSound() else showOtherSound()
-            } else if (m != null) {
-                evenSound.mode = m
-                showBanner(getString(R.string.sound_now, label(m)))
-            } else {
-                evenSound.levelChannels = !levelling
-                showBanner(getString(if (!levelling) R.string.sound_level_now_on else R.string.sound_level_now_off))
+        val other: List<DockRow>? = if (!isLive()) null else buildList<DockRow> {
+            val ch = otherSound.channel
+            if (ch == null) add(DockRow("pick", getString(R.string.other_sound_pick), getString(R.string.other_sound_detail), lines = 2, onPick = { sheet.close(); pickOtherSound() }))
+            else {
+                add(DockRow("own", getString(R.string.other_sound_off), onPick = again { otherSound.stop() }))
+                add(DockRow("of", com.fahadali.lumora.ui.common.Titles.clean(ch.name), checked = true) { sheet.close(); pickOtherSound() })
+                add(DockRow("time", getString(R.string.r2p_subs_sync_row, otherSound.offsetLabel()), steps = DockSteps(again { otherSound.moveBy(-200) }, again { otherSound.moveBy(200) })))
+                add(DockRow("hint", getString(R.string.other_sound_hint), lines = 3))
             }
         }
+        soundDock.lists = listOfNotNull<Pair<String, List<DockRow>>>(
+            (getString(R.string.audio_track) to tracks).takeIf { tracks.isNotEmpty() },
+            getString(R.string.sound) to modes + level,
+            other?.let { getString(R.string.other_sound) to it },
+        )
+    }
+
+    /** One of the film's audio tracks; the next episode keeps it: its language and role (commentary, SDH…). */
+    private fun selectAudioTrack(g: Tracks.Group, i: Int) {
+        val f = g.getTrackFormat(i)
+        sessionAudio = f.language
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+            .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
+            .setPreferredAudioLanguage(f.language)
+            .setPreferredAudioRoleFlags(f.roleFlags)
+            .build()
+    }
+
+    /** The picture's shape and its brightness boost, side by side: go through them and see each on the film. */
+    private fun showPicture() = openDock(getString(R.string.cine_player_picture_shape), pictureDock, ::fillPicture)
+
+    private fun fillPicture() {
+        pictureDock.lists = listOf(
+            getString(R.string.cine_player_picture_shape) to AspectMode.entries.mapIndexed { i, m ->
+                DockRow("s:$i", getString(m.label), checked = i == resizeModeIndex) {
+                    aspectTouched = true
+                    resizeModeIndex = i
+                    applyAspect()
+                    fillPicture()
+                }
+            },
+            getString(R.string.boost) to BOOST_STEPS.mapIndexed { i, (name, _) ->
+                DockRow("b:$i", if (i == 0) getString(R.string.off) else name, checked = i == boostLevel) {
+                    boostLevel = i
+                    settings.prefs.edit().putInt(KEY_BOOST, i).apply()
+                    applyBoost()
+                    actionsKey = null
+                    updateActions()
+                    fillPicture()
+                }
+            },
+        )
     }
 
     // ── The sound of another channel (OtherSound) ──
@@ -6127,30 +6193,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
         otherSoundFor = playing.url
         otherSound.start(ch, playlistUserAgent)
-        showOtherSound()
+        // Back to the dock: its timing is the next thing wanted.
+        showAudioTracks()
     }
-
-    /** Its timing against the picture, and the way back. */
-    private fun showOtherSound() {
-        val ch = otherSound.channel ?: return
-        sheet.stepper(
-            getString(R.string.other_sound_of, com.fahadali.lumora.ui.common.Titles.clean(ch.name)),
-            { otherSound.offsetLabel() }, getString(R.string.other_sound_hint),
-            listOf(
-                "\u22121" to { otherSound.moveBy(-1_000) },
-                "\u22120.2" to { otherSound.moveBy(-200) },
-                "+0.2" to { otherSound.moveBy(200) },
-                "+1" to { otherSound.moveBy(1_000) },
-            ),
-            getString(R.string.other_sound_off),
-        ) {
-            otherSound.stop()
-            sheet.close()
-        }
-    }
-
-    /** A panel row: the choice, and its supporting line saying what it does (the panel's second line). */
-    private fun detailed(label: CharSequence, detail: CharSequence): CharSequence = "$label\n$detail"
 
     private val pickSubtitle = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) subtitles.attach(uri, null)
@@ -6263,57 +6308,67 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         )
     }
 
-    /** The Subtitles list open now: its chip, and which showing of the panel it is ([FileSubtitles.onMade] draws it again). */
-    private var subsTab = SUBS_VIDEO
-    private var subsShownId = 0
+    // ── Subtitles: one dock that stays open ([SubtitleDock]) ──
+
+    private val subtitleDock: SubtitleDockState = SubtitleDockState(
+        onStyle = {
+            subtitles.restyle(it)
+            subtitleDock.style = it
+            dockStyled = true
+            dockSample()
+        },
+        onNudge = {
+            subtitles.beginSync(selectedText()?.id)
+            subtitles.nudge(it)
+            subtitleDock.sync = subtitles.offsetLabel()
+        },
+        onResetSync = {
+            subtitles.nudge(-subtitles.offsetMs)
+            subtitleDock.sync = subtitles.offsetLabel()
+        },
+    )
+    /** The dock is up. */
+    private var dockUp = false
+    /** The look was changed since it opened: with the subtitles off a line of ours shows it too. */
+    private var dockStyled = false
+    /** The online file just picked: ticked at once, its track comes a moment later. */
+    private var dockPick: String? = null
+
+    /** The dock came ([px] of the film's foot) or went (0). */
+    private fun onDock(px: Int) {
+        dockUp = px > 0
+        if (!dockUp) { dockStyled = false; dockPick = null }
+        val h = binding.playerView.height
+        subtitles.dock(if (dockUp && h > 0) px.toFloat() / h else 0f)
+        dockSample()
+    }
+
+    /** While the film says nothing a line of ours stands where its subtitles do: every change is seen at once. */
+    private fun dockSample() {
+        val off = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
+        val silent = player.currentCues.cues.isEmpty()
+        val line = if (dockUp && silent && (!off || dockStyled)) getString(R.string.subs_preview_line) else null
+        subtitles.sample(line)
+        if (line != null) secondSubs?.over(line, true) else secondSubs?.over(player.currentCues)
+    }
 
     /**
-     * The Subtitles pill (R2-08, P57): the list at once, like Audio, with chips "This video" |
-     * "Online" | "More". This video: Off, the video's own tracks (an added file and the addons' one
-     * named as such), an online match in your subtitle language ("English · Online") and, while
-     * subtitles of ours show, "Sync · +0.3 s". Online: the addons' subtitles fetched with the stream
-     * (never asked for again), yours first, then every language. More: a file from the phone,
-     * OpenSubtitles (IPTV films), sync and the look. One tap picks and closes. [animate] false: the
-     * same list redrawn in place with what came in.
+     * The Subtitles pill: everything at once, and nothing in it closes it. The film's own tracks and the addons' files (yours by
+     * file, every other language by its best), the second language, timing and look. What comes in later joins in place.
      */
-    private fun showSubtitleTracks(tab: Int = SUBS_VIDEO, animate: Boolean = true) {
+    private fun showSubtitleTracks() {
         val ch = current ?: return
-        // The addons' subtitles: Stremio titles only (an IPTV film's cover doesn't make them online).
-        val online = stremioCover(ch)
-        // Asked once per title (with the stream, usually long done); never again from here.
-        if (online) {
+        if (stremioCover(ch)) {
             startAddonSubs(ch)
             val at = resolved?.takeIf { sourceSetFor == ch.url }
             val (type, id) = Stremio.parseKey(ch.url) ?: ("" to "")
-            fileSubs.onMade = { if (sheet.isOpen && sheet.shownId == subsShownId && current === ch) showSubtitleTracks(subsTab, animate = false) }
+            fileSubs.onMade = { if (dockUp && current === ch) fillDock() }
             if (at != null && id.isNotEmpty()) fileSubs.playing(at, pickedStreams[ch.url] ?: lastStream, type, id, ask = true)
         }
-        val tabs = buildList {
-            add(SUBS_VIDEO)
-            if (online) add(SUBS_ONLINE)
-            add(SUBS_MORE)
-        }
-        val shown = tab.takeIf { it in tabs } ?: SUBS_VIDEO
-        subsTab = shown
-        val chips = tabs.map {
-            getString(when (it) {
-                SUBS_ONLINE -> R.string.r2p_subs_online
-                SUBS_MORE -> R.string.r2p_subs_more
-                else -> R.string.r2p_subs_this_video
-            })
-        }
-        val onChip: (Int) -> Unit = { f -> showSubtitleTracks(tabs[f]) }
-        val at = tabs.indexOf(shown)
-        when (shown) {
-            SUBS_ONLINE -> subsOnline(ch, chips, at, onChip, animate)
-            SUBS_MORE -> subsMore(ch, chips, at, onChip, animate)
-            else -> subsVideo(ch, online, chips, at, onChip, animate)
-        }
-        subsShownId = sheet.shownId
-        // Still on their way: this very list again, in place, once they're in.
-        val waiting = addonSubs?.takeIf { online && addonSubsFor == ch.url && readyAddonSubs(ch.url) == null } ?: return
-        if (shown == SUBS_MORE) return
-        val id = sheet.shownId
+        sheet.onDock = ::onDock
+        fillDock()
+        sheet.dock(getString(R.string.subtitles)) { SubtitleDock(subtitleDock) }
+        val waiting = addonSubs?.takeIf { stremioCover(ch) && addonSubsFor == ch.url && readyAddonSubs(ch.url) == null } ?: return
         lifecycleScope.launch {
             try {
                 waiting.await()
@@ -6322,114 +6377,83 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             } catch (e: Exception) {
                 // An empty answer: the list says there's nothing online.
             }
-            if (sheet.isOpen && sheet.shownId == id && current === ch) showSubtitleTracks(shown, animate = false)
+            if (dockUp && current === ch) fillDock()
         }
     }
 
-    /** "This video": Off, the tracks, your language online, Sync. Rows without an action are notes. */
-    private fun subsVideo(ch: ChannelEntity, online: Boolean, chips: List<String>, at: Int, onChip: (Int) -> Unit, animate: Boolean) {
-        val rows = ArrayList<Pair<CharSequence, (() -> Unit)?>>()
+    private fun fillDock() {
+        val ch = current ?: return
+        val online = stremioCover(ch)
+        val files = if (online) readyAddonSubs(ch.url) else emptyList()
         val off = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-        var checked = if (off) 0 else -1
-        rows += getString(R.string.off) to { subtitlesOff() }
+        val showing = if (off) null else subtitles.sourceOf(selectedText()?.id)
+        if (showing != null && showing == dockPick) dockPick = null
+        val ticked = dockPick ?: showing
         val want = textLanguage() ?: Locale.getDefault().language
-        // One of ours in your language is in already (the addons' pick, a file): no second one.
-        var oursInWant = false
-        for (g in player.currentTracks.groups) {
-            if (g.type != C.TRACK_TYPE_TEXT) continue
+        fun same(lang: String?) = com.fahadali.lumora.data.Lang.same(lang, want)
+        fun named(lang: String?) = languageName(lang).ifEmpty { lang?.uppercase().orEmpty() }
+        val rows = ArrayList<DockRow>()
+        rows += DockRow("off", getString(R.string.off), checked = off && dockPick == null) { dockPick = null; subtitlesOff(); fillDock() }
+        player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }.forEachIndexed { gi, g ->
             for (i in 0 until g.length) {
                 if (!g.isTrackSupported(i)) continue
                 val f = g.getTrackFormat(i)
-                val fid = f.id.orEmpty()
+                // One of the addons' files that is in already has its row among them.
+                val from = subtitles.sourceOf(f.id)
+                if (from != null && files.orEmpty().any { it.url == from }) continue
                 val lang = languageName(f.language).ifEmpty { null }
                 val name = f.label ?: lang ?: getString(R.string.track_n, i + 1)
-                val ours = SubtitleController.AUTO in fid || SubtitleController.SIDELOADED in fid
                 val label = when {
-                    SubtitleController.AUTO in fid -> getString(R.string.r2p_subs_online_row, lang ?: name)
-                    SubtitleController.SIDELOADED in fid -> getString(R.string.r2p_subs_added_row, lang ?: name)
-                    else -> name
+                    SubtitleController.AUTO in f.id.orEmpty() -> getString(R.string.r2p_subs_online_row, lang ?: name)
+                    SubtitleController.SIDELOADED in f.id.orEmpty() -> getString(R.string.r2p_subs_added_row, lang ?: name)
+                    else -> lang ?: name
                 }
-                if (ours && com.fahadali.lumora.data.Lang.same(f.language, want)) oursInWant = true
-                if (!off && g.isTrackSelected(i)) checked = rows.size
-                rows += label to { selectSubtitleTrack(g, i) }
+                rows += DockRow("t:$gi:$i:${f.id}", label, f.label?.takeIf { lang != null && it != lang && it !in label }, checked = !off && dockPick == null && g.isTrackSelected(i)) {
+                    dockPick = null
+                    selectSubtitleTrack(g, i)
+                    fillDock()
+                }
             }
         }
-        if (rows.size == 1) rows += getString(R.string.r2p_subs_none_in_video) to null
-        if (online && !oursInWant) {
-            val subs = readyAddonSubs(ch.url)
-            val wantName = languageName(want).ifEmpty { want.uppercase() }
-            if (subs == null) rows += getString(R.string.r2p_subs_looking_lang, wantName) to null
-            else subs.firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) }?.let { best ->
-                rows += getString(R.string.r2p_subs_online_row, languageName(best.lang).ifEmpty { wantName }) to { attachOnlineSubtitles(best) }
-            }
+        fun file(s: com.fahadali.lumora.data.stremio.SubtitleItem) = DockRow(
+            "o:${s.url}", named(s.lang), (subtitleLine(s).trim().replace("\n", " · ").ifEmpty { null } ?: s.source), checked = s.url == ticked,
+        ) {
+            dockPick = s.url
+            attachOnlineSubtitles(s)
+            fillDock()
         }
-        val showing = selectedText()?.id
-        if (!off && subtitles.syncable(showing)) {
-            rows += getString(R.string.r2p_subs_sync_row, subtitles.offsetLabelFor(showing)) to { showSync() }
-        }
-        if (online && !readyAddonSubs(ch.url).isNullOrEmpty()) {
-            val second = settings.secondSubtitles?.let { languageName(it) } ?: getString(R.string.off)
-            rows += "${getString(R.string.subs_second)} · $second" to { showSecondLanguages(ch) }
-        }
-        sheet.list(
-            getString(R.string.subtitles), rows.map { it.first }, checked,
-            filters = chips, filter = at, onFilter = onChip,
-            dimmed = rows.indices.filter { rows[it].second == null }.toSet(), animate = animate,
-        ) { i -> rows[i].second?.invoke() }
-    }
-
-    /** "Online": the addons' subtitles in your language (numbered per addon), then every language. */
-    private fun subsOnline(ch: ChannelEntity, chips: List<String>, at: Int, onChip: (Int) -> Unit, animate: Boolean) {
-        val subs = readyAddonSubs(ch.url)
-        val want = textLanguage() ?: Locale.getDefault().language
-        val rows = ArrayList<Pair<CharSequence, (() -> Unit)?>>()
-        var checked = -1
         when {
-            subs == null -> rows += getString(R.string.r2p_subs_looking) to null
-            subs.isEmpty() -> rows += getString(R.string.r2p_subs_none_online) to null
+            files == null -> rows += DockRow("asking", getString(R.string.r2p_subs_looking))
             else -> {
-                val off = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-                val showing = if (off) null else subtitles.sourceOf(selectedText()?.id)
-                val wantName = languageName(want).ifEmpty { want.uppercase() }
-                val mine = subs.filter { com.fahadali.lumora.data.Lang.same(it.lang, want) }.take(ONLINE_SUB_ROWS)
-                if (mine.isEmpty()) rows += getString(R.string.r2p_subs_none_in_lang, wantName) to null
-                val bases = mine.map { listOfNotNull(wantName, it.source).joinToString(" · ") }
-                val seen = HashMap<String, Int>()
-                mine.forEachIndexed { i, item ->
-                    val base = bases[i]
-                    val n = seen.merge(base, 1, Int::plus) ?: 1
-                    if (item.url == showing) checked = rows.size
-                    rows += (if (bases.count { it == base } > 1) "$base $n" else base) + subtitleLine(item) to { attachOnlineSubtitles(item) }
-                }
-                val langs = subs.map { languageName(it.lang).ifEmpty { it.lang.uppercase() } }.distinct().size
-                rows += resources.getQuantityString(R.plurals.r2p_subs_all_languages, langs, langs) to { showAddonSubtitleList(subs, null) }
+                files.filter { same(it.lang) }.take(ONLINE_SUB_ROWS).forEach { rows += file(it) }
+                val others = files.filterNot { same(it.lang) }.groupBy { named(it.lang) }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+                // Each other language by the file that is on, else its best.
+                others.values.forEach { l -> rows += file(l.firstOrNull { it.url == ticked } ?: l.first()) }
             }
         }
-        sheet.list(
-            getString(R.string.subtitles), rows.map { it.first }, checked,
-            filters = chips, filter = at, onFilter = onChip,
-            dimmed = rows.indices.filter { rows[it].second == null }.toSet(), animate = animate,
-        ) { i -> rows[i].second?.invoke() }
-    }
-
-    /** "More": today's menu (a file, OpenSubtitles for IPTV films, sync, the look). */
-    private fun subsMore(ch: ChannelEntity, chips: List<String>, at: Int, onChip: (Int) -> Unit, animate: Boolean) {
-        val vod = ch.kind != Kind.LIVE
-        val items = buildList<Pair<String, () -> Unit>> {
-            add(getString(R.string.subs_load_file) to { subtitles.loadFromDevice() })
-            if (vod && !isStremio) add(getString(R.string.subs_search_online) to {
-                val c = current
-                val item = queueItems.getOrNull(index)
-                if (c != null) subtitles.searchOnline(SubtitleController.whatFor(item?.title ?: c.name, item?.subtitle ?: c.groupTitle))
-            })
-            // Added or addon subtitles showing: they can be moved earlier / later.
-            if (subtitles.syncable(selectedText()?.id)) add(getString(R.string.subs_sync) to { showSync() })
-            add(getString(R.string.subs_style) to { subtitles.showStyle() })
+        if (rows.size == 1) rows += DockRow("none", getString(R.string.r2p_subs_none_in_video))
+        rows += DockRow("file", getString(R.string.subs_load_file)) { subtitles.loadFromDevice() }
+        if (ch.kind != Kind.LIVE && !isStremio) rows += DockRow("search", getString(R.string.subs_search_online)) {
+            val item = queueItems.getOrNull(index)
+            subtitles.searchOnline(SubtitleController.whatFor(item?.title ?: ch.name, item?.subtitle ?: ch.groupTitle))
         }
-        sheet.list(
-            getString(R.string.subtitles), items.map { it.first },
-            filters = chips, filter = at, onFilter = onChip, animate = animate,
-        ) { i -> items[i].second() }
+        subtitleDock.subtitles = rows.distinctBy { it.id }
+
+        val now = settings.secondSubtitles
+        fun second(code: String?) {
+            settings.secondSubtitles = code
+            loadSecond(ch, said = true)
+            fillDock()
+        }
+        subtitleDock.second = if (files.isNullOrEmpty()) emptyList() else buildList {
+            add(DockRow("off", getString(R.string.off), checked = now == null) { second(null) })
+            files.map { it.lang }.distinctBy { named(it) }.sortedBy { named(it).lowercase() }.forEach { code ->
+                add(DockRow("l:${named(code)}", named(code), checked = now != null && com.fahadali.lumora.data.Lang.same(code, now)) { second(code) })
+            }
+        }
+        subtitleDock.style = subtitles.style
+        val id = selectedText()?.id
+        subtitleDock.sync = if (!off && subtitles.syncable(id)) subtitles.offsetLabelFor(id) else null
     }
 
     /** One of the video's subtitle tracks, kept for the next episode (its language and role). */
@@ -6463,68 +6487,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         subtitles.attach(android.net.Uri.parse(s.url), s.lang)
     }
 
-    private fun showTrackPicker(
-        type: Int,
-        title: Int,
-        allowOff: Boolean,
-        filters: List<String>? = null,
-        filter: Int = 0,
-        onFilter: ((Int) -> Unit)? = null,
-    ) {
-        val options = buildList {
-            if (allowOff) add(TrackOption(getString(R.string.off), null, -1))
-            addAll(trackOptions(type))
-        }
-        if (options.isEmpty() || (allowOff && options.size == 1)) {
-            showBanner(getString(R.string.no_tracks))
-            return
-        }
-        val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(type)
-        val checked = options.indexOfFirst { o ->
-            if (o.group == null) disabled else !disabled && o.group.isTrackSelected(o.index)
-        }.coerceAtLeast(0)
-        sheet.list(getString(title), options.map { it.label }, checked, filters = filters, filter = filter, onFilter = onFilter) { i ->
-                val o = options[i]
-                val b = player.trackSelectionParameters.buildUpon()
-                if (o.group == null) {
-                    b.setTrackTypeDisabled(type, true)
-                    if (type == C.TRACK_TYPE_TEXT) sessionSubs = false
-                } else {
-                    b.setTrackTypeDisabled(type, false)
-                        .setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
-                    // The next episode keeps this choice: its language and role (commentary, SDH…),
-                    // where the settings' language used to win again.
-                    val f = o.group.getTrackFormat(o.index)
-                    if (type == C.TRACK_TYPE_AUDIO) {
-                        sessionAudio = f.language
-                        b.setPreferredAudioLanguage(f.language).setPreferredAudioRoleFlags(f.roleFlags)
-                    }
-                    if (type == C.TRACK_TYPE_TEXT) {
-                        sessionSubs = true
-                        sessionText = f.language
-                        b.setPreferredTextLanguage(f.language).setPreferredTextRoleFlags(f.roleFlags)
-                    }
-                }
-                player.trackSelectionParameters = b.build()
-            }
-    }
-
     // ── Brightness boost (dark / badly tone-mapped files) ──
 
     /** Index into [BOOST_STEPS]; remembered across videos. */
     private var boostLevel = 0
-
-    private fun showBoost() {
-        val labels = BOOST_STEPS.mapIndexed { i, (name, _) -> if (i == 0) getString(R.string.off) else name }
-        sheet.choices(getString(R.string.boost), labels, boostLevel) { i ->
-            boostLevel = i
-            settings.prefs.edit().putInt(KEY_BOOST, i).apply()
-            applyBoost()
-            showBanner(if (i == 0) getString(R.string.boost_off) else getString(R.string.boost_on, BOOST_STEPS[i].first))
-            actionsKey = null
-            updateActions()
-        }
-    }
 
     /**
      * Lifts the picture with a GPU effect: exposure gain (shadows and mid-tones up) and a touch less
@@ -7054,9 +7020,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         /** The no-source card waits this long at most for the show's meta (is the episode out yet?). */
         private const val NO_SOURCE_META_WAIT_MS = 1_500L
         /** The Subtitles pill's chips, and the online rows in your language it lists. */
-        private const val SUBS_VIDEO = 0
-        private const val SUBS_ONLINE = 1
-        private const val SUBS_MORE = 2
         private const val ONLINE_SUB_ROWS = 40
         /** Post-play: the picks get this long before the card shows without them; it stays this long at the end. */
         private const val POST_PLAY_WAIT_MS = 2_500L
@@ -7151,6 +7114,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val AUTO_SUBS_WAIT_MS = 1_500L
         /** "What was that?" waits this long for the source before it takes a subtitle by the title alone. */
         private const val SOURCE_WAIT_MS = 30_000L
+        /** The film has this much ahead before its link is read for seek pictures too. */
+        private const val WARM_BUFFER_MS = 20_000L
+        /** A torrent's chapters are only looked for this close to its start (bytes): that part is there already. */
+        private const val TORRENT_HEAD = 4L * 1024 * 1024
         /** activity_player.xml: the banner's bottom margin and the level pill's top margin. */
         private const val BANNER_MARGIN_DP = 72
         /** The stand-in poster is blurred to a wash: decoded small (the rows' copy is usually a memory hit). */

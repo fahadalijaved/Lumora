@@ -11,7 +11,7 @@ import com.fahadali.lumora.data.stremio.Stremio
  * then More, which is always the last one and only there when it holds something.
  *
  * Priority is the order of [Id]: Next episode, Episodes / Channels, Subtitles, Audio, Sources, Guide,
- * Speed, Quality, From start / Back to live, Last channel. Boost, Sleep timer, Stream info, Open in,
+ * Speed, Chapters, Quality, From start / Back to live, Last channel. Boost, Sleep timer, Stream info, Open in,
  * Multi-view and the picture shape are rarely needed (or a gesture does the same: pinch walks the
  * shapes), so they always go to More, room or not.
  *
@@ -22,7 +22,7 @@ object PlayerActions {
 
     /** Every action the phone player can offer, in priority order (the row's order too). */
     enum class Id {
-        NEXT, EPISODES, CHANNELS, SUBTITLES, AUDIO, SOURCES, GUIDE, SPEED, QUALITY,
+        NEXT, EPISODES, CHANNELS, SUBTITLES, AUDIO, SOURCES, GUIDE, SPEED, CHAPTERS, QUALITY,
         FROM_START, BACK_TO_LIVE, LAST_CHANNEL,
         BOOST, SLEEP, STREAM_INFO, OPEN_IN, MULTIVIEW, ASPECT,
     }

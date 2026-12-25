@@ -713,6 +713,8 @@
     <string name="place_hold">Arată scurtăturile</string>
     <string name="place_speak">Vorbește</string>
     <string name="place_type">Scrie</string>
+    <string name="chapters">Capitole</string>
+    <string name="chapter_n">Capitolul %1$d</string>
     <string name="cine_grids_actor">Actor sau actriță</string>
     <string name="cine_grids_quick_episodes">Episoade</string>
     <string name="cine_grids_details_series">Detalii și episoade</string>

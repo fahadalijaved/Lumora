@@ -699,6 +699,8 @@
     <string name="place_hold">Tunjukkan pintasan</string>
     <string name="place_speak">Cakap</string>
     <string name="place_type">Taip</string>
+    <string name="chapters">Bab</string>
+    <string name="chapter_n">Bab %1$d</string>
     <string name="cine_grids_actor">Pelakon</string>
     <string name="cine_grids_quick_episodes">Episod</string>
     <string name="cine_grids_details_series">Butiran &amp; episod</string>
