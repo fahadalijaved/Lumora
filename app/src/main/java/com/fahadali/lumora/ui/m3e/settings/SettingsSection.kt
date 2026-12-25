@@ -92,7 +92,7 @@ enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
             (hue + away.coerceIn(-LEAN, LEAN) + 360) % 360
         }
         fun c(chroma: Double, tone: Double) = Color(Hct.from(h, chroma, tone).toInt())
-        return if (dark) SectionColours(c(12.0, 12.0), c(18.0, 93.0), c(24.0, 82.0), c(56.0, 80.0), c(40.0, 18.0), c(72.0, 62.0))
+        return if (dark) SectionColours(c(9.0, 9.0), c(18.0, 93.0), c(24.0, 82.0), c(56.0, 80.0), c(40.0, 18.0), c(72.0, 62.0))
         else SectionColours(c(8.0, 97.0), c(40.0, 14.0), c(36.0, 30.0), c(56.0, 42.0), c(6.0, 99.0), c(60.0, 60.0))
     }
 

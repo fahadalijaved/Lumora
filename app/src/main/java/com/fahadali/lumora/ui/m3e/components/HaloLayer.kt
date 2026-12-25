@@ -79,5 +79,5 @@ fun Modifier.litFromBehind(layer: HaloLayer, key: Any, color: Color, radius: Dp,
 val HaloReach = 30.dp
 
 /** The light of a card at rest, and of the one in use. */
-const val HaloRest = 0.3f
-const val HaloLit = 0.6f
+const val HaloRest = 0.8f
+const val HaloLit = 1f
