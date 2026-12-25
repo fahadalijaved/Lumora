@@ -907,6 +907,8 @@
     <string name="appearance_pure_black_summary">خلفية سوداء تمامًا لشاشات OLED توفّر البطارية. وتبقى ألوان العنوان كما هي.</string>
     <string name="appearance_font">خط التطبيق</string>
     <string name="appearance_glow">توهّج حول عناصر التحكم</string>
+    <string name="soft_sounds">أصوات ناعمة</string>
+    <string name="soft_sounds_summary">نغمة لكل بطاقة كبيرة تمرّر إليها، ونقرة خفيفة عند اللمس. صامتة أثناء تشغيل أي شيء أو عندما يكون الهاتف صامتًا</string>
     <string name="appearance_motion_summary">تحريك الخلفية والانتقال بين العناوين المميزة تلقائيًا</string>
     <string-array name="theme_options">
         <item>حسب النظام</item>

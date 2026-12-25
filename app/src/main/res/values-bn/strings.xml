@@ -843,6 +843,8 @@
     <string name="appearance_pure_black_summary">OLED স্ক্রিনের জন্য একদম কালো পেজ, এতে ব্যাটারি বাঁচে। টাইটেলের রং থেকে যায়।</string>
     <string name="appearance_font">অ্যাপের ফন্ট</string>
     <string name="appearance_glow">কন্ট্রোলের চারপাশে আভা</string>
+    <string name="soft_sounds">মৃদু শব্দ</string>
+    <string name="soft_sounds_summary">প্রতিটি বড় কার্ডে সোয়াইপ করলে একটি সুর, আর ট্যাপ করলে হালকা টিক। কিছু চললে বা ফোন সাইলেন্ট থাকলে শব্দ হয় না</string>
     <string name="appearance_motion_summary">ব্যাকড্রপ নড়াচড়া করবে আর বাছাই করা টাইটেল নিজে থেকে বদলাবে</string>
     <string-array name="theme_options">
         <item>সিস্টেম</item>

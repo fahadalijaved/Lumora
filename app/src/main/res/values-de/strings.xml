@@ -843,6 +843,8 @@
     <string name="appearance_pure_black_summary">Ein echt schwarzer Hintergrund für OLED-Displays, der Akku spart. Die Farben des Titels bleiben.</string>
     <string name="appearance_font">App-Schriftart</string>
     <string name="appearance_glow">Leuchten um Tasten</string>
+    <string name="soft_sounds">Sanfte Töne</string>
+    <string name="soft_sounds_summary">Ein Ton für jede große Karte, zu der du wischst, und ein leises Ticken beim Tippen. Still, solange etwas läuft oder das Handy stumm ist</string>
     <string name="appearance_motion_summary">Bewegt den Hintergrund und blättert die Highlights automatisch weiter</string>
     <string-array name="theme_options">
         <item>System</item>

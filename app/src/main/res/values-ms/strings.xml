@@ -827,6 +827,8 @@
     <string name="appearance_pure_black_summary">Halaman hitam sebenar untuk skrin OLED, yang menjimatkan bateri. Warna tajuk dikekalkan.</string>
     <string name="appearance_font">Fon apl</string>
     <string name="appearance_glow">Cahaya di sekeliling butang</string>
+    <string name="soft_sounds">Bunyi lembut</string>
+    <string name="soft_sounds_summary">Satu nada bagi setiap kad besar yang anda leret, dan detik halus apabila anda mengetik. Senyap semasa sesuatu dimainkan atau telefon dalam mod senyap</string>
     <string name="appearance_motion_summary">Gerakkan latar dan tukar tajuk pilihan secara automatik</string>
     <string-array name="theme_options">
         <item>Sistem</item>

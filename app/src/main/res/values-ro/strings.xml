@@ -859,6 +859,8 @@
     <string name="appearance_pure_black_summary">Fundal cu adevărat negru pentru ecranele OLED, care economisește bateria. Culorile titlului rămân.</string>
     <string name="appearance_font">Fontul aplicației</string>
     <string name="appearance_glow">Strălucire în jurul butoanelor</string>
+    <string name="soft_sounds">Sunete discrete</string>
+    <string name="soft_sounds_summary">O notă pentru fiecare card mare la care glisezi și un ticăit ușor când atingi. Fără sunet cât timp se redă ceva sau telefonul e pe silențios</string>
     <string name="appearance_motion_summary">Mișcă imaginea de fundal și schimbă automat titlurile din prim-plan</string>
     <string-array name="theme_options">
         <item>Sistem</item>

@@ -859,6 +859,8 @@
     <string name="appearance_pure_black_summary">Fundo totalmente preto para telas OLED, que economiza bateria. As cores do título continuam.</string>
     <string name="appearance_font">Fonte do app</string>
     <string name="appearance_glow">Halo nos controles</string>
+    <string name="soft_sounds">Sons suaves</string>
+    <string name="soft_sounds_summary">Uma nota para cada cartão grande que você desliza e um leve tique ao tocar. Em silêncio enquanto algo é reproduzido ou se o celular está no silencioso</string>
     <string name="appearance_motion_summary">Move o fundo e passa os títulos em destaque automaticamente</string>
     <string-array name="theme_options">
         <item>Sistema</item>

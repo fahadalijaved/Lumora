@@ -843,6 +843,8 @@
     <string name="appearance_pure_black_summary">Een echt zwarte pagina voor OLED-schermen, dat spaart de batterij. De kleuren van de titel blijven.</string>
     <string name="appearance_font">Lettertype</string>
     <string name="appearance_glow">Gloed rond knoppen</string>
+    <string name="soft_sounds">Zachte geluiden</string>
+    <string name="soft_sounds_summary">Een toon voor elke grote kaart waar je naartoe veegt, en een tikje als je tikt. Stil zolang er iets speelt of je telefoon op stil staat</string>
     <string name="appearance_motion_summary">Beweeg de achtergrond en blader automatisch door de uitgelichte titels</string>
     <string-array name="theme_options">
         <item>Systeem</item>

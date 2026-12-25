@@ -827,6 +827,8 @@
     <string name="appearance_pure_black_summary">为 OLED 屏幕提供真正的纯黑背景，更省电。影片的配色会保留。</string>
     <string name="appearance_font">应用字体</string>
     <string name="appearance_glow">控件光晕</string>
+    <string name="soft_sounds">柔和音效</string>
+    <string name="soft_sounds_summary">滑到每张大卡片时响起一个音符，点按时有轻微的嗒声。正在播放内容或手机静音时不发声</string>
     <string name="appearance_motion_summary">背景缓缓流动，首页推荐自动轮播</string>
     <string-array name="theme_options">
         <item>跟随系统</item>

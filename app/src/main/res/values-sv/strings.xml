@@ -843,6 +843,8 @@
     <string name="appearance_pure_black_summary">En riktigt svart sida för OLED-skärmar, som sparar batteri. Titelns färger är kvar.</string>
     <string name="appearance_font">Appens typsnitt</string>
     <string name="appearance_glow">Sken runt knappar</string>
+    <string name="soft_sounds">Mjuka ljud</string>
+    <string name="soft_sounds_summary">En ton för varje stort kort du sveper till och ett litet tick när du trycker. Tyst medan något spelas eller om telefonen är på ljudlöst</string>
     <string name="appearance_motion_summary">Låter bakgrunden röra sig och bläddrar automatiskt bland utvalda titlar</string>
     <string-array name="theme_options">
         <item>System</item>

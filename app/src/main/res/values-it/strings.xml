@@ -859,6 +859,8 @@
     <string name="appearance_pure_black_summary">Uno sfondo completamente nero per gli schermi OLED, che fa risparmiare batteria. I colori del titolo restano.</string>
     <string name="appearance_font">Carattere dell\'app</string>
     <string name="appearance_glow">Bagliore intorno ai comandi</string>
+    <string name="soft_sounds">Suoni delicati</string>
+    <string name="soft_sounds_summary">Una nota per ogni scheda grande su cui scorri e un leggero tic quando tocchi. In silenzio mentre si riproduce qualcosa o se il telefono è silenzioso</string>
     <string name="appearance_motion_summary">Muove lo sfondo e fa scorrere automaticamente i titoli in evidenza</string>
     <string-array name="theme_options">
         <item>Sistema</item>

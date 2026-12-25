@@ -827,6 +827,8 @@
     <string name="appearance_pure_black_summary">Halaman benar-benar hitam untuk layar OLED, lebih hemat baterai. Warna dari judulnya tetap ada.</string>
     <string name="appearance_font">Font aplikasi</string>
     <string name="appearance_glow">Pendar di sekitar tombol</string>
+    <string name="soft_sounds">Suara lembut</string>
+    <string name="soft_sounds_summary">Satu nada untuk setiap kartu besar yang kamu geser, dan ketukan halus saat mengetuk. Senyap saat ada yang diputar atau ponsel dalam mode senyap</string>
     <string name="appearance_motion_summary">Gerakkan latar dan ganti judul unggulan secara otomatis</string>
     <string-array name="theme_options">
         <item>Sistem</item>

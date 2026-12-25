@@ -827,6 +827,8 @@
     <string name="appearance_pure_black_summary">OLED 화면에 맞춘 완전한 검은색 배경으로 배터리를 아껴요. 작품의 색은 그대로 유지돼요.</string>
     <string name="appearance_font">앱 글꼴</string>
     <string name="appearance_glow">버튼 주변 빛 효과</string>
+    <string name="soft_sounds">부드러운 소리</string>
+    <string name="soft_sounds_summary">큰 카드를 넘길 때마다 음 하나, 누를 때 작은 틱 소리가 납니다. 재생 중이거나 휴대전화가 무음이면 나지 않습니다</string>
     <string name="appearance_motion_summary">배경이 은은하게 움직이고 추천 작품이 자동으로 넘어가요</string>
     <string-array name="theme_options">
         <item>시스템</item>

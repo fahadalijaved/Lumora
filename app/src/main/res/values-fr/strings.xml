@@ -859,6 +859,8 @@
     <string name="appearance_pure_black_summary">Un fond vraiment noir pour les écrans OLED, qui économise la batterie. Les couleurs du titre restent.</string>
     <string name="appearance_font">Police de l\'appli</string>
     <string name="appearance_glow">Halo autour des commandes</string>
+    <string name="soft_sounds">Sons doux</string>
+    <string name="soft_sounds_summary">Une note pour chaque grande carte vers laquelle tu glisses, et un léger tic quand tu appuies. Silencieux pendant une lecture ou si le téléphone est en silencieux</string>
     <string name="appearance_motion_summary">Anime l\'image de fond et fait défiler les titres à la une automatiquement</string>
     <string-array name="theme_options">
         <item>Système</item>

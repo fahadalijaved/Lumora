@@ -875,6 +875,8 @@
     <string name="appearance_pure_black_summary">Całkiem czarne tło na ekrany OLED, które oszczędza baterię. Kolory tytułu zostają.</string>
     <string name="appearance_font">Czcionka</string>
     <string name="appearance_glow">Poświata wokół przycisków</string>
+    <string name="soft_sounds">Delikatne dźwięki</string>
+    <string name="soft_sounds_summary">Nuta dla każdej dużej karty, do której przesuniesz, i ciche tyknięcie przy dotknięciu. Cisza, gdy coś jest odtwarzane lub telefon jest wyciszony</string>
     <string name="appearance_motion_summary">Tło delikatnie się porusza, a polecane tytuły zmieniają się same</string>
     <string-array name="theme_options">
         <item>Systemowy</item>

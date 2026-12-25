@@ -875,6 +875,8 @@
     <string name="appearance_pure_black_summary">По-настоящему чёрный фон для OLED-экранов, который экономит заряд. Цвета фильма остаются.</string>
     <string name="appearance_font">Шрифт</string>
     <string name="appearance_glow">Свечение вокруг кнопок</string>
+    <string name="soft_sounds">Мягкие звуки</string>
+    <string name="soft_sounds_summary">Нота для каждой большой карточки при пролистывании и тихий щелчок при нажатии. Без звука, когда что-то воспроизводится или телефон в беззвучном режиме</string>
     <string name="appearance_motion_summary">Фон плавно движется, а рекомендации сверху сменяются сами</string>
     <string-array name="theme_options">
         <item>Как в системе</item>

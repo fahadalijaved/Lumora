@@ -843,6 +843,8 @@
     <string name="appearance_pure_black_summary">OLED اسکرینز کے لیے بالکل سیاہ صفحہ، جو بیٹری بچاتا ہے۔ ٹائٹل کے رنگ برقرار رہتے ہیں۔</string>
     <string name="appearance_font">ایپ کا فونٹ</string>
     <string name="appearance_glow">کنٹرولز کے گرد چمک</string>
+    <string name="soft_sounds">نرم آوازیں</string>
+    <string name="soft_sounds_summary">ہر بڑے کارڈ پر سوائپ کرنے پر ایک سُر، اور ٹیپ کرنے پر ہلکی سی ٹک۔ کچھ چل رہا ہو یا فون خاموش ہو تو آواز نہیں آتی</string>
     <string name="appearance_motion_summary">بیک گراؤنڈ کو حرکت دیں اور نمایاں ٹائٹلز خود آگے بڑھائیں</string>
     <string-array name="theme_options">
         <item>سسٹم</item>

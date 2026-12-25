@@ -843,6 +843,8 @@
     <string name="appearance_pure_black_summary">OLED ekranlar için gerçekten siyah bir sayfa, pil tasarrufu sağlar. İçeriğin renkleri korunur.</string>
     <string name="appearance_font">Uygulama yazı tipi</string>
     <string name="appearance_glow">Düğmelerin çevresinde ışıltı</string>
+    <string name="soft_sounds">Yumuşak sesler</string>
+    <string name="soft_sounds_summary">Kaydırdığın her büyük kart için bir nota, dokunduğunda hafif bir tık. Bir şey oynatılırken veya telefon sessizdeyken ses çıkmaz</string>
     <string name="appearance_motion_summary">Arka planı hareket ettirir ve öne çıkan içerikleri otomatik geçirir</string>
     <string-array name="theme_options">
         <item>Sistem</item>

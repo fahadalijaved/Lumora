@@ -843,6 +843,8 @@
     <string name="appearance_pure_black_summary">OLED स्क्रीन के लिए एकदम काला पेज, जिससे बैटरी बचती है। टाइटल के रंग बने रहते हैं।</string>
     <string name="appearance_font">ऐप का फ़ॉन्ट</string>
     <string name="appearance_glow">कंट्रोल के आसपास चमक</string>
+    <string name="soft_sounds">हल्की आवाज़ें</string>
+    <string name="soft_sounds_summary">हर बड़े कार्ड पर स्वाइप करने पर एक सुर, और टैप करने पर हल्की टिक। कुछ चल रहा हो या फ़ोन साइलेंट पर हो तो आवाज़ नहीं आती</string>
     <string name="appearance_motion_summary">बैकड्रॉप में हलचल दिखाएं और खास टाइटल अपने-आप बदलें</string>
     <string-array name="theme_options">
         <item>सिस्टम</item>
