@@ -5500,7 +5500,18 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     /** This item's segments, fitted to the stream playing (times past its end are another cut's). */
     private fun skipsHere() =
-        if (skipsFor == current?.url) com.fahadali.lumora.data.SkipSegments.fit(skips, player.duration) else emptyList()
+        if (skipsFor == current?.url) com.fahadali.lumora.data.SkipSegments.fit(ChapterSkips.over(skips, chapterSkips()), player.duration) else emptyList()
+
+    /** The file's own ([ChapterSkips]), worked out once per film: asked for on every tick. */
+    private fun chapterSkips(): List<com.fahadali.lumora.data.SkipSegments.Segment> {
+        val dur = player.duration
+        if (chapters.isEmpty() || dur <= 0) return emptyList()
+        ownSkips?.takeIf { it.first === chapters && it.second == dur }?.let { return it.third }
+        val movie = current?.url?.let { Stremio.parseKey(it)?.first } == Stremio.TYPE_MOVIE
+        return ChapterSkips.of(chapters, dur, movie).also { ownSkips = Triple(chapters, dur, it) }
+    }
+
+    private var ownSkips: Triple<List<Chapter>, Long, List<com.fahadali.lumora.data.SkipSegments.Segment>>? = null
 
     /**
      * A Stremio episode or film from its id: where its intro, recap, credits and a scene after them
