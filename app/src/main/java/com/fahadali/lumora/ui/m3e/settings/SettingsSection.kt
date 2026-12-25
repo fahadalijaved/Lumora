@@ -2,6 +2,8 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.offset
 import com.fahadali.lumora.ui.m3e.components.litFromBehind
 import com.fahadali.lumora.ui.m3e.components.HaloRest
 import com.fahadali.lumora.ui.m3e.components.HaloLit
@@ -115,7 +117,7 @@ fun rememberSectionColours(section: SettingsSection): SectionColours {
     return remember(section, cs.primary, dark) { section.colours(cs.primary, dark) }
 }
 
-/** One section on the main page: its mark in its shape and what it holds, on a plain card lit from behind. */
+/** One section on the main page: its mark in its shape and what it holds, on a solid card with its shape faded into it, lit from behind. */
 @Composable
 fun SettingsTile(
     /** Where its light is painted, behind every tile. */
@@ -127,6 +129,8 @@ fun SettingsTile(
     minHeight: Dp = 132.dp,
     /** As tall as its line of tiles (never in a column of them: the first would take it all). */
     fill: Boolean = false,
+    /** Two tiles tall: its faded shape is larger. */
+    tall: Boolean = false,
     /** Its page is open beside the list. */
     selected: Boolean = false,
     onClick: () -> Unit,
@@ -149,6 +153,18 @@ fun SettingsTile(
             .semantics { this.selected = selected },
     ) {
         Box {
+            // Its shape again, large and faded into the card: flat, no outline, no shine. In a box of the tile's own size, so it
+            // never makes the tile taller.
+            Box(Modifier.matchParentSize()) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = if (tall) 64.dp else 36.dp, y = if (tall) (-56).dp else 40.dp)
+                        .requiredSize(if (tall) 200.dp else 140.dp)
+                        .clip(shape)
+                        .background(c.mark.copy(alpha = FADED)),
+                )
+            }
             Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight() else Modifier).heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Box(
                     Modifier.size(44.dp).clip(shape).background(c.mark),
@@ -194,4 +210,20 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
                 drawCircle(Brush.radialGradient(0f to c.glow.copy(alpha = 0.34f), 0.5f to c.glow.copy(alpha = 0.12f), 1f to c.glow.copy(alpha = 0f), center = at, radius = 380.dp.toPx()), 380.dp.toPx(), at)
             },
     )
+    Box(
+        Modifier
+            .align(Alignment.TopEnd)
+            .offset(x = 72.dp, y = (-40).dp)
+            .size(248.dp)
+            .graphicsLayer {
+                val f = fold()
+                alpha = 1f - f
+                rotationZ = f * 40f
+            }
+            .clip(section.shape.toShape())
+            .background(c.mark.copy(alpha = FADED)),
+    )
 }
+
+/** How much of the large shape shows. */
+private const val FADED = 0.13f
