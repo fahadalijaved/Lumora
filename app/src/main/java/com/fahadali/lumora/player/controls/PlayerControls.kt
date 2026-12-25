@@ -18,7 +18,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -112,7 +111,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
@@ -996,17 +994,6 @@ private fun ScrubBubble(state: PlayerControlsState) {
             contentColor = cs.onSurface,
         ) {
             Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (state.scrubFrames) {
-                    Box(
-                        Modifier
-                            .padding(bottom = 6.dp)
-                            .size(FRAME_W, FRAME_W * 9f / 16f)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(cs.surfaceContainerHighest),
-                    ) {
-                        state.scrubFrame?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, alpha = if (state.scrubFrameExact) 1f else 0.6f, modifier = Modifier.fillMaxSize()) }
-                    }
-                }
                 state.scrubChapter?.let {
                     Text(
                         it,

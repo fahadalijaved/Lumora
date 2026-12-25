@@ -44,7 +44,7 @@ class LumoraHeadersTest {
             assertEquals(FontWeight.SemiBold, t.rowHeader.fontWeight)
             assertEquals(FontWeight.SemiBold, t.pageTitle.fontWeight)
             assertEquals(FontWeight.SemiBold, t.wordmark.fontWeight)
-            assertEquals(13f, t.wordmark.fontSize.value, 0.01f)
+            assertEquals(18f, t.wordmark.fontSize.value, 0.01f)
             assertTrue("$face wordmark is tracked", t.wordmark.letterSpacing.value >= 0.15f)
             // The row header is titleLarge's size (a wide face's tuning may set it smaller, never larger).
             assertTrue("$face rowHeader size", t.rowHeader.fontSize.value in 16f..t.titleLarge.fontSize.value)

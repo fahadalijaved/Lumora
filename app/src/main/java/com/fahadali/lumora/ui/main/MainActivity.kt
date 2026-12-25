@@ -486,6 +486,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             onBack = { onBackPressedDispatcher.onBackPressed() },
             // Long-press the profile: arrange / hide the strip's buttons (fold-safe dialog).
             onProfileLongPress = { ChipEditor.show(this) },
+            pageOf = { id -> supportFragmentManager.findFragmentByTag("section_$id")?.view },
         )
         strip.onTopBand = { bottom, p -> edge.setTopBand(bottom, p) }
         edge.onTopInset { strip.setTopInset(it) }
@@ -496,6 +497,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         // button: the band behind them as before. Followed from the strip's Compose state (it only
         // changes on a fold / unfold or a new model; nothing runs while the page is idle).
         com.fahadali.lumora.ui.common.TopProtectionView.of(binding.shellRoot)?.let { protection ->
+            strip.mark.onSpot = protection::setMark
             lifecycleScope.launch {
                 androidx.compose.runtime.snapshotFlow { stripHoldsOnlyAvatar(strip.bar) }
                     .collect { protection.setStripLight(it) }
@@ -1294,7 +1296,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
      * the avatar (or none). Read inside snapshotFlow: [b]'s fields are Compose state.
      */
     private fun stripHoldsOnlyAvatar(b: com.fahadali.lumora.ui.m3e.components.TopBarState): Boolean =
-        b.nav == null && b.anchor != null && (b.items.isEmpty() || (b.foldable && !b.expanded))
+        b.nav == null && (b.anchor != null || strip.mark.page != 0) && (b.items.isEmpty() || (b.foldable && !b.expanded))
 
     override fun onArtBottom(page: Fragment, artBottomPx: Int) {
         if (!::strip.isInitialized || current !in BAND_PAGES) return
@@ -1849,6 +1851,13 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
     private fun renderTop(bar: ShellTopBar) {
         if (!::strip.isInitialized || !::fab.isInitialized) return
         strip.render(ShellProfilePlacement.strip(bar, profileBottom))
+        // LUMORA stands over the hero pages and stays while they scroll (the pages with a title of their own show that).
+        val width = com.fahadali.lumora.ui.lumen.DeskMetrics.widthDp(this)
+        strip.showMark(
+            if (current in BAND_PAGES) current else 0,
+            (com.fahadali.lumora.ui.cine.CineSizes.insetDp(width) * resources.displayMetrics.density).toInt(),
+            if (width >= com.fahadali.lumora.ui.cine.CineSizes.UNFOLDED_MIN_DP) com.fahadali.lumora.ui.m3e.components.HeroShowcaseSizes.WIDE_HEADER_SCALE else 1f,
+        )
         fab.render(bar, profileBottom, current, profileEntryLabel())
     }
 

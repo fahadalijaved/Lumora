@@ -1,10 +1,11 @@
 package com.fahadali.lumora.player
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Which links the timeline's little pictures are read from. */
+/** Which films follow the finger on the timeline, and how ([LiveScrub]). */
 class ScrubFramesFromTest {
     @Test fun aFilmsOwnFile() {
         for (u in listOf("https://host.example/dl/film.mkv", "http://host.example:8080/a/b?token=x.m3u8", "https://user:pw@host.example/film.mp4#t"))
@@ -18,18 +19,18 @@ class ScrubFramesFromTest {
         )) assertFalse(u, ScrubText.framesFrom(u))
     }
 
-    @Test fun theNearestStandsInUntilTheSpotsOwnIsThere() {
-        org.junit.Assert.assertEquals(null, ScrubText.nearest(10, emptyList()))
-        org.junit.Assert.assertEquals(12L, ScrubText.nearest(10, listOf(2, 12, 40)))
-        org.junit.Assert.assertEquals(10L, ScrubText.nearest(10, listOf(9, 10, 11)))
+    @Test fun aDragNeverEndsTheFilm() {
+        val dur = 100 * 60_000L
+        assertEquals(dur - LiveScrub.END_ROOM_MS, LiveScrub.spot(dur, dur))
+        assertEquals(0L, LiveScrub.spot(-9, dur))
+        assertEquals("shorter than the room kept", 0L, LiveScrub.spot(2_000, 3_000))
     }
 
-    @Test fun aFilmIsCoveredEarly() {
-        val two = 2 * 60 * 60_000L
-        val s = ScrubText.spread(two, 16)
-        org.junit.Assert.assertEquals(16, s.toSet().size)
-        org.junit.Assert.assertEquals("the middle, then the quarters", listOf(360L, 180L, 540L), s.take(3))
-        assertTrue(s.all { it > 0 && it < ScrubText.bucket(two) })
-        assertTrue("a short film ends too", ScrubText.spread(60_000, 16).size <= 6)
+    @Test fun aPictureOnlyWhenTheFingerWentSomewhere() {
+        val dur = 100 * 60_000L
+        assertTrue("the first one always", LiveScrub.moves(-1, 0, dur))
+        assertFalse(LiveScrub.moves(600_000, 605_000, dur))
+        assertTrue(LiveScrub.moves(600_000, 590_000, dur))
+        assertFalse("a second at least", LiveScrub.moves(10_000, 10_500, 60_000))
     }
 }

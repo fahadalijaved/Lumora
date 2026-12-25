@@ -54,8 +54,18 @@ class ShellTopStrip(
     private val onAction: (Int) -> Unit,
     private val onBack: () -> Unit,
     private val onProfileLongPress: () -> Unit,
+    /** A section's page on screen (LUMORA goes with it). */
+    pageOf: (Int) -> View? = { null },
 ) {
     private val context = host.context
+
+    /** LUMORA on the strip's line, staying while the page scrolls; the strip's buttons still tuck away. */
+    val mark = ShellMark(host, pageOf)
+
+    fun showMark(section: Int, insetPx: Int, scale: Float) {
+        mark.show(section, insetPx, scale)
+        applyBand()
+    }
     private val density = context.resources.displayMetrics.density
 
     /** What the composables read. */
@@ -426,7 +436,10 @@ class ShellTopStrip(
         // the strip is empty (the profile at the bottom, no actions). Then only the status bar fills
         // in, plus a short fade: never a band where no button is.
         val statusBottom = (stickTop - dp(GAP_DP)).coerceAtLeast(0)
-        val strip = if (there) 1f - hide else 0f
+        val named = mark.page != 0 && !suppressed
+        mark.place(stickTop, host.paddingStart)
+        // LUMORA stays when the buttons go: the fade reaches past its line as long as it is there.
+        val strip = if (named) 1f else if (there) 1f - hide else 0f
         val under = if (suppressed) 0f else heroBand
         onTopBand?.invoke(Math.round(statusBottom + (full - statusBottom) * strip), under)
     }

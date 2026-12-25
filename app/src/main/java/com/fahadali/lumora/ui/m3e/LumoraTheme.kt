@@ -834,7 +834,7 @@ val Typography.sheetTitle: TextStyle
     get() = headlineSmall
 
 /**
- * The LUMORA wordmark: 13sp tracked caps on the header face, SemiBold (the text is written in caps;
+ * The LUMORA wordmark: 18sp (13sp until 2026-12-25: "slightly small") tracked caps on the header face, SemiBold (the text is written in caps;
  * this style doesn't capitalise). A contract: every LUMORA wordmark takes it (Home's remote, the
  * hero's mark in HeroShowcase, the profile picker, Welcome), so the brand mark is one face app-wide.
  */
@@ -844,8 +844,8 @@ val Typography.wordmark: TextStyle
         return labelLarge.copy(
             fontFamily = LumoraFonts.headerFamily(face),
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            lineHeight = 16.sp,
+            fontSize = 18.sp,
+            lineHeight = 22.sp,
             letterSpacing = HeaderTuning.of(face).wordmarkTracking,
         )
     }

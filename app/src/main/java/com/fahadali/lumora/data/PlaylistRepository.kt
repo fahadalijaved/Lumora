@@ -52,7 +52,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -1075,7 +1077,27 @@ class PlaylistRepository(
      * wins), so a reinstall picks up where you were. A title removed from Continue watching here
      * stays out unless it was watched again since ([DismissLog]).
      */
-    private suspend fun pullStremioLibrary(playlist: PlaylistEntity) {
+    private suspend fun pullStremioLibrary(playlist: PlaylistEntity) = pullLock.withLock {
+        caughtUpAt[playlist.id] = android.os.SystemClock.elapsedRealtime()
+        pullStremioLibraryNow(playlist)
+    }
+
+    private val pullLock = Mutex()
+    private val caughtUpAt = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+
+    /**
+     * What was watched on another device, as the app comes to the front (the owner, 2026-12-25: films watched on the TV weren't in
+     * Continue watching): it used to arrive only with a whole refresh of the catalogs, hours apart. The profile in use, signed in
+     * and filled once already; at most once in [CATCH_UP_MS].
+     */
+    suspend fun catchUp() {
+        val p = playlists.get(activeOwner())?.takeIf { it.isStremio && it.updatedAt > 0 } ?: return
+        val last = caughtUpAt[p.id]
+        if (last != null && android.os.SystemClock.elapsedRealtime() - last < CATCH_UP_MS) return
+        pullStremioLibrary(p)
+    }
+
+    private suspend fun pullStremioLibraryNow(playlist: PlaylistEntity) {
         val stremio = stremioFor(playlist.id)
         if (stremio.accountEmail == null) return
         val entries = try {
@@ -2193,6 +2215,8 @@ class PlaylistRepository(
         const val STREMIO_LIBRARY_GROUP = "Stremio Library"
         /** Less than this left = watched (credits): it drops out of Continue watching. */
         private const val ALMOST_DONE_MS = 2 * 60_000L
+        /** [catchUp] asks the account this often at most. */
+        private const val CATCH_UP_MS = 60_000L
 
         /**
          * Guide search's matches (P34) from the programmes found: one per title and airing (by

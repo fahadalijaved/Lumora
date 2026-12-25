@@ -300,6 +300,16 @@ object PlayerRules {
     fun savedPosition(positionMs: Long, durationMs: Long, dozing: Boolean): Long =
         if (dozing && durationMs > 0) minOf(positionMs, (durationMs * DOZE_SAVE_CAP).toLong()) else positionMs
 
+    /** While a title plays its place is kept this often: an app the system closes says no goodbye (the owner, 2026-12-25). */
+    const val KEEP_PLACE_MS = 20_000L
+
+    /**
+     * Whether [positionMs] is kept on the way ([KEEP_PLACE_MS]): only a plain place in the middle. Barely started, nearly over
+     * or at its credits ([creditsMs]) means something (cleared, ticked, told to Trakt), and that is for leaving the player to say.
+     */
+    fun keepsPlace(positionMs: Long, durationMs: Long, creditsMs: Long?): Boolean =
+        durationMs > 0 && positionMs >= 30_000 && positionMs < durationMs * 0.9 && (creditsMs == null || positionMs < creditsMs)
+
     // ── P64: Open in (another app) ──
 
     /**

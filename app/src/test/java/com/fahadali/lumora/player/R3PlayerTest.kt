@@ -295,4 +295,13 @@ class R3PlayerTest {
         // Length unknown: nothing to cap against.
         assertEquals(123L, PlayerRules.savedPosition(123L, 0L, dozing = true))
     }
+
+    @Test fun thePlaceIsKeptOnTheWayOnlyInTheMiddle() {
+        val dur = 100 * 60_000L
+        assertTrue(PlayerRules.keepsPlace(40 * 60_000L, dur, null))
+        assertFalse("barely started", PlayerRules.keepsPlace(29_000, dur, null))
+        assertFalse("nearly over: leaving says so", PlayerRules.keepsPlace(90 * 60_000L, dur, null))
+        assertFalse("its credits", PlayerRules.keepsPlace(85 * 60_000L, dur, 84 * 60_000L))
+        assertFalse("no length", PlayerRules.keepsPlace(40 * 60_000L, 0, null))
+    }
 }

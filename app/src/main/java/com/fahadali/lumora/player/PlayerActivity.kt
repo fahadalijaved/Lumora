@@ -1836,7 +1836,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     }
 
     /** Where the film is: a dead source's clip isn't the film, so the point it was started at counts. */
-    private fun filmPosition(): Long = if (playingErrorClip()) startedAtMs ?: 0L else player.currentPosition
+    private fun filmPosition(): Long = if (playingErrorClip()) startedAtMs ?: 0L else placeNow()
 
     /**
      * [playingErrorClip]: that source is dead. The next one starts where this one was meant to.
@@ -1877,7 +1877,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             // Direct links of a film or an episode only: a torrent says how it is doing, live has its own rescue.
             val s = pickedStreams[ch.url]?.takeIf { it.direct && !isLocal(it) } ?: return
             if (!isStremio || isLive() || sourceSetFor != ch.url || errorShown) return
-            val waiting = player.playWhenReady && online() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+            val waiting = player.playWhenReady && !liveScrub.active && online() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
             val received = android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid())
             if (stall.tick(android.os.SystemClock.elapsedRealtime(), player.bufferedPosition, received, waiting, firstFrameShown)) moveOn(ch, s)
             else handler.postDelayed(this, 1000)
@@ -3342,6 +3342,28 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
     }
 
+    private var keeping: Job? = null
+    private val placeTick: Runnable = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, PlayerRules.KEEP_PLACE_MS)
+            keepPlace()
+        }
+    }
+
+    /** The title's place while it plays ([PlayerRules.KEEP_PLACE_MS]): here only, the account hears it on leaving ([saveProgress]). */
+    private fun keepPlace() {
+        if (!::player.isInitialized || liveScrub.active || !player.isPlaying || dozing) return
+        val ch = current ?: return
+        if (ch.kind == Kind.LIVE || player.isCurrentMediaItemLive || sourceSetFor != ch.url) return
+        if ((coverFor != null && !coverMedia) || playingErrorClip()) return
+        if (!com.fahadali.lumora.ui.local.LocalVideos.keeps(this, ch.url)) return
+        val dur = player.duration
+        val pos = player.currentPosition
+        if (dur == C.TIME_UNSET || !PlayerRules.keepsPlace(pos, dur, knownCredits(dur)?.startMs)) return
+        val meta = progressMeta(ch, pos, dur)
+        keeping = app.appScope.launch { repo.saveProgress(owner(ch), ch.url, pos, dur, meta, push = false) }
+    }
+
     /**
      * Saves where the item is, on the app's scope (this often runs while the activity finishes).
      * The save: null when nothing was saved. A doze's un-tick waits for the saves still running
@@ -3349,6 +3371,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
      */
     private fun saveProgress(): Job? {
         if (!::player.isInitialized) return null
+        // This one has the last word.
+        keeping?.cancel()
         val ch = current ?: return null
         if (ch.kind == Kind.LIVE || player.isCurrentMediaItemLive) return null
         // Loading cover up, this item's stream not set yet: the player still holds the previous one's position.
@@ -3363,7 +3387,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // episodes that played on untouched are unwatched again (rememberDoze), so this save and
         // onPause / onStop's after finish() keep the plain position as left untouched (R3-06: under
         // 90%, PlayerRules.DOZE_SAVE_CAP): no tick, no credits, no Up next, no "finished" to Trakt.
-        val pos = PlayerRules.savedPosition(player.currentPosition, dur, dozing)
+        val pos = PlayerRules.savedPosition(placeNow(), dur, dozing)
         val meta = progressMeta(ch, pos, dur)
         // Finished: the last 5%, or at / past its credits when they're known (R1-03). Leaving at an
         // anime's ending (~93% in) by Next or Play now left it unticked, with a resume point and no
@@ -3422,6 +3446,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 skipErrorClip()
                 return
             }
+            // A finger looks through the film: its waits and its end mean nothing until it lifts.
+            if (liveScrub.active) return
             // Loading cover: this item's stream is ready (fill completes, fade), or ended before it was.
             // Before the autoplay below, which may put up the next episode's cover.
             if (coverMedia && state == Player.STATE_READY) hideLoadingCover(fade = true)
@@ -3484,7 +3510,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
             if (reason == Player.DISCONTINUITY_REASON_SEEK && firstFrameShown && resumeOffer != null) endResumeOffer()
             // "What was that?": a seek of the user's own, outside what it went back over, ends it.
-            if (reason == Player.DISCONTINUITY_REASON_SEEK && wwt.active) onWhatWasThatAction(wwt.onSeek(newPosition.positionMs))
+            if (reason == Player.DISCONTINUITY_REASON_SEEK && wwt.active && !liveScrub.active) onWhatWasThatAction(wwt.onSeek(newPosition.positionMs))
         }
 
         override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) = updateActions()
@@ -3625,12 +3651,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
         override fun onSeek(ms: Long) {
             scrubFromSet = false
-            controlsUi.scrubFrame = null
-            framePreviews?.done()
             // The bar's dispose ends a drag too, and that can come as the page is torn down.
             if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
             // Nothing known about the length yet (still loading): a drag here restarted the film.
-            if (hasTimeline()) player.seekTo(ms.coerceIn(0L, player.duration))
+            val to = if (hasTimeline()) ms.coerceIn(0L, player.duration) else null
+            if (liveScrub.active) endScrub(to) else to?.let(player::seekTo)
             // The tick writes the position again.
             shownPositionS = -2L
             updateProgress()
@@ -3741,7 +3766,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         // The overlay brings them in (and out) on the motion scheme's springs: the bars slide, the
         // actions rise in start to end.
         controlsUi.shown = show
-        if (show) framePreviews?.warm(player.duration) { player.totalBufferedDuration >= WARM_BUFFER_MS || player.currentPosition + player.totalBufferedDuration >= player.duration - 1000 }
         subtitles.liftForControls(show)
         overlaysForControls = show
         placeOverlays()
@@ -4099,8 +4123,24 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     private var scrubFromSet = false
     /** The last spot the drag was at (a frame that arrives later is shown only if it's still there). */
     private var scrubAtMs = 0L
-    /** Frame previews for a file on the phone; null until one plays. */
-    private var framePreviews: FramePreviews? = null
+    /** The film follows the finger on the timeline ([LiveScrub]). */
+    private val liveScrub by lazy { LiveScrub(player) }
+    /** What plays now can be looked through that way: a file on the phone, or a film's own link. */
+    private var scrubsLive = false
+    private var scrubsLink = false
+
+    /** Where the title is: while a finger looks through it, where that began. */
+    private fun placeNow(): Long = liveScrub.from ?: player.currentPosition
+
+    /** The finger lifted at [atMs]. The states since the drag began were kept from the screen: it catches up. */
+    private fun endScrub(atMs: Long?) {
+        liveScrub.end(atMs)
+        val waits = player.playbackState == Player.STATE_BUFFERING
+        setSpinner(waits)
+        controlsUi.playVisible = !waits
+    }
+
+    private fun canScrubLive() = scrubsLive && sourceSetFor == current?.url && (!scrubsLink || !app.isMetered())
 
     /**
      * A finger drags the bar to [target]: the bubble (in the overlay) says where and how far, with a
@@ -4118,18 +4158,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         controlsUi.position = formatTime(target)
         // The tick writes the position again once the finger lets go.
         shownPositionS = -2L
-        val frames = framePreviews?.available == true
-        controlsUi.scrubFrames = framePreviews?.shows == true
         controlsUi.scrubTime = ScrubText.clock(target)
         controlsUi.scrubJump = ScrubText.jump(target - scrubFromMs)
         controlsUi.scrubChapter = chapterName(Chapters.at(chapters, target))
-        if (frames) framePreviews?.request(target) { bitmap, exact ->
-            if (controlsUi.seek.scrubbing) {
-                controlsUi.scrubFrames = true
-                controlsUi.scrubFrame = bitmap.asImageBitmap()
-                controlsUi.scrubFrameExact = exact
-            }
-        }
+        if (canScrubLive()) liveScrub.to(target)
     }
 
     /** The chapters of what plays (its file's own); empty: none, or not read yet. */
@@ -4184,16 +4216,12 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         openDock(getString(R.string.chapters), CHAPTER_STRIP_DP, {}) { ChapterStrip(chapterStrip) }
     }
 
-    /** What plays now is [target]: frame previews when it's a file on the phone or ([link]) a direct link. */
+    /** What plays now is [target]: whether it can follow the finger, a file on the phone or ([link]) a film's own link. */
     private fun scrubFrames(target: ChannelEntity, link: Boolean) {
         val url = target.url
         val local = url.startsWith("/") || url.startsWith("file:") || url.startsWith("content:")
-        if (!local && !(link && ScrubText.framesFrom(url))) {
-            framePreviews?.open(null)
-            return
-        }
-        val headers = if (local) emptyMap() else sources.headersOf(target, playlistUserAgent)
-        (framePreviews ?: FramePreviews(applicationContext, lifecycleScope, app.appScope) { !app.isMetered() }.also { framePreviews = it }).open(url, headers)
+        scrubsLink = !local
+        scrubsLive = local || (link && ScrubText.framesFrom(url))
     }
 
     /**
@@ -5666,6 +5694,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     private val nextTick: Runnable = object : Runnable {
         override fun run() {
             handler.postDelayed(this, 1000)
+            // The film is only being looked through: nothing on offer goes by where it is.
+            if (liveScrub.active) return
             skipTick()
             upNextTick()
             postPlayTick()
@@ -5764,16 +5794,12 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         if (!hasTimeline()) return
         // Full-width swipe = 2 minutes, scaled down for short content.
         val range = minOf(120_000L, player.duration)
-        val target = (player.currentPosition + (total * range).toLong()).coerceIn(0, player.duration)
-        if (seekPreviewMs == null) overlays.indicatorFrame = null
+        // From where the drag began: the film itself moves along with it.
+        val here = liveScrub.from ?: player.currentPosition
+        val target = (here + (total * range).toLong()).coerceIn(0, player.duration)
         seekPreviewMs = target
-        if (framePreviews?.available == true) framePreviews?.request(target) { bitmap, exact ->
-            if (seekPreviewMs != null) {
-                overlays.indicatorFrame = bitmap.asImageBitmap()
-                overlays.indicatorFrameExact = exact
-            }
-        }
-        val diff = (target - player.currentPosition) / 1000
+        if (canScrubLive()) liveScrub.to(target)
+        val diff = (target - here) / 1000
         val sign = if (diff >= 0) "+" else "-"
         showIndicator(
             if (diff >= 0) PlayerOverlaysState.IndicatorKind.SEEK_FORWARD else PlayerOverlaysState.IndicatorKind.SEEK_BACK,
@@ -5786,10 +5812,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             // Swipe right = previous channel, like flipping pages.
             if (abs(total) > ZAP_THRESHOLD) zap(if (total > 0) -1 else 1)
         } else {
-            seekPreviewMs?.let(player::seekTo)
+            if (liveScrub.active) endScrub(seekPreviewMs) else seekPreviewMs?.let(player::seekTo)
         }
         seekPreviewMs = null
-        framePreviews?.done()
     }
 
     // ── Multi-finger ──
@@ -6019,6 +6044,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         updateCastButton()
         handler.removeCallbacks(nextTick)
         handler.post(nextTick)
+        handler.removeCallbacks(placeTick)
+        handler.postDelayed(placeTick, PlayerRules.KEEP_PLACE_MS)
         if (coverMedia) {
             handler.removeCallbacks(coverTick)
             handler.post(coverTick)
@@ -6030,6 +6057,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     override fun onStop() {
         secondSubs?.run(false)
         handler.removeCallbacks(nextTick)
+        handler.removeCallbacks(placeTick)
         handler.removeCallbacks(coverTick)
         // Nothing that runs out in the background may start the next episode: the Up next countdown
         // stops (it counts from the start next time), and "Still watching?" stays up, paused, with no timer.
@@ -6994,7 +7022,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        framePreviews?.release()
         if (::sound.isInitialized) evenSound.stop()
         otherSound.stop()
         mediaSession?.release()
@@ -7135,7 +7162,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         /** "What was that?" waits this long for the source before it takes a subtitle by the title alone. */
         private const val SOURCE_WAIT_MS = 30_000L
         /** The film has this much ahead before its link is read for seek pictures too. */
-        private const val WARM_BUFFER_MS = 20_000L
         private const val KEY_OWN_LOOK = "sub_own_look"
         /** A torrent's chapters are only looked for this close to its start (bytes): that part is there already. */
         private const val TORRENT_HEAD = 4L * 1024 * 1024
