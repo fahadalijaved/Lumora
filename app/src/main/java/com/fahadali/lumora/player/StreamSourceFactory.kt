@@ -1,6 +1,11 @@
 package com.fahadali.lumora.player
 
 import android.content.Context
+import java.io.File
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DataSourceException
+import androidx.media3.common.PlaybackException
+import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -31,6 +36,31 @@ class StreamSourceFactory(
     /** Everything a stream's host is asked with, for whoever else reads the same link. */
     fun headersOf(channel: ChannelEntity, playlistUserAgent: String?): Map<String, String> =
         ownHeaders(channel) + ("User-Agent" to (channel.userAgent ?: playlistUserAgent ?: PlaylistRepository.DEFAULT_USER_AGENT))
+
+    /** Reads pieces of [url] ([headers] as for the film) for [Chapters]; from [nearOnly] on only what lies there: a torrent has the rest yet to fetch. */
+    fun bytesOf(url: String, headers: Map<String, String>, nearOnly: Long = Long.MAX_VALUE): Chapters.Bytes {
+        val factory = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(http).setDefaultRequestProperties(headers))
+        return Chapters.Bytes { at, count ->
+            if (at + count > nearOnly) return@Bytes ByteArray(0)
+            val source = factory.createDataSource()
+            val out = ByteArray(count)
+            var n = 0
+            try {
+                source.open(DataSpec(if (url.startsWith("/")) Uri.fromFile(File(url)) else Uri.parse(url), at, count.toLong()))
+                while (n < count) {
+                    val r = source.read(out, n, count - n)
+                    if (r < 0) break
+                    n += r
+                }
+            } catch (e: DataSourceException) {
+                // Past the file's end: what there was.
+                if (e.reason != PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE) throw e
+            } finally {
+                runCatching { source.close() }
+            }
+            if (n == count) out else out.copyOf(n)
+        }
+    }
 
     private fun ownHeaders(channel: ChannelEntity): Map<String, String> = buildMap {
         channel.headers?.lineSequence()?.forEach { line ->

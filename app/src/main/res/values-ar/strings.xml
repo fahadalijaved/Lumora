@@ -734,6 +734,8 @@
     <string name="place_hold">إظهار الاختصارات</string>
     <string name="place_speak">تحدث</string>
     <string name="place_type">اكتب</string>
+    <string name="chapters">الفصول</string>
+    <string name="chapter_n">الفصل %1$d</string>
     <string name="cine_grids_actor">ممثل</string>
     <string name="cine_grids_quick_episodes">الحلقات</string>
     <string name="cine_grids_details_series">التفاصيل والحلقات</string>

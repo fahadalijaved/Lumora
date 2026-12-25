@@ -720,6 +720,8 @@
     <string name="place_hold">Показать ярлыки</string>
     <string name="place_speak">Сказать</string>
     <string name="place_type">Ввести</string>
+    <string name="chapters">Главы</string>
+    <string name="chapter_n">Глава %1$d</string>
     <string name="cine_grids_actor">Актёр</string>
     <string name="cine_grids_quick_episodes">Серии</string>
     <string name="cine_grids_details_series">Подробности и серии</string>

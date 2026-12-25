@@ -781,4 +781,7 @@
     <!-- Hold the Search tab: search by speaking, or by typing. -->
     <string name="place_speak">Speak</string>
     <string name="place_type">Type</string>
+    <!-- The film's own chapters: the player's button and panel; a chapter without a name -->
+    <string name="chapters">Chapters</string>
+    <string name="chapter_n">Chapter %1$d</string>
 </resources>

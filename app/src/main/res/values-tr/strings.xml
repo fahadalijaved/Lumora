@@ -706,6 +706,8 @@
     <string name="place_hold">Kısayolları göster</string>
     <string name="place_speak">Konuş</string>
     <string name="place_type">Yaz</string>
+    <string name="chapters">Sahneler</string>
+    <string name="chapter_n">Sahne %1$d</string>
     <string name="cine_grids_actor">Oyuncu</string>
     <string name="cine_grids_quick_episodes">Bölümler</string>
     <string name="cine_grids_details_series">Ayrıntılar ve bölümler</string>

@@ -699,6 +699,8 @@
     <string name="place_hold">显示快捷方式</string>
     <string name="place_speak">说话</string>
     <string name="place_type">输入</string>
+    <string name="chapters">章节</string>
+    <string name="chapter_n">第 %1$d 章</string>
     <string name="cine_grids_actor">演员</string>
     <string name="cine_grids_quick_episodes">选集</string>
     <string name="cine_grids_details_series">详情和选集</string>

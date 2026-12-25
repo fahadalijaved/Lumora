@@ -713,6 +713,8 @@
     <string name="place_hold">Mostra le scorciatoie</string>
     <string name="place_speak">Parla</string>
     <string name="place_type">Scrivi</string>
+    <string name="chapters">Capitoli</string>
+    <string name="chapter_n">Capitolo %1$d</string>
     <string name="cine_grids_actor">Cast</string>
     <string name="cine_grids_quick_episodes">Episodi</string>
     <string name="cine_grids_details_series">Dettagli ed episodi</string>

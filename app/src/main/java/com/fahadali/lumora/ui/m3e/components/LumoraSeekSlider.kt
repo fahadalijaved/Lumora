@@ -42,6 +42,8 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
@@ -94,6 +96,14 @@ class LumoraSeekState {
 
     internal var marks: FloatArray by mutableStateOf(NoMarks)
         private set
+
+    /** Where the film's chapters start, as fractions: the track is cut there. */
+    internal var cuts: List<Float> by mutableStateOf(emptyList())
+        private set
+
+    fun setChapters(fractions: List<Float>) {
+        if (cuts != fractions) cuts = fractions
+    }
 
     /** The player's tick. Allocation-free. */
     fun update(positionMs: Long, bufferedMs: Long, durationMs: Long) {
@@ -279,7 +289,12 @@ private fun SeekSliderBody(
                     .height(trackHeight)
                     .drawWithCache {
                         val r = size.height / 2f
-                        val pill = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
+                        val whole = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
+                        val pill = chapterCuts(state.cuts, size.width, ChapterCut.toPx(), ChapterLeast.toPx()).let { cuts ->
+                            if (cuts.isEmpty()) return@let whole
+                            val gaps = Path().apply { cuts.forEach { addRect(Rect(it, 0f, it + ChapterCut.toPx(), size.height)) } }
+                            Path.combine(PathOperation.Difference, whole, gaps)
+                        }
                         val gap = ThumbGap.toPx()
                         val inner = CornerRadius(InnerCorner.toPx())
                         val dot = MarkRadius.toPx()
@@ -425,6 +440,21 @@ internal fun DrawScope.drawTrack(
     }
 }
 
+/** Where the track is cut (px, each cut's left edge): chapters whose piece would be shorter than [least] run into the one before. */
+internal fun chapterCuts(fractions: List<Float>, width: Float, cut: Float, least: Float): List<Float> {
+    val out = ArrayList<Float>()
+    var last = 0f
+    for (f in fractions) {
+        val x = f * width - cut / 2f
+        if (x - last < least || width - (x + cut) < least) continue
+        out += x
+        last = x + cut
+    }
+    return out
+}
+
+private val ChapterCut = 2.dp
+private val ChapterLeast = 6.dp
 private val TouchHeight = 48.dp
 private val TrackHeight = 8.dp
 private val TrackScrubHeight = 12.dp

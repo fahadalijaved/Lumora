@@ -713,6 +713,8 @@
     <string name="place_hold">Afficher les raccourcis</string>
     <string name="place_speak">Parler</string>
     <string name="place_type">Écrire</string>
+    <string name="chapters">Chapitres</string>
+    <string name="chapter_n">Chapitre %1$d</string>
     <string name="cine_grids_actor">Acteur ou actrice</string>
     <string name="cine_grids_quick_episodes">Épisodes</string>
     <string name="cine_grids_details_series">Détails et épisodes</string>

@@ -82,8 +82,12 @@ import coil3.request.target
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -946,6 +950,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             resolved = target
             // The scrub bubble's frames: a file's, or a Stremio title's own link (never an IPTV account's: it may allow one connection).
             scrubFrames(target, link = Stremio.parseKey(channel.url) != null)
+            findChapters(target, link = Stremio.parseKey(channel.url) != null)
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
             val source = sources.create(target, playlistUserAgent, forceHls, side)
@@ -3805,6 +3810,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         h = h * 31 + (if (guideWanted()) 1 else 0)
         h = h * 31 + (if (zapKey != null) 1 else 0)
         h = h * 31 + (if (externalTarget() != null) 1 else 0)
+        h = h * 31 + chapters.size
         h = h * 31 + resources.configuration.screenWidthDp
         return h
     }
@@ -3860,6 +3866,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             add(ActionId.SPEED, LumoraIcons.speed, getString(R.string.cine_player_speed), state,
                 said(getString(R.string.playback_speed), state), value = state ?: speedText(1f)) { showSpeed() }
         }
+        if (chapters.isNotEmpty()) add(ActionId.CHAPTERS, PlayerIcons.chapters, getString(R.string.chapters), null, getString(R.string.chapters)) { showChapters() }
         // Quality only when there's a choice (one track made it an action that did nothing).
         val qualities = player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.sumOf { g -> (0 until g.length).count { g.isTrackSupported(it) } }
         if (qualities > 1) {
@@ -3989,6 +3996,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val duration = player.duration.coerceAtLeast(1)
         val position = player.currentPosition
         seek.update(position.coerceIn(0L, duration), player.bufferedPosition.coerceIn(0L, duration), duration)
+        // The chapter playing is lit in its list, as long as that is up.
+        if (chapters.isNotEmpty() && dockFill != null && Chapters.at(chapters, position) != chapterShown) dockFill?.invoke()
         showTimes(position, duration)
         // Its intro and credits on the bar (IntroDB, AniSkip); worked out again only when they change.
         val marksOn = skipsFor == current?.url
@@ -4101,6 +4110,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         controlsUi.scrubFrames = framePreviews?.shows == true
         controlsUi.scrubTime = ScrubText.clock(target)
         controlsUi.scrubJump = ScrubText.jump(target - scrubFromMs)
+        controlsUi.scrubChapter = chapterName(Chapters.at(chapters, target))
         if (frames) framePreviews?.request(target) { bitmap, exact ->
             if (controlsUi.seek.scrubbing) {
                 controlsUi.scrubFrames = true
@@ -4108,6 +4118,60 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 controlsUi.scrubFrameExact = exact
             }
         }
+    }
+
+    /** The chapters of what plays (its file's own); empty: none, or not read yet. */
+    private var chapters: List<Chapter> = emptyList()
+    private var chaptersJob: Job? = null
+    private val chapterDock = DockLists()
+    /** The chapter the dock shows as playing. */
+    private var chapterShown = -1
+
+    private fun chapterName(i: Int): String? = chapters.getOrNull(i)?.let { it.name ?: getString(R.string.chapter_n, i + 1) }
+
+    /**
+     * Reads [target]'s chapters once the film runs with something in hand, so it never competes with the start. A file or a Stremio
+     * title only ([link]): an IPTV account may allow one connection.
+     */
+    private fun findChapters(target: ChannelEntity, link: Boolean) {
+        chaptersJob?.cancel()
+        chapters = emptyList()
+        controlsUi.scrubChapter = null
+        controlsUi.seek.setChapters(emptyList())
+        val url = target.url
+        val local = url.startsWith("/") || url.startsWith("file:") || url.startsWith("content:")
+        if (!local && !link) return
+        val torrent = url.startsWith("http://127.") || url.startsWith("http://localhost")
+        if (!local && !torrent && !ScrubText.framesFrom(url)) return
+        val bytes = sources.bytesOf(url, if (local) emptyMap() else sources.headersOf(target, playlistUserAgent), if (torrent) TORRENT_HEAD else Long.MAX_VALUE)
+        chaptersJob = lifecycleScope.launch {
+            while (!firstFrameShown || !hasTimeline() || player.totalBufferedDuration < minOf(10_000L, player.duration - player.currentPosition - 1000)) delay(1000)
+            val found = try {
+                withTimeoutOrNull(12_000) { runInterruptible(Dispatchers.IO) { Chapters.read(bytes) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }.orEmpty().filter { it.startMs < player.duration }
+            if (found.size < 2) return@launch
+            chapters = found
+            controlsUi.seek.setChapters(Chapters.cuts(found, player.duration))
+            updateActions()
+        }
+    }
+
+    private fun showChapters() = openDock(getString(R.string.chapters), chapterDock, ::fillChapters)
+
+    private fun fillChapters() {
+        chapterShown = Chapters.at(chapters, player.currentPosition)
+        chapterDock.lists = listOf(
+            getString(R.string.chapters) to chapters.mapIndexed { i, c ->
+                DockRow("c:$i", chapterName(i).orEmpty(), detail = ScrubText.clock(c.startMs), checked = i == chapterShown) {
+                    player.seekTo(c.startMs)
+                    fillChapters()
+                }
+            },
+        )
     }
 
     /** What plays now is [target]: frame previews when it's a file on the phone or ([link]) a direct link. */
@@ -7054,6 +7118,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val SOURCE_WAIT_MS = 30_000L
         /** The film has this much ahead before its link is read for seek pictures too. */
         private const val WARM_BUFFER_MS = 20_000L
+        /** A torrent's chapters are only looked for this close to its start (bytes): that part is there already. */
+        private const val TORRENT_HEAD = 4L * 1024 * 1024
         /** activity_player.xml: the banner's bottom margin and the level pill's top margin. */
         private const val BANNER_MARGIN_DP = 72
         /** The stand-in poster is blurred to a wash: decoded small (the rows' copy is usually a memory hit). */

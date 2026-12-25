@@ -1007,6 +1007,15 @@ private fun ScrubBubble(state: PlayerControlsState) {
                         state.scrubFrame?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, alpha = if (state.scrubFrameExact) 1f else 0.6f, modifier = Modifier.fillMaxSize()) }
                     }
                 }
+                state.scrubChapter?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = FRAME_W).padding(horizontal = 6.dp),
+                    )
+                }
                 Text(
                     state.scrubTime,
                     style = MaterialTheme.typography.titleMedium.merge(Tabular),
