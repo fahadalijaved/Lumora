@@ -1690,7 +1690,13 @@ class PlaylistRepository(
         val groups = catalogs.map { Stremio.catalogGroupName(it.addon, it.catalog, pairs) }
         val kinds = catalogs.map { KIND_OF[it.catalog.type] ?: Kind.LIVE }
         val gate = Semaphore(CATALOG_PARALLEL)
-        val fetches = catalogs.map { b -> async { gate.withPermit { fetchCatalog(stremio, b) } } }
+        // An addon that hangs keeps its old rows; the first import, with none to keep, waits longer for it.
+        val patience = if (playlist.updatedAt > 0) CATALOG_WAIT_MS else CATALOG_FIRST_WAIT_MS
+        val fetches = catalogs.map { b ->
+            async { gate.withPermit { withTimeoutOrNull(patience) { fetchCatalog(stremio, b) } ?: CatalogFetch.Failed("no answer in ${patience / 1000} s") } }
+        }
+        // What was watched and saved elsewhere is what a pull is mostly for: at once, not after every catalog.
+        val account = async { if (playlist.updatedAt > 0) { pullStremioLibrary(playlist); true } else false }
 
         // Genre rows, fetched alongside the catalogs (their own small gate), never waited on for long.
         val genres = planGenreRows(playlist.id, stremio, groups, kinds)
@@ -1701,6 +1707,7 @@ class PlaylistRepository(
         }
 
         val fetched = fetches.awaitAll()
+        val accountDone = account.await()
         // Once the catalogs are in, the genre pages get a moment more (the first import's curtain
         // waits for this); one that isn't in by then keeps its old rows until the next refresh.
         withTimeoutOrNull(GENRE_GRACE_MS) { genreJobs.joinAll() }
@@ -1762,7 +1769,7 @@ class PlaylistRepository(
         writeStrings(KEY_FAILED_CATALOGS + playlist.id, failedNames)
         saveGenreRows(playlist.id, genres)
         learnTaste(playlist.id, genres.untasted, fetched, genreDone.values)
-        pullStremioLibrary(playlist)
+        if (!accountDone) pullStremioLibrary(playlist)
         total
     }
 
@@ -2173,6 +2180,9 @@ class PlaylistRepository(
         private val KIND_OF = mapOf(Stremio.TYPE_MOVIE to Kind.MOVIE, Stremio.TYPE_SERIES to Kind.SERIES)
         /** Catalog pages asked at once by a refresh, and genre pages beside them (B14). */
         private const val CATALOG_PARALLEL = 6
+        /** How long one catalog may take in a refresh, and in the first import. */
+        private const val CATALOG_WAIT_MS = 12_000L
+        private const val CATALOG_FIRST_WAIT_MS = 40_000L
         private const val GENRE_PARALLEL = 3
         /** How long genre pages may still take once the catalogs are in (the first import's curtain waits). */
         private const val GENRE_GRACE_MS = 700L
