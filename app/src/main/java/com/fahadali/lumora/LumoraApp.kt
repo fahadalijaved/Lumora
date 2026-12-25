@@ -27,6 +27,9 @@ import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
+/** How often other devices' progress is asked for while the app stays open. */
+private const val FOLLOW_MS = 2 * 60_000L
+
 open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     /**
@@ -114,6 +117,32 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
     val frontActivity: Activity? get() = foregroundActivity?.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
 
     private var startedActivities = 0
+    private var following: kotlinx.coroutines.Job? = null
+
+    /**
+     * What was watched on another device ([com.fahadali.lumora.data.PlaylistRepository.catchUp]): as the app comes to the front,
+     * once the screen has had its first moments, and every [FOLLOW_MS] while it stays there (a TV is left open on Home). Not
+     * behind a film, and on mobile data only as the app opens: the account sends its whole list each time.
+     */
+    private fun followOtherDevices() {
+        following?.cancel()
+        following = appScope.launch {
+            kotlinx.coroutines.delay(1_500L)
+            var first = true
+            while (true) {
+                val film = frontActivity?.javaClass?.simpleName?.endsWith("PlayerActivity") == true
+                if (first || (!film && !isMetered())) try {
+                    repository.catchUp()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.w("Lumora", "catch up failed", e)
+                }
+                first = false
+                kotlinx.coroutines.delay(FOLLOW_MS)
+            }
+        }
+    }
 
     /** A screen of this process has been created / started (see onActivityStarted's launch gate). */
     private var sawFirstScreen = false
@@ -358,17 +387,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
                 val firstStart = !startedOnce
                 startedOnce = true
                 if (startedActivities++ == 0) {
-                    // What was watched on another device meanwhile; after the screen has had its first moments.
-                    appScope.launch {
-                        kotlinx.coroutines.delay(1_500L)
-                        if (startedActivities > 0) try {
-                            repository.catchUp()
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            android.util.Log.w("Lumora", "catch up failed", e)
-                        }
-                    }
+                    followOtherDevices()
                     // Back from away: "Ask for the PIN again" (P40), decided here, before the stamp goes.
                     // Also the process's first screen put back after Android killed the app, when it
                     // is a page above the main screen (the Player, a title page): the same gate a
@@ -398,6 +417,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
             override fun onActivityStopped(activity: Activity) {
                 if (--startedActivities <= 0) {
                     startedActivities = 0
+                    following?.cancel()
                     backgroundedAt = android.os.SystemClock.elapsedRealtime()
                     // A gate nobody put up never waits for a later visit: the next return decides again.
                     relockPending = false
