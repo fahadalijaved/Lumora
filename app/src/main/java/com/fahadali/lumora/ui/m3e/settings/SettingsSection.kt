@@ -2,7 +2,7 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
-import com.fahadali.lumora.ui.m3e.LocalLumoraGlow
+import com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow
 import com.fahadali.lumora.ui.m3e.LumoraSchemes
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.MaterialExpressiveTheme
