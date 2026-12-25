@@ -118,6 +118,16 @@ class SignedInWatchingTest {
         assertEquals("Play resumes", hour, repo.progressFor(phone.id, film)?.positionMs)
     }
 
+    /** A pull's indicator waits for this, not for the catalogs. */
+    @Test fun theAccountsAnswerIsTold() = runBlocking {
+        val tv = device("TV"); val phone = device("Phone")
+        watch(tv, film, hour, 2 * hour)
+        assertEquals(null, repo.accountIn.value[phone.id])
+        opens(phone)
+        assertEquals(android.os.SystemClock.elapsedRealtime(), repo.accountIn.value[phone.id])
+        assertEquals("already in the row by then", listOf(film to hour), watching(phone))
+    }
+
     @Test fun aFilmTheAccountCallsFinishedOrRemovedIsWatchedAgain() = runBlocking {
         val tv = device("TV"); val phone = device("Phone")
         // Seen to its end long ago, and taken out of the Library.

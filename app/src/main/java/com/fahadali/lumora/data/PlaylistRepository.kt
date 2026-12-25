@@ -1086,6 +1086,12 @@ class PlaylistRepository(
     private val caughtUpAt = java.util.concurrent.ConcurrentHashMap<Long, Long>()
 
     /**
+     * When each profile's Stremio account last answered and Continue watching / My List took it in (elapsed realtime). A pull's
+     * indicator goes by it: the catalogs behind it may take many seconds more.
+     */
+    val accountIn = kotlinx.coroutines.flow.MutableStateFlow<Map<Long, Long>>(emptyMap())
+
+    /**
      * What was watched on another device, as the app comes to the front (the owner, 2026-12-25: films watched on the TV weren't in
      * Continue watching): it used to arrive only with a whole refresh of the catalogs, hours apart. The profile in use, signed in
      * and filled once already; at most once in [CATCH_UP_MS].
@@ -1188,6 +1194,8 @@ class PlaylistRepository(
                 )
             )
         }
+        val now = android.os.SystemClock.elapsedRealtime()
+        while (true) { val was = accountIn.value; if (accountIn.compareAndSet(was, was + (playlist.id to now))) break }
     }
 
     /**
@@ -1692,8 +1700,16 @@ class PlaylistRepository(
         val gate = Semaphore(CATALOG_PARALLEL)
         // An addon that hangs keeps its old rows; the first import, with none to keep, waits longer for it.
         val patience = if (playlist.updatedAt > 0) CATALOG_WAIT_MS else CATALOG_FIRST_WAIT_MS
+        val silent: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         val fetches = catalogs.map { b ->
-            async { gate.withPermit { withTimeoutOrNull(patience) { fetchCatalog(stremio, b) } ?: CatalogFetch.Failed("no answer in ${patience / 1000} s") } }
+            async {
+                gate.withPermit {
+                    // It hung on one catalog already: its others keep their old rows too, instead of the same wait again.
+                    if (b.addon.manifestUrl in silent) CatalogFetch.Failed("its addon doesn't answer")
+                    else withTimeoutOrNull(patience) { fetchCatalog(stremio, b) } ?: CatalogFetch.Failed("no answer in ${patience / 1000} s")
+                        .also { if (playlist.updatedAt > 0) silent += b.addon.manifestUrl }
+                }
+            }
         }
         // What was watched and saved elsewhere is what a pull is mostly for: at once, not after every catalog.
         val account = async { if (playlist.updatedAt > 0) { pullStremioLibrary(playlist); true } else false }
