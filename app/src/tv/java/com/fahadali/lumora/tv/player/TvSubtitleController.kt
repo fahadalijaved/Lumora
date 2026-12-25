@@ -52,6 +52,8 @@ class TvSubtitleController(
     private val subtitleView: SubtitleView?,
     private val pickFile: ActivityResultLauncher<Array<String>>,
     private val sheet: TvPlayerSheet,
+    /** The user turned the film's own look on or off. */
+    private val onOwnLook: (Boolean) -> Unit = {},
     /** Rebuilds the current stream's source with these subtitle files attached (null = nothing playing). */
     private val rebuild: (List<MediaItem.SubtitleConfiguration>) -> MediaSource?,
 ) {
@@ -62,6 +64,9 @@ class TvSubtitleController(
     init {
         subtitleView?.let(style::applyTo)
     }
+
+    /** The subtitles showing have a look of their own, and it is on or off; null: they have none. */
+    var ownLook: Boolean? = null
 
     /** The second language's layer: it looks, rises and steps aside as the first does. */
     var second: com.fahadali.lumora.player.SecondSubtitles? = null
@@ -452,13 +457,18 @@ class TvSubtitleController(
         private fun next(i: Int, n: Int) = (i.coerceAtLeast(0) + 1) % n
 
         override fun applyTo(view: SubtitleView) = style.applyTo(view)
+        override val mine get() = ownLook != true
 
         override fun rows(): List<TvTracksPanel.LookRow> {
             fun row(id: String, title: Int, value: String?, swatch: Int? = null, next: () -> Unit) = TvTracksPanel.LookRow(id, activity.getString(title), value, swatch, next)
             val size = SubtitleStyle.SIZES.indexOfClosest(style.size)
             val colour = SubtitleStyle.COLORS.indexOf(style.textColor).coerceAtLeast(0)
             val place = SubtitleStyle.POSITIONS.indexOfClosest(style.bottom)
-            return listOf(
+            val own = ownLook?.let { on -> row("own", R.string.subs_own_look, activity.getString(if (on) R.string.tv_on else R.string.tv_off)) { onOwnLook(!on) } }
+            // Theirs: nothing else would change anything.
+            if (own != null && ownLook == true) return listOf(own)
+            return listOfNotNull(
+                own,
                 row("size", R.string.subs_size, names(R.array.subs_sizes)[size]) {
                     update(style.copy(size = SubtitleStyle.SIZES[next(SubtitleStyle.SIZES.indexOfClosest(style.size), SubtitleStyle.SIZES.size)]))
                 },

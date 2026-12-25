@@ -41,8 +41,8 @@ import java.io.File
  * that) keeps hearing them. Should libass fail on a file, the plain ones are there.
  */
 @OptIn(UnstableApi::class)
-class OwnLook(private val context: Context, private val onChange: () -> Unit) : Player.Listener {
-    private val handler = AssHandler(AssRenderType.OVERLAY_CANVAS, AssHandlerConfig(maxRenderPixels = 1920 * 1080))
+class OwnLook(private val context: Context, maxPixels: Int = 1920 * 1080, private val onChange: () -> Unit) : Player.Listener {
+    private val handler = AssHandler(AssRenderType.OVERLAY_CANVAS, AssHandlerConfig(maxRenderPixels = maxPixels))
     private var view: AssSubtitleView? = null
     @Volatile private var failed = false
 

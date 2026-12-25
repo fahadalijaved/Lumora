@@ -69,6 +69,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
     /** The look's rows as they are now, and a line drawn in it. */
     interface Look {
         fun rows(): List<LookRow>
+        /** The user's look is on: a sample line shows it (not while the film's own is). */
+        val mine: Boolean get() = true
         fun applyTo(view: SubtitleView)
     }
 
@@ -304,6 +306,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         look?.rows().orEmpty().forEach { r ->
             add(Row(LOOKS + r.id, r.title, value = r.value, swatch = r.swatch) {
                 r.next()
+                // The film's own look came or went: the sample is for the user's.
+                showSample(true)
                 look?.applyTo(sample)
                 layLook()
             })
@@ -382,7 +386,8 @@ class TvTracksPanel(private val activity: ComponentActivity, private val host: F
         return choice.takeIf { it in ids } ?: columns[VERSIONS].last?.takeIf { it in ids } ?: ids.firstOrNull()
     }
 
-    private fun showSample(on: Boolean) {
+    private fun showSample(wanted: Boolean) {
+        val on = wanted && look?.mine != false
         if (sample.isVisible == on) return
         sample.isVisible = on
         onSample?.invoke(on)

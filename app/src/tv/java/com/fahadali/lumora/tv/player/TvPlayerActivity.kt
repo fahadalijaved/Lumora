@@ -197,7 +197,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             }
         }
         player = ExoPlayer.Builder(this)
-            .setRenderersFactory(renderers)
+            .setRenderersFactory(ownLook.renderers(renderers))
             .setLoadControl(
                 DefaultLoadControl.Builder()
                     .setBufferDurationsMs((bufferMs / 2).coerceAtLeast(2_500), bufferMs.coerceAtLeast(5_000), 1_500, 3_000)
@@ -233,6 +233,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         boostLevel = settings.prefs.getInt(KEY_BOOST, 0).coerceIn(0, BOOST_STEPS.lastIndex)
         if (boostLevel > 0) applyBoost()
         liftSubtitlesOutOfVideo()
+        binding.playerView.findViewById<android.view.ViewGroup>(androidx.media3.ui.R.id.exo_content_frame)?.let { ownLook.attach(player, it) }
         binding.gestureLayer.listener = this
         subtitles // apply the saved subtitle look
 
@@ -1594,7 +1595,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             // What the user added for this title, plus the addons' match if it's back in time.
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
-            val source = sources.create(target, playlistUserAgent, forceHls, side)
+            val source = sources.create(target, playlistUserAgent, forceHls, side, ownLook)
             // Only on screen: a source found after Home played its sound over the TV's home.
             lifecycle.withStarted {
                 if (token != playToken) return@withStarted
@@ -2004,6 +2005,17 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             sv, 1,
             android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT),
         )
+    }
+
+    /** Anime's styled subtitles in their own look (at 720p: a TV's processor draws them); the plain ones step aside for it. */
+    private val ownLook by lazy {
+        com.fahadali.lumora.player.OwnLook(this, 1280 * 720) { wearLook() }.also { it.wanted = settings.prefs.getBoolean(KEY_OWN_LOOK, true) }
+    }
+
+    private fun wearLook() {
+        ownLook.wear()
+        binding.playerView.subtitleView?.visibility = if (ownLook.shows) View.INVISIBLE else View.VISIBLE
+        subtitles.ownLook = if (ownLook.there) ownLook.wanted else null
     }
 
     private fun applyAspect() {
@@ -4874,7 +4886,12 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         TvSubtitleController(
             this, player, binding.playerView.subtitleView, pickSubtitle, sheet,
             // The stream as it plays now (after the HLS fallback too), with these files.
-            rebuild = { subs -> (resolved?.takeIf { isStremio } ?: current)?.let { sources.create(it, playlistUserAgent, triedHlsFallback, subs) } },
+            onOwnLook = { on ->
+                ownLook.wanted = on
+                settings.prefs.edit().putBoolean(KEY_OWN_LOOK, on).apply()
+                wearLook()
+            },
+            rebuild = { subs -> (resolved?.takeIf { isStremio } ?: current)?.let { sources.create(it, playlistUserAgent, triedHlsFallback, subs, ownLook) } },
         )
     }
 
@@ -4990,6 +5007,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         releaseSession()
         tallyClock.stop()
         player.release()
+        ownLook.release()
         // Leaving the player: drop the torrent and its downloaded data (also one whose source
         // failed and was forgotten; the TV app has no downloads to keep).
         if (isFinishing) app.torrentsIfStarted?.stop()
@@ -5071,6 +5089,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         private const val PAUSE_FADE_MS = 200L
         /** The TV's own keys: never swallowed by the pause screen. */
         private val VOLUME_KEYS = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
+        /** The same setting as the phone's player. */
+        private const val KEY_OWN_LOOK = "sub_own_look"
         private const val KEY_BOOST = "player_boost"
         /** Label to exposure gain. */
         private val BOOST_STEPS = listOf("Off" to 1f, "+15%" to 1.15f, "+30%" to 1.3f, "+50%" to 1.5f, "+75%" to 1.75f)
