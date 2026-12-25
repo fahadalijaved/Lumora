@@ -5,7 +5,6 @@ package com.fahadali.lumora.ui.main
 import androidx.compose.ui.graphics.isSpecified
 import com.fahadali.lumora.ui.m3e.components.litFromBehind
 import com.fahadali.lumora.ui.m3e.components.haloLayer
-import com.fahadali.lumora.ui.m3e.components.HaloLit
 import com.fahadali.lumora.ui.m3e.components.HaloLayer
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
@@ -446,9 +445,9 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                 traversalIndex = -0.9f
             }
             .width(IntrinsicSize.Max)
-            .verticalScroll(rememberScrollState(), enabled = open)
-            // Behind the rows, all of it before any of them.
-            .haloLayer(layer, shown = { shown() * rows().coerceIn(0f, 1f) }),
+            // Behind the rows, all of it before any of them; outside the scroll, which cut it off in a line above and below.
+            .haloLayer(layer, shown = { shown() * rows().coerceIn(0f, 1f) })
+            .verticalScroll(rememberScrollState(), enabled = open),
         verticalArrangement = Arrangement.spacedBy(ItemGap),
     ) {
         ui.items.forEachIndexed { i, item ->
@@ -460,7 +459,7 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                 contentColor = cs.onSurface,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .litFromBehind(layer, item.id, light, ItemHeight / 2, HaloLit)
+                    .litFromBehind(layer, item.id, light, ItemHeight / 2, ITEM_LIGHT)
                     .graphicsLayer {
                         val t = FabFollow.row(rows(), n - 1 - i, n)
                         alpha = (t * 2f).coerceIn(0f, 1f) * shown()
@@ -494,6 +493,9 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
         Spacer(Modifier.height(ItemGap - ItemGap / 3))
     }
 }
+
+/** The rows' light: over a dimmed page a full one is a white cloud. */
+private const val ITEM_LIGHT = 0.45f
 
 private val ITEM_SHAPES by lazy {
     listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Gem, MaterialShapes.Cookie7Sided)
