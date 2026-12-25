@@ -78,6 +78,21 @@ class LiveQueueTest {
         assertEquals(0, dir.listFiles().orEmpty().size)
     }
 
+    @Test fun leavingTheAppStopsItAtOnce() {
+        val q = queue().apply { holding = true }
+        repeat(10) { q.put(ByteArray(500), 500) }
+        q.holding = false
+        q.frozen = true
+        val writer = thread { q.put(ByteArray(500), 500) }
+        writer.join(200)
+        assertTrue("nothing more is taken in", writer.isAlive)
+        assertEquals(5_000, q.waiting)
+        q.frozen = false
+        writer.join(3_000)
+        assertFalse(writer.isAlive)
+        q.close()
+    }
+
     @Test fun aBrokenStreamIsToldAfterWhatCameBefore() {
         val q = queue().apply { holding = true }
         q.put(ByteArray(2_000) { 7 }, 2_000)
