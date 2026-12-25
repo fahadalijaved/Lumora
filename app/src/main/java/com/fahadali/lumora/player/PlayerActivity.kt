@@ -4170,6 +4170,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             scrubFromMs = player.currentPosition
             // The controls stay up while a finger is on the bar.
             handler.removeCallbacks(hideControls)
+            if (canScrubLive()) hideSkipPill()
         }
         scrubAtMs = target
         controlsUi.position = formatTime(target)
@@ -5723,7 +5724,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         override fun run() {
             handler.postDelayed(this, 1000)
             // The film is only being looked through: nothing on offer goes by where it is.
-            if (liveScrub.active) return
+            if (liveScrub.active) return hideSkipPill()
             skipTick()
             upNextTick()
             postPlayTick()
