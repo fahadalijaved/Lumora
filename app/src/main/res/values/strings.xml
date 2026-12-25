@@ -784,4 +784,6 @@
     <!-- The film's own chapters: the player's button and panel; a chapter without a name -->
     <string name="chapters">Chapters</string>
     <string name="chapter_n">Chapter %1$d</string>
+    <!-- A switch in the player's subtitle panel: subtitles that bring their own fonts, colours and places (anime) keep them -->
+    <string name="subs_own_look">Film\'s own style</string>
 </resources>

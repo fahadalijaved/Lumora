@@ -22,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
@@ -231,7 +232,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             }
         }
         player = ExoPlayer.Builder(this)
-            .setRenderersFactory(renderers)
+            .setRenderersFactory(ownLook.renderers(renderers))
             .setLoadControl(
                 DefaultLoadControl.Builder()
                     .setBufferDurationsMs((bufferMs / 2).coerceAtLeast(2_500), bufferMs.coerceAtLeast(5_000), START_BUFFER_MS, 3_000)
@@ -276,6 +277,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         boostLevel = settings.prefs.getInt(KEY_BOOST, 0).coerceIn(0, BOOST_STEPS.lastIndex)
         if (boostLevel > 0) applyBoost()
         liftSubtitlesOutOfVideo()
+        ownLook.wanted = settings.prefs.getBoolean(KEY_OWN_LOOK, true)
+        binding.playerView.findViewById<android.view.ViewGroup>(androidx.media3.ui.R.id.exo_content_frame)?.let { ownLook.attach(player, it) }
         binding.gestureLayer.listener = this
         subtitles // apply the saved subtitle look
         // The picture's size decides the subtitles' (see updateSubtitleScale): a new shape, a fold,
@@ -953,7 +956,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             findChapters(target, link = Stremio.parseKey(channel.url) != null)
             val side = sideSubtitles(channel, target)
             if (token != playToken) return@launch
-            val source = sources.create(target, playlistUserAgent, forceHls, side)
+            val source = sources.create(target, playlistUserAgent, forceHls, side, ownLook)
             // Only once the player is actually on screen (PiP counts as started). Resolving a source
             // can take a minute; finishing it after the user had left started the sound with nothing
             // to see. The resolve itself keeps running, so coming back is instant.
@@ -2832,6 +2835,15 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
      * screen, e.g. on the unfolded display) carried them off-screen. Keep them on the player's own
      * full-size layer instead, always laid out against what's actually visible.
      */
+    /** Anime's styled subtitles in their own look; the plain ones step aside for it. */
+    private val ownLook by lazy { OwnLook(this) { wearLook() } }
+
+    private fun wearLook() {
+        ownLook.wear()
+        binding.playerView.subtitleView?.isInvisible = ownLook.shows
+        subtitleDock.ownLook = if (ownLook.there) ownLook.wanted else null
+    }
+
     private fun liftSubtitlesOutOfVideo() {
         val sv = binding.playerView.subtitleView ?: return
         val parent = sv.parent as? android.view.ViewGroup ?: return
@@ -6302,7 +6314,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             // its item's online url (W6-POLISH; QueuePlay.rebuildSource).
             rebuild = { subs ->
                 current?.let { ch -> QueuePlay.rebuildSource(queueMode, ch, resolved, pickedStreams[ch.url]) }
-                    ?.let { sources.create(it, playlistUserAgent, false, subs) }
+                    ?.let { sources.create(it, playlistUserAgent, false, subs, ownLook) }
             },
             notify = { text, long -> showBanner(text, long) },
         )
@@ -6325,6 +6337,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         onResetSync = {
             subtitles.nudge(-subtitles.offsetMs)
             subtitleDock.sync = subtitles.offsetLabel()
+        },
+        onOwnLook = {
+            ownLook.wanted = it
+            settings.prefs.edit().putBoolean(KEY_OWN_LOOK, it).apply()
+            wearLook()
         },
     )
     /** The dock is up. */
@@ -6982,6 +6999,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         mediaSession = null
         tallyClock.stop()
         player.release()
+        ownLook.release()
         // Leaving the player: the stream lets go of its torrent. Unconditionally — the old check
         // only looked at the sources we had picked, so a torrent that was still resolving (or one
         // started for a source later replaced) carried on downloading. libtorrent keeps ONE handle
@@ -7116,6 +7134,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val SOURCE_WAIT_MS = 30_000L
         /** The film has this much ahead before its link is read for seek pictures too. */
         private const val WARM_BUFFER_MS = 20_000L
+        private const val KEY_OWN_LOOK = "sub_own_look"
         /** A torrent's chapters are only looked for this close to its start (bytes): that part is there already. */
         private const val TORRENT_HEAD = 4L * 1024 * 1024
         /** activity_player.xml: the banner's bottom margin and the level pill's top margin. */

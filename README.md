@@ -139,6 +139,7 @@ provider.
 Built with [Jetpack Compose](https://developer.android.com/compose) and Material 3 Expressive,
 [Media3 / ExoPlayer](https://github.com/androidx/media) with
 [Jellyfin's FFmpeg decoder](https://github.com/jellyfin/jellyfin-androidx-media),
+[libass](https://github.com/libass/libass) through [libass-android](https://github.com/peerless2012/libass-android),
 [libtorrent4j](https://github.com/aldenml/libtorrent4j), [Coil](https://github.com/coil-kt/coil),
 [QuickJS](https://bellard.org/quickjs/) through [quickjs-kt](https://github.com/dokar3/quickjs-kt)
 (with [cheerio](https://github.com/cheeriojs/cheerio) and [crypto-js](https://github.com/brix/crypto-js)

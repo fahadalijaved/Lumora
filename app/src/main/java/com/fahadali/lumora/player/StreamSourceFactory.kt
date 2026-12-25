@@ -76,12 +76,15 @@ class StreamSourceFactory(
         forceHls: Boolean = false,
         /** Side-loaded subtitle files; parsed during extraction (Media3's supported path). */
         subtitles: List<MediaItem.SubtitleConfiguration> = emptyList(),
+        /** Styled subtitles are drawn by it; null: only as plain ones. */
+        look: OwnLook? = null,
     ): MediaSource {
         val headers = ownHeaders(channel)
         val httpFactory = OkHttpDataSource.Factory(http)
             .setUserAgent(channel.userAgent ?: playlistUserAgent ?: PlaylistRepository.DEFAULT_USER_AGENT)
             .setDefaultRequestProperties(headers)
-        val sourceFactory = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, httpFactory))
+        val data = DefaultDataSource.Factory(context, httpFactory)
+        val sourceFactory = if (look == null) DefaultMediaSourceFactory(data) else DefaultMediaSourceFactory(data, look.extractors).setSubtitleParserFactory(look.parsers)
 
         val item = MediaItem.Builder()
             .setUri(channel.url)

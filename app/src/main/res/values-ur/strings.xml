@@ -708,6 +708,7 @@
     <string name="place_type">لکھیں</string>
     <string name="chapters">ابواب</string>
     <string name="chapter_n">باب %1$d</string>
+    <string name="subs_own_look">فلم کا اپنا انداز</string>
     <string name="cine_grids_actor">اداکار</string>
     <string name="cine_grids_quick_episodes">قسطیں</string>
     <string name="cine_grids_details_series">تفصیلات اور قسطیں</string>

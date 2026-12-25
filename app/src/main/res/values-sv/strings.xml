@@ -708,6 +708,7 @@
     <string name="place_type">Skriv</string>
     <string name="chapters">Kapitel</string>
     <string name="chapter_n">Kapitel %1$d</string>
+    <string name="subs_own_look">Filmens egen stil</string>
     <string name="cine_grids_actor">Skådespelare</string>
     <string name="cine_grids_quick_episodes">Avsnitt</string>
     <string name="cine_grids_details_series">Detaljer &amp; avsnitt</string>

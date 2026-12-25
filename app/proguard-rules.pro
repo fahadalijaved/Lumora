@@ -41,3 +41,10 @@
 # quietly strand the playlist refresh, the expiry check or the episode reminders.
 -keepnames class com.fahadali.lumora.work.** extends androidx.work.ListenableWorker
 -keepnames class com.fahadali.lumora.ui.widget.** extends androidx.work.ListenableWorker
+
+# libass-android: its native side calls these by name, and it reads two fields of Media3's MKV reader by theirs.
+-keep class io.github.peerless2012.ass.** { *; }
+-keepclassmembers class androidx.media3.extractor.mkv.MatroskaExtractor {
+    androidx.media3.extractor.ExtractorOutput extractorOutput;
+    androidx.media3.common.util.ParsableByteArray subtitleSample;
+}
