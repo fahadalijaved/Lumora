@@ -679,13 +679,10 @@ internal fun pageRows(ui: DetailsUi, m: PageMetrics, labels: RowLabels): List<Pa
             if (ui.findShown && ui.query.isNotEmpty()) rows += PageRow.FindHold
         }
         DetailsSection.MORE -> {
-            ui.filmSeries?.let {
-                rows += PageRow.Header(it.title, "series")
-                rows += PageRow.SeriesRow
-            }
-            if (sections.size == 1 || ui.filmSeries != null) rows += PageRow.Header(ui.relatedTitle, "related")
+            if (sections.size == 1) rows += PageRow.Header(ui.relatedTitle, "related")
             when (val r = ui.related) {
-                is RelatedView.Shown -> r.tiles.chunked(m.gridColumns).forEachIndexed { i, c -> rows += PageRow.Posters(c, i) }
+                // The series' films have their own row.
+                is RelatedView.Shown -> r.tiles.filter { t -> ui.filmSeries?.tiles.orEmpty().none { it.row.url == t.row.url } }.chunked(m.gridColumns).forEachIndexed { i, c -> rows += PageRow.Posters(c, i) }
                 else -> rows += PageRow.RelatedNote(r)
             }
         }
@@ -695,6 +692,10 @@ internal fun pageRows(ui: DetailsUi, m: PageMetrics, labels: RowLabels): List<Pa
                 rows += PageRow.Cast
             }
             ui.crew?.let { rows += PageRow.Fact(it, "crew") }
+            ui.filmSeries?.let {
+                rows += PageRow.Header(it.title, "series")
+                rows += PageRow.SeriesRow
+            }
             if (ui.trailers.isNotEmpty()) {
                 rows += PageRow.Header(labels.trailers, "trailers")
                 rows += PageRow.Trailers

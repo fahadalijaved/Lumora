@@ -1439,7 +1439,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
     }
 
     private fun detailsHasContent(): Boolean =
-        ui.cast.isNotEmpty() || ui.crew != null || ui.trailers.isNotEmpty() || ui.genres.isNotEmpty() || ui.facts.isNotEmpty() || ui.moreFrom != null
+        ui.cast.isNotEmpty() || ui.crew != null || ui.trailers.isNotEmpty() || ui.genres.isNotEmpty() || ui.facts.isNotEmpty() || ui.moreFrom != null || ui.filmSeries != null
 
     private fun sectionLabel(s: DetailsSection): String = when (s) {
         DetailsSection.EPISODES -> getString(R.string.episodes)
@@ -2248,6 +2248,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
                 val here = films[i].id == imdb
                 t.copy(subtitle = "${i + 1} · " + if (here) getString(R.string.series_this_film) else films[i].releaseInfo.orEmpty())
             }, at = (films.indexOfFirst { it.id == imdb } - 1).coerceAtLeast(0))
+            refreshSections()
         }
     }
 
@@ -2294,6 +2295,8 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
 
     /** A poster tap: the quick look over More like this (a Stremio title), else the title's page. */
     override fun onPoster(t: PosterTile, quickLook: Boolean) {
+        // The series' row has this very film in it.
+        if (::channel.isInitialized && t.row.url == channel.url) return
         val preview = t.preview
         if (quickLook && preview != null && ::channel.isInitialized) QuickLookSheet.show(this, channel.playlistId, preview, null)
         else Navigator.open(this, t.row)
