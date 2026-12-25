@@ -582,13 +582,17 @@ class PlayerSheet(
     private var dockUp = false
 
     /** A dock along the film's foot that stays open until a tap over it or Back: nothing dims the film, so what it changes is seen on it. */
-    fun dock(titleText: CharSequence, content: @Composable () -> Unit) {
+    fun dock(titleText: CharSequence, heightDp: Float? = null, content: @Composable () -> Unit) {
+        dockFixedDp = heightDp
         show(titleText, null, 0, null, DockBody(content))
         dockUp = true
         onDock?.invoke(((dockHeightDp(slotHeightDp()) + DOCK_EDGE_DP) * ctx.resources.displayMetrics.density).toInt())
     }
 
-    private fun dockHeightDp(slot: Float): Float = (slot * 0.6f).coerceIn(200f, 320f)
+    /** The dock's own height (dp); null: the usual share of the film. */
+    private var dockFixedDp by mutableStateOf<Float?>(null)
+
+    private fun dockHeightDp(slot: Float): Float = dockFixedDp ?: (slot * 0.6f).coerceIn(200f, 320f)
 
     private fun undock() {
         if (!dockUp) return

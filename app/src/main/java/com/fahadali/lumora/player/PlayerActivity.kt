@@ -3996,8 +3996,6 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val duration = player.duration.coerceAtLeast(1)
         val position = player.currentPosition
         seek.update(position.coerceIn(0L, duration), player.bufferedPosition.coerceIn(0L, duration), duration)
-        // The chapter playing is lit in its list, as long as that is up.
-        if (chapters.isNotEmpty() && dockFill != null && Chapters.at(chapters, position) != chapterShown) dockFill?.invoke()
         showTimes(position, duration)
         // Its intro and credits on the bar (IntroDB, AniSkip); worked out again only when they change.
         val marksOn = skipsFor == current?.url
@@ -4123,9 +4121,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     /** The chapters of what plays (its file's own); empty: none, or not read yet. */
     private var chapters: List<Chapter> = emptyList()
     private var chaptersJob: Job? = null
-    private val chapterDock = DockLists()
-    /** The chapter the dock shows as playing. */
-    private var chapterShown = -1
+    private val chapterStrip = ChapterStripState({ Chapters.at(chapters, player.currentPosition) }) { i -> jumpToChapter(i) }
 
     private fun chapterName(i: Int): String? = chapters.getOrNull(i)?.let { it.name ?: getString(R.string.chapter_n, i + 1) }
 
@@ -4136,6 +4132,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     private fun findChapters(target: ChannelEntity, link: Boolean) {
         chaptersJob?.cancel()
         chapters = emptyList()
+        chapterStrip.cards = emptyList()
+        chapterStrip.playing = -1
         controlsUi.scrubChapter = null
         controlsUi.seek.setChapters(emptyList())
         val url = target.url
@@ -4160,18 +4158,16 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
     }
 
-    private fun showChapters() = openDock(getString(R.string.chapters), chapterDock, ::fillChapters)
+    private fun jumpToChapter(i: Int) {
+        val c = chapters.getOrNull(i) ?: return
+        player.seekTo(c.startMs)
+        chapterStrip.playing = i
+    }
 
-    private fun fillChapters() {
-        chapterShown = Chapters.at(chapters, player.currentPosition)
-        chapterDock.lists = listOf(
-            getString(R.string.chapters) to chapters.mapIndexed { i, c ->
-                DockRow("c:$i", chapterName(i).orEmpty(), detail = ScrubText.clock(c.startMs), checked = i == chapterShown) {
-                    player.seekTo(c.startMs)
-                    fillChapters()
-                }
-            },
-        )
+    private fun showChapters() {
+        chapterStrip.cards = chapters.mapIndexed { i, c -> ChapterStripState.Card(chapterName(i).orEmpty(), ScrubText.clock(c.startMs)) }
+        chapterStrip.playing = chapterStrip.at()
+        openDock(getString(R.string.chapters), CHAPTER_STRIP_DP, {}) { ChapterStrip(chapterStrip) }
     }
 
     /** What plays now is [target]: frame previews when it's a file on the phone or ([link]) a direct link. */
@@ -6074,7 +6070,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     /** What the dock that is up says, asked again after every change; null: none is up (the subtitles' has its own). */
     private var dockFill: (() -> Unit)? = null
 
-    private fun openDock(title: String, dock: DockLists, fill: () -> Unit) {
+    private fun openDock(title: String, dock: DockLists, fill: () -> Unit) = openDock(title, null, fill) { ListsDock(dock) }
+
+    private fun openDock(title: String, heightDp: Float?, fill: () -> Unit, content: @androidx.compose.runtime.Composable () -> Unit) {
         // The subtitles stand over it, whatever it is about.
         sheet.onDock = { px ->
             if (px == 0) dockFill = null
@@ -6082,7 +6080,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             subtitles.dock(if (px > 0 && h > 0) px.toFloat() / h else 0f)
         }
         fill()
-        sheet.dock(title) { ListsDock(dock) }
+        sheet.dock(title, heightDp, content)
         dockFill = fill
     }
 
