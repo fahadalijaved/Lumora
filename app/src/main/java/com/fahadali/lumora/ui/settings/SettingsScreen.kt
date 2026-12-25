@@ -62,7 +62,9 @@ fun SettingsScreen(page: SettingsActivity.Page, shell: PlaylistHost) {
     // The section open over the main list on a narrow screen; unfolding shows it beside the list.
     val grown = rememberSaveable { mutableStateOf<String?>(null) }
     if (page == SettingsActivity.Page.MAIN) {
-        if (wide) SettingsTwoPane(shell, grown.value ?: SettingsActivity.Page.SOURCES.name) else SettingsInPlace(shell, grown)
+        FilmColours(shell) {
+            if (wide) SettingsTwoPane(shell, grown.value ?: SettingsActivity.Page.SOURCES.name) else SettingsInPlace(shell, grown)
+        }
         return
     }
     val context = LocalContext.current
@@ -225,11 +227,11 @@ private fun SectionTiles(env: SettingsEnv, host: SettingsHost, stremio: Boolean,
             tile(SettingsSection.APPEARANCE, SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, "$theme \u00b7 $colour", Modifier.weight(1f).fillMaxHeight(), fill = true, tall = true)
             Column(Modifier.weight(1f), verticalArrangement = gap) {
                 tile(SettingsSection.PLAYBACK, SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Modifier.fillMaxWidth())
-                tile(SettingsSection.SUBTITLES, SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Modifier.fillMaxWidth())
+                tile(SettingsSection.SUBTITLES, SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.subtitlesLine(), Modifier.fillMaxWidth())
             }
         }
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = gap) {
-            tile(SettingsSection.DOWNLOADS, SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.s(R.string.settings_downloads_summary), Modifier.weight(1f).fillMaxHeight(), fill = true)
+            tile(SettingsSection.DOWNLOADS, SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.downloadsLine(), Modifier.weight(1f).fillMaxHeight(), fill = true)
             tile(
                 SettingsSection.PARENTAL, SettingsActivity.Page.PARENTAL, R.string.pref_cat_parental,
                 env.s(if (stremio) R.string.w3pa_parental_summary_stremio else R.string.settings_parental_summary), Modifier.weight(1f).fillMaxHeight(), fill = true,

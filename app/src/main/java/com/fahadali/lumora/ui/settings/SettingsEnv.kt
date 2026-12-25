@@ -99,6 +99,17 @@ class SettingsEnv(
     fun appIsDark() =
         (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
+    /** What the cards say is set now (their page's contents where there is nothing to say). */
+    fun subtitlesLine(): String {
+        val language = SettingsKeys.AUDIO_LANGUAGE.get(prefs)?.takeIf { it.length in 2..3 }?.let { Lang.name(it) }
+        return listOfNotNull(s(R.string.pref_subtitles) + ": " + s(if (SettingsKeys.SUBTITLES_ON.get(prefs)) R.string.on else R.string.off), language).joinToString(" \u00b7 ")
+    }
+
+    fun downloadsLine(): String {
+        val n = app.downloads.items.value.size
+        return if (n > 1) s(R.string.downloads_n, n) else s(R.string.settings_downloads_summary)
+    }
+
     // ── The profile card (R3-08, P48): whose settings these are ──
 
     class Card(

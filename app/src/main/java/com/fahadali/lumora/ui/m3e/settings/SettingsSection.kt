@@ -62,14 +62,14 @@ import com.materialkolor.hct.Hct
  * A part of Settings: its symbol, its M3E shape and its colour, the same on its tile and on its own page (the owner,
  * 2026-12-25, of the grey list: "too much of compose is old style"; "ours looks so basic").
  */
-enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
-    SOURCES(Icons.Rounded.SwapHoriz, 255.0),
-    APPEARANCE(Icons.Rounded.Palette, 315.0),
-    PLAYBACK(Icons.Rounded.PlayCircle, 30.0),
-    SUBTITLES(Icons.Rounded.ClosedCaption, 195.0),
-    DOWNLOADS(Icons.Rounded.Download, 150.0),
-    PARENTAL(Icons.Rounded.FamilyRestroom, 350.0),
-    ABOUT(Icons.Rounded.Info, 75.0);
+enum class SettingsSection(val icon: ImageVector, private val step: Double) {
+    SOURCES(Icons.Rounded.SwapHoriz, -20.0),
+    APPEARANCE(Icons.Rounded.Palette, 20.0),
+    PLAYBACK(Icons.Rounded.PlayCircle, 0.0),
+    SUBTITLES(Icons.Rounded.ClosedCaption, -40.0),
+    DOWNLOADS(Icons.Rounded.Download, -60.0),
+    PARENTAL(Icons.Rounded.FamilyRestroom, 40.0),
+    ABOUT(Icons.Rounded.Info, 60.0);
 
     val shape: RoundedPolygon
         get() = when (this) {
@@ -82,20 +82,18 @@ enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
             ABOUT -> MaterialShapes.Clover8Leaf
         }
 
-    /** Its colours, a little towards the page's own [accent], so the seven belong to one page. */
+    /**
+     * Its colours: the page's own [accent] (the film being watched), a [step] further round the wheel for each section, so the
+     * seven are one family in that film's light and another film makes another page. Never a fixed set of colours.
+     */
     fun colours(accent: Color, dark: Boolean): SectionColours {
         val page = Hct.fromInt(accent.copy(alpha = 1f).toArgb())
-        val h = if (page.chroma < 8) hue else {
-            val away = ((page.hue - hue + 540) % 360) - 180
-            (hue + away.coerceIn(-LEAN, LEAN) + 360) % 360
-        }
-        fun c(chroma: Double, tone: Double) = Color(Hct.from(h, chroma, tone).toInt())
+        val h = (page.hue + step + 360) % 360
+        // A black-and-white film's page stays quiet.
+        val k = (page.chroma / 32.0).coerceIn(0.25, 1.0)
+        fun c(chroma: Double, tone: Double) = Color(Hct.from(h, chroma * k, tone).toInt())
         return if (dark) SectionColours(c(30.0, 22.0), c(18.0, 93.0), c(24.0, 82.0), c(52.0, 80.0), c(72.0, 62.0))
         else SectionColours(c(26.0, 90.0), c(40.0, 14.0), c(36.0, 30.0), c(56.0, 36.0), c(60.0, 60.0))
-    }
-
-    private companion object {
-        const val LEAN = 14.0
     }
 }
 
@@ -106,11 +104,15 @@ class SectionColours(val card: Color, val ink: Color, val quiet: Color, val mark
 /** The part of Settings the page being composed belongs to; null: the main page, or a page elsewhere. */
 val LocalSettingsSection = staticCompositionLocalOf<SettingsSection?> { null }
 
+/** The colour all of Settings is built on; null outside it: the page's primary. */
+val LocalSettingsAccent = androidx.compose.runtime.compositionLocalOf<Color?> { null }
+
 @Composable
 fun rememberSectionColours(section: SettingsSection): SectionColours {
     val cs = MaterialTheme.colorScheme
     val dark = cs.surface.luminance() < 0.5f
-    return remember(section, cs.primary, dark) { section.colours(cs.primary, dark) }
+    val accent = LocalSettingsAccent.current ?: cs.primary
+    return remember(section, accent, dark) { section.colours(accent, dark) }
 }
 
 /** One section on the main page: its mark in its shape and what it holds, on a solid card with its shape faded into it. */
@@ -161,6 +163,14 @@ fun SettingsTile(
                         .clip(shape)
                         .background(c.mark.copy(alpha = FADED)),
                 )
+                // Its symbol, upright in the turning shape, as if cut out of it.
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = if (tall) 64.dp else 36.dp, y = if (tall) (-56).dp else 40.dp)
+                        .requiredSize(if (tall) 200.dp else 140.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(section.icon, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(if (tall) 92.dp else 60.dp)) }
             }
             Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight() else Modifier).heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Box(
@@ -187,9 +197,11 @@ internal fun SectionTheme(content: @Composable () -> Unit) {
     val section = LocalSettingsSection.current
     val cs = MaterialTheme.colorScheme
     val dark = cs.surface.luminance() < 0.5f
-    val seed = section?.let { remember(it, dark) { it.colours(Color.Gray, dark).glow } }
+    // Taken from outside this theme: inside it, primary is the section's own.
+    val accent = LocalSettingsAccent.current ?: cs.primary
+    val seed = section?.let { remember(it, accent, dark) { it.colours(accent, dark).glow } }
     val scheme = if (seed == null) cs else remember(seed, dark) { LumoraSchemes.scheme(LumoraSchemes.keyFor(seed, dark)) }
-    CompositionLocalProvider(LocalLumoraGlow provides (seed ?: LocalLumoraGlow.current)) {
+    CompositionLocalProvider(LocalLumoraGlow provides (seed ?: LocalLumoraGlow.current), LocalSettingsAccent provides if (seed == null) LocalSettingsAccent.current else accent) {
         MaterialExpressiveTheme(colorScheme = scheme, content = content)
     }
 }
@@ -220,6 +232,10 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
             .clip(section.shape.toShape())
             .background(c.mark.copy(alpha = FADED)),
     )
+    Box(
+        Modifier.align(Alignment.TopEnd).offset(x = 72.dp, y = (-40).dp).size(248.dp).graphicsLayer { alpha = 1f - fold() },
+        contentAlignment = Alignment.Center,
+    ) { Icon(section.icon, contentDescription = null, tint = c.card.copy(alpha = 0.75f), modifier = Modifier.size(104.dp)) }
 }
 
 /** How much of the large shape shows. */
