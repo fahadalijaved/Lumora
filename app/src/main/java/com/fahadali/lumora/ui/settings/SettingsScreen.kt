@@ -5,33 +5,14 @@ package com.fahadali.lumora.ui.settings
 import androidx.compose.foundation.layout.height
 import com.fahadali.lumora.ui.m3e.settings.SettingsTile
 import com.fahadali.lumora.ui.m3e.settings.SettingsSection
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.ClosedCaption
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FamilyRestroom
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.fahadali.lumora.ui.lumen.DeskMetrics
 import androidx.compose.ui.platform.LocalConfiguration
@@ -45,16 +26,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -63,15 +37,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.BuildConfig
 import com.fahadali.lumora.R
 import com.fahadali.lumora.ui.m3e.findActivity
-import com.fahadali.lumora.ui.m3e.settings.IconStyle
 import com.fahadali.lumora.ui.m3e.settings.LocalSettingsHost
 import com.fahadali.lumora.ui.m3e.settings.MessageDialog
-import com.fahadali.lumora.ui.m3e.settings.RowIcon
 import com.fahadali.lumora.ui.m3e.settings.SettingsHost
 import com.fahadali.lumora.ui.m3e.settings.SettingsNotices
 import com.fahadali.lumora.ui.m3e.settings.SettingsPage
-import com.fahadali.lumora.ui.m3e.settings.Tone
-import com.fahadali.lumora.ui.m3e.settings.entry
 import com.fahadali.lumora.ui.m3e.settings.rememberSettingsHost
 import com.fahadali.lumora.ui.main.MainActivity
 import com.fahadali.lumora.ui.main.PlaylistHost
@@ -227,7 +197,8 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
     SettingsPage(title = stringResource(R.string.settings)) {
         item("tiles") {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ProfileCard(card) { env.openProfiles() }
+                ProfileHero(card, env, env.owner?.id ?: -1L) { env.openProfiles() }
+                QuickButtons(env, host, stremio)
                 SectionTiles(env, stremio, selected)
             }
         }
@@ -277,62 +248,6 @@ private fun sectionOf(page: SettingsActivity.Page): SettingsSection? = when (pag
     SettingsActivity.Page.DOWNLOADS -> SettingsSection.DOWNLOADS
     SettingsActivity.Page.PARENTAL -> SettingsSection.PARENTAL
     SettingsActivity.Page.ABOUT, SettingsActivity.Page.LICENCES -> SettingsSection.ABOUT
-}
-
-/**
- * The main page's first card (R3-08, P48): the profile (Stremio) or playlist (IPTV) in use, its
- * avatar filling its circle, its name and its account line. Both lines keep their room while the
- * profile loads, so the card never changes height. A tap switches (TalkBack says which).
- */
-@Composable
-private fun ProfileCard(card: SettingsEnv.Card, onTap: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.extraLarge
-    Surface(
-        onClick = onTap,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(com.fahadali.lumora.ui.m3e.settings.settingsCardColor(), shape)
-            .semantics { onClick(label = card.tapLabel) { onTap(); true } },
-        shape = shape,
-        color = Color.Transparent,
-    ) {
-        Row(
-            Modifier.heightIn(min = 104.dp).padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // The profile's own picture in its own colour (W4-PROFILE): its character on its tile,
-            // the IPTV playlist's initial on the playlist's colour, a photo covering the circle
-            // (SettingsEnv draws them). Only while it loads a quiet neutral fill shows. Lumora's 1dp
-            // white-10% hairline ring (DESIGN_ONE_SYSTEM 4). In the profile's M3E 9-sided cookie, the
-            // shape "Who's watching?", the editor and the top strip give it (a plain circle here was a
-            // second avatar shape, round 1 critics); the round art fills the cookie to its scallops.
-            Box(
-                Modifier.size(64.dp),
-            ) {
-                card.avatar?.let {
-                    Image(it, contentDescription = null, modifier = Modifier.size(64.dp), contentScale = ContentScale.Crop)
-                }
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    card.title ?: " ",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    card.summary ?: " ",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (card.expired) cs.error else cs.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
 }
 
 // ── Sources and accounts ──

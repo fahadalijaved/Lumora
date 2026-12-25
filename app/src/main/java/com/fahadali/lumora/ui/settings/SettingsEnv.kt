@@ -110,6 +110,8 @@ class SettingsEnv(
         val tapLabel: String,
         /** What the avatar was drawn from (a repeat is free: no photo decoded again). */
         val avatarKey: Any,
+        /** The colour of its picture ([com.fahadali.lumora.ui.main.ProfileLight]); null: the page's. */
+        val light: Int? = null,
     )
 
     /**
@@ -155,7 +157,8 @@ class SettingsEnv(
             }
             else -> null to null
         }
-        return Card(title, summary, expired, avatar, tap, key)
+        val light = look?.let { com.fahadali.lumora.ui.main.ProfileLight.worn(it).color }
+        return Card(title, summary, expired, avatar, tap, key, light)
     }
 
     /** "Ends in 3 days" / "Expired" / "Expires 2 Mar 2027" / "1,234 channels". */
@@ -225,7 +228,7 @@ class SettingsEnv(
     }
 
     private companion object {
-        const val AVATAR_DP = 64
+        const val AVATAR_DP = 88
         const val ADD_GREY = 0xFF8A8F98.toInt()
     }
 }

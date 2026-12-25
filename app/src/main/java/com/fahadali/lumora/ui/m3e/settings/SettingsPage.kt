@@ -94,7 +94,11 @@ fun SettingsPage(
     // checked switch that read as disabled), the same accent Explore addons wears; a title's scheme
     // (History, a title's page) is kept as it is.
     com.fahadali.lumora.ui.m3e.LumoraLightTheme {
-        SectionTheme { SettingsPageBody(title, subtitle, large, actions, listState, search, reorder, empty, content) }
+        SectionTheme {
+            androidx.compose.runtime.CompositionLocalProvider(LocalSlowTurn provides rememberSlowTurn()) {
+                SettingsPageBody(title, subtitle, large, actions, listState, search, reorder, empty, content)
+            }
+        }
     }
 }
 
@@ -138,7 +142,7 @@ private fun SettingsPageBody(
     val light = com.fahadali.lumora.ui.m3e.rememberLumoraPageLight().takeIf { section == null }
     val rest = Color.Transparent
     val scrolled = light?.top ?: section?.let { rememberSectionColours(it).card } ?: cs.surfaceContainer
-    Box(Modifier.fillMaxSize().then(if (light != null) Modifier.background(light.brush) else Modifier.background(cs.surface)).clipToBounds()) {
+    Box(Modifier.fillMaxSize().tapFelt().then(if (light != null) Modifier.background(light.brush) else Modifier.background(cs.surface)).clipToBounds()) {
     if (section != null) SectionBackdrop(section) { scrollBehavior.state.collapsedFraction }
     Scaffold(
         // The list's scroll reaches the bar first (exitUntilCollapsed): it collapses before the rows move under it.

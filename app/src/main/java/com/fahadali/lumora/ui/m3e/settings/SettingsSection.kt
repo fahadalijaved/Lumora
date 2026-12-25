@@ -133,6 +133,7 @@ fun SettingsTile(
     val card = MaterialTheme.shapes.extraLarge
     val shape = section.shape.toShape()
     val press = remember { MutableInteractionSource() }
+    val turn = LocalSlowTurn.current
     Surface(
         onClick = onClick,
         interactionSource = press,
@@ -156,6 +157,7 @@ fun SettingsTile(
                         .align(Alignment.BottomEnd)
                         .offset(x = if (tall) 64.dp else 36.dp, y = if (tall) (-56).dp else 40.dp)
                         .requiredSize(if (tall) 200.dp else 140.dp)
+                        .graphicsLayer { rotationZ = turn() }
                         .clip(shape)
                         .background(c.mark.copy(alpha = FADED)),
                 )
@@ -195,6 +197,7 @@ internal fun SectionTheme(content: @Composable () -> Unit) {
 /** Behind a section page's title: its card's colour and its faded shape, going as the title folds ([fold] 0 to 1). */
 @Composable
 internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Float) {
+    val turn = LocalSlowTurn.current
     val c = rememberSectionColours(section)
     Box(
         Modifier
@@ -212,7 +215,7 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
             .graphicsLayer {
                 val f = fold()
                 alpha = 1f - f
-                rotationZ = f * 40f
+                rotationZ = f * 40f + turn()
             }
             .clip(section.shape.toShape())
             .background(c.mark.copy(alpha = FADED)),
