@@ -94,6 +94,8 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private lateinit var episodeInfo: TextView
     private lateinit var cast: TvCastRow
     private lateinit var more: TvDetailsSection
+    /** The films of this film's series, in order. */
+    private lateinit var series: TvDetailsSection
     private lateinit var railAnchor: TvRowAnchor
 
     private lateinit var channel: ChannelEntity
@@ -295,6 +297,14 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         cast = TvCastRow(this, start) { p -> TvPersonPanel.show(this, channel.playlistId, p, stremioMeta?.preview?.let { Stremio.key(it.type, it.id) }) }
         col.addView(cast, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(SECTION_GAP_DP) })
 
+        // ── The series in order ──
+        series = TvDetailsSection(this, start, object : TvDetailsSection.Listener {
+            // This very film is among them: its page is this one.
+            override fun onCardClicked(item: TvDetailsSection.Item, view: View) { if (item.key != channel.url) TvNav.open(this@TvDetailsActivity, item.ch) }
+            override fun onCardLongClicked(item: TvDetailsSection.Item, view: View) = TvNav.menu(this@TvDetailsActivity, TvCard.Title(item.ch))
+        })
+        col.addView(series, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(SECTION_GAP_DP) })
+
         // ── More like this / More in <category> ──
         more = TvDetailsSection(this, start, object : TvDetailsSection.Listener {
             // A new title page on top; Back comes back to this card.
@@ -313,6 +323,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             if (now.parent === buttons) lastButton = buttons.indexOfChild(now)
             if (isInside(now, episodes)) railAnchor.remember(now)
             if (isInside(now, more.list)) more.anchor.remember(now)
+            if (isInside(now, series.list)) series.anchor.remember(now)
             if (isInside(now, cast.list)) cast.anchor.remember(now)
             val section = sectionOf(now) ?: return@addOnGlobalFocusChangeListener
             backToTop.isEnabled = section !== hero
@@ -367,6 +378,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             buttons -> buttons.getChildAt(lastButton)?.takeIf { it.isShown && it.isFocusable } ?: found
             episodes -> railAnchor.card() ?: found
             more.list -> more.anchor.card() ?: found
+            series.list -> series.anchor.card() ?: found
             cast.list -> cast.anchor.card() ?: found
             else -> found
         }
@@ -376,7 +388,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private fun stripOf(v: View): View? {
         var p: View? = v
         while (p != null && p !== col) {
-            if (p === buttons || p === seasonsBar || p === episodes || p === cast.list || p === more.list) return p
+            if (p === buttons || p === seasonsBar || p === episodes || p === cast.list || p === series.list || p === more.list) return p
             p = p.parent as? View
         }
         return null
@@ -386,6 +398,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         isInside(v, hero) -> hero
         isInside(v, episodesSection) -> episodesSection
         isInside(v, cast) -> cast
+        isInside(v, series) -> series
         isInside(v, more) -> more
         else -> null
     }
@@ -475,6 +488,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         }
         // Below the fold, after the page itself: never on its first frame.
         lifecycleScope.launch { loadMore() }
+        lifecycleScope.launch { loadSeries() }
     }
 
     private fun showInfo(meta: TvMeta.Info?, director: String?, cast: String?) {
@@ -600,6 +614,23 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         more.show(getString(R.string.tv_r1_details_more_in, group), others.map {
             TvDetailsSection.Item(it.url, Titles.clean(it.name), it.logo, it, watched.isWatched(it.url))
         })
+    }
+
+    private var seriesStarted = false
+
+    /** The films of this film's series, first to last, once per page and after what is asked of the addons. */
+    private suspend fun loadSeries() {
+        if (seriesStarted || !::channel.isInitialized || stremio == null || channel.kind != Kind.MOVIE) return
+        val meta = stremioMeta ?: return
+        val imdb = (meta.preview.imdbId ?: meta.preview.id).takeIf { it.startsWith("tt") } ?: return
+        seriesStarted = true
+        kotlinx.coroutines.delay(1100)
+        val films = app.filmSeries.of(imdb, online = !app.isMetered())
+        val here = films.indexOfFirst { it.id == imdb }
+        series.show(getString(R.string.series_in_order), films.mapIndexed { i, p ->
+            val row = p.toTransientRow(channel.playlistId, i)
+            TvDetailsSection.Item(row.url, p.name, p.poster, row, watched.isWatched(row.url), "${i + 1} · " + if (i == here) getString(R.string.series_this_film) else p.releaseInfo.orEmpty())
+        }, least = 2, at = here.coerceAtLeast(0))
     }
 
     /** Watched or in Continue watching since the saved row was made ([Related.defaultExclude] keys). */

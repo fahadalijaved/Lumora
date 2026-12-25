@@ -53,6 +53,8 @@ class TvDetailsSection(
         val poster: String?,
         val ch: ChannelEntity,
         val watched: Boolean = false,
+        /** A word on the card's foot ("2 · This film"); null: none. */
+        val note: String? = null,
     )
 
     val header: TextView = context.tvText(20f, TvColors.TEXT, bold = true).apply { typeface = TV_TITLE }
@@ -98,14 +100,18 @@ class TvDetailsSection(
         isVisible = true
     }
 
-    /** The row's titles; fewer than [MIN_ITEMS] and the section goes. */
-    fun show(title: CharSequence, items: List<Item>) {
-        if (items.size < MIN_ITEMS) {
+    /** The row's titles; fewer than [least] and the section goes. It opens on the card [at]. */
+    fun show(title: CharSequence, items: List<Item>, least: Int = MIN_ITEMS, at: Int = 0) {
+        if (items.size < least) {
             hide()
             return
         }
         header.text = title
         cards.submit(items)
+        if (at > 0) {
+            anchor.position = at
+            (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(at, 0)
+        }
         isVisible = true
     }
 
@@ -130,6 +136,7 @@ class TvDetailsSection(
             val art: ImageView,
             val placeholder: TextView,
             val tick: ImageView,
+            val note: TextView,
         ) : RecyclerView.ViewHolder(root) {
             var item: Item? = null
         }
@@ -173,7 +180,12 @@ class TvDetailsSection(
             root.addView(tick, FrameLayout.LayoutParams(ctx.dp(26), ctx.dp(26), Gravity.TOP or Gravity.END).apply {
                 topMargin = ctx.dp(8); marginEnd = ctx.dp(8)
             })
-            val h = Holder(root, art, placeholder, tick)
+            val note = ctx.tvText(13f, TvColors.TEXT, bold = true).apply {
+                background = GradientDrawable().apply { cornerRadius = ctx.dp(10).toFloat(); setColor(0xD9101014.toInt()) }
+                setPadding(ctx.dp(8), ctx.dp(3), ctx.dp(8), ctx.dp(3))
+            }
+            root.addView(note, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { bottomMargin = ctx.dp(8); marginStart = ctx.dp(8); marginEnd = ctx.dp(8) })
+            val h = Holder(root, art, placeholder, tick, note)
             TvFocus.card(root, radiusDp = 12f, scale = 1.06f)
             root.setOnClickListener { v -> h.item?.let { listener.onCardClicked(it, v) } }
             root.setOnLongClickListener { v -> h.item?.let { listener.onCardLongClicked(it, v) }; true }
@@ -190,6 +202,8 @@ class TvDetailsSection(
             holder.art.setImageDrawable(null)
             holder.placeholder.text = item?.title.orEmpty()
             holder.tick.isVisible = item?.watched == true
+            holder.note.text = item?.note
+            holder.note.isVisible = item?.note != null
             val url = item?.poster
             if (!url.isNullOrBlank()) holder.art.load(url) {
                 crossfade(true)
