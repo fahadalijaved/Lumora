@@ -873,7 +873,12 @@ class TvRowsView(
                     // Portrait after all (an episode saved with its show's poster, having no still of
                     // its own): the same picture fitted whole on its wash, never cropped to a strip.
                     // Same frame as the picture arrives, so the cropped one never shows.
-                    if (h.card === card && result.image.height > result.image.width) {
+                    // One from another device (the account keeps the show's poster): its wide picture first, or the
+                    // poster's own printed title stood under the name (The Mandalorian on the TCL, 2026-12-25).
+                    if (h.card === card && result.image.height > result.image.width && next != null) {
+                        h.art.setImageDrawable(null)
+                        resumeArt(h, card, next, null, poster ?: url)
+                    } else if (h.card === card && result.image.height > result.image.width) {
                         h.art.scaleType = ImageView.ScaleType.FIT_CENTER
                         val wash = wash(h)
                         wash.isVisible = true
