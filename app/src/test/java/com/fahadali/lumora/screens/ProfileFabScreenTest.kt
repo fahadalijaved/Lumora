@@ -271,7 +271,7 @@ class ProfileFabScreenTest {
 
     /**
      * Home a screen down with the profile at the bottom, the bars back: the shell's protection is the
-     * status bar plus a short fade (it ends by status + 20dp), there is content under it, and the
+     * status bar plus a fade over LUMORA's line (it ends by status + 100dp), there is content under it, and the
      * strip has no band. Captured as `profile_fab_home_scrolled_<size>_dark`; back to the top after.
      */
     private fun scrolledHome(a: MainActivity, size: String) {
@@ -298,9 +298,10 @@ class ProfileFabScreenTest {
         assertTrue("content is under the top (${a.edge.topBandProgress})", a.edge.topBandProgress > 0f)
         assertEquals("no band behind an empty strip", 0f, a.topStrip.bandShown, 0.001f)
         assertTrue("the status bar is filled in (solid to $start, status $status)", start >= status - 1f)
-        assertTrue("only a short fade under it: ends at ${(end - status) / d}dp", end <= status + 20 * d + 1f)
-        // The first row header below the status bar's short fade is at full ink (the old ~135dp top dimmed it).
-        headers.firstOrNull { it.top >= status + 20 * d }?.let { h ->
+        // LUMORA stays at the top while the page scrolls (2026-12-25): the fade covers its line and no more (the old top was ~135dp).
+        val line = 100 * d
+        assertTrue("a fade past LUMORA's line: ends at ${(end - status) / d}dp", end <= status + line)
+        headers.firstOrNull { it.top >= status + line }?.let { h ->
             assertTrue("the first row header under the top is clear of the fade ($h, fade end $end)", h.top >= end)
         }
         Screens.captureWindows(a, "profile_fab_home_scrolled_${size}_dark")
