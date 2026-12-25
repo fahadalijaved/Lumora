@@ -235,6 +235,44 @@ class TopProtectionView(context: Context) : View(context) {
         moveFieldTo(0)
     }
 
+    // ── LUMORA's own halo (ShellMark) ──
+
+    private var markX = 0f
+    private var markY = 0f
+    private var markRx = 0f
+    private val halo = Paint().apply { isDither = true }
+    private var haloColor = 0
+
+    /**
+     * LUMORA stands around [x], [y] (px), [halfWidth] to each side (0: not there). What scrolls under it is put out just around the
+     * letters, in the page's own colour: its words ran through the name, and a firmer band across the whole top reads as a slab.
+     */
+    fun setMark(x: Float, y: Float, halfWidth: Float) {
+        val rx = if (halfWidth <= 0f) 0f else halfWidth * 1.35f + HALO_SIDE_DP * density
+        if (x == markX && y == markY && rx == markRx) return
+        markX = x
+        markY = y
+        markRx = rx
+        invalidate()
+    }
+
+    private fun drawHalo(canvas: Canvas, color: Int, k: Float) {
+        if (halo.shader == null || haloColor != color) {
+            haloColor = color
+            val rgb = color and 0x00FFFFFF
+            halo.shader = android.graphics.RadialGradient(
+                0f, 0f, 1f, intArrayOf(rgb or (0xF2 shl 24), rgb or (0xE6 shl 24), rgb or (0x80 shl 24), rgb), floatArrayOf(0f, 0.5f, 0.75f, 1f),
+                android.graphics.Shader.TileMode.CLAMP,
+            )
+        }
+        halo.alpha = (k * 255).roundToInt()
+        canvas.save()
+        canvas.translate(markX, markY)
+        canvas.scale(markRx, HALO_UP_DP * density)
+        canvas.drawCircle(0f, 0f, 1f, halo)
+        canvas.restore()
+    }
+
     private fun moveFieldTo(c: Int) {
         if (c == fieldTo) return
         fieldAnim.cancel()
@@ -328,6 +366,7 @@ class TopProtectionView(context: Context) : View(context) {
             }
             fade.alpha = a
             stretch(canvas, start, end, w, fade)
+            if (markRx > 0f && p > 0f) drawHalo(canvas, c, p * pageK)
         }
         if (artK > 0f) {
             val a = (artK * 255).roundToInt()
@@ -350,6 +389,10 @@ class TopProtectionView(context: Context) : View(context) {
     }
 
     companion object {
+        /** The halo's reach past LUMORA's ends, and over and under its middle. */
+        private const val HALO_SIDE_DP = 26f
+        private const val HALO_UP_DP = 34f
+
         /**
          * The shell's protection in [root] (EdgeToEdge adds it to the shell root, right above the
          * page host), or null before EdgeToEdge.install: MainActivity hands it the strip's state.

@@ -497,6 +497,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         // button: the band behind them as before. Followed from the strip's Compose state (it only
         // changes on a fold / unfold or a new model; nothing runs while the page is idle).
         com.fahadali.lumora.ui.common.TopProtectionView.of(binding.shellRoot)?.let { protection ->
+            strip.mark.onSpot = protection::setMark
             lifecycleScope.launch {
                 androidx.compose.runtime.snapshotFlow { stripHoldsOnlyAvatar(strip.bar) }
                     .collect { protection.setStripLight(it) }

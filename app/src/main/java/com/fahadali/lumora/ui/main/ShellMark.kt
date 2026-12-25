@@ -36,6 +36,9 @@ class ShellMark(private val strip: FrameLayout, private val pageOf: (Int) -> Vie
     private var scale by mutableFloatStateOf(1f)
     private var insetPx = 0
 
+    /** Where its middle is in the shell (px), and half its width (0: not there): told before every frame. */
+    var onSpot: ((x: Float, y: Float, halfWidth: Float) -> Unit)? = null
+
     private val text = ComposeView(strip.context).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         isClickable = false
@@ -64,6 +67,8 @@ class ShellMark(private val strip: FrameLayout, private val pageOf: (Int) -> Vie
         val a = p?.alpha ?: 1f
         if (text.translationX != x) text.translationX = x
         if (text.alpha != a) text.alpha = a
+        val w = if (page == 0 || a < 1f) 0 else text.width - text.paddingStart - text.paddingEnd
+        onSpot?.invoke(text.left + text.paddingLeft + w / 2f + x, text.paddingTop + (text.height - text.paddingTop) / 2f, w / 2f)
         true
     }
 
