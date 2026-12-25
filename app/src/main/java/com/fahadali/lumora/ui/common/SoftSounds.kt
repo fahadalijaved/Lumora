@@ -77,7 +77,7 @@ internal object SoftSounds {
         .also { it.write(pcm, 0, pcm.size) }
 
     /** A soft string: the note, a little of its octave and twelfth, a quick start and a long fall to nothing. */
-    internal fun pluck(hz: Double): ShortArray = wave(0.42, 0.42) { t ->
+    internal fun pluck(hz: Double): ShortArray = wave(0.42, 0.2) { t ->
         (sin(2 * PI * hz * t) + 0.28 * sin(4 * PI * hz * t) * exp(-t / 0.05) + 0.1 * sin(6 * PI * hz * t) * exp(-t / 0.03)) * exp(-t / 0.1)
     }
 
