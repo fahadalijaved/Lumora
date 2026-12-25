@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import com.fahadali.lumora.ui.lumen.LumoraPrefs
 import java.util.concurrent.Executors
@@ -24,9 +25,15 @@ import kotlin.math.sin
 internal object SoftSounds {
     const val KEY = "lumora_sounds"
 
-    fun on(context: Context): Boolean = LumoraPrefs.prefs(context).getBoolean(KEY, false)
+    private val switched = mutableStateOf<Boolean?>(null)
 
-    fun set(context: Context, on: Boolean) = LumoraPrefs.prefs(context).edit { putBoolean(KEY, on) }
+    /** Read in a composition it follows the switch: LumoraTheme quiets Android's own click then (two sounds a tap, 2026-12-25). */
+    fun on(context: Context): Boolean = switched.value ?: LumoraPrefs.prefs(context).getBoolean(KEY, false)
+
+    fun set(context: Context, on: Boolean) {
+        LumoraPrefs.prefs(context).edit { putBoolean(KEY, on) }
+        switched.value = on
+    }
 
     /** The big card number [index] came to the middle under a finger. */
     fun card(context: Context, index: Int) = play(context, noteOf(index))

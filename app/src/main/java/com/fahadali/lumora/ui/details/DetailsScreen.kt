@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.details
 
+import com.fahadali.lumora.ui.common.tapHeard
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.SplitButtonDefaults
@@ -319,6 +320,7 @@ fun DetailsScreen(ui: DetailsUi, host: DetailsHost) {
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
+            .tapHeard()
             .then(if (ui.livingArt) Modifier else Modifier.background(cs.surface)),
     ) {
         val m = remember(maxWidth, maxHeight) { PageMetrics(maxWidth.value.toInt(), maxHeight.value) }

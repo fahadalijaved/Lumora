@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import com.fahadali.lumora.ui.common.tapFelt
 import androidx.compose.ui.draw.clipToBounds
 import com.fahadali.lumora.ui.m3e.components.LumoraSnackbarHost
 import com.fahadali.lumora.ui.m3e.components.LumoraTopAppBarSearch

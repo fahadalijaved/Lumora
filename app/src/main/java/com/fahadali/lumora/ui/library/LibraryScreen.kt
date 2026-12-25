@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.library
 
+import com.fahadali.lumora.ui.common.tapHeard
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.animateColorAsState
@@ -221,6 +222,7 @@ internal fun LibraryScreen(ui: LibraryUi, host: LibraryHost) {
         Box(
             Modifier
                 .fillMaxSize()
+                .tapHeard()
                 .then(if (ui.livingArt) Modifier else Modifier.background(cs.surface)),
         ) {
             // The shell's top protection (MainActivity.onOwnTitle, as Live TV and Search): its resting

@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.home
 
+import com.fahadali.lumora.ui.common.tapHeard
 import com.fahadali.lumora.ui.m3e.components.RowEdge
 import com.fahadali.lumora.ui.m3e.components.LocalRowEdge
 import android.app.Activity
@@ -518,7 +519,7 @@ internal fun HomeScreen(ui: HomeUi, host: HomeHost, activity: Activity?) {
         // the page lost the title's colour everywhere but the bars (the owner: "the page is still
         // white"). The field already keeps text legible on its own (FieldBitmap: Y <= 0.042 dark,
         // Y >= 0.80 light), so the rows sit on it directly, as they did before #35.
-        Box(Modifier.fillMaxSize().shellBarScroll(activity)) {
+        Box(Modifier.fillMaxSize().tapHeard().shellBarScroll(activity)) {
             PullToRefreshBox(
                 isRefreshing = ui.refreshing,
                 onRefresh = host::refresh,

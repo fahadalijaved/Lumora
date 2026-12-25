@@ -429,7 +429,7 @@ private fun AppearancePage(env: SettingsEnv, host: SettingsHost) {
             }
             switchPref(env, SettingsKeys.BREATHING, R.string.lumora_pref_breathing, R.string.appearance_motion_summary)
             listPref(env, host, SettingsKeys.TRAILERS, R.string.lumora_pref_trailers)
-            switchPref(env, SettingsKeys.SOUNDS, R.string.soft_sounds, R.string.soft_sounds_summary)
+            switchPref(env, SettingsKeys.SOUNDS, R.string.soft_sounds, R.string.soft_sounds_summary) { com.fahadali.lumora.ui.common.SoftSounds.set(env.activity, it) }
         }
         header(env.s(R.string.r2hp_pref_cat_home), "home")
         group("home") {

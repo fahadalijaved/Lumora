@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.browse
 
+import com.fahadali.lumora.ui.common.tapHeard
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -350,7 +351,7 @@ internal fun DiscoverScreen(
     val barShift = (spec.inset - BAR_CONTENT_START).coerceAtLeast(0.dp)
     // The page and, over ALL of it (the bar and the filter row too), the long-press menu's dim: inside
     // the content box it dimmed only the grid and left a hard edge under the chips (round 2 critics).
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().tapHeard()) {
     Scaffold(
         modifier = Modifier
             .fillMaxSize()

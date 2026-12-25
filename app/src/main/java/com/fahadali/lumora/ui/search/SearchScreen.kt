@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.search
 
+import com.fahadali.lumora.ui.common.tapHeard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -335,7 +336,7 @@ private fun SearchPage(ui: SearchUi, host: SearchHost) {
     // #9b8e82 at its top to #d9cdc4 at its foot, a muddy gradient beside Discover's flat title).
     ReportOwnTitle(ui, host, activity)
 
-    Box(Modifier.fillMaxSize().then(if (ui.livingArt) Modifier else Modifier.background(cs.surface))) {
+    Box(Modifier.fillMaxSize().tapHeard().then(if (ui.livingArt) Modifier else Modifier.background(cs.surface))) {
         // "Find something." and whose search it is: 4dp under the field's usual top, on the page
         // inset, clear of the avatar at the end (the kit's page header: Library, Live TV). The
         // field lowers under both (their measured height). Read out only while idle.
