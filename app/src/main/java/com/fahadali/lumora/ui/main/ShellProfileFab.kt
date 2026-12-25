@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.main
 
+import androidx.compose.ui.graphics.Brush
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.view.ViewGroup
@@ -447,7 +448,7 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                 // A row on its way out takes no more taps.
                 onClick = { if (open) onPick(item.id) },
                 shape = CircleShape,
-                color = cs.primaryContainer,
+                color = Color.Transparent,
                 contentColor = cs.onPrimaryContainer,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -461,15 +462,22 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                         transformOrigin = corner
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
+                    .lumoraGlow(CircleShape, rest = 0.5f, halo = 12.dp)
+                    .background(Brush.horizontalGradient(listOf(cs.primaryContainer, com.fahadali.lumora.ui.m3e.settings.settingsCardOf(cs))), CircleShape)
                     .semantics { role = Role.Button },
             ) {
                 Row(
-                    Modifier.heightIn(min = ItemHeight).padding(start = 20.dp, end = 24.dp),
+                    Modifier.heightIn(min = ItemHeight).padding(start = 8.dp, end = 24.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     val v = item.icon
-                    if (v != null) Icon(v, contentDescription = null, modifier = Modifier.size(24.dp)) else MiniFace(ui)
+                    // Each action in an M3E shape of its own, lit (flat pills read as old: the owner, 2026-12-25).
+                    if (v != null) Box(
+                        Modifier.size(40.dp).clip(ITEM_SHAPES[i % ITEM_SHAPES.size].toShape()).background(cs.primary),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(v, contentDescription = null, tint = cs.onPrimary, modifier = Modifier.size(22.dp)) }
+                    else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { MiniFace(ui) }
                     Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -477,6 +485,10 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
         // The last row's gap to the button: inside the scroll, so a row on its way in is never cut there.
         Spacer(Modifier.height(ItemGap - ItemGap / 3))
     }
+}
+
+private val ITEM_SHAPES by lazy {
+    listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Gem, MaterialShapes.Cookie7Sided)
 }
 
 /** A row starts at this much less than its size, and this far under its place. */
@@ -619,9 +631,9 @@ private fun MiniFace(ui: FabUi) {
             val disc = LocalContentColor.current.toArgb()
             val ink = MaterialTheme.colorScheme.primaryContainer.toArgb()
             val letter = remember(face, ink) { letterInInk(face, ink) }
-            ProfileFace(letter, disc to disc, shape, Modifier.size(24.dp))
+            ProfileFace(letter, disc to disc, shape, Modifier.size(36.dp))
         }
-        else -> ProfileFace(face, ui.tint, shape, Modifier.size(24.dp))
+        else -> ProfileFace(face, ui.tint, shape, Modifier.size(36.dp))
     }
 }
 
