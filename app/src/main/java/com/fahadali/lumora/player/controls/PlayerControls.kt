@@ -942,9 +942,10 @@ internal fun LiveBadge(
     val cs = MaterialTheme.colorScheme
     if (behind != null) {
         Surface(onClick = onBackToLive, shape = CircleShape, color = cs.secondaryContainer, contentColor = cs.onSecondaryContainer) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(behind, style = MaterialTheme.typography.labelLarge.merge(Tabular), maxLines = 1)
-                Text(stringResource(R.string.back_to_live), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(start = 10.dp))
+            // As slim as LIVE: the play button's foot is right above it (its touch room is the row's 48dp).
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(behind, style = MaterialTheme.typography.labelMedium.merge(Tabular), maxLines = 1)
+                Text(stringResource(R.string.back_to_live), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
             }
         }
         return
