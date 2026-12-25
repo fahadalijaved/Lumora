@@ -14,6 +14,12 @@ class TvPlayerActionsTest {
 
     // ── The row ──
 
+    @Test fun aChannelBehindLiveOffersTheWayBackFirst() {
+        val row = TvPlayerActions.order(live = true, series = false, hasNext = false, stremio = false, hasLast = true, behind = true)
+        org.junit.Assert.assertEquals(TvPlayerActions.Action.BACK_TO_LIVE, row.first())
+        org.junit.Assert.assertTrue("${row.size + 1} stops", row.size + 1 <= TvPlayerActions.MAX_STOPS)
+    }
+
     @Test
     fun aStremioEpisodeWithMoreToComeHasEveryVodPill() {
         val row = TvPlayerActions.order(live = false, series = true, hasNext = true, stremio = true, hasLast = false)

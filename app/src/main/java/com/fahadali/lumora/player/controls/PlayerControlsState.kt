@@ -62,6 +62,9 @@ class PlayerControlsState {
     var favoriteShown by mutableStateOf(false)
     var favorite by mutableStateOf(false)
 
+    /** A channel played on after a pause: how far behind live ("−3:20"); null: live. */
+    var behindLive by mutableStateOf<String?>(null)
+
     // ── Centre ──
 
     /** What the user asked for (playWhenReady), never isPlaying: the morph doesn't stall in a rebuffer. */
@@ -222,6 +225,9 @@ class PlayerControlsState {
 interface PlayerControlsListener {
     fun onBack()
     fun onPlayPause()
+
+    /** The badge of a channel that is behind live. */
+    fun onBackToLive() {}
 
     /** A side of the centre row: seek by the step, or the channel. [xInWindow] / [yInWindow]: its centre. */
     fun onSide(forward: Boolean, xInWindow: Float, yInWindow: Float)

@@ -78,12 +78,14 @@ class StreamSourceFactory(
         subtitles: List<MediaItem.SubtitleConfiguration> = emptyList(),
         /** Styled subtitles are drawn by it; null: only as plain ones. */
         look: OwnLook? = null,
+        /** A live channel that may be paused: what comes in meanwhile waits there. */
+        hold: LiveHold? = null,
     ): MediaSource {
         val headers = ownHeaders(channel)
         val httpFactory = OkHttpDataSource.Factory(http)
             .setUserAgent(channel.userAgent ?: playlistUserAgent ?: PlaylistRepository.DEFAULT_USER_AGENT)
             .setDefaultRequestProperties(headers)
-        val data = DefaultDataSource.Factory(context, httpFactory)
+        val data = DefaultDataSource.Factory(context, hold?.factory(httpFactory) ?: httpFactory)
         val sourceFactory = if (look == null) DefaultMediaSourceFactory(data) else DefaultMediaSourceFactory(data, look.extractors).setSubtitleParserFactory(look.parsers)
 
         val item = MediaItem.Builder()
