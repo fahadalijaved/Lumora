@@ -17,6 +17,7 @@ import java.io.RandomAccessFile
  * What came in and hasn't been played yet, in order: a small part in memory and, only while [holding], the rest on disk. Played
  * is gone: nothing is kept to go back to. Without [holding] it is no more than a buffer: full, the stream waits, as it always did.
  */
+@OptIn(UnstableApi::class)
 internal class LiveQueue(
     private val dir: File,
     private val memoryBytes: Int = 4 shl 20,
