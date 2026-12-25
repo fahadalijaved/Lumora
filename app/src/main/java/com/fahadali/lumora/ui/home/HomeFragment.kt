@@ -445,14 +445,13 @@ class HomeFragment : Fragment(), MainActivity.Section {
         val m = model ?: return
         val base = baseRows ?: return
         val forPlaylist = baseFor
-        val shown = when {
+        // Continue watching is whole, also when the hero has its first title: the hero moves on, and that title was nowhere
+        // (the owner, 2026-12-25: "still i dont see the one in home").
+        val rows = when {
             remoteOn -> remoteRows(base)
             u.strip -> classicRows(base)
             else -> base
         }
-        // A hero led by "Continue watching: X" (its Now card): the row doesn't show X a second time.
-        val heroResume = (nowItem as? NowItem.Resume)?.p?.url?.takeIf { nowModel != null }
-        val rows = HomeRowsModel.withoutHeroResume(shown, heroResume)
         if (!force && rows == lastShown) return
         lastShown = rows
         if (pendingSwitch) {

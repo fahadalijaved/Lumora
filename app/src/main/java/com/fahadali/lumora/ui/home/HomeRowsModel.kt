@@ -999,24 +999,6 @@ internal class HomeRowsModel(
         private const val HEADER_TITLE_SP = 20f
         private const val HEADER_CHEVRON_DP = 48
 
-        /**
-         * The hero leads with "Continue watching: X" (its Now card, [heroResumeUrl]; null: no such
-         * card): Continue watching's row drops X, so the page never shows the same resume point twice
-         * (the cover screen's Stremio Home without the remote, W3-POLISH-A). The other entries keep
-         * their order; a row left empty goes. Nothing about progress changes: only what is shown.
-         */
-        fun withoutHeroResume(rows: List<HomeRow>, heroResumeUrl: String?): List<HomeRow> {
-            if (heroResumeUrl == null) return rows
-            val at = rows.indexOfFirst { it.key == ROW_RESUME }
-            if (at < 0) return rows
-            val cw = rows[at]
-            val kept = cw.cards.filterNot { it is HomeCard.Resume && it.p.url == heroResumeUrl }
-            if (kept.size == cw.cards.size) return rows
-            val out = rows.toMutableList()
-            if (kept.isEmpty()) out.removeAt(at) else out[at] = cw.copy(cards = kept)
-            return out
-        }
-
         /** A tab's Continue watching from every entry: its kind only, then the first [TAB_RESUME_MAX]. */
         fun forTab(all: List<WatchProgressEntity>, series: Boolean): List<WatchProgressEntity> =
             all.filter { ResumeLabels.isSeries(it) == series }.take(TAB_RESUME_MAX)
