@@ -62,7 +62,8 @@ internal class LiveQueue(
     fun put(bytes: ByteArray, n: Int): Boolean = synchronized(lock) {
         while (!closed) {
             // In order: behind parts on disk everything goes to disk too.
-            if (!frozen && onDisk == 0L && inMemory + n <= memoryBytes) {
+            // (An empty queue takes anything: a piece larger than its room would wait for ever.)
+            if (!frozen && onDisk == 0L && (inMemory == 0L || inMemory + n <= memoryBytes)) {
                 parts.addLast(Memory(bytes.copyOf(n), n))
                 inMemory += n
                 lock.notifyAll()

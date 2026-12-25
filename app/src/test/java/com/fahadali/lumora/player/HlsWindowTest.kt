@@ -40,9 +40,9 @@ class HlsWindowTest {
         val w = HlsWindow()
         w.merge(list(10, extra = { if (it == 10) key else "" }), url)
         w.keeping = true
-        val given = w.merge(list(12, extra = { if (it == 12) key.replace("k1", "k2") else "" }), url)
+        val given = w.merge(list(13, extra = { if (it == 13) key.replace("k1", "k2") else "" }), url)
         val back = HlsWindow.read(given, url)
-        assertEquals(listOf("k1", "k1", "k2", "k2", "k2"), back.map { Regex("/(k\\d)\\.key").find(it.key!!)!!.groupValues[1] })
+        assertEquals(listOf("k1", "k1", "k1", "k2", "k2", "k2"), back.map { Regex("/(k\\d)\\.key").find(it.key!!)!!.groupValues[1] })
         assertTrue("https://tv.example.com/live/7/k1.key" in given)
     }
 
