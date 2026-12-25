@@ -2,6 +2,10 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import com.fahadali.lumora.ui.m3e.LocalLumoraGlow
+import com.fahadali.lumora.ui.m3e.LumoraSchemes
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -116,6 +120,8 @@ fun SettingsTile(
     line: String,
     modifier: Modifier = Modifier,
     minHeight: Dp = 132.dp,
+    /** As tall as its line of tiles (never in a column of them: the first would take it all). */
+    fill: Boolean = false,
     /** Its page is open beside the list. */
     selected: Boolean = false,
     onClick: () -> Unit,
@@ -148,7 +154,7 @@ fun SettingsTile(
                         .background(c.mark.copy(alpha = WATERMARK)),
                 )
             }
-            Column(Modifier.fillMaxWidth().fillMaxHeight().heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight() else Modifier).heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Box(Modifier.size(44.dp).clip(shape).background(c.mark), contentAlignment = Alignment.Center) {
                     Icon(section.icon, contentDescription = null, tint = c.onMark, modifier = Modifier.size(22.dp))
                 }
@@ -158,6 +164,22 @@ fun SettingsTile(
                 }
             }
         }
+    }
+}
+
+/**
+ * A section's page wears the section's colour whole: cards, switches, glow (a purple header over brown cards was two pages in
+ * one). Outside Settings' sections: the page's own scheme.
+ */
+@Composable
+internal fun SectionTheme(content: @Composable () -> Unit) {
+    val section = LocalSettingsSection.current
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.surface.luminance() < 0.5f
+    val seed = section?.let { remember(it, dark) { it.colours(Color.Gray, dark).glow } }
+    val scheme = if (seed == null) cs else remember(seed, dark) { LumoraSchemes.scheme(LumoraSchemes.keyFor(seed, dark)) }
+    CompositionLocalProvider(LocalLumoraGlow provides (seed ?: LocalLumoraGlow.current)) {
+        MaterialExpressiveTheme(colorScheme = scheme, content = content)
     }
 }
 

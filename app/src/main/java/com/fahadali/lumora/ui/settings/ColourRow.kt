@@ -101,6 +101,8 @@ private fun Swatch(c: AppColour.Choice, name: String, on: Boolean, living: Boole
         Modifier
             .size(56.dp)
             .lumoraPressScale(press, 0.9f)
+            // Under the scallops too: a circle's halo alone left dark nicks between them.
+            .then(if (on) Modifier.background(seed.copy(alpha = 0.4f), CircleShape) else Modifier)
             .lumoraGlow(CircleShape, color = seed, rest = if (on) 0.9f else 0f, halo = 14.dp, rim = false)
             .clip(MorphShape(morph, grown.coerceIn(0f, 1f)))
             .background(fill)

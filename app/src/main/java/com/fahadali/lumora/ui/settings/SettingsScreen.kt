@@ -214,8 +214,8 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
     val theme = env.array(SettingsKeys.THEME.entries).getOrNull(env.array(SettingsKeys.THEME.values).indexOf(SettingsKeys.THEME.get(env.prefs))).orEmpty()
     val colour = env.s(com.fahadali.lumora.ui.lumen.AppColour.of(SettingsKeys.APP_COLOUR.get(env.prefs)).label)
     @Composable
-    fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp) =
-        SettingsTile(section, env.s(title), line, modifier, min, selected = page == selected) { env.open(page) }
+    fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp, fill: Boolean = false) =
+        SettingsTile(section, env.s(title), line, modifier, min, fill, selected = page == selected) { env.open(page) }
     val gap = Arrangement.spacedBy(10.dp)
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
         tile(
@@ -223,17 +223,17 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
             env.s(if (stremio) R.string.settings_sources_summary_stremio else R.string.settings_sources_summary), Modifier.fillMaxWidth(),
         )
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = gap) {
-            tile(SettingsSection.APPEARANCE, SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, "$theme \u00b7 $colour", Modifier.weight(1f).fillMaxHeight())
+            tile(SettingsSection.APPEARANCE, SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, "$theme \u00b7 $colour", Modifier.weight(1f).fillMaxHeight(), fill = true)
             Column(Modifier.weight(1f), verticalArrangement = gap) {
                 tile(SettingsSection.PLAYBACK, SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Modifier.fillMaxWidth())
                 tile(SettingsSection.SUBTITLES, SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Modifier.fillMaxWidth())
             }
         }
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = gap) {
-            tile(SettingsSection.DOWNLOADS, SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.s(R.string.settings_downloads_summary), Modifier.weight(1f).fillMaxHeight())
+            tile(SettingsSection.DOWNLOADS, SettingsActivity.Page.DOWNLOADS, R.string.downloads, env.s(R.string.settings_downloads_summary), Modifier.weight(1f).fillMaxHeight(), fill = true)
             tile(
                 SettingsSection.PARENTAL, SettingsActivity.Page.PARENTAL, R.string.pref_cat_parental,
-                env.s(if (stremio) R.string.w3pa_parental_summary_stremio else R.string.settings_parental_summary), Modifier.weight(1f).fillMaxHeight(),
+                env.s(if (stremio) R.string.w3pa_parental_summary_stremio else R.string.settings_parental_summary), Modifier.weight(1f).fillMaxHeight(), fill = true,
             )
         }
         tile(SettingsSection.ABOUT, SettingsActivity.Page.ABOUT, R.string.settings_about, env.s(R.string.pref_version, BuildConfig.VERSION_NAME), Modifier.fillMaxWidth(), 112.dp)

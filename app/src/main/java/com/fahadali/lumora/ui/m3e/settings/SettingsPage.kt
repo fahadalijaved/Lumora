@@ -94,7 +94,7 @@ fun SettingsPage(
     // checked switch that read as disabled), the same accent Explore addons wears; a title's scheme
     // (History, a title's page) is kept as it is.
     com.fahadali.lumora.ui.m3e.LumoraLightTheme {
-        SettingsPageBody(title, subtitle, large, actions, listState, search, reorder, empty, content)
+        SectionTheme { SettingsPageBody(title, subtitle, large, actions, listState, search, reorder, empty, content) }
     }
 }
 
@@ -133,10 +133,11 @@ private fun SettingsPageBody(
     // page roles' deep base with a soft glow from the top), the bar clear over it at rest and in
     // the brush's top colour once it collapses. Living art off: the plain surface, the bar one tone
     // up (surfaceContainer) once it collapses; the cards above it.
-    val light = com.fahadali.lumora.ui.m3e.rememberLumoraPageLight()
+    val section = LocalSettingsSection.current
+    // A section's page is lit by the section (SectionBackdrop), not by the title's brush.
+    val light = com.fahadali.lumora.ui.m3e.rememberLumoraPageLight().takeIf { section == null }
     val rest = Color.Transparent
     val scrolled = light?.top ?: cs.surfaceContainer
-    val section = LocalSettingsSection.current
     Box(Modifier.fillMaxSize().then(if (light != null) Modifier.background(light.brush) else Modifier.background(cs.surface)).clipToBounds()) {
     if (section != null) SectionBackdrop(section) { scrollBehavior.state.collapsedFraction }
     Scaffold(
