@@ -1,5 +1,14 @@
 package com.fahadali.lumora.ui.settings
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -77,6 +86,7 @@ private class Shelf(val art: String?, val watching: Int, val saved: Int)
  * name and account, and what it has. With nothing watched yet it is the profile's own colour. Always dark, as the hero card
  * is: it carries a film's picture. A tap switches the profile.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ProfileHero(card: SettingsEnv.Card, env: SettingsEnv, id: Long, onTap: () -> Unit) {
     val shape = MaterialTheme.shapes.extraLarge
@@ -96,6 +106,7 @@ internal fun ProfileHero(card: SettingsEnv.Card, env: SettingsEnv, id: Long, onT
         }
     }.collectAsStateWithLifecycle(null)
     val density = LocalDensity.current
+    val turn = com.fahadali.lumora.ui.m3e.settings.LocalSlowTurn.current
     val art = rememberArt(shelf?.art, with(density) { 400.dp.roundToPx() }, with(density) { 225.dp.roundToPx() })
     Surface(
         onClick = onTap,
@@ -106,6 +117,18 @@ internal fun ProfileHero(card: SettingsEnv.Card, env: SettingsEnv, id: Long, onT
     ) {
         Box {
             Box(Modifier.matchParentSize().background(Brush.linearGradient(listOf(mid, deep))))
+            // Nothing watched yet: a large faded shape in the profile's colour, turning as the sections' do.
+            if (art == null) Box(Modifier.matchParentSize()) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 72.dp, y = 56.dp)
+                        .requiredSize(248.dp)
+                        .graphicsLayer { rotationZ = turn() }
+                        .clip(MaterialShapes.Cookie12Sided.toShape())
+                        .background(Color.White.copy(alpha = 0.08f)),
+                )
+            }
             Crossfade(art, Modifier.matchParentSize(), label = "profileArt") { b ->
                 if (b != null) Image(b, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
             }
@@ -179,7 +202,8 @@ internal fun QuickButtons(env: SettingsEnv, host: SettingsHost, stremio: Boolean
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         all.chunked(2).forEach { line ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { line.forEach { QuickButton(it, Modifier.weight(1f)) } }
+            // As tall as the taller of the two (a name on two lines).
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) { line.forEach { QuickButton(it, Modifier.weight(1f).fillMaxHeight()) } }
         }
     }
 }
