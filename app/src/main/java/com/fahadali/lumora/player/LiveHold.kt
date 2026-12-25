@@ -237,6 +237,7 @@ class LiveHold(private val root: File) {
                 kept = stream
                 keptUri = spec.uri
                 val left = file.length() - spec.position
+                com.fahadali.lumora.data.PerfLog.log("live hold: ${spec.uri.lastPathSegment} from what was kept")
                 return if (spec.length == C.LENGTH_UNSET.toLong()) left else minOf(left, spec.length)
             }
             val length = from.open(spec)
