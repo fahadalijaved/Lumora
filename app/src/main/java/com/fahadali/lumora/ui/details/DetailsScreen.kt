@@ -679,11 +679,11 @@ internal fun pageRows(ui: DetailsUi, m: PageMetrics, labels: RowLabels): List<Pa
             if (ui.findShown && ui.query.isNotEmpty()) rows += PageRow.FindHold
         }
         DetailsSection.MORE -> {
-            ui.series?.let {
+            ui.filmSeries?.let {
                 rows += PageRow.Header(it.title, "series")
                 rows += PageRow.SeriesRow
             }
-            if (sections.size == 1 || ui.series != null) rows += PageRow.Header(ui.relatedTitle, "related")
+            if (sections.size == 1 || ui.filmSeries != null) rows += PageRow.Header(ui.relatedTitle, "related")
             when (val r = ui.related) {
                 is RelatedView.Shown -> r.tiles.chunked(m.gridColumns).forEachIndexed { i, c -> rows += PageRow.Posters(c, i) }
                 else -> rows += PageRow.RelatedNote(r)
@@ -756,7 +756,7 @@ private fun LazyListScope.pageItems(
             PageRow.Trailers -> TrailerRowView(ui, host, m)
             PageRow.Genres -> GenreChips(ui, m)
             PageRow.MoreFromRow -> ui.moreFrom?.let { MoreFromRowView(it, "mf", ui, host, m) }
-            PageRow.SeriesRow -> ui.series?.let { MoreFromRowView(it, "se", ui, host, m) }
+            PageRow.SeriesRow -> ui.filmSeries?.let { MoreFromRowView(it, "se", ui, host, m) }
             PageRow.FindHold -> Spacer(Modifier.height((m.heightDp * 0.7f).dp))
         }
     }

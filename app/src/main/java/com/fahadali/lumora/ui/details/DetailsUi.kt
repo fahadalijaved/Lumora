@@ -127,7 +127,7 @@ class DetailsUi {
     var moreFrom by mutableStateOf<MoreFrom?>(null)
 
     /** The films of this film's series, in order; null: it stands alone. */
-    var series by mutableStateOf<MoreFrom?>(null)
+    var filmSeries by mutableStateOf<MoreFrom?>(null)
 
     // ── More like this ──
     var related by mutableStateOf<RelatedView>(RelatedView.Loading)

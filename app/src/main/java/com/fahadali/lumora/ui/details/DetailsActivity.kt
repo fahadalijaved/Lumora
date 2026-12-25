@@ -2244,7 +2244,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             val films = app.filmSeries.of(imdb, online = !app.isMetered())
             if (films.size < 2) return@launch
             val pid = channel.playlistId
-            ui.series = MoreFrom(getString(R.string.series_in_order), tilesOf(pid, films, emptySet()).mapIndexed { i, t ->
+            ui.filmSeries = MoreFrom(getString(R.string.series_in_order), tilesOf(pid, films, emptySet()).mapIndexed { i, t ->
                 val here = films[i].id == imdb
                 t.copy(subtitle = "${i + 1} · " + if (here) getString(R.string.series_this_film) else films[i].releaseInfo.orEmpty())
             }, at = (films.indexOfFirst { it.id == imdb } - 1).coerceAtLeast(0))
