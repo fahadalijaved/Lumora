@@ -304,4 +304,10 @@ class R3PlayerTest {
         assertFalse("its credits", PlayerRules.keepsPlace(85 * 60_000L, dur, 84 * 60_000L))
         assertFalse("no length", PlayerRules.keepsPlace(40 * 60_000L, 0, null))
     }
+
+    @Test fun startedAgainOnlyWhenEnoughIsLoadedAndNotForEver() {
+        assertTrue(PlayerRules.stuckLoaded(12_000, 0))
+        assertFalse("a slow source or torrent is waited for", PlayerRules.stuckLoaded(2_000, 0))
+        assertFalse(PlayerRules.stuckLoaded(60_000, PlayerRules.STUCK_TRIES))
+    }
 }

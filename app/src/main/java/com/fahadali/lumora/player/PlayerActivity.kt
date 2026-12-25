@@ -1884,6 +1884,21 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
     }
 
+    /** Titles started again in a row because the player stood still with enough loaded ([PlayerRules.stuckLoaded]). */
+    private var stuckTries: Pair<String, Int>? = null
+
+    /** The spinner turns although enough is loaded: the player starts again where it is (same source, same subtitles). */
+    private val stuckCheck = Runnable {
+        val ch = current ?: return@Runnable
+        if (player.playbackState != Player.STATE_BUFFERING || !player.playWhenReady || sourceSetFor != ch.url || liveScrub.active) return@Runnable
+        val tries = stuckTries?.takeIf { it.first == ch.url }?.second ?: 0
+        if (!PlayerRules.stuckLoaded(player.totalBufferedDuration, tries)) return@Runnable
+        stuckTries = ch.url to tries + 1
+        com.fahadali.lumora.data.PerfLog.log("player stuck with ${player.totalBufferedDuration} ms loaded: started again")
+        player.stop()
+        player.prepare()
+    }
+
     /** From nothing: a new source was set, or a playing one ran dry. */
     private fun watchForStall() {
         stall.reset()
@@ -3467,6 +3482,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 // Ran dry while playing. One that is being tried again after an error keeps its count.
                 Player.STATE_BUFFERING -> if (wasReady) { wasReady = false; watchForStall() }
             }
+            handler.removeCallbacks(stuckCheck)
+            if (state == Player.STATE_BUFFERING) handler.postDelayed(stuckCheck, PlayerRules.STUCK_AFTER_MS)
             handler.removeCallbacks(stallCheck)
             if (state == Player.STATE_BUFFERING && isLive() && firstFrameShown) handler.postDelayed(stallCheck, STALL_MS)
             if (state == Player.STATE_READY) { handler.removeCallbacks(forgetTried); handler.postDelayed(forgetTried, GOOD_PLAY_MS) }

@@ -300,6 +300,14 @@ object PlayerRules {
     fun savedPosition(positionMs: Long, durationMs: Long, dozing: Boolean): Long =
         if (dozing && durationMs > 0) minOf(positionMs, (durationMs * DOZE_SAVE_CAP).toLong()) else positionMs
 
+    /** Waiting this long with this much of it loaded, the player itself is stuck (a decoder that stopped answering), not the source. */
+    const val STUCK_AFTER_MS = 10_000L
+    const val STUCK_LOADED_MS = 8_000L
+    /** It is started again at the same spot this often per title at most. */
+    const val STUCK_TRIES = 2
+
+    fun stuckLoaded(loadedAheadMs: Long, tries: Int): Boolean = loadedAheadMs >= STUCK_LOADED_MS && tries < STUCK_TRIES
+
     /** While a title plays its place is kept this often: an app the system closes says no goodbye (the owner, 2026-12-25). */
     const val KEEP_PLACE_MS = 20_000L
 
