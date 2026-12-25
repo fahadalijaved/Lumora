@@ -2,6 +2,11 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow
 import com.fahadali.lumora.ui.m3e.LumoraSchemes
 import androidx.compose.runtime.CompositionLocalProvider
@@ -89,7 +94,7 @@ enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
             (hue + away.coerceIn(-LEAN, LEAN) + 360) % 360
         }
         fun c(chroma: Double, tone: Double) = Color(Hct.from(h, chroma, tone).toInt())
-        return if (dark) SectionColours(c(40.0, 30.0), c(34.0, 17.0), c(18.0, 93.0), c(24.0, 82.0), c(56.0, 80.0), c(40.0, 18.0), c(64.0, 66.0))
+        return if (dark) SectionColours(c(36.0, 19.0), c(26.0, 9.0), c(18.0, 93.0), c(24.0, 82.0), c(56.0, 80.0), c(40.0, 18.0), c(72.0, 62.0))
         else SectionColours(c(30.0, 89.0), c(20.0, 94.0), c(40.0, 14.0), c(36.0, 30.0), c(56.0, 42.0), c(6.0, 99.0), c(60.0, 60.0))
     }
 
@@ -140,8 +145,16 @@ fun SettingsTile(
         contentColor = c.ink,
         modifier = modifier
             .lumoraPressScale(press, 0.97f)
-            .lumoraGlow(card, interaction = press, selected = selected, color = c.glow)
+            // Light, not paint (the owner, 2026-12-25: "ours should have glowiness to these things"): dark glass lit from its
+            // mark, a lit edge and a halo at rest, full when pressed or open.
+            .lumoraGlow(card, interaction = press, selected = selected, color = c.glow, rest = TILE_REST)
             .background(Brush.linearGradient(listOf(c.top, c.bottom)), card)
+            .clip(card)
+            .drawBehind {
+                val at = Offset(38.dp.toPx(), 38.dp.toPx())
+                drawRect(Brush.radialGradient(0f to c.glow.copy(alpha = 0.55f), 0.45f to c.glow.copy(alpha = 0.18f), 1f to c.glow.copy(alpha = 0f), center = at, radius = 220.dp.toPx()))
+            }
+            .border(1.dp, Brush.linearGradient(listOf(c.mark.copy(alpha = 0.7f), c.mark.copy(alpha = 0.12f))), card)
             .semantics { this.selected = selected },
     ) {
         Box {
@@ -152,12 +165,14 @@ fun SettingsTile(
                         .align(Alignment.BottomEnd)
                         .offset(x = if (tall) 72.dp else 34.dp, y = if (tall) (-64).dp else 38.dp)
                         .requiredSize(if (tall) 196.dp else 132.dp)
-                        .clip(shape)
-                        .background(c.mark.copy(alpha = WATERMARK)),
+                        .litShape(shape, c),
                 )
             }
             Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight() else Modifier).heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                Box(Modifier.size(44.dp).clip(shape).background(c.mark), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(44.dp).lumoraGlow(CircleShape, color = c.glow, rest = 0.9f, halo = 16.dp, rim = false).clip(shape).background(c.mark),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(section.icon, contentDescription = null, tint = c.onMark, modifier = Modifier.size(22.dp))
                 }
                 Column(Modifier.padding(top = 12.dp)) {
@@ -193,7 +208,11 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
         Modifier
             .matchParentSize()
             .graphicsLayer { alpha = 1f - fold() }
-            .background(Brush.verticalGradient(0f to c.top.copy(alpha = 0.75f), 0.34f to c.top.copy(alpha = 0f))),
+            .drawBehind {
+                val at = Offset(size.width - 60.dp.toPx(), 100.dp.toPx())
+                drawRect(Brush.verticalGradient(0f to c.top, 0.4f to c.top.copy(alpha = 0f)))
+                drawCircle(Brush.radialGradient(0f to c.glow.copy(alpha = 0.5f), 0.5f to c.glow.copy(alpha = 0.16f), 1f to c.glow.copy(alpha = 0f), center = at, radius = 380.dp.toPx()), 380.dp.toPx(), at)
+            },
     )
     Box(
         Modifier
@@ -205,9 +224,15 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
                 alpha = 1f - f
                 rotationZ = f * 40f
             }
-            .clip(section.shape.toShape())
-            .background(c.mark.copy(alpha = WATERMARK)),
+            .litShape(section.shape.toShape(), c),
     )
 }
 
-private const val WATERMARK = 0.16f
+/** A large faint shape as a light: brighter inside, a thin lit edge. */
+private fun Modifier.litShape(shape: Shape, c: SectionColours): Modifier = this
+    .clip(shape)
+    .background(Brush.linearGradient(listOf(c.mark.copy(alpha = 0.3f), c.mark.copy(alpha = 0.05f))))
+    .border(1.5.dp, Brush.linearGradient(listOf(c.mark.copy(alpha = 0.75f), c.mark.copy(alpha = 0.15f))), shape)
+
+/** A tile's halo at rest. */
+private const val TILE_REST = 0.5f

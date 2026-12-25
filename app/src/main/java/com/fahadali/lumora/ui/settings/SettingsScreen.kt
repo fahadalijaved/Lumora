@@ -216,7 +216,8 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
     @Composable
     fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp, fill: Boolean = false, tall: Boolean = false) =
         SettingsTile(section, env.s(title), line, modifier, min, fill, tall, selected = page == selected) { env.open(page) }
-    val gap = Arrangement.spacedBy(10.dp)
+    // Room for each tile's halo.
+    val gap = Arrangement.spacedBy(14.dp)
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
         tile(
             SettingsSection.SOURCES, SettingsActivity.Page.SOURCES, R.string.settings_sources,
