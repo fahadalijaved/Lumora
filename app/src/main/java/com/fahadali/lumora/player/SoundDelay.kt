@@ -16,11 +16,11 @@ object SoundDelay {
 
     fun next(now: Long, direction: Int): Long = (now + direction * STEP_MS).coerceIn(-MOST_MS, MOST_MS)
 
-    /** "0 ms", "+75 ms", "−150 ms" (a real minus: it lines up with the plus). */
+    /** "0 ms", "+75 ms", "−150 ms" (a real minus: it lines up with the plus; the number and its "ms" stay on one line). */
     fun label(ms: Long): String = when {
-        ms > 0 -> "+$ms ms"
-        ms < 0 -> "\u2212${-ms} ms"
-        else -> "0 ms"
+        ms > 0 -> "+$ms\u00A0ms"
+        ms < 0 -> "\u2212${-ms}\u00A0ms"
+        else -> "0\u00A0ms"
     }
 
     @OptIn(UnstableApi::class)
