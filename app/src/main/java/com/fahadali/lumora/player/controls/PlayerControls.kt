@@ -833,7 +833,7 @@ private fun SeekRow(state: PlayerControlsState, listener: PlayerControlsListener
                 // No guide: the live mark has the row's centre, not a lone badge at its start.
                 Spacer(Modifier.weight(1f))
                 // A little under the row's middle: with larger text it stood on the play button's foot.
-                Box(Modifier.offset(y = 5.dp)) { LiveBadge(state.behindLive, listener::onBackToLive) }
+                Box(Modifier.offset(y = 8.dp)) { LiveBadge(state.behindLive, listener::onBackToLive) }
                 Spacer(Modifier.weight(1f))
             } else {
                 // The programme on now: its start, how far in it is, its end (the same row as a
