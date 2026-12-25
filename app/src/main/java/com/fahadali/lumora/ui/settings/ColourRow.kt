@@ -47,13 +47,12 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import com.fahadali.lumora.ui.lumen.AppColour
 import com.fahadali.lumora.ui.m3e.components.MorphShape
-import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 import com.fahadali.lumora.ui.m3e.components.lumoraPressScale
 import com.fahadali.lumora.ui.m3e.settings.settingsRowColors
 
 /**
  * App colour as the colours themselves, on the page (it was a list in a sheet: three taps to see one): a tap wears it at once.
- * The one in use is lit and has grown M3E's nine sides; the others are plain discs.
+ * The one in use has grown M3E's nine sides; the others are plain discs.
  */
 @Composable
 internal fun ColourRow(
@@ -101,9 +100,6 @@ private fun Swatch(c: AppColour.Choice, name: String, on: Boolean, living: Boole
         Modifier
             .size(56.dp)
             .lumoraPressScale(press, 0.9f)
-            // Under the scallops too: a circle's halo alone left dark nicks between them.
-            .then(if (on) Modifier.background(seed.copy(alpha = 0.4f), CircleShape) else Modifier)
-            .lumoraGlow(CircleShape, color = seed, rest = if (on) 0.9f else 0f, halo = 14.dp, rim = false)
             .clip(MorphShape(morph, grown.coerceIn(0f, 1f)))
             .background(fill)
             .selectable(selected = on, interactionSource = press, indication = null, role = Role.RadioButton, onClick = onPick)
@@ -120,7 +116,7 @@ private val INK = Color(0xFF1B1416)
 
 private val WALK = (AppColour.Choice.entries.filter { it.seed != 0 }.map { Color(it.seed) }).let { it + it.first() }
 
-/** The theme as small screens, each wearing what it stands for; System is half and half. The one in use is framed and lit. */
+/** The theme as small screens, each wearing what it stands for; System is half and half. The one in use is framed. */
 @Composable
 internal fun ThemeRow(title: String, all: List<Pair<String, String>>, now: String?, shapes: ListItemShapes, onPick: (String) -> Unit) {
     val cs = MaterialTheme.colorScheme
@@ -145,7 +141,6 @@ internal fun ThemeRow(title: String, all: List<Pair<String, String>>, now: Strin
                                 .widthIn(max = 96.dp)
                                 .fillMaxWidth()
                                 .height(112.dp)
-                                .lumoraGlow(frame, rest = if (on) 0.8f else 0f, halo = 12.dp, rim = false)
                                 .border(if (on) 3.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, frame)
                                 .clip(frame),
                         ) {

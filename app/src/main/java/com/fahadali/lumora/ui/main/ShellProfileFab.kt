@@ -2,7 +2,11 @@
 
 package com.fahadali.lumora.ui.main
 
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.isSpecified
+import com.fahadali.lumora.ui.m3e.components.litFromBehind
+import com.fahadali.lumora.ui.m3e.components.haloLayer
+import com.fahadali.lumora.ui.m3e.components.HaloLit
+import com.fahadali.lumora.ui.m3e.components.HaloLayer
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.view.ViewGroup
@@ -433,6 +437,8 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
     val cs = MaterialTheme.colorScheme
     val corner = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TransformOrigin(0f, 1f) else TransformOrigin(1f, 1f)
     val n = ui.items.size
+    val layer = remember { HaloLayer() }
+    val light = com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow.current.takeIf { it.isSpecified } ?: cs.primary
     Column(
         modifier
             .semantics {
@@ -440,7 +446,9 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                 traversalIndex = -0.9f
             }
             .width(IntrinsicSize.Max)
-            .verticalScroll(rememberScrollState(), enabled = open),
+            .verticalScroll(rememberScrollState(), enabled = open)
+            // Behind the rows, all of it before any of them.
+            .haloLayer(layer, shown = { shown() * rows().coerceIn(0f, 1f) }),
         verticalArrangement = Arrangement.spacedBy(ItemGap),
     ) {
         ui.items.forEachIndexed { i, item ->
@@ -449,9 +457,10 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                 onClick = { if (open) onPick(item.id) },
                 shape = CircleShape,
                 color = Color.Transparent,
-                contentColor = cs.onPrimaryContainer,
+                contentColor = cs.onSurface,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .litFromBehind(layer, item.id, light, ItemHeight / 2, HaloLit)
                     .graphicsLayer {
                         val t = FabFollow.row(rows(), n - 1 - i, n)
                         alpha = (t * 2f).coerceIn(0f, 1f) * shown()
@@ -462,8 +471,7 @@ private fun FabMenu(ui: FabUi, open: Boolean, shown: () -> Float, rows: () -> Fl
                         transformOrigin = corner
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
-                    .lumoraGlow(CircleShape, rest = 0.5f, halo = 12.dp)
-                    .background(Brush.horizontalGradient(listOf(cs.primaryContainer, com.fahadali.lumora.ui.m3e.settings.settingsCardOf(cs))), CircleShape)
+                    .background(com.fahadali.lumora.ui.m3e.settings.settingsCardOf(cs), CircleShape)
                     .semantics { role = Role.Button },
             ) {
                 Row(

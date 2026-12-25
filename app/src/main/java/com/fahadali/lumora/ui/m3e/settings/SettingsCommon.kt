@@ -2,7 +2,6 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
-import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -97,8 +96,6 @@ fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, under: Color = Col
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
-        // On is lit: the page's light round the track.
-        modifier = Modifier.lumoraGlow(CircleShape, color = track, rest = if (checked && enabled) 0.6f else 0f, halo = 10.dp, rim = false),
         colors = SwitchDefaults.colors(
             checkedThumbColor = thumb,
             checkedTrackColor = track,
@@ -145,10 +142,10 @@ fun SettingsSwitch(checked: Boolean, enabled: Boolean = true, under: Color = Col
  * Not composable, so the contrast tests judge the colour a card really has (PlaylistWarningToneTest).
  */
 fun settingsCardOf(cs: androidx.compose.material3.ColorScheme): Color =
-    lerp(if (cs.surface.luminance() < 0.5f) cs.surfaceBright else cs.surfaceContainerLow, cs.primaryContainer, CARD_TINT)
+    lerp(if (cs.surface.luminance() < 0.5f) cs.surfaceContainerHigh else cs.surfaceContainerLow, cs.primaryContainer, CARD_TINT)
 
 /** How much of the page's own colour a card wears: bare surfaceBright read as a grey box on a lit page (2026-12-25). */
-private const val CARD_TINT = 0.3f
+private const val CARD_TINT = 0.12f
 
 /** [settingsCardOf] for the scheme in use. */
 @Composable

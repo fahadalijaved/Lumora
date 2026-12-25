@@ -2,11 +2,12 @@
 
 package com.fahadali.lumora.ui.settings
 
+import com.fahadali.lumora.ui.m3e.components.litFromBehind
+import com.fahadali.lumora.ui.m3e.components.haloLayer
+import com.fahadali.lumora.ui.m3e.components.HaloLayer
 import androidx.compose.foundation.layout.height
 import com.fahadali.lumora.ui.m3e.settings.SettingsTile
 import com.fahadali.lumora.ui.m3e.settings.SettingsSection
-import androidx.compose.ui.graphics.Brush
-import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -203,28 +204,34 @@ private fun MainPage(env: SettingsEnv, host: SettingsHost, selected: SettingsAct
     val card = env.card(last[0]).also { last[0] = it }
     val stremio = env.isStremioNow()
     SettingsPage(title = stringResource(R.string.settings)) {
-        item("profile_card") { ProfileCard(card) { env.openProfiles() } }
-        item("tiles") { SectionTiles(env, stremio, selected) }
+        item("tiles") {
+            // One layer of light behind them all, painted before any card.
+            val layer = remember { HaloLayer() }
+            Column(Modifier.fillMaxWidth().haloLayer(layer), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                ProfileCard(card, layer) { env.openProfiles() }
+                SectionTiles(env, stremio, selected, layer)
+            }
+        }
     }
 }
 
 /** The sections as tiles: two to a line, the looks one tall beside two (it says what is on), the first and the last wide. */
 @Composable
-private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsActivity.Page?) {
+private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsActivity.Page?, layer: HaloLayer) {
     val theme = env.array(SettingsKeys.THEME.entries).getOrNull(env.array(SettingsKeys.THEME.values).indexOf(SettingsKeys.THEME.get(env.prefs))).orEmpty()
     val colour = env.s(com.fahadali.lumora.ui.lumen.AppColour.of(SettingsKeys.APP_COLOUR.get(env.prefs)).label)
     @Composable
-    fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp, fill: Boolean = false, tall: Boolean = false) =
-        SettingsTile(section, env.s(title), line, modifier, min, fill, tall, half = section in HALF_TILES, selected = page == selected) { env.open(page) }
-    // Room for each tile's halo.
-    val gap = Arrangement.spacedBy(14.dp)
+    fun tile(section: SettingsSection, page: SettingsActivity.Page, title: Int, line: String, modifier: Modifier, min: androidx.compose.ui.unit.Dp = 132.dp, fill: Boolean = false) =
+        SettingsTile(layer, section, env.s(title), line, modifier, min, fill, selected = page == selected) { env.open(page) }
+    // Room for the light between them.
+    val gap = Arrangement.spacedBy(16.dp)
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
         tile(
             SettingsSection.SOURCES, SettingsActivity.Page.SOURCES, R.string.settings_sources,
             env.s(if (stremio) R.string.settings_sources_summary_stremio else R.string.settings_sources_summary), Modifier.fillMaxWidth(),
         )
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = gap) {
-            tile(SettingsSection.APPEARANCE, SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, "$theme \u00b7 $colour", Modifier.weight(1f).fillMaxHeight(), fill = true, tall = true)
+            tile(SettingsSection.APPEARANCE, SettingsActivity.Page.APPEARANCE, R.string.pref_cat_appearance, "$theme \u00b7 $colour", Modifier.weight(1f).fillMaxHeight(), fill = true)
             Column(Modifier.weight(1f), verticalArrangement = gap) {
                 tile(SettingsSection.PLAYBACK, SettingsActivity.Page.PLAYBACK, R.string.pref_cat_playback, env.s(R.string.settings_playback_summary), Modifier.fillMaxWidth())
                 tile(SettingsSection.SUBTITLES, SettingsActivity.Page.SUBTITLES, R.string.settings_subtitles, env.s(R.string.settings_subtitles_summary), Modifier.fillMaxWidth())
@@ -240,8 +247,6 @@ private fun SectionTiles(env: SettingsEnv, stremio: Boolean, selected: SettingsA
         tile(SettingsSection.ABOUT, SettingsActivity.Page.ABOUT, R.string.settings_about, env.s(R.string.pref_version, BuildConfig.VERSION_NAME), Modifier.fillMaxWidth(), 112.dp)
     }
 }
-
-private val HALF_TILES = setOf(SettingsSection.PLAYBACK, SettingsSection.SUBTITLES, SettingsSection.DOWNLOADS, SettingsSection.PARENTAL)
 
 /** The part of Settings a page belongs to (its colour and shape behind the title). */
 private fun sectionOf(page: SettingsActivity.Page): SettingsSection? = when (page) {
@@ -262,16 +267,15 @@ private fun sectionOf(page: SettingsActivity.Page): SettingsSection? = when (pag
  * profile loads, so the card never changes height. A tap switches (TalkBack says which).
  */
 @Composable
-private fun ProfileCard(card: SettingsEnv.Card, onTap: () -> Unit) {
+private fun ProfileCard(card: SettingsEnv.Card, layer: HaloLayer, onTap: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraLarge
     Surface(
         onClick = onTap,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 16.dp)
-            .lumoraGlow(shape, rest = 0.55f)
-            .background(Brush.linearGradient(listOf(cs.primaryContainer, com.fahadali.lumora.ui.m3e.settings.settingsCardColor())), shape)
+            .litFromBehind(layer, "profile", cs.primary, 28.dp)
+            .background(com.fahadali.lumora.ui.m3e.settings.settingsCardColor(), shape)
             .semantics { onClick(label = card.tapLabel) { onTap(); true } },
         shape = shape,
         color = Color.Transparent,

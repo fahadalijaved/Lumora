@@ -2,11 +2,12 @@
 
 package com.fahadali.lumora.ui.m3e.settings
 
-import androidx.compose.ui.graphics.Shape
+import com.fahadali.lumora.ui.m3e.components.litFromBehind
+import com.fahadali.lumora.ui.m3e.components.HaloRest
+import com.fahadali.lumora.ui.m3e.components.HaloLit
+import com.fahadali.lumora.ui.m3e.components.HaloLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.border
 import com.fahadali.lumora.ui.m3e.components.LocalLumoraGlow
 import com.fahadali.lumora.ui.m3e.LumoraSchemes
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,9 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -58,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
-import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 import com.fahadali.lumora.ui.m3e.components.lumoraPressScale
 import com.materialkolor.hct.Hct
 
@@ -94,8 +92,8 @@ enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
             (hue + away.coerceIn(-LEAN, LEAN) + 360) % 360
         }
         fun c(chroma: Double, tone: Double) = Color(Hct.from(h, chroma, tone).toInt())
-        return if (dark) SectionColours(c(36.0, 19.0), c(26.0, 9.0), c(18.0, 93.0), c(24.0, 82.0), c(56.0, 80.0), c(40.0, 18.0), c(72.0, 62.0))
-        else SectionColours(c(30.0, 89.0), c(20.0, 94.0), c(40.0, 14.0), c(36.0, 30.0), c(56.0, 42.0), c(6.0, 99.0), c(60.0, 60.0))
+        return if (dark) SectionColours(c(12.0, 12.0), c(18.0, 93.0), c(24.0, 82.0), c(56.0, 80.0), c(40.0, 18.0), c(72.0, 62.0))
+        else SectionColours(c(8.0, 97.0), c(40.0, 14.0), c(36.0, 30.0), c(56.0, 42.0), c(6.0, 99.0), c(60.0, 60.0))
     }
 
     private companion object {
@@ -103,9 +101,9 @@ enum class SettingsSection(val icon: ImageVector, private val hue: Double) {
     }
 }
 
-/** A tile from [top] to [bottom], its title in [ink], its line in [quiet]; the mark [mark] under [onMark]; its light [glow]. */
+/** A tile's plain [card], its title in [ink], its line in [quiet]; the mark [mark] under [onMark]; its light [glow]. */
 @Immutable
-class SectionColours(val top: Color, val bottom: Color, val ink: Color, val quiet: Color, val mark: Color, val onMark: Color, val glow: Color)
+class SectionColours(val card: Color, val ink: Color, val quiet: Color, val mark: Color, val onMark: Color, val glow: Color)
 
 /** The part of Settings the page being composed belongs to; null: the main page, or a page elsewhere. */
 val LocalSettingsSection = staticCompositionLocalOf<SettingsSection?> { null }
@@ -117,9 +115,11 @@ fun rememberSectionColours(section: SettingsSection): SectionColours {
     return remember(section, cs.primary, dark) { section.colours(cs.primary, dark) }
 }
 
-/** One section on the main page: its mark in its shape, the same shape large and faint in the corner, what it holds. */
+/** One section on the main page: its mark in its shape and what it holds, on a plain card lit from behind. */
 @Composable
 fun SettingsTile(
+    /** Where its light is painted, behind every tile. */
+    layer: HaloLayer,
     section: SettingsSection,
     title: String,
     line: String,
@@ -127,10 +127,6 @@ fun SettingsTile(
     minHeight: Dp = 132.dp,
     /** As tall as its line of tiles (never in a column of them: the first would take it all). */
     fill: Boolean = false,
-    /** Two tiles tall: its shape is as large as the room it has. */
-    tall: Boolean = false,
-    /** Half a line wide: its shape sits in the top corner, beside the mark, so its edge never runs through the words. */
-    half: Boolean = false,
     /** Its page is open beside the list. */
     selected: Boolean = false,
     onClick: () -> Unit,
@@ -147,32 +143,15 @@ fun SettingsTile(
         contentColor = c.ink,
         modifier = modifier
             .lumoraPressScale(press, 0.97f)
-            // Light, not paint (the owner, 2026-12-25: "ours should have glowiness to these things"): dark glass lit from its
-            // mark, a lit edge and a halo at rest, full when pressed or open.
-            .lumoraGlow(card, interaction = press, selected = selected, color = c.glow, rest = TILE_REST)
-            .background(Brush.linearGradient(listOf(c.top, c.bottom)), card)
-            .clip(card)
-            .drawBehind {
-                val at = Offset(38.dp.toPx(), 38.dp.toPx())
-                drawRect(Brush.radialGradient(0f to c.glow.copy(alpha = 0.55f), 0.45f to c.glow.copy(alpha = 0.18f), 1f to c.glow.copy(alpha = 0f), center = at, radius = 220.dp.toPx()))
-            }
-            .border(1.dp, Brush.linearGradient(listOf(c.mark.copy(alpha = 0.7f), c.mark.copy(alpha = 0.12f))), card)
+            // Plain and solid; its light comes from behind it (HaloLayer), as the hero card's.
+            .litFromBehind(layer, section, c.glow, 28.dp, if (selected) HaloLit else HaloRest)
+            .background(c.card, card)
             .semantics { this.selected = selected },
     ) {
         Box {
-            // In a box of the tile's own size: it never makes the tile taller.
-            Box(Modifier.matchParentSize()) {
-                Box(
-                    Modifier
-                        .align(if (half) Alignment.TopEnd else Alignment.BottomEnd)
-                        .offset(x = if (tall) 72.dp else if (half) 42.dp else 34.dp, y = if (tall) (-64).dp else if (half) (-46).dp else 38.dp)
-                        .requiredSize(if (tall) 196.dp else if (half) 116.dp else 132.dp)
-                        .litShape(shape, c),
-                )
-            }
             Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight() else Modifier).heightIn(min = minHeight).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Box(
-                    Modifier.size(44.dp).lumoraGlow(CircleShape, color = c.glow, rest = 0.9f, halo = 16.dp, rim = false).clip(shape).background(c.mark),
+                    Modifier.size(44.dp).clip(shape).background(c.mark),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(section.icon, contentDescription = null, tint = c.onMark, modifier = Modifier.size(22.dp))
@@ -202,7 +181,7 @@ internal fun SectionTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Behind a section page's title: its shape, large, off the top corner, going as the title folds ([fold] 0 to 1). */
+/** Behind a section page: its light from the top, under every card, going as the title folds ([fold] 0 to 1). */
 @Composable
 internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Float) {
     val c = rememberSectionColours(section)
@@ -212,29 +191,7 @@ internal fun BoxScope.SectionBackdrop(section: SettingsSection, fold: () -> Floa
             .graphicsLayer { alpha = 1f - fold() }
             .drawBehind {
                 val at = Offset(size.width - 60.dp.toPx(), 100.dp.toPx())
-                drawRect(Brush.verticalGradient(0f to c.top, 0.4f to c.top.copy(alpha = 0f)))
-                drawCircle(Brush.radialGradient(0f to c.glow.copy(alpha = 0.5f), 0.5f to c.glow.copy(alpha = 0.16f), 1f to c.glow.copy(alpha = 0f), center = at, radius = 380.dp.toPx()), 380.dp.toPx(), at)
+                drawCircle(Brush.radialGradient(0f to c.glow.copy(alpha = 0.34f), 0.5f to c.glow.copy(alpha = 0.12f), 1f to c.glow.copy(alpha = 0f), center = at, radius = 380.dp.toPx()), 380.dp.toPx(), at)
             },
     )
-    Box(
-        Modifier
-            .align(Alignment.TopEnd)
-            .offset(x = 84.dp, y = (-56).dp)
-            .size(248.dp)
-            .graphicsLayer {
-                val f = fold()
-                alpha = 1f - f
-                rotationZ = f * 40f
-            }
-            .litShape(section.shape.toShape(), c, edge = 0.4f),
-    )
 }
-
-/** A large faint shape as a light: brighter inside, a thin lit edge. */
-private fun Modifier.litShape(shape: Shape, c: SectionColours, edge: Float = 0.75f): Modifier = this
-    .clip(shape)
-    .background(Brush.linearGradient(listOf(c.mark.copy(alpha = 0.3f), c.mark.copy(alpha = 0.05f))))
-    .border(1.5.dp, Brush.linearGradient(listOf(c.mark.copy(alpha = edge), c.mark.copy(alpha = edge / 5))), shape)
-
-/** A tile's halo at rest. */
-private const val TILE_REST = 0.5f
