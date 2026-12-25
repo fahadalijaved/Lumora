@@ -358,6 +358,17 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
                 val firstStart = !startedOnce
                 startedOnce = true
                 if (startedActivities++ == 0) {
+                    // What was watched on another device meanwhile; after the screen has had its first moments.
+                    appScope.launch {
+                        kotlinx.coroutines.delay(1_500L)
+                        if (startedActivities > 0) try {
+                            repository.catchUp()
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            android.util.Log.w("Lumora", "catch up failed", e)
+                        }
+                    }
                     // Back from away: "Ask for the PIN again" (P40), decided here, before the stamp goes.
                     // Also the process's first screen put back after Android killed the app, when it
                     // is a page above the main screen (the Player, a title page): the same gate a
