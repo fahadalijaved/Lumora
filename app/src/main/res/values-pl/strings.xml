@@ -279,6 +279,9 @@
     <string name="no_archive">Ten program nie ma nagrania w archiwum</string>
     <string name="more_options">Więcej opcji</string>
     <string name="audio_track">Ścieżka dźwiękowa</string>
+    <string name="sound_delay_row">Opóźnienie dźwięku · %1$s</string>
+    <string name="sound_delay_detail">Gdy głosy wyprzedzają ruch ust lub się spóźniają</string>
+    <string name="sound_delay_bluetooth">Zapamiętane osobno dla Bluetooth</string>
     <string name="subtitles">Napisy</string>
     <string name="playback_speed">Szybkość odtwarzania</string>
     <string name="sleep_timer">Wyłącznik czasowy</string>

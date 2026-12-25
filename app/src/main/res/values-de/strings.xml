@@ -273,6 +273,9 @@
     <string name="no_archive">Für diese Sendung gibt es keine Aufnahme</string>
     <string name="more_options">Weitere Optionen</string>
     <string name="audio_track">Tonspur</string>
+    <string name="sound_delay_row">Tonverzögerung · %1$s</string>
+    <string name="sound_delay_detail">Wenn Stimmen vor oder nach den Lippen kommen</string>
+    <string name="sound_delay_bluetooth">Für Bluetooth eigens gemerkt</string>
     <string name="subtitles">Untertitel</string>
     <string name="playback_speed">Wiedergabetempo</string>
     <string name="sleep_timer">Sleep-Timer</string>

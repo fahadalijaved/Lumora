@@ -273,6 +273,9 @@
     <string name="no_archive">Geen opname beschikbaar van dit programma</string>
     <string name="more_options">Meer opties</string>
     <string name="audio_track">Audiospoor</string>
+    <string name="sound_delay_row">Geluidsvertraging · %1$s</string>
+    <string name="sound_delay_detail">Als stemmen voor of na de lippen komen</string>
+    <string name="sound_delay_bluetooth">Apart onthouden voor bluetooth</string>
     <string name="subtitles">Ondertiteling</string>
     <string name="playback_speed">Afspeelsnelheid</string>
     <string name="sleep_timer">Slaaptimer</string>

@@ -276,6 +276,9 @@
     <string name="no_archive">Nu există replay pentru acest program</string>
     <string name="more_options">Mai multe opțiuni</string>
     <string name="audio_track">Pistă audio</string>
+    <string name="sound_delay_row">Întârzierea sunetului · %1$s</string>
+    <string name="sound_delay_detail">Dacă vocile vin înaintea sau după mișcarea buzelor</string>
+    <string name="sound_delay_bluetooth">Păstrată separat pentru Bluetooth</string>
     <string name="subtitles">Subtitrări</string>
     <string name="playback_speed">Viteza redării</string>
     <string name="sleep_timer">Temporizator de somn</string>

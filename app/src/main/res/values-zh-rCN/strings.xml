@@ -270,6 +270,9 @@
     <string name="no_archive">此节目没有回看</string>
     <string name="more_options">更多选项</string>
     <string name="audio_track">音轨</string>
+    <string name="sound_delay_row">声音延迟 · %1$s</string>
+    <string name="sound_delay_detail">当人声早于或晚于口型时</string>
+    <string name="sound_delay_bluetooth">蓝牙单独保存</string>
     <string name="subtitles">字幕</string>
     <string name="playback_speed">播放速度</string>
     <string name="sleep_timer">睡眠定时器</string>

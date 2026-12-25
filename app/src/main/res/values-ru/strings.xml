@@ -279,6 +279,9 @@
     <string name="no_archive">Этой передачи нет в архиве</string>
     <string name="more_options">Ещё</string>
     <string name="audio_track">Звуковая дорожка</string>
+    <string name="sound_delay_row">Задержка звука · %1$s</string>
+    <string name="sound_delay_detail">Если голоса опережают движение губ или отстают</string>
+    <string name="sound_delay_bluetooth">Для Bluetooth запоминается отдельно</string>
     <string name="subtitles">Субтитры</string>
     <string name="playback_speed">Скорость воспроизведения</string>
     <string name="sleep_timer">Таймер сна</string>

@@ -6182,6 +6182,12 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             "level", getString(R.string.sound_level), getString(if (levelling) R.string.sound_level_on else R.string.sound_level_off),
             checked = levelling, onPick = again { evenSound.levelChannels = !levelling }, lines = 2,
         )
+        // Moved by ear, against the lips on screen: applied at every step, the film plays on.
+        val delay = DockRow(
+            "delay", getString(R.string.sound_delay_row, SoundDelay.label(evenSound.delayMs)),
+            getString(if (evenSound.bluetooth) R.string.sound_delay_bluetooth else R.string.sound_delay_detail), lines = 2,
+            steps = DockSteps(again { evenSound.delayMs = SoundDelay.next(evenSound.delayMs, -1) }, again { evenSound.delayMs = SoundDelay.next(evenSound.delayMs, 1) }),
+        )
         val other: List<DockRow>? = if (!isLive()) null else buildList<DockRow> {
             val ch = otherSound.channel
             if (ch == null) add(DockRow("pick", getString(R.string.other_sound_pick), getString(R.string.other_sound_detail), lines = 2, onPick = { sheet.close(); pickOtherSound() }))
@@ -6193,7 +6199,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             }
         }
         soundDock.lists = listOfNotNull<Pair<String, List<DockRow>>>(
-            (getString(R.string.audio_track) to tracks).takeIf { tracks.isNotEmpty() },
+            // The delay under the tracks: in sight, where the other list would hide it below five rows.
+            (getString(R.string.audio_track) to tracks + delay).takeIf { tracks.isNotEmpty() },
             getString(R.string.sound) to modes + level,
             other?.let { getString(R.string.other_sound) to it },
         )

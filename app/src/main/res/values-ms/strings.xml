@@ -270,6 +270,9 @@
     <string name="no_archive">Tiada rakaman untuk rancangan ini</string>
     <string name="more_options">Lagi pilihan</string>
     <string name="audio_track">Trek audio</string>
+    <string name="sound_delay_row">Lengah bunyi · %1$s</string>
+    <string name="sound_delay_detail">Jika suara datang sebelum atau selepas gerak bibir</string>
+    <string name="sound_delay_bluetooth">Disimpan berasingan untuk Bluetooth</string>
     <string name="subtitles">Sari kata</string>
     <string name="playback_speed">Kelajuan main</string>
     <string name="sleep_timer">Pemasa tidur</string>

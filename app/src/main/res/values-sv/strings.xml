@@ -273,6 +273,9 @@
     <string name="no_archive">Ingen inspelning finns för det här programmet</string>
     <string name="more_options">Fler alternativ</string>
     <string name="audio_track">Ljudspår</string>
+    <string name="sound_delay_row">Ljudfördröjning · %1$s</string>
+    <string name="sound_delay_detail">Om rösterna kommer före eller efter läpparna</string>
+    <string name="sound_delay_bluetooth">Sparas för sig för Bluetooth</string>
     <string name="subtitles">Undertexter</string>
     <string name="playback_speed">Uppspelningshastighet</string>
     <string name="sleep_timer">Insomningstimer</string>
