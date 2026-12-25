@@ -1688,6 +1688,9 @@ class PlaylistRepository(
      */
     private suspend fun refreshStremio(playlist: PlaylistEntity): Int = kotlinx.coroutines.coroutineScope {
         val stremio = stremioFor(playlist.id)
+        // What was watched and saved elsewhere is what a pull is mostly for: at once, not after every catalog, nor after the
+        // addon list (Stremio's server looks at every addon again before it answers that one).
+        val account = async { if (playlist.updatedAt > 0) { pullStremioLibrary(playlist); true } else false }
         val defaultsIn = stremio.ensureDefaults()
         val catalogs = stremio.browsableCatalogsWithDefaults()
         // Cinemeta didn't answer: that is the network's fault, not the addon list's.
@@ -1711,8 +1714,6 @@ class PlaylistRepository(
                 }
             }
         }
-        // What was watched and saved elsewhere is what a pull is mostly for: at once, not after every catalog.
-        val account = async { if (playlist.updatedAt > 0) { pullStremioLibrary(playlist); true } else false }
 
         // Genre rows, fetched alongside the catalogs (their own small gate), never waited on for long.
         val genres = planGenreRows(playlist.id, stremio, groups, kinds)

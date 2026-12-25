@@ -37,7 +37,7 @@ object FakeAccount : Interceptor {
     val items = ConcurrentHashMap<String, JsonObject>()
     val puts = java.util.concurrent.atomic.AtomicInteger()
 
-    /** Set: the addons are there too, and each catalog takes this long to answer. */
+    /** Set: the account has an addon (its list takes 1.5 s), and each of its catalogs takes this long to answer. */
     @Volatile var catalogMs: Long? = null
 
     private const val MANIFEST = """{"id":"slow","name":"Slow","version":"1.0.0","resources":["catalog"],"types":["movie"],"idPrefixes":["tt"],
@@ -57,12 +57,15 @@ object FakeAccount : Interceptor {
                 puts.incrementAndGet()
                 JsonObject().apply { addProperty("success", true) }
             }
+            "addonCollectionGet" -> catalogMs?.let {
+                Thread.sleep(1_500)
+                JsonParser.parseString("""{"addons":[{"transportUrl":"https://slow.example.com/manifest.json","manifest":$MANIFEST}]}""").asJsonObject
+            }
             else -> null
         }
         val slow = catalogMs
         val addon = when {
             slow == null || result != null -> null
-            req.url.pathSegments.last() == "manifest.json" -> MANIFEST
             "catalog" in req.url.pathSegments -> { Thread.sleep(slow); """{"metas":[{"id":"tt0000001","type":"movie","name":"One"}]}""" }
             else -> null
         }
@@ -160,7 +163,7 @@ class SignedInWatchingTest {
         assertEquals(listOf(film to hour), watching(phone))
         val rows = whole.await()
         println("swipe down: films in $films ms, every row in $rows ms")
-        assertTrue("films $films ms, rows $rows ms", rows >= 4_000 && films < rows - 1_500)
+        assertTrue("films $films ms, rows $rows ms", rows >= 5_500 && films < 1_500)
     }
 
     @Test fun aFilmTheAccountCallsFinishedOrRemovedIsWatchedAgain() = runBlocking {
