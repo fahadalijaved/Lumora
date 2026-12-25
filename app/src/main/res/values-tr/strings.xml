@@ -479,7 +479,7 @@
     <string name="pref_download_folder">İndirme klasörü</string>
     <string name="download_folder_choose">Klasör seç…</string>
     <string name="download_folder_app">Lumora\'nın kendi klasörünü kullan</string>
-    <string name="download_folder_app_summary">Lumora\'nın klasörü (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Lumora\'nın içinde. Dosyaları başka uygulamalarda görmek için bir klasör seç</string>
     <string name="download_done">İndirildi: %1$s</string>
     <string name="gesture_play">Oynatılıyor</string>
     <string name="gesture_pause">Duraklatıldı</string>

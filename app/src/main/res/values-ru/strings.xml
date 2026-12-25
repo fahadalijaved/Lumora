@@ -489,7 +489,7 @@
     <string name="pref_download_folder">Папка загрузок</string>
     <string name="download_folder_choose">Выбрать папку…</string>
     <string name="download_folder_app">Использовать папку Lumora</string>
-    <string name="download_folder_app_summary">Папка Lumora (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Внутри Lumora. Выберите папку, чтобы видеть файлы в других приложениях</string>
     <string name="download_done">Скачано: %1$s</string>
     <string name="gesture_play">Воспроизведение</string>
     <string name="gesture_pause">Пауза</string>

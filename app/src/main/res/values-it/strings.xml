@@ -484,7 +484,7 @@
     <string name="pref_download_folder">Cartella dei download</string>
     <string name="download_folder_choose">Scegli una cartella…</string>
     <string name="download_folder_app">Usa la cartella di Lumora</string>
-    <string name="download_folder_app_summary">Cartella di Lumora (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Dentro Lumora. Scegli una cartella per vedere i file nelle altre app</string>
     <string name="download_done">Scaricato: %1$s</string>
     <string name="gesture_play">In riproduzione</string>
     <string name="gesture_pause">In pausa</string>

@@ -479,7 +479,7 @@
     <string name="pref_download_folder">Download-Ordner</string>
     <string name="download_folder_choose">Ordner auswählen…</string>
     <string name="download_folder_app">Lumoras eigenen Ordner verwenden</string>
-    <string name="download_folder_app_summary">Lumoras Ordner (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">In Lumora selbst. Wähle einen Ordner, um die Dateien in anderen Apps zu sehen</string>
     <string name="download_done">Heruntergeladen: %1$s</string>
     <string name="gesture_play">Wiedergabe</string>
     <string name="gesture_pause">Pausiert</string>

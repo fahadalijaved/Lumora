@@ -474,7 +474,7 @@
     <string name="pref_download_folder">Folder muat turun</string>
     <string name="download_folder_choose">Pilih folder…</string>
     <string name="download_folder_app">Guna folder Lumora sendiri</string>
-    <string name="download_folder_app_summary">Folder Lumora (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Di dalam Lumora. Pilih folder untuk melihat fail dalam aplikasi lain</string>
     <string name="download_done">Dimuat turun: %1$s</string>
     <string name="gesture_play">Dimainkan</string>
     <string name="gesture_pause">Dijeda</string>

@@ -479,7 +479,7 @@
     <string name="pref_download_folder">Downloadmap</string>
     <string name="download_folder_choose">Kies een map…</string>
     <string name="download_folder_app">Eigen map van Lumora gebruiken</string>
-    <string name="download_folder_app_summary">Map van Lumora (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">In Lumora zelf. Kies een map om de bestanden in andere apps te zien</string>
     <string name="download_done">Gedownload: %1$s</string>
     <string name="gesture_play">Speelt af</string>
     <string name="gesture_pause">Gepauzeerd</string>

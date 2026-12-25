@@ -479,7 +479,7 @@
     <string name="pref_download_folder">Nedladdningsmapp</string>
     <string name="download_folder_choose">Välj en mapp…</string>
     <string name="download_folder_app">Använd Lumoras egen mapp</string>
-    <string name="download_folder_app_summary">Lumoras mapp (Android › data › com.fahadali.lumora)</string>
+    <string name="download_folder_app_summary">Inuti Lumora. Välj en mapp för att se filerna i andra appar</string>
     <string name="download_done">Nedladdat: %1$s</string>
     <string name="gesture_play">Spelar</string>
     <string name="gesture_pause">Pausad</string>
