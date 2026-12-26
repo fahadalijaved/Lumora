@@ -176,7 +176,7 @@ internal fun XtreamForm(
                             ex.loginRefused() -> passError =
                                 ex.message?.takeUnless { HTTP_ONLY.matches(it) } ?: context.getString(R.string.playlist_login_wrong)
                             ex is XtreamException -> hostError = context.getString(R.string.playlist_server_said, ex.message)
-                            ex is IOException -> hostError = context.getString(R.string.playlist_unreachable)
+                            ex is IOException -> hostError = com.fahadali.lumora.data.xtream.LoginReason.after(context.getString(R.string.playlist_unreachable), ex)
                             else -> hostError = context.getString(R.string.playlist_not_xtream)
                         }
                     },
@@ -355,7 +355,8 @@ internal fun M3uForm(
         check0.run(
             work = { check(s, ua.trim()) },
             failed = { ex ->
-                urlError = context.getString(if (ex is NotAPlaylist) R.string.playlist_not_m3u else R.string.playlist_unreachable)
+                urlError = if (ex is NotAPlaylist) context.getString(R.string.playlist_not_m3u)
+                else com.fahadali.lumora.data.xtream.LoginReason.after(context.getString(R.string.playlist_unreachable), ex)
             },
             done = { onSave(fields) },
         )
