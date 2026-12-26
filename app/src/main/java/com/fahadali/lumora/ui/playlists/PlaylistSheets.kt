@@ -356,7 +356,8 @@ private fun WhatItLoads(playlistId: Long) {
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
         Text(stringResource(R.string.iptv_loads), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
         Text(stringResource(R.string.iptv_loads_line), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Their names are as long as the language makes them: over two lines, never cut.
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((kind, name) in listOf(Kind.LIVE to R.string.tab_live, Kind.MOVIE to R.string.tab_movies, Kind.SERIES to R.string.tab_series)) {
                 val on = kind !in out
                 LumoraFilterChip(selected = on, onClick = {

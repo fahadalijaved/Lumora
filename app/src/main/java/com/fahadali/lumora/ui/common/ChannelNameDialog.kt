@@ -6,10 +6,15 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.core.os.bundleOf
@@ -37,6 +42,9 @@ class ChannelNameDialog : M3eDialogFragment() {
             app.appScope.launch { app.repository.getChannel(id)?.let { app.repository.renameChannel(it, now) } }
             Unit
         }
+        // The cursor stands in the name, and the keyboard is up: there is nothing else to do here.
+        val field = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
         FormDialog(
             onDismissRequest = { dismiss() },
             confirmButton = { LumoraDialogMainAction(label = stringResource(R.string.save), onClick = save) },
@@ -44,7 +52,7 @@ class ChannelNameDialog : M3eDialogFragment() {
             title = { Text(stringResource(R.string.channel_rename)) },
             text = {
                 FormField(
-                    name, { name = it }, stringResource(R.string.playlist_name), hint = stringResource(R.string.channel_rename_hint),
+                    name, { name = it }, stringResource(R.string.playlist_name), modifier = Modifier.focusRequester(field), hint = stringResource(R.string.channel_rename_hint),
                     capitalization = KeyboardCapitalization.Sentences, last = true, onDone = save,
                 )
             },

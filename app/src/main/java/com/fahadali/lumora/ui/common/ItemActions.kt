@@ -531,6 +531,8 @@ object ItemActions {
         R.string.action_resume to { LumoraIcons.Menu.play },
         R.string.tv_guide to { LumoraIcons.Menu.guide },
         R.string.backup_channel to { BACKUP_ICON },
+        R.string.channel_rename to { LumoraIcons.Menu.rename },
+        R.string.channel_hide to { LumoraIcons.Menu.hide },
         R.string.hub_drop to { DROP_ICON },
         R.string.mark_watched to { LumoraIcons.Menu.check },
         R.string.mark_unwatched to { UNWATCHED_ICON },

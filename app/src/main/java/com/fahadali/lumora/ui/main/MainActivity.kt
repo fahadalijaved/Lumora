@@ -304,7 +304,10 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         get() = activePlaylist.value?.let { com.fahadali.lumora.data.ImportProgress.comingIn(it) && it.id in refreshing.value } == true
 
     private fun liftCurtain() {
-        if (!settingUp) curtain.hide { playEntrance() }
+        if (settingUp) return
+        curtain.hide { playEntrance() }
+        // Over to IPTV, or IPTV was the answer to the start question.
+        startOnLast()
     }
 
     private fun warmUp(whole: Boolean = false, done: () -> Unit) {
@@ -933,7 +936,12 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             val last = settings.prefs.getLong(KEY_LAST_IPTV, -1)
             val iptv = playlists.value.filterNot { it.isStremio }
             val target = iptv.firstOrNull { it.id == last } ?: iptv.firstOrNull()
-            if (target == null) dialogs.showAddChooser() else switchPlaylist(target.id)
+            if (target == null) dialogs.showAddChooser() else {
+                val there = target.id == activePlaylist.value?.id
+                switchPlaylist(target.id)
+                // The page was ready under the question: nothing lifts, so it is said here.
+                if (there) startOnLast()
+            }
             return
         }
         // Stremio: "Who's watching?" first (Netflix / Nuvio style).
