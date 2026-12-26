@@ -37,6 +37,9 @@ internal object SpeakerSound {
     internal fun speakersOnly(types: List<Int>): Boolean =
         types.isNotEmpty() && types.all { it in OWN } && AudioDeviceInfo.TYPE_BUILTIN_SPEAKER in types
 
+    /** The kinds whose clock was measured wrong, and that Lumora can decode anywhere. Others (DTS:X, AC-4) might have no decoder: silence. */
+    internal fun dolby(mime: String?) = mime == MimeTypes.AUDIO_AC3 || mime == MimeTypes.AUDIO_E_AC3 || mime == MimeTypes.AUDIO_E_AC3_JOC
+
     private val OWN = setOf(
         AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE, AudioDeviceInfo.TYPE_TELEPHONY,
         AudioDeviceInfo.TYPE_REMOTE_SUBMIX, AudioDeviceInfo.TYPE_BUS, AudioDeviceInfo.TYPE_TV_TUNER, AudioDeviceInfo.TYPE_FM,
@@ -44,7 +47,7 @@ internal object SpeakerSound {
 
     /** Says it can't take sound that isn't decoded while [decodeHere]: the renderers then find a decoder for it. */
     private class Decoded(sink: AudioSink, private val decodeHere: () -> Boolean) : ForwardingAudioSink(sink) {
-        private fun ours(format: Format) = format.sampleMimeType != MimeTypes.AUDIO_RAW && decodeHere()
+        private fun ours(format: Format) = dolby(format.sampleMimeType) && decodeHere()
 
         override fun supportsFormat(format: Format): Boolean = !ours(format) && super.supportsFormat(format)
 

@@ -20,6 +20,9 @@ internal class WarmSound(private val player: Player, private val handler: Handle
     private var began = 0L
     private var volume = 1f
     private var back = false
+    private var played = 0L
+    private var lastTime = 0L
+    private var lastAt = 0L
     private var raw: () -> Boolean = { true }
 
     val running: Boolean get() = then != null
@@ -35,6 +38,9 @@ internal class WarmSound(private val player: Player, private val handler: Handle
         from = player.currentPosition
         began = SystemClock.elapsedRealtime()
         back = false
+        played = 0
+        lastTime = began
+        lastAt = from
         this.raw = raw
         volume = player.volume
         player.volume = 0f
@@ -52,7 +58,13 @@ internal class WarmSound(private val player: Player, private val handler: Handle
     private val tick: Runnable = object : Runnable {
         override fun run() {
             val at = player.currentPosition
-            when (if (!back && !raw()) Step.SHOW else step(back, player.isPlaying, player.playWhenReady, player.playbackState == Player.STATE_READY, at - from, SystemClock.elapsedRealtime() - began)) {
+            val now = SystemClock.elapsedRealtime()
+            // By the time it played, not by its position: a sound delay moves that by up to a second at the start.
+            if (player.isPlaying) played += now - lastTime
+            lastTime = now
+            val jumped = kotlin.math.abs(at - lastAt) > JUMP_MS
+            lastAt = at
+            when (if (!back && !raw()) Step.SHOW else step(back, player.isPlaying, player.playWhenReady, player.playbackState == Player.STATE_READY, played, jumped, now - began)) {
                 Step.WAIT -> handler.postDelayed(this, TICK_MS)
                 Step.GO_BACK -> {
                     back = true
@@ -79,13 +91,15 @@ internal class WarmSound(private val player: Player, private val handler: Handle
         /** However slow the TV, the film isn't kept back longer than this. */
         const val MOST_MS = 4_000L
         private const val TICK_MS = 50L
+        /** Further than any sound delay: the viewer jumped. */
+        private const val JUMP_MS = 3_000L
 
-        /** [moved]: how far the film got since it began. A pause or a jump by the viewer ends it: the film is theirs. */
-        fun step(back: Boolean, playing: Boolean, wanted: Boolean, ready: Boolean, moved: Long, tookMs: Long): Step = when {
+        /** [playedMs]: how long it has played. A pause or a jump by the viewer ends it: the film is theirs. */
+        fun step(back: Boolean, playing: Boolean, wanted: Boolean, ready: Boolean, playedMs: Long, jumped: Boolean, tookMs: Long): Step = when {
             !wanted || tookMs >= MOST_MS -> Step.SHOW
             back -> if (ready) Step.SHOW else Step.WAIT
-            moved < 0 || moved > WARM_MS * 4 -> Step.SHOW
-            playing && moved >= WARM_MS -> Step.GO_BACK
+            jumped -> Step.SHOW
+            playing && playedMs >= WARM_MS -> Step.GO_BACK
             else -> Step.WAIT
         }
     }
