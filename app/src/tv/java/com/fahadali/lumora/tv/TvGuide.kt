@@ -227,6 +227,11 @@ internal object TvGuide {
                     val since = channels.getOrNull(row)?.let { CatchUp.since(it, now) } ?: now
                     hour = TvGuideRules.step(of(row), hour, on, minOf(since, hour).coerceAtLeast(start), end)
                 }
+                // The remote's own menu key: as OK held.
+                KeyEvent.KEYCODE_MENU -> {
+                    if (event.repeatCount == 0) channels.getOrNull(row)?.let { onHold(it, TvGuideRules.at(of(row), hour)) }
+                    return true
+                }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                     if (event.repeatCount == 0) pressed = true
                     else if (pressed && event.isLongPress) {
@@ -312,14 +317,14 @@ internal object TvGuide {
 
             canvas.save()
             canvas.clipRect(left - dp(4), top, width.toFloat(), height.toFloat())
-            for (r in first..last) if (r != row) programmes(canvas, r, clockMs)
-            if (row in first..last) programmes(canvas, row, clockMs)
-            // Now.
+            // Now: between the rows and under them, never through somebody's words.
             val at = left + px(clockMs) - x.at
             if (at > left) {
                 fill.color = TvLight.accent
                 canvas.drawRect(at - dp(1), top, at + dp(1), height.toFloat(), fill)
             }
+            for (r in first..last) if (r != row) programmes(canvas, r, clockMs)
+            if (row in first..last) programmes(canvas, row, clockMs)
             canvas.restore()
 
             canvas.save()
@@ -421,8 +426,13 @@ internal object TvGuide {
             canvas.save()
             canvas.clipRect(left, 0f, width.toFloat(), top)
             var t = start + ((x.at / dp(MINUTE_DP)).toLong() / 30) * HALF_MS
+            var said = false
             while (left + px(t) - x.at < width && t < end) {
-                canvas.drawText(clockFormat.format(java.util.Date(t)), left + px(t) - x.at + dp(4), top - dp(12), ink)
+                val hourText = clockFormat.format(java.util.Date(t))
+                // Another day than today says which, once.
+                val day = if (said || android.text.format.DateUtils.isToday(t) || left + px(t) - x.at < left) "" else android.text.format.DateUtils.formatDateTime(act, t, android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY) + "  "
+                if (day.isNotEmpty()) said = true
+                canvas.drawText(day + hourText, left + px(t) - x.at + dp(4), top - dp(12), ink)
                 t += HALF_MS
             }
             canvas.restore()

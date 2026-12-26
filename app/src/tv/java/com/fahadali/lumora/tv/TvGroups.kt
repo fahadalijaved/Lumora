@@ -59,8 +59,8 @@ internal object TvGroups {
         private val overlay = TvOverlay(act, root)
 
         fun open() {
-            list.adapter = adapter
             adapter.setHasStableIds(true)
+            list.adapter = adapter
             val onlyPinned = act.tvPill(act.getString(R.string.tv_iptv_only_pinned))
             val everything = act.tvPill(act.getString(R.string.tv_iptv_show_all))
             onlyPinned.setOnClickListener {
@@ -122,6 +122,8 @@ internal object TvGroups {
                 fun name() = groups.getOrNull(h.bindingAdapterPosition)?.name
                 row.setOnClickListener { name()?.let { prefs.setHidden(p.id, kind, it, it !in prefs.hidden(p.id, kind)) } }
                 row.setOnLongClickListener { name()?.let { menu(act, p, kind, it) }; true }
+                // The remote's own menu key: as OK held.
+                row.setOnKeyListener { v, code, e -> code == android.view.KeyEvent.KEYCODE_MENU && e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0 && v.performLongClick() }
                 return h
             }
 

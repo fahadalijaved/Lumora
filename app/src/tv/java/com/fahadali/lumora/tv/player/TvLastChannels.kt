@@ -103,7 +103,8 @@ internal class TvLastChannels(
             gravity = Gravity.CENTER_VERTICAL
             if (!ch.logo.isNullOrBlank()) addView(ImageView(act).apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                load(ch.logo)
+                // No picture behind the address: no gap in its place.
+                load(ch.logo) { listener(onError = { _, _ -> isVisible = false }) }
             }, LinearLayout.LayoutParams(act.dp(46), act.dp(30)).apply { marginEnd = act.dp(10) })
             addView(act.tvText(15f, bold = true).apply { text = ch.name }, LinearLayout.LayoutParams(0, -2, 1f))
         }, LinearLayout.LayoutParams(-1, -2))
