@@ -286,6 +286,9 @@ class TvHomePage(
         val room = heroRoom()
         rows.translationY = room.toFloat()
         hero.isVisible = hasHero
+        // With the big card in already, what the page says stands under it, not across it.
+        val under = if (hasHero) (hero.layoutParams as FrameLayout.LayoutParams).topMargin + act.dp(TvHeroCards.HEIGHT_DP) else 0
+        if (empty.paddingTop != under) empty.setPadding(0, under, 0, 0)
         chipsScroll.isVisible = hasChips
         chipsScroll.translationY = if (hasHero) 0f else -act.dp(TvHeroCards.HEIGHT_DP).toFloat()
         val to = if (down) -room.toFloat() else 0f

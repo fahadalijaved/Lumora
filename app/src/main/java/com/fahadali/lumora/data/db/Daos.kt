@@ -310,13 +310,16 @@ interface ChannelDao {
     @Query("SELECT kind, COUNT(*) AS count FROM channels WHERE playlistId = :playlistId GROUP BY kind")
     fun observeKinds(playlistId: Long): Flow<List<KindCount>>
 
+    // The LIMIT keeps the adult words outside: asked once per category, not once per title (140,000 films: 199 ms -> 43).
     @Query(
         """
-        SELECT groupTitle AS name, COUNT(*) AS count FROM channels
-        WHERE playlistId = :playlistId AND kind = :kind
-          AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-        GROUP BY groupTitle
-        ORDER BY MIN(position)
+        SELECT name, count FROM (
+            SELECT groupTitle AS name, COUNT(*) AS count, MIN(position) AS first FROM channels
+            WHERE playlistId = :playlistId AND kind = :kind
+            GROUP BY groupTitle LIMIT -1
+        )
+        WHERE (:hideAdult = 0 OR NOT (lower(name) LIKE '%adult%' OR lower(name) LIKE '%xxx%' OR name LIKE '%18+%' OR lower(name) LIKE '%porn%'))
+        ORDER BY first
         """
     )
     fun observeGroups(playlistId: Long, kind: String, hideAdult: Boolean): Flow<List<GroupCount>>

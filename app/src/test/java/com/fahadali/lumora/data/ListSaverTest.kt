@@ -7,6 +7,7 @@ import com.fahadali.lumora.data.db.ChannelEntity
 import com.fahadali.lumora.data.db.Kind
 import com.fahadali.lumora.data.db.LumoraDatabase
 import com.fahadali.lumora.data.db.PlaylistEntity
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -77,6 +78,13 @@ class ListSaverTest {
         refresh(rows.drop(1).mapIndexed { i, r -> r.copy(position = i) })
         assertEquals(listOf("B", "B"), all().map { it.groupTitle })
         assertTrue(all().all { ids[it.groupTitle + it.url] == it.id })
+    }
+
+    @Test fun categoriesInTheProvidersOrderWithoutTheAdultOnes() = runBlocking {
+        refresh(listOf(row(1, 0, "News"), row(2, 1, "XXX | Late"), row(3, 2, "Films"), row(4, 3, "Films"), row(5, 4, "Action")))
+        suspend fun groups(hide: Boolean) = db.channels().observeGroups(mine, Kind.MOVIE, hide).first().map { it.name to it.count }
+        assertEquals(listOf("News" to 1, "XXX | Late" to 1, "Films" to 2, "Action" to 1), groups(false))
+        assertEquals(listOf("News" to 1, "Films" to 2, "Action" to 1), groups(true))
     }
 
     @Test fun aHalfSavedListIsCarriedOn() = runBlocking {
