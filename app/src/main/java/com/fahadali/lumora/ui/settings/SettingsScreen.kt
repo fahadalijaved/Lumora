@@ -181,6 +181,7 @@ private fun SettingsPageContent(
             SettingsActivity.Page.SOURCE_FILTERS -> SourceFiltersPage(env, host)
             SettingsActivity.Page.PLUGINS -> PluginsPage(env, host)
             SettingsActivity.Page.SERVICES -> ServicesPage(env, host)
+            SettingsActivity.Page.DEVICES -> DevicesPage(env, host, remember { SettingsActivity.inviteOf(env.activity.intent) })
             SettingsActivity.Page.SUBTITLE_STYLE -> SubtitleStylePage()
             SettingsActivity.Page.LICENCES -> LicencesPage()
             // View pages (SettingsActivity keeps their shell).

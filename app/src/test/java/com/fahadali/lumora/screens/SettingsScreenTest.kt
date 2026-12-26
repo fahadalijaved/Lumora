@@ -70,6 +70,7 @@ class SettingsScreenTest {
         render(SettingsActivity.Page.PLUGINS, "doing_dark")
     }
     @Test fun services() = render(SettingsActivity.Page.SERVICES)
+    @Test fun devices() = render(SettingsActivity.Page.DEVICES)
 
     /** The open Fold: the list with a page beside it. */
     @Test @Config(qualifiers = Screens.UNFOLDED)
