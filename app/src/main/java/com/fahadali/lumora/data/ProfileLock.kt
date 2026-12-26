@@ -24,15 +24,25 @@ class ProfileLock(private val prefs: SharedPreferences) {
 
     fun set(profileId: Long, pin: String) = prefs.edit { putString(key(profileId), hash(pin)) }
 
+    /** The lock as another device can keep it (its salt with it; never the PIN), or null: not locked. */
+    fun carried(profileId: Long): String? = prefs.getString(key(profileId), null)?.let { if (SEP in it) it else "$salt$SEP$it" }
+
+    /** A lock that came from another device ([carried] there): the same PIN opens it. */
+    fun carry(profileId: Long, lock: String) = prefs.edit(commit = true) { putString(key(profileId), lock) }
+
     fun clear(profileId: Long) = prefs.edit { remove(key(profileId)) }
 
     /** Right PIN (or no lock at all). */
-    fun check(profileId: Long, pin: String): Boolean = prefs.getString(key(profileId), null)?.let { it == hash(pin) } ?: true
+    fun check(profileId: Long, pin: String): Boolean = prefs.getString(key(profileId), null)?.let {
+        // One of another device has that device's salt in front.
+        if (SEP in it) it.substringAfter(SEP) == hash(pin, it.substringBefore(SEP)) else it == hash(pin)
+    } ?: true
 
-    private fun hash(pin: String): String =
+    private fun hash(pin: String, salt: String = this.salt): String =
         MessageDigest.getInstance("SHA-256").digest("$salt:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
 
     private companion object {
         const val KEY_SALT = "profile_pin_salt"
+        const val SEP = ":"
     }
 }

@@ -41,6 +41,20 @@ internal object SyncKey {
 internal class SyncIds(private val prefs: SharedPreferences) {
     fun of(p: PlaylistEntity): String = prefs.getString(KEY + p.id, null) ?: from(p.source, p.xtreamUser).also { set(p.id, it) }
 
+    /**
+     * A Stremio profile's: of the same account, else of the same name, is the same person on both. [taken]: a second one of
+     * that name on this device is somebody else.
+     */
+    fun ofProfile(p: PlaylistEntity, account: String?, taken: Set<String>): String = prefs.getString(KEY + p.id, null) ?: run {
+        val base = from("stremio://" + (account ?: "name/" + p.name.trim()).lowercase(), null)
+        generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base-$it" }.first { it !in taken }.also { set(p.id, it) }
+    }
+
+    /** The one it was given before, if any. */
+    fun known(playlistId: Long): String? = prefs.getString(KEY + playlistId, null)
+
+    fun forget(playlistId: Long) = prefs.edit { remove(KEY + playlistId) }
+
     fun set(playlistId: Long, id: String) = prefs.edit { putString(KEY + playlistId, id) }
 
     companion object {
