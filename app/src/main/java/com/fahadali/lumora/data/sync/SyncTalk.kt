@@ -29,10 +29,10 @@ class SyncTalk(private val file: File, private val me: String, private val areas
         return toJson(ledger.told { areaOf(it) in share }, whole = false)
     }
 
-    /** What the other one [told], put in place here. Returns how many things could not be, for now. */
-    suspend fun hear(told: String, share: Set<String>): Int {
+    /** What the other one [told], put in place here; [first]: they have only just been paired. Returns how many things could not be, for now. */
+    suspend fun hear(told: String, share: Set<String>, first: Boolean = false): Int {
         val ledger = load()
-        ledger.merge(fromJson(told)) { areaOf(it) in share }
+        ledger.merge(fromJson(told), if (first) clock() else null) { areaOf(it) in share }
         // Written down before anything is touched: cut off half way, the rest is still known to be wanted, not missing.
         save(ledger)
         val byName = areas.associateBy { it.name }
