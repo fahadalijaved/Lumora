@@ -114,6 +114,8 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
         val row = p ?: app.repository.createStremioProfile(called).also {
             ids.set(it.id, id)
             app.stremioFor(it.id).settled()
+            // With an account or without: that was answered where it comes from.
+            app.settings.prefs.edit().putBoolean(OFFERED + it.id, true).apply()
         }
         val lock = o.text("lock")
         if (lock != null) app.profileLock.carry(row.id, lock) else app.profileLock.clear(row.id)
@@ -126,6 +128,8 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
 
     private companion object {
         const val WHO = "who"
+        /** MainActivity.stremioOfferedKey: "Sign in to Stremio?" was asked. */
+        const val OFFERED = "stremio_signin_offered_"
         const val PHOTO = "photo"
         const val ACCOUNT = "account"
         const val ADDON = "addon"
