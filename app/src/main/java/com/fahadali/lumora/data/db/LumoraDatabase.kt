@@ -46,7 +46,7 @@ abstract class LumoraDatabase : RoomDatabase() {
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                 .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .addCallback(object : RoomDatabase.Callback() {
-                    // A long playlist's rows go into four sorted indexes: with SQLite's 2 MB it wrote and read the same pages over
+                    // A long playlist's rows go into seven sorted indexes: with SQLite's 2 MB it wrote and read the same pages over
                     // and over (measured with 150,000 rows, 2026-12-26: half the time with 16). The writing connection's only.
                     override fun onOpen(db: SupportSQLiteDatabase) = db.execSQL("PRAGMA cache_size = -16000")
                 })
@@ -114,7 +114,8 @@ abstract class LumoraDatabase : RoomDatabase() {
 
         /**
          * v7: a long IPTV playlist's pages without reading the whole list for each row (the owner, 2026-12-26: a minute from
-         * Stremio to IPTV and back). 200,000 rows: the newest 251 ms -> 1, the best rated 238 -> 1, the categories 628 -> 149.
+         * Stremio to IPTV and back). 200,000 rows: the newest 251 ms -> 1, the best rated 238 -> 1, the categories 628 -> 149,
+         * the favourites 600 -> 1 (nine such questions on one page), a category opened 564 -> 4.
          * Nothing is taken away: one column more, worked out from the rating that is there, and the indexes made anew.
          */
         internal val SQL_6_7 = listOf(
@@ -122,6 +123,7 @@ abstract class LumoraDatabase : RoomDatabase() {
             "UPDATE `channels` SET `score` = CAST(`rating` AS REAL) WHERE `rating` IS NOT NULL AND `rating` != ''",
             "DROP INDEX IF EXISTS `index_channels_playlistId_kind_groupTitle`",
             "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_groupTitle_position` ON `channels` (`playlistId`, `kind`, `groupTitle`, `position`)",
+            "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_url` ON `channels` (`playlistId`, `url`)",
             "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_addedAt_position` ON `channels` (`playlistId` ASC, `kind` ASC, `addedAt` DESC, `position` ASC)",
             "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_score_position` ON `channels` (`playlistId` ASC, `kind` ASC, `score` DESC, `position` ASC)",
         )

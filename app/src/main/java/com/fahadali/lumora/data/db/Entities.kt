@@ -70,6 +70,8 @@ object Kind {
         // v7: the newest and the best rated of a long playlist, without reading all of it for a row of 24.
         Index(value = ["playlistId", "kind", "addedAt", "position"], orders = [Index.Order.ASC, Index.Order.ASC, Index.Order.DESC, Index.Order.ASC]),
         Index(value = ["playlistId", "kind", "score", "position"], orders = [Index.Order.ASC, Index.Order.ASC, Index.Order.DESC, Index.Order.ASC]),
+        // v7: a favourite's, a recent channel's or a resume point's row by its address.
+        Index(value = ["playlistId", "url"]),
         // v6 (P33): an IPTV "All movies / All series" list grouped by title.
         Index(value = ["playlistId", "kind", "titleKey"]),
     ],
