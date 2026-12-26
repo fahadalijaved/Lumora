@@ -522,6 +522,9 @@
     <string name="importing_playlist">Setting up %1$s…</string>
     <string name="import_downloading">Downloading</string>
     <string name="import_saving">Saving</string>
+    <string name="iptv_loads">What it loads</string>
+    <string name="iptv_loads_line">Leave out what you don\'t watch: the list loads faster</string>
+    <string name="iptv_loads_one">One of them has to stay on</string>
     <string name="importing_hint">Loading channels, movies and series. This happens once.</string>
     <string name="chooser_welcome">Welcome to Lumora</string>
     <string name="searching">Searching…</string>

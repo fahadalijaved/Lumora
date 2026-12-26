@@ -504,6 +504,9 @@
     <string name="importing_playlist">Préparation de %1$s…</string>
     <string name="import_downloading">Téléchargement</string>
     <string name="import_saving">Enregistrement</string>
+    <string name="iptv_loads">Ce qui est chargé</string>
+    <string name="iptv_loads_line">Laissez de côté ce que vous ne regardez pas : la liste se charge plus vite</string>
+    <string name="iptv_loads_one">L’un d’eux doit rester activé</string>
     <string name="importing_hint">Chargement des chaînes, films et séries. Cela n\'arrive qu\'une fois.</string>
     <string name="chooser_welcome">Bienvenue dans Lumora</string>
     <string name="searching">Recherche…</string>

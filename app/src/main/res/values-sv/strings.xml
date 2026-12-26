@@ -499,6 +499,9 @@
     <string name="importing_playlist">Förbereder %1$s…</string>
     <string name="import_downloading">Laddar ned</string>
     <string name="import_saving">Sparar</string>
+    <string name="iptv_loads">Vad som laddas</string>
+    <string name="iptv_loads_line">Hoppa över det du inte ser: listan laddas snabbare</string>
+    <string name="iptv_loads_one">En av dem måste vara på</string>
     <string name="importing_hint">Laddar kanaler, filmer och serier. Det här händer bara en gång.</string>
     <string name="chooser_welcome">Välkommen till Lumora</string>
     <string name="searching">Söker…</string>

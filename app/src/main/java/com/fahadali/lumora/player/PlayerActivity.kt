@@ -340,7 +340,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             val hide = settings.hideAdult
             val groups = repo.observeGroups(pid, Kind.LIVE, hide).first()
             val favorites = repo.observeFavoriteCount(pid, Kind.LIVE).first()
-            val all = repo.observeAllGroups(pid, Kind.LIVE, hide).first().sumOf { it.count }
+            val all = repo.observeGroups(pid, Kind.LIVE, hide).first().sumOf { it.count }
             return ChannelDrawer.Groups(groups, favorites, all)
         }
 

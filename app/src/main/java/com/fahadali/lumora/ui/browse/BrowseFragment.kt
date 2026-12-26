@@ -223,7 +223,7 @@ class BrowseFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
                         if (p == null) flowOf<Data?>(null)
                         else combine(
                             repo.observeGroups(p.id, kind, hide),
-                            repo.observeAllGroups(p.id, kind, hide),
+                            repo.observeGroups(p.id, kind, hide),
                             repo.observeFavoriteCount(p.id, kind),
                             strips(p.id),
                             eventsFlow(p),

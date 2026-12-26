@@ -494,6 +494,9 @@
     <string name="importing_playlist">Menyiapkan %1$s…</string>
     <string name="import_downloading">Mengunduh</string>
     <string name="import_saving">Menyimpan</string>
+    <string name="iptv_loads">Yang dimuat</string>
+    <string name="iptv_loads_line">Lewati yang tidak kamu tonton: daftar dimuat lebih cepat</string>
+    <string name="iptv_loads_one">Salah satunya harus tetap aktif</string>
     <string name="importing_hint">Memuat channel, film, dan serial. Ini hanya sekali.</string>
     <string name="chooser_welcome">Selamat datang di Lumora</string>
     <string name="searching">Mencari…</string>

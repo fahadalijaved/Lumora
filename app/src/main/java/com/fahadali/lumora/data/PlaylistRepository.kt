@@ -106,7 +106,11 @@ class PlaylistRepository(
      * Browse, the guide's and the channel list's pickers, Home and the TV app all read this.
      */
     fun observeGroups(playlistId: Long, kind: String, hideAdult: Boolean): Flow<List<com.fahadali.lumora.data.db.GroupCount>> =
-        kotlinx.coroutines.flow.combine(channels.observeGroups(playlistId, kind, hideAdult), app.categoryPrefs.version) { groups, _ ->
+        kotlinx.coroutines.flow.combine(
+            channels.observeGroups(playlistId, kind, hideAdult), channels.observeHiddenOnes(playlistId, kind), app.categoryPrefs.version,
+        ) { all, gone, _ ->
+            val less = gone.associate { it.name to it.count }
+            val groups = if (less.isEmpty()) all else all.mapNotNull { g -> g.copy(count = g.count - (less[g.name] ?: 0)).takeIf { it.count > 0 } }
             app.categoryPrefs.apply(playlistId, kind, groups)
         }
 
@@ -233,6 +237,12 @@ class PlaylistRepository(
         }
         val groups = withContext(Dispatchers.Default) { TitleKey.group(rows, resumedAt, settings.audioLanguage) }
         return groups.flatMap { g -> listOf(g.primary) + g.versions }.map { it.channel }
+    }
+
+    /** [name] blank: the provider's again, once the list is refreshed. */
+    suspend fun renameChannel(ch: ChannelEntity, name: String) {
+        app.channelNames.set(ch.playlistId, ch.url, name)
+        if (name.isNotBlank()) channels.byUrl(ch.playlistId, ch.url)?.let { channels.updateAll(listOf(it.copy(name = name.trim()))) }
     }
 
     suspend fun channelByUrl(playlistId: Long, url: String) = channels.byUrl(playlistId, url)
@@ -1436,7 +1446,9 @@ class PlaylistRepository(
      * core: the rules cost ~10-40 µs a name and a provider's list can hold 100k titles, inside the
      * import's transaction.
      */
-    private suspend fun withTitleKeys(rows: List<ChannelEntity>): List<ChannelEntity> {
+    private suspend fun withTitleKeys(provider: List<ChannelEntity>): List<ChannelEntity> {
+        val named = provider.firstOrNull()?.let { app.channelNames.of(it.playlistId) }.orEmpty()
+        val rows = if (named.isEmpty()) provider else provider.map { r -> named[r.url]?.let { r.copy(name = it) } ?: r }
         if (rows.none { it.kind == Kind.MOVIE || it.kind == Kind.SERIES }) return rows.toList()
         return kotlinx.coroutines.coroutineScope {
             rows.chunked(TITLE_KEY_CHUNK).map { part ->
@@ -1461,6 +1473,7 @@ class PlaylistRepository(
             var count = 0
             var epgUrl: String? = null
             val saver = ListSaver.of(db, playlist.id)
+            val leftOut = app.listParts.leftOut(playlist.id)
             val batch = ArrayList<ChannelEntity>(BATCH)
             val read = ImportProgress.Counted(tmp.inputStream())
             decode(read).bufferedReader().use { reader ->
@@ -1468,7 +1481,10 @@ class PlaylistRepository(
                 val cursor = M3uParser().open(reader) { epgUrl = it.epgUrls.joinToString(",").ifEmpty { null } }
                 while (true) {
                     val entry = cursor.next() ?: break
-                    batch += entry.toEntity(playlist.id, count++)
+                    val row = entry.toEntity(playlist.id, count)
+                    if (row.kind in leftOut) continue
+                    count++
+                    batch += row
                     if (batch.size >= BATCH) {
                         saver.save(withTitleKeys(batch))
                         batch.clear()
@@ -1564,7 +1580,7 @@ class PlaylistRepository(
             Triple(Kind.LIVE, ACTION_LIVE_CATEGORIES, ACTION_LIVE_STREAMS),
             Triple(Kind.MOVIE, ACTION_VOD_CATEGORIES, ACTION_VOD_STREAMS),
             Triple(Kind.SERIES, ACTION_SERIES_CATEGORIES, ACTION_SERIES),
-        )
+        ).filter { (kind, _, _) -> app.listParts.loads(playlist.id, kind) }
         try {
             // Download everything first; a slow server must not hold the DB transaction open.
             for ((kind, catAction, listAction) in sections) {

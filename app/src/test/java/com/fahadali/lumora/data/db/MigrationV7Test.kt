@@ -73,6 +73,15 @@ class MigrationV7Test {
         }
     }
 
+    @Test fun v8AddsTheHiddenGroupsAndNothingElse() = DriverManager.getConnection("jdbc:sqlite::memory:").use { next ->
+        create(next, 8)
+        upgrade()
+        old.exec(LumoraDatabase.SQL_7_8)
+        val tables = "SELECT m.name, t.name, t.type, t.\"notnull\", t.pk FROM sqlite_master m, pragma_table_info(m.name) t " +
+            "WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%' ORDER BY 1, 2"
+        assertEquals(next.rows(tables), old.rows(tables))
+    }
+
     @Test fun nothingIsLostAndEveryScoreIsWhatANewRowGets() {
         fill()
         val all = "SELECT id, playlistId, position, name, groupTitle, logo, url, kind, rating, addedAt FROM channels ORDER BY id"

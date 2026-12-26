@@ -885,7 +885,7 @@ private fun GroupSheet(app: LumoraApp, vm: ChannelsViewModel, group: String?, on
             val hide = app.settings.hideAdult
             val gs = app.repository.observeGroups(vm.playlistId, vm.kind, hide).first()
             // All counts everything of the kind, hidden categories too (the Live page's All row).
-            val total = app.repository.observeAllGroups(vm.playlistId, vm.kind, hide).first().sumOf { it.count }
+            val total = app.repository.observeGroups(vm.playlistId, vm.kind, hide).first().sumOf { it.count }
             gs to total
         } catch (e: CancellationException) {
             throw e

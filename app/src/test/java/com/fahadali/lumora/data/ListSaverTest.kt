@@ -33,7 +33,7 @@ class ListSaverTest {
     @After fun close() = db.close()
 
     private fun row(n: Int, position: Int = n, group: String = "G", name: String = "Film $n", playlist: Long = mine) =
-        ChannelEntity(playlistId = playlist, position = position, name = name, groupTitle = group, url = "u$n", kind = Kind.MOVIE, rating = "7.5")
+        ChannelEntity(playlistId = playlist, position = position, name = name, groupTitle = group, url = "u$n", logo = "l", kind = Kind.MOVIE, rating = "7.5")
 
     private suspend fun all(playlist: Long = mine) = db.channels().byIds(db.channels().idsOf(playlist)).sortedBy { it.position }
 
@@ -85,6 +85,25 @@ class ListSaverTest {
         suspend fun groups(hide: Boolean) = db.channels().observeGroups(mine, Kind.MOVIE, hide).first().map { it.name to it.count }
         assertEquals(listOf("News" to 1, "XXX | Late" to 1, "Films" to 2, "Action" to 1), groups(false))
         assertEquals(listOf("News" to 1, "Films" to 2, "Action" to 1), groups(true))
+    }
+
+    @Test fun aHiddenGroupIsGoneFromEverywhereButItsOwnNameAndTheFavourites() = runBlocking {
+        refresh(listOf(row(1, 0, "News"), row(2, 1, "Radio"), row(3, 2, "News"), row(4, 3, "Radio")))
+        val prefs = CategoryPrefs(ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("groups", 0))
+        prefs.setHidden(mine, Kind.MOVIE, "Radio", true)
+        prefs.setHidden(mine, CategoryPrefs.ONE, "u3", true)
+        prefs.mirror(db.hiddenGroups())
+        db.channels().addFavorite(com.fahadali.lumora.data.db.FavoriteEntity(mine, "u2"))
+        suspend fun zap(group: String?, favourites: Boolean = false) = db.channels().channelsForZapping(mine, Kind.MOVIE, group, favourites, false).map { it.url }
+        assertEquals("all channels", listOf("u1"), zap(null))
+        assertEquals("a channel hidden itself", listOf("u1"), zap("News"))
+        assertEquals("asked for by name", listOf("u2", "u4"), zap("Radio"))
+        assertEquals("a favourite stays one", listOf("u2"), zap(null, favourites = true))
+        assertEquals(listOf("u1"), db.channels().search(mine, Kind.MOVIE, "Film", 10, false).map { it.url })
+        assertEquals(listOf("u1"), db.channels().observeTopRated(mine, Kind.MOVIE, 10, false).first().map { it.url })
+        prefs.showOnly(mine, Kind.MOVIE, listOf("News", "Radio"), null)
+        prefs.mirror(db.hiddenGroups())
+        assertEquals("shown again", listOf("u1", "u2", "u4"), zap(null))
     }
 
     @Test fun aHalfSavedListIsCarriedOn() = runBlocking {
