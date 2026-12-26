@@ -55,6 +55,7 @@ class SettingsActivity : AppCompatActivity(), PlaylistHost, M3eNoticeHost {
         SOURCE_FILTERS(R.string.sources_filters),
         PLUGINS(R.string.plugins),
         SERVICES(R.string.services),
+        DEVICES(R.string.devices),
     }
 
     private val page: Page
@@ -118,6 +119,12 @@ class SettingsActivity : AppCompatActivity(), PlaylistHost, M3eNoticeHost {
 
     companion object {
         private const val EXTRA_PAGE = "page"
+        private const val EXTRA_INVITE = "invite"
+
+        /** A TV's QR code was scanned (data/sync): the page asks before it pairs. */
+        fun pairIntent(context: android.content.Context, link: String): Intent = intent(context, Page.DEVICES).putExtra(EXTRA_INVITE, link)
+
+        internal fun inviteOf(intent: Intent) = intent.getStringExtra(EXTRA_INVITE)?.let(com.fahadali.lumora.data.sync.SyncInvite::of)
 
         /** A Context, not an Activity: the update notice opens About from the app's own context. */
         fun intent(context: android.content.Context, page: Page): Intent =

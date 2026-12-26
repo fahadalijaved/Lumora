@@ -339,6 +339,8 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.tv_switch_profile), act.active.value?.name, R.drawable.tv_ic_profile) { act.showProfiles() }
         act.active.value?.let { p -> row(act.getString(R.string.tv_avatar), act.getString(R.string.tv_avatar_line), R.drawable.tv_ic_palette) { act.editPicture(p) } }
         act.active.value?.let { p -> row(act.getString(R.string.tv_set_edit_profile), act.getString(R.string.tv_set_edit_profile_line), R.drawable.tv_ic_edit) { act.editProfile(p) } }
+        val phones = act.app.sync.peers.all().filterNot { it.tv }
+        row(act.getString(R.string.devices), phones.joinToString(", ") { it.name }.ifEmpty { act.getString(R.string.devices_line) }, R.drawable.tv_ic_swap) { TvPhones.open(act) { refresh() } }
         val ask = prefs.getBoolean(KEY_TV_ASK_PROFILE, true)
         row(act.getString(R.string.tv_r1_pages_ask_profile), act.getString(if (ask) R.string.tv_r1_pages_ask_profile_on else R.string.tv_r1_pages_ask_profile_off), R.drawable.tv_ic_profiles, ask) {
             prefs.edit().putBoolean(KEY_TV_ASK_PROFILE, !ask).apply()
@@ -659,7 +661,7 @@ private object TvAbout {
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(8) })
         header(act, panel, act.getString(R.string.pref_privacy))
         panel.addView(act.tvText(15f, TvColors.TEXT2, lines = 10).apply {
-            text = act.getString(R.string.tv_r1_pages_privacy) + " " + act.getString(R.string.people_privacy)
+            text = act.getString(R.string.tv_r1_pages_privacy) + " " + act.getString(R.string.people_privacy) + " " + act.getString(R.string.devices_privacy)
             setLineSpacing(act.dp(4).toFloat(), 1f)
         }, LinearLayout.LayoutParams(-1, -2))
         header(act, panel, act.getString(R.string.licences))

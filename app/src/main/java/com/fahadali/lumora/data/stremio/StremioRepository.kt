@@ -304,6 +304,20 @@ class StremioRepository(
     suspend fun linkCode() = client.linkCreate()
     suspend fun linkRead(code: String) = client.linkRead(code)
 
+    /** The account's key, for a paired device of the same person (data/sync): with it the account's addons and Library are there too. */
+    internal val accountKey: String? get() = keys.getString(KEY_AUTH, null)
+
+    /** Signed in as on the paired device. */
+    internal suspend fun adoptAccount(authKey: String, email: String) {
+        keys.edit { putString(KEY_AUTH, authKey) }
+        prefs.edit { putString(KEY_ACCOUNT_EMAIL, email) }
+        defaultsSettled()
+        pullFromAccount()
+    }
+
+    /** A profile that came from a paired device has the addons it had there, not the first-run ones on top. */
+    internal fun settled() = defaultsSettled()
+
     fun signOut() {
         keys.edit { remove(KEY_AUTH) }
         prefs.edit { remove(KEY_ACCOUNT_EMAIL) }

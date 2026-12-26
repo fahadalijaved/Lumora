@@ -251,6 +251,8 @@ internal class TvProfiles(private val act: TvMainActivity) {
                 }
             },
             TvMenu.Item(act.getString(R.string.tv_add_iptv), R.drawable.ic_source_iptv) { act.dialogs.showAddChooser() },
+            // A new TV: everything the phone has, without typing any of it.
+            TvMenu.Item(act.getString(R.string.tv_sync_all), R.drawable.tv_ic_swap) { TvPhones.pair(act) },
         ))
     }
 

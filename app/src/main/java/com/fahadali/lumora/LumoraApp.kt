@@ -191,6 +191,9 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
     val watched: com.fahadali.lumora.data.WatchedStore
         get() = watchedFor(settings.activePlaylistId.takeIf { it > 0 } ?: stremioProfiles.lastProfile.coerceAtLeast(0))
 
+    /** Phone and TV in sync, and "Play on that device". */
+    val sync: com.fahadali.lumora.data.sync.SyncHub by lazy { com.fahadali.lumora.data.sync.SyncHub(this, TV_APP) }
+
     val repository: PlaylistRepository by lazy { PlaylistRepository(this, database, http, settings) }
 
     /**
@@ -402,6 +405,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
                 startedOnce = true
                 if (startedActivities++ == 0) {
                     followOtherDevices()
+                    sync.onFront()
                     // Back from away: "Ask for the PIN again" (P40), decided here, before the stamp goes.
                     // Also the process's first screen put back after Android killed the app, when it
                     // is a page above the main screen (the Player, a title page): the same gate a
@@ -432,6 +436,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
                 if (--startedActivities <= 0) {
                     startedActivities = 0
                     following?.cancel()
+                    sync.onAway()
                     backgroundedAt = android.os.SystemClock.elapsedRealtime()
                     // A gate nobody put up never waits for a later visit: the next return decides again.
                     relockPending = false
