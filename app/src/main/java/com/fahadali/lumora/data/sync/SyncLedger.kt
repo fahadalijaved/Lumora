@@ -21,19 +21,26 @@ class SyncLedger(items: Map<String, Item> = emptyMap(), val me: String) {
 
     /**
      * [now]: everything there is on this device, of the areas [read] can answer for. An area that is switched off or could not
-     * be read is left out of both: its absence says nothing.
+     * be read is left out of both: its absence says nothing. [made]: when it was really changed, where the thing itself knows
+     * (this may be hours after it). [same]: values that differ only in what is this device's own business.
      */
-    fun observe(now: Map<String, String>, clock: Long, read: (String) -> Boolean = { true }) {
+    fun observe(
+        now: Map<String, String>, clock: Long, made: (String) -> Long? = { null }, same: (String, String) -> Boolean = { a, b -> a == b },
+        read: (String) -> Boolean = { true },
+    ) {
         val first = items.isEmpty()
         val at = maxOf(clock, (items.values.maxOfOrNull { it.at } ?: 0L) + 1)
         for ((key, value) in now) {
             val had = items[key]
             when {
-                had == null -> items[key] = Item(value, if (first) FOUND else at, me)
+                had == null -> items[key] = Item(value, made(key) ?: if (first) FOUND else at, me)
                 // Asked for by the other device, and here by now, by whatever way.
                 had.waiting && had.value == value -> items[key] = had.copy(here = value, waiting = false)
                 had.waiting -> Unit
-                had.here != value -> items[key] = Item(value, at, me)
+                had.here == value -> Unit
+                had.here != null && same(had.here, value) -> items[key] = had.copy(value = value, here = value)
+                // Never before what this device already knew of it.
+                else -> items[key] = Item(value, made(key)?.let { maxOf(it, had.at + 1) } ?: at, me)
             }
         }
         for ((key, had) in items.toMap()) {

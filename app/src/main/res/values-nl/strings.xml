@@ -745,6 +745,7 @@
     <string name="devices_plays_on">Speelt op %1$s</string>
     <string name="devices_plays_not">%1$s kan het nu niet afspelen. Open daar eerst Lumora.</string>
     <string name="devices_there">Aan, er speelt niets</string>
+    <string name="devices_which">Meer dan één tv toont een code. Welke is van jou?</string>
     <string name="devices_favourites">Favorieten en Mijn lijst</string>
     <string name="cine_grids_actor">Acteur</string>
     <string name="cine_grids_quick_episodes">Afleveringen</string>

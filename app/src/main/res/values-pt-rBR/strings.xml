@@ -752,6 +752,7 @@
     <string name="devices_plays_on">Reproduzindo em %1$s</string>
     <string name="devices_plays_not">%1$s não pode reproduzir agora. Abra o Lumora lá primeiro.</string>
     <string name="devices_there">Ligada, nada em reprodução</string>
+    <string name="devices_which">Mais de uma TV mostra um código. Qual é a sua?</string>
     <string name="devices_favourites">Favoritos e Minha lista</string>
     <string name="cine_grids_actor">Elenco</string>
     <string name="cine_grids_quick_episodes">Episódios</string>

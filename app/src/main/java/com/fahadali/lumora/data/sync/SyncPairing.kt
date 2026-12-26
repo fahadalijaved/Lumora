@@ -192,6 +192,6 @@ class SyncChannel internal constructor(private val din: DataInputStream, private
     private companion object {
         const val TAG = 16
         /** A profile's picture and a very long list of hidden channels fit; a stranger can't fill the memory. */
-        const val MOST = 8 * 1024 * 1024
+        const val MOST = 24 * 1024 * 1024
     }
 }

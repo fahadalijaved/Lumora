@@ -63,6 +63,9 @@ class SyncListener(
     private val one = Mutex()
     @Volatile private var door: Door? = null
     @Volatile private var socket: ServerSocket? = null
+    private val lines: MutableSet<Socket> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /** Hangs up on whoever hasn't proven who they are in time, however slowly they talk. */
+    private val watch by lazy { java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "lumora-sync-watch").apply { isDaemon = true } } }
     private var pool: ThreadPoolExecutor? = null
 
     val port: Int get() = socket?.localPort ?: 0
@@ -85,7 +88,9 @@ class SyncListener(
         door = null
         runCatching { socket?.close() }
         socket = null
-        pool?.shutdownNow()
+        // Hung up, never interrupted: what is just being put in place gets done.
+        lines.forEach { runCatching { it.close() } }
+        pool?.shutdown()
         pool = null
     }
 
@@ -97,6 +102,8 @@ class SyncListener(
     private fun newNumber() = "%06d".format(java.util.Locale.ROOT, random.nextInt(1_000_000))
 
     private fun answer(c: Socket) {
+        lines += c
+        val late = watch.schedule({ runCatching { c.close() } }, PROOF_MS, TimeUnit.MILLISECONDS)
         try {
             c.soTimeout = SyncWire.WAIT_MS
             val input = c.getInputStream()
@@ -104,33 +111,40 @@ class SyncListener(
             java.io.DataInputStream(input).readFully(hello)
             if (!hello.contentEquals(SyncWire.HELLO)) return
             when (input.read()) {
-                SyncWire.BY_QR -> pair(c) { d, p -> p.bySecret(d.secret) }
-                SyncWire.BY_NUMBER -> pair(c) { d, p ->
+                SyncWire.BY_QR -> pair(c, late) { d, p -> p.bySecret(d.secret) }
+                SyncWire.BY_NUMBER -> pair(c, late) { d, p ->
+                    if (d.wrong >= MOST_WRONG) throw NotPaired("no more numbers")
                     // Used up by being tried: two at once can't both have it.
                     val number = synchronized(d) { d.number.also { d.number = newNumber() } }
                     try {
                         p.byNumber(number)
                     } catch (e: IOException) {
                         val over = synchronized(d) { ++d.wrong >= MOST_WRONG }
-                        if (over && door === d) door = null
-                        if (door === d || over) events.number(if (over) null else d.number)
+                        // The QR code's secret can't be guessed: that way stays open.
+                        if (door === d) events.number(if (over) null else d.number)
                         throw e
                     }
                 }
                 SyncWire.TALK -> {
                     val id = ByteArray(SyncWire.ID).also { java.io.DataInputStream(input).readFully(it) }
                     val peer = peers.get(String(id)) ?: return
-                    serve(c, peer, SyncPairing(input, c.getOutputStream(), phone = false).byKey(peer.key))
+                    val channel = SyncPairing(input, c.getOutputStream(), phone = false).byKey(peer.key)
+                    late.cancel(false)
+                    serve(c, peer, channel)
                 }
             }
         } catch (e: IOException) {
             // Hung up, a stranger, or a wrong number: nothing was given away, nothing to say.
-        } catch (e: RuntimeException) {
-            // Something that isn't Lumora talked nonsense.
+        } catch (e: Exception) {
+            // Something that isn't Lumora talked nonsense: a thread's end is the app's end on Android.
+            if (e is InterruptedException) Thread.currentThread().interrupt()
+        } finally {
+            late.cancel(false)
+            lines -= c
         }
     }
 
-    private fun pair(c: Socket, how: (Door, SyncPairing) -> ByteArray) {
+    private fun pair(c: Socket, late: java.util.concurrent.ScheduledFuture<*>, how: (Door, SyncPairing) -> ByteArray) {
         val d = door ?: return
         val key = how(d, SyncPairing(c.getInputStream(), c.getOutputStream(), phone = false))
         val channel = SyncPairing(c.getInputStream(), c.getOutputStream(), phone = false).byKey(key)
@@ -138,6 +152,7 @@ class SyncListener(
         val peer = with(SyncWire) { SyncPeer(who.text("id"), who.text("name"), key, tv = false) }
         if (peer.id.length != SyncWire.ID || door !== d) return
         channel.send(SyncWire.say("hello") { addProperty("id", me.id); addProperty("name", me.name) })
+        late.cancel(false)
         door = null
         peers.put(peer)
         events.paired(peer)
@@ -172,6 +187,7 @@ class SyncListener(
         /** Asked for first, so a phone finds it again where it was; any other when it is taken. */
         const val PORT = 47_823
         private const val MOST_WRONG = 5
+        private const val PROOF_MS = 15_000L
     }
 }
 
@@ -245,6 +261,8 @@ class SyncCaller(private val me: SyncMe, private val peers: SyncPeers, private v
         } catch (e: CancellationException) {
             throw e
         } catch (e: RuntimeException) {
+            throw IOException("not understood", e)
+        } catch (e: java.security.GeneralSecurityException) {
             throw IOException("not understood", e)
         }
     }

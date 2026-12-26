@@ -17,7 +17,10 @@ class SyncTalkTest {
         var unreadable = false
         operator fun get(k: String) = has[SyncKey.of(name, k)]
         operator fun set(k: String, v: String?) { if (v == null) has.remove(SyncKey.of(name, k)) else has[SyncKey.of(name, k)] = v }
+        /** Whoever isn't there any more isn't spoken for. */
+        var gone: String? = null
         override suspend fun read() = if (unreadable) null else has.toMap()
+        override suspend fun look() = read()?.let { all -> SyncRead(all, answers = { key -> gone == null || !SyncKey.parts(key)[1].startsWith(gone!!) }) }
         override suspend fun put(key: String, value: String?): Boolean {
             if (broken) throw java.io.IOException("server down")
             if (value == null) has.remove(key) else has[key] = value
@@ -86,6 +89,30 @@ class SyncTalkTest {
         talk()
         assertEquals("1", onPhone["a"])
         assertEquals("1", onPhone["b"])
+    }
+
+    /** Signed in on the phone (its list is the account's then): the TV's profile without the account keeps its favourites. */
+    @Test fun whatNobodySpeaksForIsNotRemoved() {
+        onPhone["dad film"] = "1"
+        onPhone["mum film"] = "1"
+        talk()
+        onPhone.gone = "dad"
+        onPhone["dad film"] = null
+        onPhone["mum film"] = null
+        talk()
+        assertEquals("1", onTv["dad film"])
+        assertNull(onTv["mum film"])
+    }
+
+    @Test fun whatAChangeStandsOnComesFirstAndRemovalsLast() = runBlocking {
+        val order = ArrayList<String>()
+        val area = object : SyncArea {
+            override val name = "profiles"
+            override suspend fun read() = emptyMap<String, String>()
+            override suspend fun put(key: String, value: String?): Boolean { order += SyncKey.parts(key).drop(1).joinToString("/") + if (value == null) " gone" else ""; return true }
+        }
+        area.putAll(mapOf(SyncKey.of("profiles", "who", "x") to null, SyncKey.of("profiles", "addon", "y", "", "a") to "u", SyncKey.of("profiles", "who", "y") to "{}"))
+        assertEquals(listOf("who/y", "addon/y//a", "who/x gone"), order)
     }
 
     @Test fun oneLoginTypedOnBothIsOnePlaylist() {

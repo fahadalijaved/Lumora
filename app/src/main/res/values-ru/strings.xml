@@ -759,6 +759,7 @@
     <string name="devices_plays_on">Идёт на %1$s</string>
     <string name="devices_plays_not">%1$s сейчас не может это показать. Сначала откройте там Lumora.</string>
     <string name="devices_there">Включён, ничего не идёт</string>
+    <string name="devices_which">Код показывают несколько телевизоров. Какой из них ваш?</string>
     <string name="devices_favourites">Избранное и Мой список</string>
     <string name="cine_grids_actor">Актёр</string>
     <string name="cine_grids_quick_episodes">Серии</string>

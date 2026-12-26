@@ -738,6 +738,7 @@
     <string name="devices_plays_on">%1$s에서 재생 중</string>
     <string name="devices_plays_not">%1$s에서 지금 재생할 수 없습니다. 먼저 그 기기에서 Lumora를 여세요.</string>
     <string name="devices_there">켜져 있음, 재생 중 아님</string>
+    <string name="devices_which">코드를 표시하는 TV가 둘 이상입니다. 어느 것이 내 TV인가요?</string>
     <string name="devices_favourites">즐겨찾기와 내 목록</string>
     <string name="cine_grids_actor">배우</string>
     <string name="cine_grids_quick_episodes">에피소드</string>

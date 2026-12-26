@@ -131,11 +131,17 @@ object TvPhones {
                 close()
                 return
             }
-            val n = s.number ?: return says(R.string.tv_sync_over)
-            steps.setText(R.string.tv_sync_steps)
-            // In two halves: six digits are read over in one look.
-            number.text = "${n.take(3)} ${n.drop(3)}"
-            number.isVisible = true
+            val n = s.number
+            if (n == null) {
+                // The QR code still works; a new number starts over.
+                steps.setText(R.string.tv_sync_over)
+                if (!again.isVisible) { again.isVisible = true; again.requestFocus() }
+            } else {
+                steps.setText(R.string.tv_sync_steps)
+                // In two halves: six digits are read over in one look.
+                number.text = "${n.take(3)} ${n.drop(3)}"
+            }
+            number.isVisible = n != null
             wifi.isVisible = true
             val invite = s.invite ?: return
             if (invite != drawn) {

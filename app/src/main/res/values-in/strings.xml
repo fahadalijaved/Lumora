@@ -738,6 +738,7 @@
     <string name="devices_plays_on">Diputar di %1$s</string>
     <string name="devices_plays_not">%1$s belum bisa memutarnya sekarang. Buka Lumora di sana dulu.</string>
     <string name="devices_there">Menyala, tidak memutar apa pun</string>
+    <string name="devices_which">Lebih dari satu TV menampilkan kode. Yang mana milikmu?</string>
     <string name="devices_favourites">Favorit dan Daftar Saya</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Episode</string>

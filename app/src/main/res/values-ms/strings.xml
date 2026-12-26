@@ -738,6 +738,7 @@
     <string name="devices_plays_on">Dimainkan pada %1$s</string>
     <string name="devices_plays_not">%1$s tidak dapat memainkannya sekarang. Buka Lumora di sana dahulu.</string>
     <string name="devices_there">Hidup, tiada yang dimainkan</string>
+    <string name="devices_which">Lebih daripada satu TV memaparkan kod. Yang mana satu milik anda?</string>
     <string name="devices_favourites">Kegemaran dan Senarai Saya</string>
     <string name="cine_grids_actor">Pelakon</string>
     <string name="cine_grids_quick_episodes">Episod</string>
