@@ -58,6 +58,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="stremio" />
             </intent-filter>
+            <!-- A TV's pairing code (data/sync/SyncInvite), scanned with the phone's camera. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lumora" android:host="pair" />
+            </intent-filter>
         </activity>
 
         <activity android:name=".ui.channels.ChannelsActivity" />

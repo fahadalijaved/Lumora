@@ -1108,6 +1108,41 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         updateWatchedAction()
     }
 
+    /** "Play on that device" (the owner, 2026-12-26), from the page: the TV goes on where this was left, without starting it here. */
+    override fun onPlayOn() {
+        if (!::channel.isInitialized) return
+        val tvs = app.sync.peers.all().filter { it.tv }
+        when (tvs.size) {
+            0 -> followPaired()
+            1 -> playOn(tvs.first())
+            else -> ui.showMenu(MENU_PLAY, tvs.map { tv -> tv.name to { playOn(tv) } })
+        }
+    }
+
+    private fun playOn(tv: com.fahadali.lumora.data.sync.SyncPeer) {
+        val item = if (channel.kind == Kind.SERIES) playTarget?.let { queueItems(listOf(it)).firstOrNull() }
+        else PlayerActivity.QueueItem(channel.name, if (stremio != null) playerSubtitle else channel.groupTitle, channel.url, channel.logo, channel.id)
+        if (item == null) {
+            snack(R.string.details_no_episodes)
+            return
+        }
+        snack(R.string.cast_looking)
+        lifecycleScope.launch {
+            val left = repo.progressFor(channel.playlistId, item.url)
+            // Last time's source, if there is one: the TV starts at once then.
+            val source = if (stremio == null) null else app.stremioFor(channel.playlistId).recall(item.url)
+            val ok = app.sync.send(tv.id, com.fahadali.lumora.data.sync.SyncHub.Title(
+                channel.playlistId, item.url, if (channel.kind == Kind.SERIES) Kind.SERIES else Kind.MOVIE, item.title, item.subtitle, item.poster,
+                left?.positionMs ?: 0, left?.durationMs ?: 0, source,
+            ))
+            snack(getString(if (ok) R.string.devices_plays_on else R.string.devices_plays_not, tv.name))
+        }
+    }
+
+    private fun followPaired() {
+        ui.playsOn = app.sync.peers.all().any { it.tv }
+    }
+
     override fun onTrailer() {
         val id = ui.trailer ?: return
         com.fahadali.lumora.ui.common.Trailers.open(this, id)
@@ -1161,6 +1196,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
      */
     private fun followPickable() {
         if (!::channel.isInitialized) return
+        followPaired()
         val url = if (channel.kind == Kind.SERIES) playTarget?.let(::episodeUrl) else channel.url
         ui.pickable = stremio != null && url != null
     }

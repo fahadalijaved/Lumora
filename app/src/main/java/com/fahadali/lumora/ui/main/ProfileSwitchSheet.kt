@@ -170,6 +170,8 @@ class ProfileSwitchSheet : M3eDialogFragment() {
                         }
                     }
                 }
+                // The TVs this phone is paired with (the owner: "select devices on the profile").
+                PairedTvs(app, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) { pick(ACTION_DEVICES, -1L) }
                 Actions(
                     enabled = active != null,
                     onRefresh = { active?.let { pick(ACTION_REFRESH, it.id) } },
@@ -330,6 +332,8 @@ class ProfileSwitchSheet : M3eDialogFragment() {
         const val ACTION_REFRESH = "refresh"
         const val ACTION_MANAGE = "manage"
         const val ACTION_ACCOUNT = "account"
+        /** The paired TVs: Settings > Phone and TV. */
+        const val ACTION_DEVICES = "devices"
 
         /** Opens the sheet over [activity] (once: a double tap doesn't stack two). */
         fun show(activity: FragmentActivity) {

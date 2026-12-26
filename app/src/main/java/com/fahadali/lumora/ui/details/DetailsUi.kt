@@ -74,6 +74,8 @@ class DetailsUi {
     var showWatched by mutableStateOf(false)
     var watchedOn by mutableStateOf(false)
     var trailer by mutableStateOf<String?>(null)
+    /** A TV is paired: this can be played there. */
+    var playsOn by mutableStateOf(false)
     var showDownload by mutableStateOf(false)
     var download by mutableStateOf(DownloadFace())
     var showShare by mutableStateOf(false)
@@ -250,6 +252,8 @@ interface DetailsHost {
     fun onToggleList()
     fun onToggleWatched()
     fun onTrailer()
+    /** On a paired TV (data/sync). */
+    fun onPlayOn()
     fun onDownload()
     fun onShare()
     fun onAnyEpisode()

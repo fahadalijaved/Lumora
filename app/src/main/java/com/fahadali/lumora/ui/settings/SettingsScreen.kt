@@ -180,6 +180,7 @@ private fun SettingsPageContent(
             SettingsActivity.Page.SOURCE_FILTERS -> SourceFiltersPage(env, host)
             SettingsActivity.Page.PLUGINS -> PluginsPage(env, host)
             SettingsActivity.Page.SERVICES -> ServicesPage(env, host)
+            SettingsActivity.Page.DEVICES -> DevicesPage(env, host, remember { SettingsActivity.inviteOf(env.activity.intent) })
             SettingsActivity.Page.SUBTITLE_STYLE -> SubtitleStylePage()
             SettingsActivity.Page.LICENCES -> LicencesPage()
             // View pages (SettingsActivity keeps their shell).
@@ -246,7 +247,7 @@ private val HALF = setOf(SettingsSection.PLAYBACK, SettingsSection.SUBTITLES, Se
 /** The part of Settings a page belongs to (its colour and shape behind the title). */
 private fun sectionOf(page: SettingsActivity.Page): SettingsSection? = when (page) {
     SettingsActivity.Page.MAIN -> null
-    SettingsActivity.Page.SOURCES, SettingsActivity.Page.PLUGINS, SettingsActivity.Page.SERVICES,
+    SettingsActivity.Page.SOURCES, SettingsActivity.Page.PLUGINS, SettingsActivity.Page.SERVICES, SettingsActivity.Page.DEVICES,
     SettingsActivity.Page.PLAYLISTS, SettingsActivity.Page.ADDONS -> SettingsSection.SOURCES
     SettingsActivity.Page.APPEARANCE -> SettingsSection.APPEARANCE
     SettingsActivity.Page.PLAYBACK, SettingsActivity.Page.SOURCE_FILTERS -> SettingsSection.PLAYBACK
@@ -287,6 +288,8 @@ private fun SourcesPage(env: SettingsEnv, host: SettingsHost) {
                 // Nuvio-format scrapers: more sources for the same titles, next to the addons.
                 pageLink("plugins", env.s(R.string.plugins), env.s(R.string.plugins_summary)) { env.open(SettingsActivity.Page.PLUGINS) }
             }
+            // Paired once, both stay the same.
+            pageLink("devices", env.s(R.string.devices), env.s(R.string.devices_line)) { env.open(SettingsActivity.Page.DEVICES) }
             switchPref(env, SettingsKeys.ASK_SOURCE_AT_START, R.string.ask_source_at_start)
         }
         header(env.s(R.string.pref_cat_updates), "updates")
