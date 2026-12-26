@@ -25,5 +25,5 @@ internal fun <T> Flow<T>.inTurn(turns: Semaphore = heavy): Flow<T> = flow {
     }
 }
 
-/** Of the four connections a database has for reading. */
-private val heavy = Semaphore(2)
+/** One at a time: a TV with little memory may have no more than two connections for reading. */
+private val heavy = Semaphore(1)

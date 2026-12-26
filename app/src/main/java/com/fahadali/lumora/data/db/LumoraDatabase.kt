@@ -40,6 +40,10 @@ abstract class LumoraDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): LumoraDatabase =
             Room.databaseBuilder(context, LumoraDatabase::class.java, "lumora.db")
+                // Always, also where Room's own choice is the old journal (a phone or TV with little memory): that one has a single
+                // connection, so on the owner's TV every page waited behind the one before it, and all of them behind an import
+                // (2026-12-26: "Connections: 1 active, 0 idle, 0 available").
+                .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                 .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .addCallback(object : RoomDatabase.Callback() {
                     // A long playlist's rows go into four sorted indexes: with SQLite's 2 MB it wrote and read the same pages over
