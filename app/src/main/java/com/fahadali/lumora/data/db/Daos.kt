@@ -652,7 +652,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind AND name LIKE '%' || :query || '%'
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND (h.kind = channels.kind AND h.name = channels.groupTitle OR h.kind = 'url' AND h.name = channels.url))
         ORDER BY CASE WHEN name LIKE :query || '%' THEN 0 WHEN name LIKE '% ' || :query || '%' OR name LIKE '%: ' || :query || '%' THEN 1 ELSE 2 END,
           position
         LIMIT :limit
@@ -780,7 +780,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind AND logo IS NOT NULL AND logo != ''
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND (h.kind = channels.kind AND h.name = channels.groupTitle OR h.kind = 'url' AND h.name = channels.url))
         ORDER BY addedAt DESC, position LIMIT :limit
         """
     )
@@ -825,7 +825,7 @@ interface ChannelDao {
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind
           AND score IS NOT NULL AND logo IS NOT NULL AND logo != ''
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND (h.kind = channels.kind AND h.name = channels.groupTitle OR h.kind = 'url' AND h.name = channels.url))
         ORDER BY score DESC, position LIMIT :limit
         """
     )
@@ -846,7 +846,7 @@ interface ChannelDao {
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind IN (:kinds)
           AND (rating IS NULL OR CAST(rating AS REAL) = 0 OR CAST(rating AS REAL) >= 6.5)
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND (h.kind = channels.kind AND h.name = channels.groupTitle OR h.kind = 'url' AND h.name = channels.url))
         ORDER BY RANDOM() LIMIT 1
         """
     )
