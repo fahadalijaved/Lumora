@@ -122,7 +122,7 @@
     <string name="tv_iptv_start_last">Mulai dari saluran terakhir</string>
     <string name="tv_iptv_start_last_line">Dengan IPTV, Lumora langsung membuka yang terakhir ditonton</string>
     <string name="tv_sync_title">Pasangkan ponselmu</string>
-    <string name="tv_sync_steps">Di ponsel, buka Lumora: Setelan › Sumber dan akun › Ponsel dan TV › Tambah TV, lalu ketik nomor ini.\nAtau pindai kodenya dengan kamera ponsel.</string>
+    <string name="tv_sync_steps">Di ponsel, buka Lumora: Pengaturan › Sumber dan akun › Ponsel dan TV › Tambah TV, lalu ketik nomor ini.\nAtau pindai kodenya dengan kamera ponsel.</string>
     <string name="tv_sync_add">Pasangkan ponsel</string>
     <string name="tv_sync_remove">Hapus ponsel ini</string>
     <string name="tv_sync_over">Terlalu banyak nomor salah. Mulai lagi untuk nomor baru.</string>

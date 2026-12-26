@@ -723,7 +723,7 @@
     <string name="devices_line">دونوں ایک جیسے رہتے ہیں</string>
     <string name="devices_intro">اپنا ٹی وی ایک بار جوڑیں۔ پھر ایک پر جو شامل یا تبدیل کریں گے، گھر میں اسی Wi-Fi پر وہ دوسرے پر بھی ہوگا۔</string>
     <string name="devices_add">ٹی وی شامل کریں</string>
-    <string name="devices_add_how">ٹی وی پر ترتیبات › فون اور ٹی وی کھولیں۔ وہاں ایک نمبر اور اسکین کرنے کا کوڈ نظر آئے گا۔</string>
+    <string name="devices_add_how">ٹی وی پر سیٹنگز › فون اور ٹی وی کھولیں۔ وہاں ایک نمبر اور اسکین کرنے کا کوڈ نظر آئے گا۔</string>
     <string name="devices_number">ٹی وی پر نمبر</string>
     <string name="devices_looking">آپ کا ٹی وی تلاش ہو رہا ہے…</string>
     <string name="devices_found">مل گیا: %1$s</string>

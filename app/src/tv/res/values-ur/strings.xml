@@ -123,7 +123,7 @@
     <string name="tv_iptv_start_last">آخری چینل سے شروع کریں</string>
     <string name="tv_iptv_start_last_line">IPTV میں Lumora سیدھا آخری دیکھے چینل پر کھلتا ہے</string>
     <string name="tv_sync_title">اپنا فون جوڑیں</string>
-    <string name="tv_sync_steps">فون پر Lumora کھولیں: ترتیبات › ذرائع اور اکاؤنٹس › فون اور ٹی وی › ٹی وی شامل کریں، اور یہ نمبر لکھیں۔\nیا فون کے کیمرے سے کوڈ اسکین کریں۔</string>
+    <string name="tv_sync_steps">فون پر Lumora کھولیں: سیٹنگز › سورسز اور اکاؤنٹس › فون اور ٹی وی › ٹی وی شامل کریں، اور یہ نمبر لکھیں۔\nیا فون کے کیمرے سے کوڈ اسکین کریں۔</string>
     <string name="tv_sync_add">فون جوڑیں</string>
     <string name="tv_sync_remove">یہ فون ہٹائیں</string>
     <string name="tv_sync_over">بہت زیادہ غلط نمبر۔ نئے نمبر کے لیے دوبارہ شروع کریں۔</string>
