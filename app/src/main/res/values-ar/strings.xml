@@ -519,6 +519,14 @@
     <string name="importing_playlist">جارٍ إعداد %1$s…</string>
     <string name="import_downloading">جارٍ التنزيل</string>
     <string name="import_saving">جارٍ الحفظ</string>
+    <string name="last_channels">آخر القنوات</string>
+    <string name="channel_rename">إعادة تسمية</string>
+    <string name="channel_hide">إخفاء هذه القناة</string>
+    <string name="channel_hidden">تم إخفاء %1$s</string>
+    <string name="channels_back">إعادة القنوات المخفية</string>
+    <string name="start_last">البدء بآخر قناة</string>
+    <string name="start_last_line">مع IPTV يفتح Lumora مباشرة على آخر ما شاهدته</string>
+    <string name="channel_rename_hint">اتركه فارغًا ليعود اسم المزوّد</string>
     <string name="iptv_loads">ما الذي يُحمَّل</string>
     <string name="iptv_loads_line">استبعد ما لا تشاهده لتُحمَّل القائمة أسرع</string>
     <string name="iptv_loads_one">يجب أن يبقى واحد منها مفعّلًا</string>

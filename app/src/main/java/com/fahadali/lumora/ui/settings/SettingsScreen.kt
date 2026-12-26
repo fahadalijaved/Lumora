@@ -314,6 +314,7 @@ private fun SourcesPage(env: SettingsEnv, host: SettingsHost) {
                         }
                     }
                 }
+                if (!stremio) switchPref(env, SettingsKeys.TV_START_LAST, R.string.start_last, R.string.start_last_line) { SettingsKeys.TV_START_LAST.set(env.prefs, it) }
                 // Automatic refresh updates IPTV playlists and guides only.
                 listPref(env, host, SettingsKeys.AUTO_REFRESH_HOURS, R.string.pref_auto_refresh) {
                     SettingsKeys.AUTO_REFRESH_HOURS.set(env.prefs, it)

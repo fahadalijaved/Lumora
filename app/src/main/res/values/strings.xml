@@ -522,6 +522,14 @@
     <string name="importing_playlist">Setting up %1$s…</string>
     <string name="import_downloading">Downloading</string>
     <string name="import_saving">Saving</string>
+    <string name="last_channels">Last channels</string>
+    <string name="channel_rename">Rename</string>
+    <string name="channel_hide">Hide this channel</string>
+    <string name="channel_hidden">%1$s is hidden</string>
+    <string name="channels_back">Bring hidden channels back</string>
+    <string name="start_last">Start on the last channel</string>
+    <string name="start_last_line">With IPTV, Lumora opens straight on what you watched last</string>
+    <string name="channel_rename_hint">Leave it empty for your provider\'s name</string>
     <string name="iptv_loads">What it loads</string>
     <string name="iptv_loads_line">Leave out what you don\'t watch: the list loads faster</string>
     <string name="iptv_loads_one">One of them has to stay on</string>

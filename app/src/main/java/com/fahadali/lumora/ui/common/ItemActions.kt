@@ -137,6 +137,16 @@ object ItemActions {
                 // Where the player goes by itself when this one freezes (LiveRescue): a picker that
                 // survives a fold, built from the channel's own fields.
                 if (ch.id > 0) add(Triple(R.string.backup_channel, BACKUP_ICON) { BackupChannelDialog.show(context, ch) })
+                if (ch.id > 0) {
+                    add(Triple(R.string.channel_rename, LumoraIcons.Menu.editRows) { ChannelNameDialog.show(context, ch) })
+                    add(Triple(R.string.channel_hide, LumoraIcons.Menu.hide) {
+                        val prefs = context.app.categoryPrefs
+                        prefs.setHidden(ch.playlistId, com.fahadali.lumora.data.CategoryPrefs.ONE, ch.url, true)
+                        Hud.show(context, context.getString(R.string.channel_hidden, ch.name), context.getString(R.string.undo)) {
+                            prefs.setHidden(ch.playlistId, com.fahadali.lumora.data.CategoryPrefs.ONE, ch.url, false)
+                        }
+                    })
+                }
             } else {
                 if (ch.kind == Kind.MOVIE) add(Triple(R.string.play, LumoraIcons.Menu.play) { playMovie(context, ch) })
                 // Watched / not, without opening the page (Nuvio has it on every poster).

@@ -499,6 +499,14 @@
     <string name="importing_playlist">%1$s hazırlanıyor…</string>
     <string name="import_downloading">İndiriliyor</string>
     <string name="import_saving">Kaydediliyor</string>
+    <string name="last_channels">Son kanallar</string>
+    <string name="channel_rename">Yeniden adlandır</string>
+    <string name="channel_hide">Bu kanalı gizle</string>
+    <string name="channel_hidden">%1$s gizlendi</string>
+    <string name="channels_back">Gizli kanalları geri getir</string>
+    <string name="start_last">Son kanaldan başla</string>
+    <string name="start_last_line">IPTV’de Lumora doğrudan son izlediğin kanalda açılır</string>
+    <string name="channel_rename_hint">Sağlayıcının adına dönmek için boş bırak</string>
     <string name="iptv_loads">Neler yüklensin</string>
     <string name="iptv_loads_line">İzlemediklerini çıkar: liste daha hızlı yüklenir</string>
     <string name="iptv_loads_one">Biri açık kalmalı</string>

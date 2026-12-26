@@ -494,6 +494,14 @@
     <string name="importing_playlist">正在设置 %1$s…</string>
     <string name="import_downloading">正在下载</string>
     <string name="import_saving">正在保存</string>
+    <string name="last_channels">最近的频道</string>
+    <string name="channel_rename">重命名</string>
+    <string name="channel_hide">隐藏此频道</string>
+    <string name="channel_hidden">已隐藏 %1$s</string>
+    <string name="channels_back">恢复隐藏的频道</string>
+    <string name="start_last">从上次的频道开始</string>
+    <string name="start_last_line">使用 IPTV 时，Lumora 直接打开你上次观看的频道</string>
+    <string name="channel_rename_hint">留空则恢复提供商的名称</string>
     <string name="iptv_loads">加载哪些内容</string>
     <string name="iptv_loads_line">去掉不看的内容，列表加载更快</string>
     <string name="iptv_loads_one">至少要保留一项</string>

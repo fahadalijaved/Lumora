@@ -499,6 +499,14 @@
     <string name="importing_playlist">%1$s سیٹ اپ ہو رہی ہے…</string>
     <string name="import_downloading">ڈاؤن لوڈ ہو رہا ہے</string>
     <string name="import_saving">محفوظ ہو رہا ہے</string>
+    <string name="last_channels">آخری چینلز</string>
+    <string name="channel_rename">نام بدلیں</string>
+    <string name="channel_hide">یہ چینل چھپائیں</string>
+    <string name="channel_hidden">%1$s چھپا دیا گیا</string>
+    <string name="channels_back">چھپے چینلز واپس لائیں</string>
+    <string name="start_last">آخری چینل سے شروع کریں</string>
+    <string name="start_last_line">IPTV میں Lumora سیدھا آخری دیکھے چینل پر کھلتا ہے</string>
+    <string name="channel_rename_hint">خالی چھوڑنے پر فراہم کنندہ کا نام واپس آ جاتا ہے</string>
     <string name="iptv_loads">کیا لوڈ ہو</string>
     <string name="iptv_loads_line">جو نہیں دیکھتے اسے چھوڑ دیں: فہرست جلدی لوڈ ہوگی</string>
     <string name="iptv_loads_one">ان میں سے ایک آن رہنا چاہیے</string>

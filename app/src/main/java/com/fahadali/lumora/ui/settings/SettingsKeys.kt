@@ -45,7 +45,7 @@ object SettingsKeys {
     val ASK_SOURCE_AT_START = Bool("ask_source_at_start", true)
     val STREMIO_SYNC_PROGRESS = Bool("stremio_sync_progress", true)
     val AUTO_REFRESH_HOURS = Str("auto_refresh_hours", "24", R.array.refresh_entries, R.array.refresh_values)
-    /** The TV app: with IPTV, straight to the channel watched last. */
+    /** With IPTV, straight to the channel watched last (the TV app and the phone's). */
     val TV_START_LAST = Bool("tv_start_last_channel", false)
     val REFRESH_WIFI_ONLY = Bool("refresh_wifi_only", true)
     val TRAKT_MARK_WATCHED = Bool("trakt_mark_watched", true)

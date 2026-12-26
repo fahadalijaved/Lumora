@@ -169,10 +169,10 @@ object Reminders {
         private suspend fun fromStartIntent(ctx: Context, channelId: Long, k: String, title: String?, startMs: Long, endMs: Long): PendingIntent? {
             val repo = ctx.app.repository
             val ch = repo.getChannel(channelId) ?: return null
-            if ((ch.catchupDays ?: 0) <= 0 || ch.streamId == null) return null
             val playlist = repo.getPlaylist(ch.playlistId) ?: return null
-            val client = repo.xtreamClient(playlist) ?: return null
-            val url = client.timeshiftUrl(ch.streamId, startMs, endMs, playlist.serverTimezone)
+            // A moment on: the programme begins as this is made, and a recording is of what has begun.
+            val now = maxOf(System.currentTimeMillis(), startMs + 1)
+            val url = com.fahadali.lumora.data.epg.CatchUp.url(ch, playlist, repo.xtreamClient(playlist), startMs, endMs, now) ?: return null
             val intent = PlayerActivity.queueIntent(
                 ctx, ch.playlistId,
                 listOf(PlayerActivity.QueueItem(title.orEmpty(), ctx.getString(R.string.from_start_subtitle, ch.name), url, ch.logo, null)), 0,

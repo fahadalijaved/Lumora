@@ -478,15 +478,12 @@ class TvGuideFragment : Fragment(), MainActivity.Section, OwnHeaderPage, EpgGrid
     }
 
     private fun canCatchUp(pl: PlaylistEntity, ch: ChannelEntity, p: ProgrammeEntity): Boolean {
-        val days = ch.catchupDays ?: 0
-        return pl.isXtream && ch.streamId != null && days > 0 &&
-            System.currentTimeMillis() - p.startMs < days * DateUtils.DAY_IN_MILLIS
+        val now = System.currentTimeMillis()
+        return com.fahadali.lumora.data.epg.CatchUp.url(ch, pl, repo.xtreamClient(pl), p.startMs, p.endMs, now) != null
     }
 
     private fun playCatchUp(pl: PlaylistEntity, ch: ChannelEntity, p: ProgrammeEntity) {
-        val client = repo.xtreamClient(pl) ?: return
-        val id = ch.streamId ?: return
-        val url = client.timeshiftUrl(id, p.startMs, p.endMs, pl.serverTimezone)
+        val url = com.fahadali.lumora.data.epg.CatchUp.url(ch, pl, repo.xtreamClient(pl), p.startMs, p.endMs, System.currentTimeMillis()) ?: return
         startActivity(
             PlayerActivity.queueIntent(
                 requireContext(), ch.playlistId,
