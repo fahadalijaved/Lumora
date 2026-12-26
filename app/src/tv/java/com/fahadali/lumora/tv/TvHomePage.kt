@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -142,7 +143,7 @@ class TvHomePage(
 
         act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id && a.updatedAt == b.updatedAt }.flatMapLatest { p ->
+                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id && a.updatedAt == b.updatedAt && a.lastError == b.lastError }.flatMapLatest { p ->
                     combine(rowsOf(p), act.refreshing) { list, busy -> Triple(p, list, p.id in busy) }
                         // Another profile: the last one's titles go at once. They stood there until the new rows were in, which a
                         // long playlist's take seconds for, so Stremio went on showing IPTV (the owner, 2026-12-26).
@@ -169,8 +170,8 @@ class TvHomePage(
         }
         if (!library) act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id }.flatMapLatest { p ->
-                    heroOf(p).map { p.id to it }.onStart { if (heroFor != 0L && heroFor != p.id) { hero.submit(emptyList()); place(animate = false) } }
+                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id && a.updatedAt == b.updatedAt && a.lastError == b.lastError }.flatMapLatest { p ->
+                    (if (com.fahadali.lumora.data.ImportProgress.comingIn(p)) flowOf(emptyList<TvHeroCards.Item>()) else heroOf(p)).map { p.id to it }.onStart { if (heroFor != 0L && heroFor != p.id) { hero.submit(emptyList()); place(animate = false) } }
                 }.collect { (id, items) ->
                     val first = heroFor != id
                     hero.submit(items)
@@ -183,6 +184,7 @@ class TvHomePage(
     }
 
     private fun rowsOf(p: PlaylistEntity): Flow<List<TvRow>> {
+        if (com.fahadali.lumora.data.ImportProgress.comingIn(p)) return flowOf(emptyList())
         val own = if (library) source.library(p) else source.page(p, kind)
         if (library || !p.isStremio) return own
         return combine(own, mood) { list, m -> if (m == null) list else listOf(moodRow(p, m)) + list }

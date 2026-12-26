@@ -30,6 +30,12 @@ object ImportProgress {
 
     fun of(playlistId: Long): Flow<Step?> = steps.map { it[playlistId] }.distinctUntilChanged()
 
+    /**
+     * [p]'s list comes in for the first time: its pages wait for the whole of it. It is saved in steps, and following it they
+     * would be worked out again at every one.
+     */
+    fun comingIn(p: com.fahadali.lumora.data.db.PlaylistEntity): Boolean = !p.isStremio && p.updatedAt == 0L && p.lastError == null
+
     internal fun at(playlistId: Long, step: Step) = steps.update { it + (playlistId to step) }
 
     internal fun over(playlistId: Long) = steps.update { it - playlistId }
