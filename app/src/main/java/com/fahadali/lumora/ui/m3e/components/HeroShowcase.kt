@@ -624,18 +624,24 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     val latest by rememberUpdatedState(items)
     val act by rememberUpdatedState(actions)
 
+    // The cards move under a finger, not by themselves or for the host.
+    val byHand = remember { booleanArrayOf(false) }
+
     // The host asked for a card (a new list of the same size, a restore): the nearest copy of it.
     LaunchedEffect(state.anchorVersion) {
         val i = anchorIndex(state.anchorKey, latest)
         val cur = carousel.currentItem
-        if (cur.mod(n) != i) carousel.scrollToItem(nearestPage(cur, i, n, count))
+        if (cur.mod(n) != i) {
+            byHand[0] = false
+            carousel.scrollToItem(nearestPage(cur, i, n, count))
+        }
     }
     // The card in the middle, live (half way through a swipe): the dashes, the overlay and the
     // host's lookup of its buttons' state (onMiddle: it lands while the overlay is faded out, so
     // the overlay fades back in at rest with the right Play / Resume, My List and progress).
-    // A card that comes to the middle under a finger has its note (SoftSounds); one that turns by itself is silent.
-    val byHand = remember { booleanArrayOf(false) }
-    val soundContext = LocalContext.current
+    // A card that comes to the middle under a finger, dragged or flung, is felt (the owner, 2026-12-26) and has its note
+    // (SoftSounds); one that turns by itself is neither.
+    val feltOn = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(carousel) {
         HeroMotionRules.middlePages(snapshotFlow { carousel.currentItem })
             .collect { page ->
@@ -645,7 +651,10 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
                 state.focusedIndex = i
                 state.focusedKey = list[i].key
                 act.onMiddle(list[i])
-                if (byHand[0]) com.fahadali.lumora.ui.common.SoftSounds.card(soundContext, i)
+                if (byHand[0]) {
+                    com.fahadali.lumora.ui.common.BarHaptics.over(feltOn)
+                    com.fahadali.lumora.ui.common.SoftSounds.card(feltOn.context, i)
+                }
             }
     }
     // ... and for the host only once the cards are at rest (W5-HERO): the page's palette change,
@@ -701,7 +710,10 @@ private fun HeroCarouselOf(state: HeroShowcaseState, items: List<HeroItem>, acti
     }
     // Hours of turns (or swipes) one way: back to the middle of the strip, on the same card.
     LaunchedEffect(page, scrolling) {
-        if (loops && !scrolling && (page < n || page >= count - n)) carousel.scrollToItem(base + page.mod(n))
+        if (loops && !scrolling && (page < n || page >= count - n)) {
+            byHand[0] = false
+            carousel.scrollToItem(base + page.mod(n))
+        }
     }
 
     val peek = s.peekDp.dp

@@ -34,6 +34,7 @@ internal object BarHaptics {
         // A fast slide is separate clicks, never one long buzz.
         if (now - last < APART_MS) return
         last = now
+        clicks++
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && touch(view.context, strength)) return
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
@@ -60,6 +61,10 @@ internal object BarHaptics {
 
     private var hasClick: Boolean? = null
     private var last = 0L
+
+    /** How many were asked for (tests: a test phone has no motor to listen to). */
+    internal var clicks = 0
+        private set
 
     private const val OVER = 0.7f
     private const val FULL = 1f

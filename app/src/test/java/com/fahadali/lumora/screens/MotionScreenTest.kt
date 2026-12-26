@@ -64,7 +64,9 @@ import com.fahadali.lumora.ui.m3e.components.MoodChips
 import com.fahadali.lumora.ui.m3e.components.MoodChipsState
 import com.fahadali.lumora.ui.settings.SettingsActivity
 import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import com.fahadali.lumora.ui.common.BarHaptics
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -234,6 +236,7 @@ class MotionScreenTest {
                 assertTrue("the glow moved before the next card took focus", held != rest)
                 assertTrue("the glow followed the reversal", reversed != held)
 
+                val felt = BarHaptics.clicks
                 state.anchor(items[1].key)
                 Snapshot.sendApplyNotifications()
                 clock.reset()
@@ -244,6 +247,21 @@ class MotionScreenTest {
                 clock.to(2_000)
                 shot(activity, "${prefix}_item2_settled").recycle()
                 assertIdle("the bloom settled")
+                assertEquals("a card the page put there isn't felt", felt, BarHaptics.clicks)
+
+                // A swipe to the next card is one click, with Soft sounds off.
+                val again = SystemClock.uptimeMillis()
+                fun swipe(action: Int, x: Float) = touch(activity, action, again, Offset(decor.width * x, decor.height * 0.3f))
+                clock.reset()
+                swipe(MotionEvent.ACTION_DOWN, 0.85f)
+                for (i in 1..8) {
+                    clock.to(i * 16L)
+                    swipe(MotionEvent.ACTION_MOVE, 0.85f - i * 0.08f)
+                }
+                clock.to(144)
+                swipe(MotionEvent.ACTION_UP, 0.21f)
+                clock.to(2_000)
+                assertEquals("a swiped card is felt once", felt + 1, BarHaptics.clicks)
             } finally {
                 LumoraOverlay.dismiss(activity, "motion_hero")
                 Screens.settle(300)
