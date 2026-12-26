@@ -129,6 +129,9 @@ android {
         }
     }
 
+    // The test builds' own icon (src/debug/res), also for the nightly's "fast": the two apps sit side by side on a phone.
+    sourceSets.getByName("fast").res.srcDir("src/debug/res")
+
     /**
      * Android Lint, as a GATE on new problems rather than a wall of old ones. The first run on this
      * codebase found 121 errors and 330 warnings (2026-12-20), all of them pre-existing: failing a
