@@ -1965,6 +1965,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             ProfileSwitchSheet.ACTION_SWITCH -> if (id >= 0) switchPlaylist(id)
             ProfileSwitchSheet.ACTION_REFRESH -> if (id >= 0) com.fahadali.lumora.work.RefreshScheduler.refreshNow(this, id)
             ProfileSwitchSheet.ACTION_MANAGE -> select(R.id.nav_playlists)
+            ProfileSwitchSheet.ACTION_DEVICES -> com.fahadali.lumora.ui.settings.SettingsActivity.open(this, com.fahadali.lumora.ui.settings.SettingsActivity.Page.DEVICES)
             ProfileSwitchSheet.ACTION_ACCOUNT -> if (id >= 0) lifecycleScope.launch {
                 val p = playlists.value.firstOrNull { it.id == id } ?: repo.getPlaylist(id) ?: return@launch
                 dialogs.showAccount(p) { select(R.id.nav_playlists) }

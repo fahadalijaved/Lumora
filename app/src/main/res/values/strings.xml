@@ -833,5 +833,6 @@
     <string name="devices_profiles_line">With pictures, PINs and addons</string>
     <string name="devices_plays_on">Playing on %1$s</string>
     <string name="devices_plays_not">%1$s can\'t play it right now. Open Lumora there first.</string>
+    <string name="devices_there">On, nothing playing</string>
     <string name="devices_favourites">Favourites and My List</string>
 </resources>

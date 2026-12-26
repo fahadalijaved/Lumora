@@ -1670,6 +1670,9 @@ private fun ActionGroup(ui: DetailsUi, host: DetailsHost, m: PageMetrics, place:
             stringResource(if (ui.watchedOn) R.string.watched else R.string.mark_watched),
             if (ui.watchedOn) Icons.Rounded.CheckCircle else Icons.Outlined.CheckCircle, ui.watchedOn, true, host::onToggleWatched,
         ))
+        if (ui.playsOn) add(Action(
+            "tv", stringResource(R.string.cast_tv), stringResource(R.string.cast), LumoraIcons.cast, false, false, host::onPlayOn,
+        ))
         if (ui.trailer != null) add(Action(
             "trailer", stringResource(R.string.trailer), stringResource(R.string.trailer), Icons.Rounded.SmartDisplay, false, false, host::onTrailer,
         ))

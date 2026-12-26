@@ -752,6 +752,7 @@
     <string name="devices_profiles_line">Mit Bildern, PINs und Add-ons</string>
     <string name="devices_plays_on">Läuft auf %1$s</string>
     <string name="devices_plays_not">%1$s kann es gerade nicht abspielen. Öffne dort zuerst Lumora.</string>
+    <string name="devices_there">An, es läuft nichts</string>
     <string name="devices_favourites">Favoriten und Meine Liste</string>
     <string name="cine_grids_actor">Schauspieler</string>
     <string name="cine_grids_quick_episodes">Folgen</string>

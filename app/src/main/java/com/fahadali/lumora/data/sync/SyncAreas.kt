@@ -25,6 +25,18 @@ interface SyncArea {
 
     /** Puts [value] in place, or takes [key] away (null). False: not now, try again another time. */
     suspend fun put(key: String, value: String?): Boolean
+
+    /** All of [changes] (what others stand on first): the keys that are in place. An area with thousands of small ones does better. */
+    suspend fun putAll(changes: Map<String, String?>): Set<String> = changes.entries.sortedBy { SyncKey.parts(it.key).size }.mapNotNullTo(HashSet()) { (key, value) ->
+        val ok = try {
+            put(key, value)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+        key.takeIf { ok }
+    }
 }
 
 /** The parts of a key, whatever is in them. */

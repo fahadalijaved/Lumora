@@ -752,6 +752,7 @@
     <string name="devices_profiles_line">ছবি, PIN ও অ্যাডঅনসহ</string>
     <string name="devices_plays_on">%1$s-এ চলছে</string>
     <string name="devices_plays_not">%1$s এখন এটি চালাতে পারছে না। আগে সেখানে Lumora খুলুন।</string>
+    <string name="devices_there">চালু, কিছু চলছে না</string>
     <string name="devices_favourites">প্রিয় ও আমার তালিকা</string>
     <string name="cine_grids_actor">অভিনয়শিল্পী</string>
     <string name="cine_grids_quick_episodes">এপিসোড</string>

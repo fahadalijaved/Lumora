@@ -35,20 +35,12 @@ class SyncTalk(private val file: File, private val me: String, private val areas
         ledger.merge(fromJson(told), if (first) clock() else null) { areaOf(it) in share }
         // Written down before anything is touched: cut off half way, the rest is still known to be wanted, not missing.
         save(ledger)
-        val byName = areas.associateBy { it.name }
-        // A playlist before what belongs to it, a repository before its plugins: the shorter key.
-        val waiting = ledger.waiting { areaOf(it) in share }.entries.sortedBy { SyncKey.parts(it.key).size }
-        val put = ArrayList<String>()
-        for ((key, value) in waiting) {
-            val area = byName[areaOf(key)] ?: continue
-            val ok = try {
-                area.put(key, value)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                false
-            }
-            if (ok) put += key
+        // In the areas' order: playlists and profiles before what belongs to them.
+        val waiting = ledger.waiting { areaOf(it) in share }
+        val put = HashSet<String>()
+        for (area in areas) {
+            val mine = waiting.filterKeys { areaOf(it) == area.name }
+            if (mine.isNotEmpty()) put += area.putAll(mine)
         }
         val now = areas.filter { it.name in share }.mapNotNull { readOrNull(it) }.fold(HashMap<String, String>()) { all, m -> all.apply { putAll(m) } }
         for (key in put) ledger.done(key, now[key])

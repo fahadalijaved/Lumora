@@ -612,18 +612,9 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val stream = pickedStreams[ch.url]?.takeIf { !isLocal(it) }
         showBanner(getString(R.string.cast_looking))
         lifecycleScope.launch {
-            val owner = app.sync.ownerOf(owner(ch))
-            val ok = owner != null && app.sync.play(tv.id, com.google.gson.JsonObject().apply {
-                addProperty("owner", owner)
-                addProperty("url", ch.url)
-                addProperty("kind", ch.kind)
-                addProperty("title", item?.title ?: ch.name)
-                addProperty("line", item?.subtitle.orEmpty())
-                (item?.poster ?: ch.logo)?.let { addProperty("poster", it) }
-                addProperty("at", at)
-                addProperty("of", of)
-                stream?.let { addProperty("stream", com.google.gson.Gson().toJson(it)) }
-            })
+            val ok = app.sync.send(tv.id, com.fahadali.lumora.data.sync.SyncHub.Title(
+                owner(ch), ch.url, ch.kind, item?.title ?: ch.name, item?.subtitle, item?.poster ?: ch.logo, at, of, stream,
+            ))
             if (isFinishing || isDestroyed) return@launch
             if (ok && current?.url == ch.url) player.pause()
             showBanner(getString(if (ok) R.string.devices_plays_on else R.string.devices_plays_not, tv.name), long = !ok)

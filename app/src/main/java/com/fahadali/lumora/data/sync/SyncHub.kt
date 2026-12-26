@@ -213,6 +213,28 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
     private suspend fun owners() =
         app.database.playlists().getAll().filter { !it.isStremio && !it.isLocalFile }.associateBy { ids.of(it) } + app.syncProfiles(ids)
 
+    /** A title for [send]. [at], [of]: where it was left; [stream]: the source it plays from (none: the TV looks for one). */
+    data class Title(
+        val playlistId: Long, val url: String, val kind: String, val title: String, val line: String?, val poster: String?,
+        val at: Long = 0, val of: Long = 0, val stream: com.fahadali.lumora.data.stremio.StreamItem? = null,
+    )
+
+    /** "Play on that device": true, it plays there. */
+    suspend fun send(id: String, t: Title): Boolean {
+        val owner = ownerOf(t.playlistId) ?: return false
+        return play(id, JsonObject().apply {
+            addProperty("owner", owner)
+            addProperty("url", t.url)
+            addProperty("kind", t.kind)
+            addProperty("title", t.title)
+            addProperty("line", t.line.orEmpty())
+            t.poster?.let { addProperty("poster", it) }
+            addProperty("at", t.at)
+            addProperty("of", t.of)
+            t.stream?.let { addProperty("stream", com.google.gson.Gson().toJson(it)) }
+        })
+    }
+
     fun share(id: String, area: String, on: Boolean) {
         peers.change(id) { it.copy(share = if (on) it.share + area else it.share - area) }
         _version.value++
