@@ -92,6 +92,26 @@ class SyncLedgerTest {
         assertEquals("x", tv.has["plugin"])
     }
 
+    @Test fun aNewPhoneLosesNothingToWhatWasThrownAwayBefore() {
+        talk(1000)
+        tv.has.remove("addon a")
+        talk(2000)
+        assertNull(phone.has["addon a"])
+        val second = Device("1second", "addon a" to "on", "addon c" to "on")
+        second.ledger.observe(second.has, 3000)
+        tv.ledger.observe(tv.has, 3000)
+        val s = second.ledger.told()
+        second.ledger.merge(tv.ledger.told(), first = 3000)
+        tv.ledger.merge(s, first = 3000)
+        second.apply()
+        tv.apply()
+        assertEquals(mapOf("addon a" to "on", "addon b" to "on", "addon c" to "on", "name" to "Phone's"), second.has.toMap())
+        assertEquals(second.has, tv.has)
+        // And from there it goes on to the first phone.
+        talk(4000)
+        assertEquals("on", phone.has["addon a"])
+    }
+
     @Test fun anAreaThatCouldNotBeReadSaysNothing() {
         talk(1000)
         tv.ledger.observe(emptyMap(), 2000) { false }

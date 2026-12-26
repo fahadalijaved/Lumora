@@ -46,12 +46,24 @@ class SyncLedger(items: Map<String, Item> = emptyMap(), val me: String) {
     fun told(share: (String) -> Boolean = { true }): Map<String, Item> =
         items.filterKeys(share).mapValues { (_, i) -> Item(i.value, i.at, i.by) }
 
-    /** Takes in what the other device [told]: what has to change here, by key (null: remove it). Say how it went: [done]. */
-    fun merge(theirs: Map<String, Item>, share: (String) -> Boolean = { true }): Map<String, String?> {
+    /**
+     * Takes in what the other device [told]: what has to change here, by key (null: remove it). Say how it went: [done].
+     * [first]: the time now, when the two have only just met. Then nothing is removed on either side: what one of them threw
+     * away long before knowing the other says nothing about what the other has.
+     */
+    fun merge(theirs: Map<String, Item>, first: Long? = null, share: (String) -> Boolean = { true }): Map<String, String?> {
         val change = LinkedHashMap<String, String?>()
         for ((key, new) in theirs) {
             if (!share(key)) continue
             val had = items[key]
+            if (first != null) {
+                if (new.value == null) continue
+                if (had != null && had.value == null) {
+                    items[key] = Item(new.value, maxOf(first, had.at + 1, new.at), me, here = had.here, waiting = true)
+                    change[key] = new.value
+                    continue
+                }
+            }
             if (had != null && !new.isAfter(had)) continue
             if (had != null && had.value == new.value && !had.waiting) {
                 items[key] = had.copy(at = new.at, by = new.by)
