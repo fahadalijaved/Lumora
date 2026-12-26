@@ -30,7 +30,8 @@ class SyncWireTest {
         override val name = "plugins"
         val has = java.util.concurrent.ConcurrentHashMap(has.associate { SyncKey.of(name, it.first) to it.second })
         override suspend fun read() = has.toMap()
-        override suspend fun put(key: String, value: String?): Boolean { if (value == null) has.remove(key) else has[key] = value; return true }
+        @Volatile var slow = 0L
+        override suspend fun put(key: String, value: String?): Boolean { if (slow > 0) kotlinx.coroutines.delay(slow); if (value == null) has.remove(key) else has[key] = value; return true }
         fun names() = has.keys.map { SyncKey.parts(it)[1] }.toSet()
     }
 
@@ -76,7 +77,8 @@ class SyncWireTest {
     }
 
     @Test fun aNumberIsGoodForOneTryAndFiveWrongOnesCloseTheDoor() = runBlocking {
-        var number = tv.invite().second
+        val (secret, shownFirst) = tv.invite()
+        var number = shownFirst
         repeat(5) { i ->
             val wrong = "%06d".format((number.toInt() + 1) % 1_000_000)
             fails { phone.pair("127.0.0.1", tv.port, wrong) }
@@ -86,6 +88,8 @@ class SyncWireTest {
         }
         fails { phone.pair("127.0.0.1", tv.port, number) }
         assertTrue(tvPeers.all().isEmpty() && phonePeers.all().isEmpty())
+        // Somebody typing nonsense on the Wi-Fi doesn't stop who holds the QR code.
+        assertEquals("Living room", phone.pair(SyncInvite("127.0.0.1", tv.port, secret)).name)
     }
 
     @Test fun nobodyPairsWithoutTheCodesPage() {
@@ -107,6 +111,43 @@ class SyncWireTest {
         tvPeers.all().forEach { tvPeers.remove(it.id) }
         fails { phone.sync(again.id) }
         assertNull(phone.playing(again.id))
+    }
+
+    /** The app is left while something is put in place: that gets done, and nothing crashes. */
+    @Test fun stoppedInTheMiddleOfATalk() {
+        val peer = runBlocking { phone.pair("127.0.0.1", tv.port, tv.invite().second) }
+        tvHas.slow = 700
+        val crashed = java.util.concurrent.atomic.AtomicReference<Throwable>()
+        val was = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> crashed.set(e) }
+        try {
+            val talk = Thread { runBlocking { runCatching { phone.sync(peer.id) } } }.apply { start() }
+            Thread.sleep(500)
+            tv.stop()
+            talk.join(5_000)
+            Thread.sleep(700)
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(was)
+        }
+        assertNull(crashed.get())
+        assertEquals(setOf("a", "b"), tvHas.names())
+    }
+
+    @Test fun aNewListAtAnOldOnesAddressIsAnotherList() {
+        val ids = SyncIds(prefs("ids"))
+        fun list(id: Long, at: String) = com.fahadali.lumora.data.db.PlaylistEntity(id = id, name = "L$id", source = at, xtreamUser = "u", xtreamPass = "p")
+        val first = ids.lists(listOf(list(1, "http://one.example/"))).keys.single()
+        val moved = ids.lists(listOf(list(1, "http://two.example/"), list(2, "http://one.example/")))
+        assertEquals(2, moved.size)
+        assertEquals(1L, moved.getValue(first).id)
+    }
+
+    @Test fun thePhonesNobodyNamedAreNotOnePerson() {
+        val me = com.fahadali.lumora.data.db.PlaylistEntity(id = 1, name = "Me", source = "stremio://addons")
+        fun id(phone: String, own: String?) = SyncIds(prefs(phone)).ofProfile(me, null, emptySet(), own)
+        assertNotEquals(id("p1", "1aaa"), id("p2", "1bbb"))
+        // A name somebody chose is the same person on both.
+        assertEquals(id("p3", null), id("p4", null))
     }
 
     @Test fun onlyALinkOfThisHomeIsAnInvitation() {

@@ -17,12 +17,17 @@ private fun JsonObject.text(k: String) = get(k)?.takeIf { it.isJsonPrimitive }?.
 private fun JsonObject.put(k: String, v: String?) { if (v != null) addProperty(k, v) }
 private const val ON = "1"
 
+/** [json] without [field], to compare by. */
+private fun less(json: String, field: String): String =
+    runCatching { JsonParser.parseString(json).asJsonObject.apply { remove(field) }.toString() }.getOrDefault(json)
+
 /** The Stremio profiles by their id between the devices, oldest first. */
 internal suspend fun LumoraApp.syncProfiles(ids: SyncIds): Map<String, PlaylistEntity> {
     val all = repository.stremioProfiles()
     val out = LinkedHashMap<String, PlaylistEntity>()
     val taken = all.mapNotNullTo(HashSet()) { ids.known(it.id) }
-    for (p in all) out[ids.ofProfile(p, stremioFor(p.id).accountEmail, taken).also { taken += it }] = p
+    val unnamed = getString(com.fahadali.lumora.R.string.profile_default_name)
+    for (p in all) out[ids.ofProfile(p, stremioFor(p.id).accountEmail, taken, sync.me.id.takeIf { p.name == unnamed }).also { taken += it }] = p
     return out
 }
 
@@ -42,8 +47,11 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
                 addProperty("sign", look.avatar)
                 addProperty("colour", look.color)
                 addProperty("shape", look.shape)
+                // For whoever has to make this profile first: it is never there without its lock. What counts is LOCK.
                 put("lock", app.profileLock.carried(p.id))
             }.toString()
+            // A thing of its own: one side having none is no reason to take the other's away when they are paired.
+            app.profileLock.carried(p.id)?.let { out[SyncKey.of(name, LOCK, id, "")] = it }
             look.photo?.let(::File)?.takeIf { it.length() in 1..MOST }?.let {
                 out[SyncKey.of(name, PHOTO, id, "")] = Base64.encodeToString(it.readBytes(), Base64.NO_WRAP)
             }
@@ -53,12 +61,24 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
             if (key != null && email != null) {
                 out[SyncKey.of(name, ACCOUNT, id, "")] = JsonObject().apply { addProperty("key", key); addProperty("email", email) }.toString()
             } else {
-                val urls = repo.addons.value.map { it.manifestUrl }
-                urls.forEach { out[SyncKey.of(name, ADDON, id, "", it)] = ON }
-                if (urls.isNotEmpty()) out[SyncKey.of(name, ORDER, id, "", "", "")] = JsonArray().apply { urls.forEach(::add) }.toString()
+                // By what the addon calls itself: set up differently on each, it is still one addon (as StremioRepository.install has it).
+                val addons = repo.addons.value
+                addons.forEach { out[SyncKey.of(name, ADDON, id, "", it.manifest.id)] = it.manifestUrl }
+                if (addons.isNotEmpty()) out[SyncKey.of(name, ORDER, id, "", "", "")] = JsonArray().apply { addons.forEach { add(it.manifest.id) } }.toString()
             }
         }
         return out
+    }
+
+    override suspend fun look(): SyncRead {
+        val things = read()
+        val signedIn = app.syncProfiles(ids).filterValues { app.stremioFor(it.id).accountEmail != null }.keys
+        return SyncRead(
+            things,
+            // Signed in since: its addons are the account's business now, not removed.
+            answers = { key -> SyncKey.parts(key).let { it[1] != ADDON && it[1] != ORDER || it[2] !in signedIn } },
+            same = { a, b -> less(a, "lock") == less(b, "lock") },
+        )
     }
 
     override suspend fun put(key: String, value: String?): Boolean {
@@ -70,6 +90,7 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
         if (p == null) return value == null
         val repo = app.stremioFor(p.id)
         when (part[1]) {
+            LOCK -> if (value != null) app.profileLock.carry(p.id, value) else app.profileLock.clear(p.id)
             PHOTO -> {
                 val look = app.stremioProfiles.look(p.id, p.name)
                 // The picker's own file (ProfilePicker.saved), under a new name: a picture already shown is kept by its path.
@@ -84,16 +105,16 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
             }
             // Signed in: the account says which addons there are.
             ADDON -> if (repo.accountEmail == null) {
-                val url = part.getOrNull(4) ?: return true
-                val has = repo.addons.value.firstOrNull { it.manifestUrl == url }
-                if (value == null) has?.let(repo::remove) else if (has == null) repo.install(url)
+                val called = part.getOrNull(4) ?: return true
+                val has = repo.addons.value.firstOrNull { it.manifest.id == called }
+                if (value == null) has?.let(repo::remove) else if (has?.manifestUrl != value) repo.install(value)
             }
             ORDER -> if (repo.accountEmail == null && value != null) {
-                val urls = JsonParser.parseString(value).asJsonArray.map { it.asString }
-                val have = repo.addons.value.map { it.manifestUrl }
+                val order = JsonParser.parseString(value).asJsonArray.map { it.asString }
+                val have = repo.addons.value.associate { it.manifest.id to it.manifestUrl }
                 // One that couldn't be fetched yet: its place is kept until it is here.
-                if (!have.containsAll(urls)) return false
-                repo.reorder(urls)
+                if (!have.keys.containsAll(order)) return false
+                repo.reorder(order.mapNotNull(have::get))
             }
         }
         return true
@@ -117,8 +138,7 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
             // With an account or without: that was answered where it comes from.
             app.settings.prefs.edit().putBoolean(OFFERED + it.id, true).apply()
         }
-        val lock = o.text("lock")
-        if (lock != null) app.profileLock.carry(row.id, lock) else app.profileLock.clear(row.id)
+        if (p == null) o.text("lock")?.let { app.profileLock.carry(row.id, it) }
         if (row.name != called) app.repository.renamePlaylist(row.id, called)
         val look = app.stremioProfiles.look(row.id, called)
         fun int(k: String, or: Int) = o.get(k)?.asInt ?: or
@@ -130,6 +150,7 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
         const val WHO = "who"
         /** MainActivity.stremioOfferedKey: "Sign in to Stremio?" was asked. */
         const val OFFERED = "stremio_signin_offered_"
+        const val LOCK = "lock"
         const val PHOTO = "photo"
         const val ACCOUNT = "account"
         const val ADDON = "addon"
@@ -140,12 +161,20 @@ internal class ProfilesArea(private val app: LumoraApp, private val ids: SyncIds
 
 /** Whose titles these are: the IPTV playlists, and the profiles without an account (an account keeps its own Library). */
 private suspend fun LumoraApp.syncOwners(ids: SyncIds): Map<String, PlaylistEntity> =
-    database.playlists().getAll().filter { !it.isStremio && !it.isLocalFile }.associateBy { ids.of(it) } +
+    ids.lists(database.playlists().getAll()) +
         syncProfiles(ids).filterValues { stremioFor(it.id).accountEmail == null }
 
 /** Favourites and My List. */
 internal class FavouritesArea(private val app: LumoraApp, private val ids: SyncIds) : SyncArea {
     override val name = "favourites"
+
+    override suspend fun look(): SyncRead {
+        // Before and after: somebody who left meanwhile isn't spoken for.
+        val before = app.syncOwners(ids).keys
+        val things = read()
+        val owners = before intersect app.syncOwners(ids).keys
+        return SyncRead(things, answers = { SyncKey.parts(it)[1] in owners })
+    }
 
     override suspend fun read(): Map<String, String> {
         val out = HashMap<String, String>()
@@ -183,6 +212,23 @@ internal class FavouritesArea(private val app: LumoraApp, private val ids: SyncI
 internal class WatchingArea(private val app: LumoraApp, private val ids: SyncIds) : SyncArea {
     override val name = "watching"
 
+    override suspend fun look(): SyncRead {
+        val before = app.syncOwners(ids).keys
+        val people = app.syncProfiles(ids).keys
+        val things = read()
+        val owners = before intersect app.syncOwners(ids).keys
+        val profiles = people intersect app.syncProfiles(ids).keys
+        fun isTick(key: String) = SyncKey.parts(key).let { it.size == 4 && it[2] == TICK }
+        return SyncRead(
+            things,
+            answers = { key -> SyncKey.parts(key)[1].let { if (isTick(key)) it.isEmpty() || it in profiles else it in owners } },
+            // When it was watched, not when somebody asked: the film seen on the phone since then is the newer one.
+            made = { key -> if (isTick(key)) null else things[key]?.let { runCatching { JsonParser.parseString(it).asJsonObject.get("when").asLong }.getOrNull() } },
+            // Its page's row came or went with a catalog: nobody watched anything.
+            same = { a, b -> less(a, "page") == less(b, "page") },
+        )
+    }
+
     override suspend fun read(): Map<String, String> {
         val out = HashMap<String, String>()
         for ((id, p) in app.syncOwners(ids)) for (w in app.database.progress().allFor(p.id)) {
@@ -207,7 +253,13 @@ internal class WatchingArea(private val app: LumoraApp, private val ids: SyncIds
         val done = HashSet(super.putAll(rest.associate { it.key to it.value }))
         val profiles = app.syncProfiles(ids)
         for ((owner, of) in ticks.groupBy { SyncKey.parts(it.key)[1] }) {
-            val store = app.watchedFor(if (owner.isEmpty()) NOBODY else profiles[owner]?.id ?: continue)
+            val whose = if (owner.isEmpty()) NOBODY else profiles[owner]?.id
+            if (whose == null) {
+                // Nobody here to take a tick from any more; one to give waits for them.
+                of.filter { it.value == null }.mapTo(done) { it.key }
+                continue
+            }
+            val store = app.watchedFor(whose)
             val (on, off) = of.partition { it.value != null }
             if (on.isNotEmpty()) store.setAll(on.map { SyncKey.parts(it.key)[3] }, true)
             if (off.isNotEmpty()) store.setAll(off.map { SyncKey.parts(it.key)[3] }, false)

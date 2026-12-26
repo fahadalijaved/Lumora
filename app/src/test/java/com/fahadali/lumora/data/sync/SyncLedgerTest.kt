@@ -130,6 +130,44 @@ class SyncLedgerTest {
         assertEquals("DEN", tv.has["name"])
     }
 
+    /** Watched on the TV at 20:00 with no phone around, on the phone at 21:00, and the TV is asked at 22:00. */
+    @Test fun whatWasWatchedLastWinsNotWhatWasNoticedLast() {
+        val p = SyncLedger(me = "1p")
+        val t = SyncLedger(me = "0t")
+        p.observe(mapOf("film" to "21:00 at 1:40"), 2101, made = { 2100L })
+        t.observe(mapOf("film" to "20:00 at 1:20"), 2200, made = { 2000L })
+        val fromPhone = p.told()
+        assertTrue(p.merge(t.told(), first = 2200).isEmpty())
+        assertEquals("21:00 at 1:40", t.merge(fromPhone, first = 2200)["film"])
+        // And from then on: seen on the phone, then further on the TV, though the phone is asked later.
+        t.done("film", "21:00 at 1:40")
+        t.observe(mapOf("film" to "23:00 at 1:55"), 2301, made = { 2300L })
+        p.observe(mapOf("film" to "22:30 at 1:45"), 2400, made = { 2230L })
+        assertEquals("23:00 at 1:55", p.merge(t.told())["film"])
+    }
+
+    @Test fun whatIsOnlyThisDevicesBusinessIsNoChange() {
+        val p = SyncLedger(me = "1p")
+        val same = { a: String, b: String -> a.substringBefore('|') == b.substringBefore('|') }
+        p.observe(mapOf("film" to "1:40|page"), 1000, same = same)
+        val before = p.told().getValue("film").at
+        p.observe(mapOf("film" to "1:40|"), 2000, same = same)
+        assertEquals(before, p.told().getValue("film").at)
+        p.observe(mapOf("film" to "1:50|"), 3000, same = same)
+        assertTrue(p.told().getValue("film").at > before)
+    }
+
+    /** Locked on the TV, never on the phone: paired, it is locked on both. */
+    @Test fun pairingTakesNoLockAway() {
+        tv.has["lock"] = "salt:hash"
+        talk(1000)
+        assertEquals("salt:hash", phone.has["lock"])
+        assertEquals("salt:hash", tv.has["lock"])
+        phone.has.remove("lock")
+        talk(2000)
+        assertNull(tv.has["lock"])
+    }
+
     @Test fun removedHereWhileStillWaitingThereIsRemoved() {
         talk(1000)
         tv.broken += "plugin"

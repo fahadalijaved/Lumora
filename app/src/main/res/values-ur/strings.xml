@@ -753,6 +753,7 @@
     <string name="devices_plays_on">%1$s پر چل رہا ہے</string>
     <string name="devices_plays_not">%1$s ابھی اسے نہیں چلا سکتا۔ پہلے وہاں Lumora کھولیں۔</string>
     <string name="devices_there">آن ہے، کچھ نہیں چل رہا</string>
+    <string name="devices_which">ایک سے زیادہ ٹی وی کوڈ دکھا رہے ہیں۔ آپ کا کون سا ہے؟</string>
     <string name="devices_favourites">پسندیدہ اور میری فہرست</string>
     <string name="cine_grids_actor">اداکار</string>
     <string name="cine_grids_quick_episodes">قسطیں</string>

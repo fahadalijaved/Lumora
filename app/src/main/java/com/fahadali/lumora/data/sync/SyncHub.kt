@@ -135,7 +135,11 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
             if (tv) {
                 listener.start()
                 finder.show(me, listener.port, open = false)
-                return@launch
+                // What changes here is written down when it does: the phone may ask hours later.
+                while (isActive) {
+                    delay(EVERY_MS)
+                    talk.note(SyncPeer.AREAS)
+                }
             }
             // Not in the way of the first screen.
             delay(START_MS)
@@ -151,7 +155,10 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
         beat?.cancel()
         if (tv) {
             _shown.value = null
-            app.appScope.launch(Dispatchers.IO) { if (!front) rest() }
+            app.appScope.launch(Dispatchers.IO) {
+                if (peers.all().isNotEmpty()) talk.note(SyncPeer.AREAS)
+                if (!front) rest()
+            }
         } else if (peers.all().isNotEmpty()) app.appScope.launch(Dispatchers.IO) { syncAll() }
     }
 
@@ -211,7 +218,7 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
     suspend fun playlistOf(owner: String): Long? = owners()[owner]?.id
 
     private suspend fun owners() =
-        app.database.playlists().getAll().filter { !it.isStremio && !it.isLocalFile }.associateBy { ids.of(it) } + app.syncProfiles(ids)
+        ids.lists(app.database.playlists().getAll()) + app.syncProfiles(ids)
 
     /** A title for [send]. [at], [of]: where it was left; [stream]: the source it plays from (none: the TV looks for one). */
     data class Title(
@@ -254,11 +261,8 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
             return block()
         } catch (e: CancellationException) {
             throw e
-        } catch (e: NotPaired) {
-            Log.w(TAG, "sync: the TV doesn't know this phone")
-            return null
         } catch (e: IOException) {
-            // Another address since then, or off.
+            // Another address since then, or off; or something else answers at the old one (NotPaired).
         }
         if (!look) return null
         lastLook[id] = SystemClock.elapsedRealtime()
@@ -271,9 +275,16 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
+            // Anybody can say they are this TV: an address that didn't prove it isn't kept.
+            peers.change(id) { it.copy(host = was.host, port = was.port) }
             null
         }
     }
+
+    /** One of this phone's own addresses: a link to it is another app's, never a TV's. */
+    fun isMine(host: String): Boolean = runCatching {
+        NetworkInterface.getNetworkInterfaces().asSequence().flatMap { it.inetAddresses.asSequence() }.any { it.hostAddress?.substringBefore('%') == host }
+    }.getOrDefault(false)
 
     private companion object {
         const val TAG = "Lumora"

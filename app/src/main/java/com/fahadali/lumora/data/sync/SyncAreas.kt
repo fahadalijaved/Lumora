@@ -23,11 +23,16 @@ interface SyncArea {
     /** Everything there is; null when it can't be said right now (nothing is taken for removed then). */
     suspend fun read(): Map<String, String>?
 
+    /** [read], and what is to be known about it. */
+    suspend fun look(): SyncRead? = read()?.let { SyncRead(it) }
+
     /** Puts [value] in place, or takes [key] away (null). False: not now, try again another time. */
     suspend fun put(key: String, value: String?): Boolean
 
     /** All of [changes] (what others stand on first): the keys that are in place. An area with thousands of small ones does better. */
-    suspend fun putAll(changes: Map<String, String?>): Set<String> = changes.entries.sortedBy { SyncKey.parts(it.key).size }.mapNotNullTo(HashSet()) { (key, value) ->
+    suspend fun putAll(changes: Map<String, String?>): Set<String> = changes.entries
+        // Removals last: the only profile replaced by another is not the last one any more by then.
+        .sortedWith(compareBy({ it.value == null }, { SyncKey.parts(it.key).size })).mapNotNullTo(HashSet()) { (key, value) ->
         val ok = try {
             put(key, value)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -38,6 +43,15 @@ interface SyncArea {
         key.takeIf { ok }
     }
 }
+
+/**
+ * What an area found. [answers]: whether it can speak for this key at all: a title of somebody who isn't among those it looked
+ * at (signed in since, gone) is not "removed". [made]: when a thing was really changed, if it says so itself. [same]: no change.
+ */
+class SyncRead(
+    val things: Map<String, String>, val answers: (String) -> Boolean = { true },
+    val made: (String) -> Long? = { null }, val same: (String, String) -> Boolean = { a, b -> a == b },
+)
 
 /** The parts of a key, whatever is in them. */
 internal object SyncKey {
@@ -51,16 +65,24 @@ internal object SyncKey {
  * on both is ONE playlist), then kept: a new password or address later is a change of it, not another playlist.
  */
 internal class SyncIds(private val prefs: SharedPreferences) {
-    fun of(p: PlaylistEntity): String = prefs.getString(KEY + p.id, null) ?: from(p.source, p.xtreamUser).also { set(p.id, it) }
+    private fun of(p: PlaylistEntity, taken: Set<String>): String = known(p.id) ?: free(from(p.source, p.xtreamUser), taken).also { set(p.id, it) }
+
+    /** [playlists] by their ids. One that moved to another server keeps its id, so a new one at the old address needs its own. */
+    fun lists(playlists: List<PlaylistEntity>): Map<String, PlaylistEntity> {
+        val mine = playlists.filter { !it.isStremio && !it.isLocalFile }
+        val taken = mine.mapNotNullTo(HashSet()) { known(it.id) }
+        return mine.associateBy { of(it, taken).also { id -> taken += id } }
+    }
+
+    private fun free(base: String, taken: Set<String>) = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base-$it" }.first { it !in taken }
 
     /**
      * A Stremio profile's: of the same account, else of the same name, is the same person on both. [taken]: a second one of
-     * that name on this device is somebody else.
+     * that name on this device is somebody else. [own]: the name nobody chose ("Me" on every phone) says nothing about who it
+     * is: this device's id goes in, or two people's would become one on the TV they share.
      */
-    fun ofProfile(p: PlaylistEntity, account: String?, taken: Set<String>): String = prefs.getString(KEY + p.id, null) ?: run {
-        val base = from("stremio://" + (account ?: "name/" + p.name.trim()).lowercase(), null)
-        generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base-$it" }.first { it !in taken }.also { set(p.id, it) }
-    }
+    fun ofProfile(p: PlaylistEntity, account: String?, taken: Set<String>, own: String?): String = known(p.id)
+        ?: free(from("stremio://" + (account ?: "name/" + p.name.trim() + own?.let { "/$it" }.orEmpty()).lowercase(), null), taken).also { set(p.id, it) }
 
     /** The one it was given before, if any. */
     fun known(playlistId: Long): String? = prefs.getString(KEY + playlistId, null)
@@ -89,8 +111,8 @@ internal class ListsArea(private val app: LumoraApp, private val ids: SyncIds, p
     override val name = "lists"
 
     private suspend fun mine(): Map<String, PlaylistEntity> =
-        // A file of this phone is of no use on a TV.
-        app.database.playlists().getAll().filter { !it.isStremio && !it.isLocalFile }.associateBy { ids.of(it) }
+        // (Not a file of this phone: of no use on a TV.)
+        ids.lists(app.database.playlists().getAll())
 
     override suspend fun read(): Map<String, String> {
         val out = HashMap<String, String>()

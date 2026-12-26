@@ -3,6 +3,7 @@ package com.fahadali.lumora.data.sync
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -12,6 +13,9 @@ import java.nio.file.StandardCopyOption
  * in it, so it lives where no backup looks). The same code on the phone and on the TV.
  */
 class SyncTalk(private val file: File, private val me: String, private val areas: List<SyncArea>, private val clock: () -> Long = System::currentTimeMillis) {
+    /** One at a time: the TV also looks by itself. */
+    private val one = kotlinx.coroutines.sync.Mutex()
+
     private fun load() = SyncLedger(runCatching { fromJson(file.readText()) }.getOrDefault(emptyMap()), me)
 
     private fun save(ledger: SyncLedger) {
@@ -22,16 +26,26 @@ class SyncTalk(private val file: File, private val me: String, private val areas
     }
 
     /** What this device tells the other one, of the areas both [share]. */
-    suspend fun told(share: Set<String>): String {
+    suspend fun told(share: Set<String>): String = one.withLock {
         val ledger = load()
         look(ledger, share)
         save(ledger)
-        return toJson(ledger.told { areaOf(it) in share }, whole = false)
+        toJson(ledger.told { areaOf(it) in share }, whole = false)
+    }
+
+    /** Only writes down what changed, near the time it did: a TV may not be asked for hours. */
+    suspend fun note(share: Set<String>) = one.withLock {
+        val ledger = load()
+        val before = ledger.items()
+        look(ledger, share)
+        if (ledger.items() != before) save(ledger)
     }
 
     /** What the other one [told], put in place here; [first]: they have only just been paired. Returns how many things could not be, for now. */
-    suspend fun hear(told: String, share: Set<String>, first: Boolean = false): Int {
+    suspend fun hear(told: String, share: Set<String>, first: Boolean = false): Int = one.withLock {
         val ledger = load()
+        // What was changed here while the two were talking is not overwritten unseen.
+        look(ledger, share)
         ledger.merge(fromJson(told), if (first) clock() else null) { areaOf(it) in share }
         // Written down before anything is touched: cut off half way, the rest is still known to be wanted, not missing.
         save(ledger)
@@ -45,23 +59,28 @@ class SyncTalk(private val file: File, private val me: String, private val areas
         val now = areas.filter { it.name in share }.mapNotNull { readOrNull(it) }.fold(HashMap<String, String>()) { all, m -> all.apply { putAll(m) } }
         for (key in put) ledger.done(key, now[key])
         save(ledger)
-        return waiting.size - put.size
+        waiting.size - put.size
     }
 
     private suspend fun look(ledger: SyncLedger, share: Set<String>) {
-        val now = HashMap<String, String>()
-        val read = HashSet<String>()
-        for (a in areas) if (a.name in share) readOrNull(a)?.let { now += it; read += a.name }
-        ledger.observe(now, clock()) { areaOf(it) in read }
+        val reads = areas.filter { it.name in share }.mapNotNull { a -> lookOrNull(a)?.let { a.name to it } }.toMap()
+        ledger.observe(
+            reads.values.fold(HashMap()) { all, r -> all.apply { putAll(r.things) } }, clock(),
+            made = { key -> reads[areaOf(key)]?.made?.invoke(key) },
+            // (Only values of one key are ever compared: any area that has a view of its own on it.)
+            same = { a, b -> a == b || reads.values.any { it.same(a, b) } },
+        ) { key -> reads[areaOf(key)]?.answers?.invoke(key) == true }
     }
 
-    private suspend fun readOrNull(a: SyncArea): Map<String, String>? = try {
-        a.read()
+    private suspend fun lookOrNull(a: SyncArea): SyncRead? = try {
+        a.look()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         null
     }
+
+    private suspend fun readOrNull(a: SyncArea): Map<String, String>? = lookOrNull(a)?.things
 
     private fun areaOf(key: String) = SyncKey.parts(key).first()
 

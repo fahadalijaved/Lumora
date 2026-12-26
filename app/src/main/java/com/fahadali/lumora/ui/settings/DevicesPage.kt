@@ -48,12 +48,16 @@ import java.io.IOException
 /**
  * Settings › Sources › Phone and TV (the owner, 2026-12-26): the TVs this phone is paired with, how it is with each, and what
  * is kept the same on both. A TV is added by the number it shows, or by its QR code, which the phone's camera opens here
- * ([invite]): such a link can come from anywhere, so it is asked first.
+ * ([link]): such a link can come from anywhere, so it is asked first.
  */
 @Composable
-internal fun DevicesPage(env: SettingsEnv, host: SettingsHost, invite: SyncInvite? = null) {
+internal fun DevicesPage(env: SettingsEnv, host: SettingsHost, link: SyncInvite? = null) {
     host.version
     val hub = env.app.sync
+    val invite = remember(link) { link?.takeIf { !hub.isMine(it.host) } }
+    // Who is asking: the TV's name when it can be found, its address in any case.
+    var asking by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(invite) { if (invite != null) hub.nearby().collect { if (it.host == invite.host && it.port == invite.port) asking = it.name } }
     val scope = rememberCoroutineScope()
     val moved by hub.version.collectAsStateWithLifecycle()
     val how by hub.how.collectAsStateWithLifecycle()
@@ -110,7 +114,8 @@ internal fun DevicesPage(env: SettingsEnv, host: SettingsHost, invite: SyncInvit
         dialog(ADD) { AddTvDialog(hub, onClose = { host.dismiss() }) { tv, number -> paired { hub.pair(tv, number) } } }
         if (invite != null) dialog(ASK) {
             MessageDialog(
-                title = stringResource(R.string.devices_pair_ask), text = stringResource(R.string.devices_pair_ask_line),
+                title = stringResource(R.string.devices_pair_ask),
+                text = listOfNotNull(asking, invite.host).joinToString("  \u00b7  ") + "\n\n" + stringResource(R.string.devices_pair_ask_line),
                 confirm = stringResource(R.string.devices_pair) to { paired { hub.pair(invite) }; Unit },
                 dismissLabel = stringResource(R.string.cancel),
             )
@@ -122,9 +127,11 @@ internal fun DevicesPage(env: SettingsEnv, host: SettingsHost, invite: SyncInvit
 @Composable
 private fun AddTvDialog(hub: SyncHub, onClose: () -> Unit, onPair: (SyncFound, String) -> Unit) {
     var number by rememberSaveable { mutableStateOf("") }
-    var found by remember { mutableStateOf<SyncFound?>(null) }
-    LaunchedEffect(Unit) { hub.nearby().collect { if (it.open) found = it else if (found?.id == it.id) found = null } }
-    val tv = found
+    // All that show a code: with more than one, which it is is the user's to say.
+    var all by remember { mutableStateOf<List<SyncFound>>(emptyList()) }
+    var chosen by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { hub.nearby().collect { tv -> all = all.filterNot { it.id == tv.id } + listOf(tv).filter { it.open } } }
+    val tv = all.singleOrNull() ?: all.firstOrNull { it.id == chosen }
     val ready = tv != null && number.length == SyncPairing.DIGITS
     val pair = {
         if (tv != null && ready) {
@@ -145,13 +152,14 @@ private fun AddTvDialog(hub: SyncHub, onClose: () -> Unit, onPair: (SyncFound, S
                     onValueChange = { typed -> number = typed.filter { it in '0'..'9' }.take(SyncPairing.DIGITS) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.devices_number)) },
-                    supportingText = { Text(if (tv == null) stringResource(R.string.devices_looking) else stringResource(R.string.devices_found, tv.name)) },
+                    supportingText = { Text(if (tv != null) stringResource(R.string.devices_found, tv.name) else if (all.size > 1) stringResource(R.string.devices_which) else stringResource(R.string.devices_looking)) },
                     singleLine = true,
                     shape = LumoraFieldDefaults.shape,
                     colors = LumoraFieldDefaults.colors(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { pair() }),
                 )
+                if (all.size > 1) for (one in all) TextButton(onClick = { chosen = one.id }, shapes = ButtonDefaults.shapes()) { Text(if (one.id == chosen) "\u2713  ${one.name}" else one.name) }
             }
         },
     )

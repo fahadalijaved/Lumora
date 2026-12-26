@@ -767,6 +767,7 @@
     <string name="devices_plays_on">Odtwarzane na: %1$s</string>
     <string name="devices_plays_not">%1$s nie może tego teraz odtworzyć. Najpierw otwórz tam Lumorę.</string>
     <string name="devices_there">Włączony, nic nie gra</string>
+    <string name="devices_which">Kod pokazuje więcej niż jeden telewizor. Który jest twój?</string>
     <string name="devices_favourites">Ulubione i Moja lista</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Odcinki</string>
