@@ -1,0 +1,190 @@
+package com.fahadali.lumora.data.sync
+
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import com.fahadali.lumora.LumoraApp
+import com.fahadali.lumora.data.CategoryPrefs
+import com.fahadali.lumora.data.db.Kind
+import com.fahadali.lumora.data.db.PlaylistEntity
+import com.fahadali.lumora.data.plugins.PluginStore
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import java.security.MessageDigest
+
+/**
+ * One kind of thing that is kept the same on paired devices, as keys and values ([SyncLedger]). A key never has one of this
+ * device's own row ids in it: they are different on the other one.
+ */
+interface SyncArea {
+    /** What its keys start with, and what its switch is stored under. */
+    val name: String
+
+    /** Everything there is; null when it can't be said right now (nothing is taken for removed then). */
+    suspend fun read(): Map<String, String>?
+
+    /** Puts [value] in place, or takes [key] away (null). False: not now, try again another time. */
+    suspend fun put(key: String, value: String?): Boolean
+}
+
+/** The parts of a key, whatever is in them. */
+internal object SyncKey {
+    private const val SEP = "\u001F"
+    fun of(vararg parts: String) = parts.joinToString(SEP)
+    fun parts(key: String): List<String> = key.split(SEP)
+}
+
+/**
+ * What a playlist is called between the devices. Worked out from its server and user the first time (so a login that was typed
+ * on both is ONE playlist), then kept: a new password or address later is a change of it, not another playlist.
+ */
+internal class SyncIds(private val prefs: SharedPreferences) {
+    fun of(p: PlaylistEntity): String = prefs.getString(KEY + p.id, null) ?: from(p.source, p.xtreamUser).also { set(p.id, it) }
+
+    fun set(playlistId: Long, id: String) = prefs.edit { putString(KEY + playlistId, id) }
+
+    companion object {
+        private const val KEY = "id_"
+
+        /** http or https, a slash more or less: the same server. */
+        fun from(source: String, user: String?): String {
+            val address = source.trim().substringAfter("://").trimEnd('/')
+            // The server's name in any letters; what comes after it (a path, a token) exactly.
+            val host = address.substringBefore('/')
+            val plain = host.lowercase() + address.removePrefix(host)
+            return MessageDigest.getInstance("SHA-256").digest("$plain\n${user.orEmpty()}".toByteArray())
+                .take(12).joinToString("") { "%02x".format(it) }
+        }
+    }
+}
+
+/** The IPTV playlists: logins and names, and what was set for them (hidden and pinned groups, channel names, what loads). */
+internal class ListsArea(private val app: LumoraApp, private val ids: SyncIds, private val refresh: (Long) -> Unit) : SyncArea {
+    override val name = "lists"
+
+    private suspend fun mine(): Map<String, PlaylistEntity> =
+        // A file of this phone is of no use on a TV.
+        app.database.playlists().getAll().filter { !it.isStremio && !it.isLocalFile }.associateBy { ids.of(it) }
+
+    override suspend fun read(): Map<String, String> {
+        val out = HashMap<String, String>()
+        for ((id, p) in mine()) {
+            out[SyncKey.of(name, LIST, id)] = JsonObject().apply {
+                addProperty("name", p.name)
+                addProperty("source", p.source)
+                p.userAgent?.let { addProperty("agent", it) }
+                p.xtreamUser?.let { addProperty("user", it) }
+                p.xtreamPass?.let { addProperty("pass", it) }
+                p.epgOverride?.let { addProperty("guide", it) }
+            }.toString()
+            for (kind in Kind.ALL + CategoryPrefs.ONE) {
+                for (g in app.categoryPrefs.hidden(p.id, kind)) out[SyncKey.of(name, HIDDEN, id, kind, g)] = ON
+                val pinned = app.categoryPrefs.pinned(p.id, kind)
+                if (pinned.isNotEmpty()) out[SyncKey.of(name, PINNED, id, kind)] = JsonArray().apply { pinned.forEach(::add) }.toString()
+            }
+            for ((url, called) in app.channelNames.of(p.id)) out[SyncKey.of(name, CALLED, id, url)] = called
+            for (kind in app.listParts.leftOut(p.id)) out[SyncKey.of(name, LEFT_OUT, id, kind)] = ON
+        }
+        return out
+    }
+
+    override suspend fun put(key: String, value: String?): Boolean {
+        val part = SyncKey.parts(key)
+        val what = part.getOrNull(1) ?: return true
+        val id = part.getOrNull(2) ?: return true
+        val p = mine()[id]
+        if (what == LIST) return putList(id, p, value)
+        // Its playlist isn't here: taken away is then taken away, anything else waits for it.
+        if (p == null) return value == null
+        val kind = part.getOrNull(3) ?: return true
+        when (what) {
+            HIDDEN -> app.categoryPrefs.setHidden(p.id, kind, part.getOrNull(4) ?: return true, value != null)
+            PINNED -> app.categoryPrefs.setPinnedOrder(p.id, kind, value?.let(::strings).orEmpty())
+            CALLED -> app.database.channels().byUrl(p.id, kind)?.let { app.repository.renameChannel(it, value.orEmpty()) }
+                ?: app.channelNames.set(p.id, kind, value.orEmpty())
+            LEFT_OUT -> {
+                val changed = (kind in app.listParts.leftOut(p.id)) != (value != null)
+                if (changed && app.listParts.set(p.id, kind, load = value == null)) refresh(p.id)
+            }
+        }
+        return true
+    }
+
+    private suspend fun putList(id: String, p: PlaylistEntity?, value: String?): Boolean {
+        val repo = app.repository
+        if (value == null) {
+            p?.let { repo.deletePlaylist(it.id) }
+            return true
+        }
+        val o = JsonParser.parseString(value).asJsonObject
+        fun text(k: String) = o.get(k)?.takeIf { it.isJsonPrimitive }?.asString
+        val source = text("source") ?: return true
+        val called = text("name").orEmpty()
+        val user = text("user")
+        val pass = text("pass")
+        val row = if (p == null) {
+            val new = if (user != null && pass != null) repo.addXtream(called, source, user, pass, text("agent")) else repo.addPlaylist(called, source, text("agent"))
+            ids.set(new, id)
+            new
+        } else p.id
+        val changed = p == null || repo.editPlaylist(row, called, source, text("agent"), user, pass)
+        val guide = repo.setEpgOverride(row, text("guide"))
+        if (changed || guide) refresh(row)
+        return true
+    }
+
+    private fun strings(json: String) = JsonParser.parseString(json).asJsonArray.map { it.asString }
+
+    private companion object {
+        const val LIST = "list"
+        const val HIDDEN = "hidden"
+        const val PINNED = "pinned"
+        const val CALLED = "called"
+        const val LEFT_OUT = "left out"
+        const val ON = "1"
+    }
+}
+
+/** The plugin repositories and which of their plugins are on. Only the addresses: each device downloads the code itself. */
+internal class PluginsArea(private val store: () -> PluginStore?) : SyncArea {
+    override val name = "plugins"
+
+    override suspend fun read(): Map<String, String>? {
+        val s = store()?.also { it.ensureLoaded() }?.state?.value ?: return null
+        val out = HashMap<String, String>()
+        for (r in s.repos) {
+            out[SyncKey.of(name, REPO, r.url)] = ON
+            for (p in r.scrapers) s.switched[p.key]?.let { out[SyncKey.of(name, PLUGIN, r.url, p.id)] = if (it) ON else OFF }
+        }
+        if (!s.enabled) out[SyncKey.of(name, ALL)] = OFF
+        return out
+    }
+
+    override suspend fun put(key: String, value: String?): Boolean {
+        val store = store()?.also { it.ensureLoaded() } ?: return false
+        val part = SyncKey.parts(key)
+        when (part.getOrNull(1)) {
+            ALL -> store.setEnabled(value != OFF)
+            REPO -> {
+                val url = part.getOrNull(2) ?: return true
+                val here = store.state.value.repos.any { it.url == url }
+                if (value == null) { if (here) store.remove(url) } else if (!here) return store.add(url).isSuccess
+            }
+            PLUGIN -> {
+                val repo = store.state.value.repos.firstOrNull { it.url == part.getOrNull(2) } ?: return value == null
+                // Switched back to what the repository says is never stored: only a switch is.
+                val plugin = repo.scrapers.firstOrNull { it.id == part.getOrNull(3) } ?: return value == null
+                store.setOn(plugin, if (value == null) plugin.defaultOn else value == ON)
+            }
+        }
+        return true
+    }
+
+    private companion object {
+        const val REPO = "repo"
+        const val PLUGIN = "plugin"
+        const val ALL = "all"
+        const val ON = "1"
+        const val OFF = "0"
+    }
+}
