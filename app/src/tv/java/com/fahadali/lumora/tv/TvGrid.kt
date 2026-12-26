@@ -688,7 +688,7 @@ class TvGridActivity : AppCompatActivity(), FocusRing.Exempt {
         val counts: Flow<Int> = when {
             favorites -> repo.observeFavoriteCount(playlistId, kind)
             group != null -> repo.observeAllGroups(playlistId, kind, hide).map { gs -> gs.firstOrNull { it.name == group }?.count ?: 0 }
-            else -> repo.observeAllGroups(playlistId, kind, hide).map { gs -> gs.sumOf { it.count } }
+            else -> repo.observeGroups(playlistId, kind, hide).map { gs -> gs.sumOf { it.count } }
         }
         lifecycleScope.launch { counts.collect { showCount(it) } }
     }

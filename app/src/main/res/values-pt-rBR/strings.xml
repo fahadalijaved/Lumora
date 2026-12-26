@@ -504,6 +504,9 @@
     <string name="importing_playlist">Preparando %1$s…</string>
     <string name="import_downloading">Baixando</string>
     <string name="import_saving">Salvando</string>
+    <string name="iptv_loads">O que carregar</string>
+    <string name="iptv_loads_line">Deixe de fora o que não assiste: a lista carrega mais rápido</string>
+    <string name="iptv_loads_one">Um deles precisa ficar ligado</string>
     <string name="importing_hint">Carregando canais, filmes e séries. Isso só acontece uma vez.</string>
     <string name="chooser_welcome">Boas-vindas ao Lumora</string>
     <string name="searching">Buscando…</string>

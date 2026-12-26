@@ -437,6 +437,10 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
             }
         }
         row(act.getString(R.string.tv_add_playlist), act.getString(R.string.tv_add_iptv_hint), R.drawable.tv_ic_add) { act.dialogs.showAddChooser() }
+        act.playlistsFlow.value.firstOrNull { it.id == act.active.value?.id && !it.isStremio }?.let { p ->
+            row(act.getString(R.string.tv_iptv_groups), act.getString(R.string.tv_iptv_groups_line), R.drawable.tv_ic_list) { TvGroups.open(act, p) }
+        }
+        flip(SettingsKeys.TV_START_LAST, R.string.tv_iptv_start_last, R.string.tv_iptv_start_last_line, R.drawable.tv_ic_live)
         oneOf(SettingsKeys.AUTO_REFRESH_HOURS, R.string.pref_auto_refresh, R.drawable.tv_ic_refresh)
         oneOf(SettingsKeys.LIVE_FORMAT, R.string.pref_live_format, R.drawable.tv_ic_live)
     }

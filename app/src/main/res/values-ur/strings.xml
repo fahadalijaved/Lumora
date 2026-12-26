@@ -499,6 +499,9 @@
     <string name="importing_playlist">%1$s سیٹ اپ ہو رہی ہے…</string>
     <string name="import_downloading">ڈاؤن لوڈ ہو رہا ہے</string>
     <string name="import_saving">محفوظ ہو رہا ہے</string>
+    <string name="iptv_loads">کیا لوڈ ہو</string>
+    <string name="iptv_loads_line">جو نہیں دیکھتے اسے چھوڑ دیں: فہرست جلدی لوڈ ہوگی</string>
+    <string name="iptv_loads_one">ان میں سے ایک آن رہنا چاہیے</string>
     <string name="importing_hint">چینلز، فلمیں اور سیریز لوڈ ہو رہی ہیں۔ یہ صرف ایک بار ہوتا ہے۔</string>
     <string name="chooser_welcome">Lumora میں خوش آمدید</string>
     <string name="searching">تلاش جاری ہے…</string>

@@ -76,6 +76,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -293,6 +294,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     nextCard.isShown -> nextCard.onKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
                     // Live TV's info bar: put away.
                     infoBar.isShown -> infoBar.hide()
+                    // A programme played from the provider's recording: back to the channel it was opened from.
+                    liveReturn != null -> backToLive()
                     // The pause screen, the loading cover and the error card: Back leaves.
                     else -> finish()
                 }
@@ -300,6 +303,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         })
         watchWhatIsUnder()
         load(intent)
+        com.fahadali.lumora.tv.TvReminders.follow(this, free = { !focusOverlayOpen() && !isInPip() }) { ch ->
+            onNewIntent(intent(this, ch.playlistId, ch.id, Kind.LIVE, null, false))
+        }
     }
 
     private lateinit var drawer: TvChannelDrawer
@@ -352,7 +358,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private fun partsReady() = ::nextCard.isInitialized
 
     /** A panel, the drawer, a sheet or a card that holds the remote is up (keys and focus are its own). */
-    private fun focusOverlayOpen(): Boolean = sheet.isOpen || drawerOpen() || episodesPanel?.isOpen == true ||
+    private fun focusOverlayOpen(): Boolean = guideOpen || lastChannels != null || sheet.isOpen || drawerOpen() || episodesPanel?.isOpen == true ||
         tracksPanel?.isOpen == true || stillShown() || postShown()
 
     /** TvPlaybackProbe.overlayOpen: one of those, or the loading cover or the error card. */
@@ -1446,6 +1452,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         super.onNewIntent(intent)
         // The TV's "now playing" (the media session's own intent): just to the front, nothing restarts.
         if (intent.action == TvMediaSession.ACTION_SHOW) return
+        liveReturn = null
         setIntent(intent)
         load(intent)
     }
@@ -2397,6 +2404,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     com.fahadali.lumora.player.BedtimeController.dozed(lastKeyAt, System.currentTimeMillis())
                 if (ch != null && !doze) lifecycleScope.launch { repo.saveProgress(playlistId, ch.url, 0, 0) }
                 when {
+                    // A recording from the guide is over: the channel goes on.
+                    liveReturn != null -> backToLive()
                     index < channels.lastIndex && settings.autoplayNext -> rollOn(auto = true)
                     index < channels.lastIndex -> finish()
                     // A film's end with "Because you watched" picks: the card stays a while.
@@ -4255,6 +4264,111 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         } else showInfoBarNow(ch)
     }
 
+    // ── The guide over the picture, recordings, the last channels (2026-12-26) ──
+
+    /** The guide stands over the channel; its keys are its own. */
+    private var guideOpen = false
+    private var lastChannels: TvLastChannels? = null
+    /** Watching a programme from the provider's recording: the channel to go back to. */
+    private var liveReturn: Intent? = null
+
+    /** Clears the picture for something that stands over it. */
+    private fun clearPicture() {
+        cancelNumber()
+        hidePause()
+        setControlsVisible(false)
+        if (partsReady()) infoBar.hide()
+    }
+
+    /** False: a channel of no playlist has no guide. */
+    private fun openGuide(): Boolean {
+        val ch = current ?: return false
+        if (!liveChannel() || playlistId < 0 || guideOpen) return false
+        guideOpen = true
+        clearPicture()
+        syncParts()
+        lifecycleScope.launch {
+            val playlist = repo.getPlaylist(playlistId)
+            if (playlist == null || isFinishing) {
+                guideOpen = false
+                return@launch
+            }
+            val title = zapGroup ?: getString(if (zapFavourites) R.string.tv_favourite_channels else R.string.tv_all_channels)
+            com.fahadali.lumora.tv.TvGuide.open(
+                this@TvPlayerActivity, playlist, zapGroup, zapFavourites, title,
+                com.fahadali.lumora.tv.TvGuide.Over(
+                    ch.url,
+                    watch = { pick, list -> pickFromDrawer(list, list.indexOfFirst { it.url == pick.url }, zapGroup, zapFavourites) },
+                    play = ::playRecording,
+                    closed = {
+                        guideOpen = false
+                        syncParts()
+                        followList()
+                    },
+                ),
+            )
+        }
+        return true
+    }
+
+    /** A channel hidden or renamed in the guide: Up / Down and the numbers follow, and what plays goes on. */
+    private fun followList() {
+        val pid = playlistId
+        val group = zapGroup
+        val favourites = zapFavourites
+        lifecycleScope.launch {
+            val now = repo.channelsForZapping(pid, Kind.LIVE, group, favourites)
+            val playing = current ?: return@launch
+            if (!liveChannel() || pid != playlistId || group != zapGroup || favourites != zapFavourites || now.isEmpty()) return@launch
+            val at = now.indexOfFirst { it.url == playing.url }
+            if (at < 0 || now.size == channels.size && now.indices.all { now[it] == channels[it] }) return@launch
+            channels = now
+            index = at
+            updateHeader()
+            updateActions()
+        }
+    }
+
+    private fun playRecording(recording: Intent) {
+        if (liveReturn == null) liveReturn = Intent(intent)
+        setIntent(recording)
+        load(recording)
+    }
+
+    private fun backToLive() {
+        val live = liveReturn ?: return
+        liveReturn = null
+        setIntent(live)
+        load(live)
+    }
+
+    /** OK on a live channel. With nothing watched before it: the channel list, as ever. */
+    private fun openLast() {
+        val ch = current ?: return
+        if (playlistId < 0) {
+            if (!openChannels(null)) showControlsOnPlay()
+            return
+        }
+        lifecycleScope.launch {
+            val last = repo.observeRecentChannels(playlistId).first().filter { it.url != ch.url && it.kind == Kind.LIVE }.take(TvLastChannels.MOST)
+            if (current !== ch || focusOverlayOpen() || controlsShown || isFinishing) return@launch
+            if (last.isEmpty()) {
+                if (!openChannels(null)) showControlsOnPlay()
+                return@launch
+            }
+            clearPicture()
+            lastChannels = TvLastChannels(
+                this@TvPlayerActivity, playlistId, ch, (index + 1).takeIf { channels.size > 1 }, guideNow?.takeIf { guideFor == ch.url }, last,
+                pick = { switchToFeed(it) }, more = ::showControlsOnPlay,
+                closed = {
+                    lastChannels = null
+                    syncParts()
+                },
+            )
+            syncParts()
+        }
+    }
+
     /** A digit on live TV: "12_" top-end, the 12th channel of the list 1.5 s after the last digit (OK: at once). */
     private fun typeNumber(digit: Int) {
         // The controls step away: OK then zaps to the number (not the pill under the remote).
@@ -4568,6 +4682,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      *  8. The pause screen, then the rules over the video (arrows, media keys, OK).
      */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        // The guide and the last channels keep the keys they don't use, too.
+        if (guideOpen || lastChannels != null) return super.onKeyDown(keyCode, event)
         val overlay = focusOverlayOpen()
         // 1. The loading cover and the error card: the remote moves between their pills (no seeking
         // or zapping behind them), OK presses the focused one, Back leaves. A page over the player
@@ -4662,8 +4778,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             }
             return true
         }
-        // Live TV (TiviMate): OK and Left open the channel list, Right the info bar (again: the
-        // controls), Up / Down zap. A live stream with no list (a single pasted link): the controls.
+        // Live TV (TiviMate): OK the last channels (held: the controls), Left the channel list, Right the guide,
+        // Up / Down zap, INFO the info bar. A live stream with no list (a single pasted link): the controls.
         val liveTv = liveChannel() && isLive()
         // Arrows act on the video only while the controls are hidden; with them up, they move focus.
         if (!controlsShown) when (keyCode) {
@@ -4671,7 +4787,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 val right = keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
                 when {
                     liveTv -> if (event.repeatCount == 0) {
-                        if (right) infoOrControls() else if (!openChannels(null)) showControlsOnPlay()
+                        if (right) { if (!openGuide()) infoOrControls() } else if (!openChannels(null)) showControlsOnPlay()
                     }
                     // Films and episodes: the scrub marker (T40), one seek after the keys.
                     !isLive() -> {
@@ -4705,9 +4821,16 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_SPACE -> if (event.repeatCount == 0) togglePlayPause()
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> when {
                 controlsShown -> return super.onKeyDown(keyCode, event)
+                // Live: when it is let go, or held (the controls).
+                liveTv -> {
+                    if (event.repeatCount == 0) okDown = true
+                    else if (okDown && event.isLongPress) {
+                        okDown = false
+                        showControlsOnPlay()
+                    }
+                }
                 // Held OK: one press, not a toggle per key repeat.
                 event.repeatCount > 0 -> Unit
-                liveTv -> if (!openChannels(null)) showControlsOnPlay()
                 isLive() -> showControlsOnPlay()
                 // Films and episodes: OK pauses / plays at once (many remotes have no play key), and
                 // the controls come up on play / pause; hiding them later brings the pause screen.
@@ -4722,6 +4845,18 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         return true
     }
 
+    /** OK is down on a live channel and wasn't held. */
+    private var okDown = false
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (okDown && isOkKey(keyCode)) {
+            okDown = false
+            if (!event.isCanceled && !controlsShown && !focusOverlayOpen() && liveChannel()) openLast()
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
     private fun showControlsOnPlay() {
         setControlsVisible(true)
         if (controlsShown) binding.btnPlayPause.requestFocus()
@@ -4730,7 +4865,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /**
      * 7. The remote's other keys (T53): next / previous (episode or channel, once per press), CC
      * (subtitles off / on in the last language), MENU (Audio & subtitles), INFO (live: the info bar;
-     * films: Stream info), GUIDE (live: the channel list), LAST (live: Back to), digits (live: a
+     * films: Stream info), GUIDE (live: the guide), LAST (live: Back to), digits (live: a
      * channel number). True: used.
      */
     private fun remoteKey(keyCode: Int, event: KeyEvent): Boolean {
@@ -4766,7 +4901,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             }
             KeyEvent.KEYCODE_GUIDE -> {
                 if (!liveChannel()) return false
-                if (first) openChannels(null)
+                if (first && !openGuide()) openChannels(null)
                 return true
             }
             KeyEvent.KEYCODE_LAST_CHANNEL -> {

@@ -77,6 +77,7 @@ class TvPlaylistPanels(private val activity: TvMainActivity, private val pickFil
             add(TvMenu.Item(a.getString(R.string.tv_open), R.drawable.tv_ic_play) { a.unlockThen(playlist) { onOpen() } })
             add(TvMenu.Item(a.getString(R.string.tv_avatar), R.drawable.tv_ic_palette) { a.editPicture(playlist) })
             add(TvMenu.Item(a.getString(R.string.tv_r1_shell_refresh_now), R.drawable.tv_ic_refresh) { refresh(playlist) })
+            if (!playlist.isStremio) add(TvMenu.Item(a.getString(R.string.iptv_loads), R.drawable.tv_ic_list) { showLoads(playlist) })
             add(TvMenu.Item(a.getString(if (playlist.isXtream) R.string.tv_r1_shell_edit_login else R.string.edit_playlist), R.drawable.tv_ic_edit) {
                 a.unlockThen(playlist) { forms.showEdit(playlist) }
             })
@@ -85,6 +86,24 @@ class TvPlaylistPanels(private val activity: TvMainActivity, private val pickFil
                 a.unlockThen(playlist) { confirmDelete(playlist) }
             })
         })
+    }
+
+    /** What of the playlist is loaded: live TV, films, series. The list is fetched again once something changed. */
+    private fun showLoads(playlist: PlaylistEntity, changed: Boolean = false, focus: Int = 0) {
+        val a = activity
+        val parts = a.app.listParts
+        TvMenu.show(a, a.getString(R.string.iptv_loads), a.getString(R.string.iptv_loads_line), listOf(
+            com.fahadali.lumora.data.db.Kind.LIVE to R.string.tab_live, com.fahadali.lumora.data.db.Kind.MOVIE to R.string.tab_movies, com.fahadali.lumora.data.db.Kind.SERIES to R.string.tab_series,
+        ).mapIndexed { i, (kind, name) ->
+            val on = parts.loads(playlist.id, kind)
+            TvMenu.Item(a.getString(name) + "  ·  " + a.getString(if (on) R.string.tv_on else R.string.tv_off), if (on) R.drawable.tv_ic_check else R.drawable.tv_ic_close) {
+                if (parts.set(playlist.id, kind, !on)) showLoads(playlist, changed = true, focus = i)
+                else {
+                    TvNotice.show(a, R.string.iptv_loads_one)
+                    showLoads(playlist, changed, i)
+                }
+            }
+        } + if (changed) listOf(TvMenu.Item(a.getString(R.string.tv_r1_shell_refresh_now), R.drawable.tv_ic_refresh) { refresh(playlist) }) else emptyList(), focus)
     }
 
     /**
