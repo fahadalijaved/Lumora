@@ -314,6 +314,16 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_score_position` ON `${TABLE_NAME}` (`playlistId` ASC, `kind` ASC, `score` DESC, `position` ASC)"
           },
           {
+            "name": "index_channels_playlistId_url",
+            "unique": false,
+            "columnNames": [
+              "playlistId",
+              "url"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_url` ON `${TABLE_NAME}` (`playlistId`, `url`)"
+          },
+          {
             "name": "index_channels_playlistId_kind_titleKey",
             "unique": false,
             "columnNames": [

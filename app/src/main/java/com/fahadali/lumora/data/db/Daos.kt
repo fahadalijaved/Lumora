@@ -47,6 +47,13 @@ private const val NOT_ADULT_C =
 internal const val FACTS_JOIN =
     "LEFT JOIN title_facts tf ON tf.owner = (CASE WHEN c.url LIKE 'stremio:%' THEN 0 ELSE c.playlistId END) AND tf.url = c.url"
 
+/*
+ * Two ways of writing that a playlist of 200,000 titles needs (measured 2026-12-26; both read the whole list before):
+ *  - "groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')" is "this category, or all with null", as a range the
+ *    index can look up (any text is between '' and an empty blob). With "(:group IS NULL OR ...)" it can't.
+ *  - "favorites f CROSS JOIN channels c": SQLite's word for "in this order". It went through every title looking for a favourite.
+ */
+
 /** A grid's rows and their My List flag (every grid query starts so). */
 private const val GRID_ROWS = " FROM channels c LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url"
 
@@ -57,7 +64,7 @@ private const val GRID_ROWS = " FROM channels c LEFT JOIN favorites f ON f.playl
 private const val GRID_WHERE =
     " WHERE c.playlistId = :playlistId" +
         " AND c.kind = :kind" +
-        " AND (:group IS NULL OR c.groupTitle = :group)" +
+        " AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')" +
         " AND (:favoritesOnly = 0 OR f.url IS NOT NULL)" +
         " AND $NOT_ADULT_C"
 
@@ -167,7 +174,7 @@ private const val FAVORITES_BY_YEAR_ORDER =
 internal const val FAVORITES_BY_YEAR_SQL =
     "SELECT c.*, 1 AS isFavorite" +
         " FROM favorites f" +
-        " JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url" +
+        " CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url" +
         " $FACTS_JOIN" +
         " WHERE f.playlistId = :playlistId" +
         " AND c.kind IN (:kinds)" +
@@ -179,7 +186,7 @@ internal const val FAVORITES_BY_YEAR_SQL =
 internal const val FAVORITES_BY_YEAR_FOLDED_SQL =
     "SELECT c.*, 1 AS isFavorite" +
         " FROM favorites f" +
-        " JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url" +
+        " CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url" +
         " $FACTS_JOIN" +
         " WHERE f.playlistId = :playlistId" +
         " AND c.kind IN (:kinds)" +
@@ -304,7 +311,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT COUNT(DISTINCT c.url) FROM favorites f
-        JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
+        CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
         WHERE f.playlistId = :playlistId AND c.kind = :kind
         """
     )
@@ -319,7 +326,7 @@ interface ChannelDao {
         """
         SELECT c.*, 1 AS isFavorite
         FROM favorites f
-        JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
+        CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
         WHERE f.playlistId = :playlistId
           AND c.kind IN (:kinds)
           AND (:query = '' OR c.name LIKE '%' || :query || '%')
@@ -345,7 +352,7 @@ interface ChannelDao {
         """
         SELECT c.*, 1 AS isFavorite
         FROM favorites f
-        JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
+        CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
         WHERE f.playlistId = :playlistId
           AND c.kind IN (:kinds)
           AND $NAME_MATCHES
@@ -396,7 +403,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT c.* FROM favorites f
-        JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
+        CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
         WHERE f.playlistId = :playlistId AND c.kind IN (:kinds)
         GROUP BY c.url ORDER BY f.addedAt DESC, c.url LIMIT :limit
         """
@@ -421,7 +428,7 @@ interface ChannelDao {
         LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url
         WHERE c.playlistId = :playlistId
           AND c.kind = :kind
-          AND (:group IS NULL OR c.groupTitle = :group)
+          AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND (:query = '' OR c.name LIKE '%' || :query || '%')
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
@@ -459,7 +466,7 @@ interface ChannelDao {
         LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url
         WHERE c.playlistId = :playlistId
           AND c.kind = :kind
-          AND (:group IS NULL OR c.groupTitle = :group)
+          AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND $NAME_MATCHES
           AND $NOT_ADULT_C
@@ -589,7 +596,7 @@ interface ChannelDao {
         LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url
         WHERE c.playlistId = :playlistId
           AND c.kind = :kind
-          AND (:group IS NULL OR c.groupTitle = :group)
+          AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
         ORDER BY CASE WHEN :favoritesOnly = 1 THEN f.addedAt ELSE c.position END
@@ -678,7 +685,7 @@ interface ChannelDao {
         SELECT * FROM channels
         WHERE playlistId = :playlistId AND kind = :kind AND groupTitle = :group AND url != :excludeUrl
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-        GROUP BY url
+        GROUP BY +url
         ORDER BY CAST(rating AS REAL) DESC, position, url
         LIMIT :limit
         """
@@ -744,7 +751,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT c.* FROM favorites f
-        JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
+        CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
         WHERE f.playlistId = :playlistId AND c.kind = :kind
         GROUP BY c.url ORDER BY f.addedAt DESC LIMIT :limit
         """
@@ -755,7 +762,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT c.* FROM favorites f
-        JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
+        CROSS JOIN channels c ON c.playlistId = f.playlistId AND c.url = f.url
         WHERE f.playlistId = :playlistId GROUP BY c.url
         """
     )
@@ -764,7 +771,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT c.* FROM recent_channels r
-        JOIN channels c ON c.playlistId = r.playlistId AND c.url = r.url
+        CROSS JOIN channels c ON c.playlistId = r.playlistId AND c.url = r.url
         WHERE r.playlistId = :playlistId
         GROUP BY c.url ORDER BY r.watchedAt DESC LIMIT :limit
         """
