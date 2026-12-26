@@ -22,6 +22,16 @@ internal object PlainHttp {
         return url.newBuilder().scheme("http").port(url.port).build()
     }
 
+    /**
+     * [look] at [source], and once more at its http address where the import would go there too: the look before an import
+     * refused links the import loads (the owner's TV, 2026-12-26).
+     */
+    suspend fun <T> orPlain(source: String, everLoaded: Boolean, look: suspend (String) -> T): T = try {
+        look(source)
+    } catch (e: java.io.IOException) {
+        look(instead(source, e, everLoaded)?.toString() ?: throw e)
+    }
+
     /** The other side answered, but not in TLS: Conscrypt's words for it on Android, the JDK's in tests. */
     fun notTls(error: Throwable): Boolean {
         var e: Throwable? = error

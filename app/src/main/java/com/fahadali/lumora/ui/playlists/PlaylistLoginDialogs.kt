@@ -52,6 +52,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -81,7 +82,9 @@ class XtreamDialog : M3eDialogFragment() {
             ),
             onCancel = { dismiss() },
             check = { host, user, pass, ua ->
-                XtreamClient(checkHttp(app), host, user, pass, ua.ifEmpty { PlaylistRepository.DEFAULT_USER_AGENT }).account()
+                com.fahadali.lumora.data.xtream.PlainHttp.orPlain(host.toString(), everLoaded = id >= 0) { at ->
+                    XtreamClient(checkHttp(app), at.toHttpUrl(), user, pass, ua.ifEmpty { PlaylistRepository.DEFAULT_USER_AGENT }).account()
+                }
             },
             changed = { host, user, pass ->
                 id < 0 || host.toString().trimEnd('/') != args.getString(ARG_HOST) ||
@@ -280,7 +283,7 @@ class M3uDialog : M3eDialogFragment() {
                 epg = args.getString(ARG_EPG).orEmpty(),
             ),
             changed = { source -> id < 0 || source != args.getString(ARG_SOURCE) },
-            check = { source, ua -> firstBytes(app, source, ua) },
+            check = { source, ua -> com.fahadali.lumora.data.xtream.PlainHttp.orPlain(source, everLoaded = id >= 0) { firstBytes(app, it, ua) } },
             onCancel = { dismiss() },
             onSave = { f ->
                 val app = app
