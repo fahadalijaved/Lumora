@@ -310,6 +310,7 @@ class TvPhoneFormTest {
         assertEquals("password", Failure.REFUSED.field)
         assertEquals(Failure.NOT_PLAYLIST, TvPhoneForm.m3uFailure(TvPhoneForm.NotAPlaylist()))
         assertEquals(Failure.LINK_UNREACHABLE, TvPhoneForm.m3uFailure(IOException("HTTP 404")))
+        assertEquals(Failure.LINK_REFUSED, TvPhoneForm.m3uFailure(XtreamException("HTTP 403")))
     }
 
     @Test

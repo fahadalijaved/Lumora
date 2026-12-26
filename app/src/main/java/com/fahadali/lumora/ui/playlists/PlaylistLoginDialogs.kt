@@ -359,6 +359,7 @@ internal fun M3uForm(
             work = { check(s, ua.trim()) },
             failed = { ex ->
                 urlError = if (ex is NotAPlaylist) context.getString(R.string.playlist_not_m3u)
+                else if (ex.loginRefused()) ex.message?.takeUnless { HTTP_ONLY.matches(it) } ?: context.getString(R.string.playlist_login_wrong)
                 else com.fahadali.lumora.data.xtream.LoginReason.after(context.getString(R.string.playlist_unreachable), ex)
             },
             done = { onSave(fields) },
@@ -494,7 +495,8 @@ private fun checkHttp(app: LumoraApp): OkHttpClient = app.http.newBuilder().call
 private class NotAPlaylist : IOException("Not an M3U playlist")
 
 /** The link answers, and the start of what it sends could be a playlist (not a web or error page). */
-private suspend fun firstBytes(app: LumoraApp, url: String, ua: String) = withContext(Dispatchers.IO) {
+private suspend fun firstBytes(app: LumoraApp, url: String, ua: String): Unit = withContext(Dispatchers.IO) {
+    if (com.fahadali.lumora.data.xtream.lookAtLogin(checkHttp(app), url, ua.ifEmpty { PlaylistRepository.DEFAULT_USER_AGENT })) return@withContext
     val request = Request.Builder().url(url)
         .header("User-Agent", ua.ifEmpty { PlaylistRepository.DEFAULT_USER_AGENT })
         // Only the start is wanted (servers that ignore it send it all: only 512 bytes are read).

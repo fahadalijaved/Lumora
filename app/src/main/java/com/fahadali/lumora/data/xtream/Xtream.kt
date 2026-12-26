@@ -46,6 +46,16 @@ object Xtream {
 
 class XtreamException(message: String) : IOException(message)
 
+/**
+ * The login in a `get.php` link, looked at where the import will use it: the import never opens the link itself, and many
+ * providers have it shut while the login works. False: [link] holds no login, it is a plain playlist to look at.
+ */
+suspend fun lookAtLogin(http: OkHttpClient, link: String, userAgent: String): Boolean {
+    val (base, user, pass) = Xtream.credentialsFromGetPhp(link) ?: return false
+    XtreamClient(http, base, user, pass, userAgent).account()
+    return true
+}
+
 /** Thin client for `player_api.php`. One instance per playlist. */
 class XtreamClient(
     private val http: OkHttpClient,

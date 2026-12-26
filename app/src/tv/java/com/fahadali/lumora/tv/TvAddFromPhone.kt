@@ -434,6 +434,7 @@ private class PhonePage(
                 }
             }
             is TvPhoneForm.M3uLink -> com.fahadali.lumora.data.xtream.PlainHttp.orPlain(p.url, everLoaded = false) { at ->
+                if (com.fahadali.lumora.data.xtream.lookAtLogin(http, at, PlaylistRepository.DEFAULT_USER_AGENT)) return@orPlain
                 val request = Request.Builder().url(at)
                     .header("User-Agent", PlaylistRepository.DEFAULT_USER_AGENT)
                     // Only the start is wanted (a server that ignores it sends it all: 512 bytes are read).
@@ -467,7 +468,7 @@ private class PhonePage(
         if (f == TvPhoneForm.Failure.SERVER_SAID) return ctx.getString(R.string.tv_r3_shell_page_server_said, e.message.orEmpty())
         val said = ctx.getString(
             when (f) {
-                TvPhoneForm.Failure.REFUSED -> R.string.tv_r3_shell_page_refused
+                TvPhoneForm.Failure.REFUSED, TvPhoneForm.Failure.LINK_REFUSED -> R.string.tv_r3_shell_page_refused
                 TvPhoneForm.Failure.UNREACHABLE, TvPhoneForm.Failure.SERVER_SAID -> R.string.tv_r3_shell_page_unreachable_server
                 TvPhoneForm.Failure.NOT_XTREAM -> R.string.tv_r3_shell_page_not_xtream
                 TvPhoneForm.Failure.NOT_PLAYLIST -> R.string.tv_r3_shell_page_not_playlist

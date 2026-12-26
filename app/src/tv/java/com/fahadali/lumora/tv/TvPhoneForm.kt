@@ -351,6 +351,7 @@ object TvPhoneForm {
         NOT_XTREAM(FIELD_SERVER),
         NOT_PLAYLIST(FIELD_URL),
         LINK_UNREACHABLE(FIELD_URL),
+        LINK_REFUSED(FIELD_URL),
     }
 
     /** Thrown by the M3U look when what came back is a web page or an error, not a playlist. */
@@ -364,7 +365,12 @@ object TvPhoneForm {
         else -> Failure.NOT_XTREAM
     }
 
-    fun m3uFailure(e: Exception): Failure = if (e is NotAPlaylist) Failure.NOT_PLAYLIST else Failure.LINK_UNREACHABLE
+    fun m3uFailure(e: Exception): Failure = when {
+        e is NotAPlaylist -> Failure.NOT_PLAYLIST
+        // The login in a get.php link, refused by the server.
+        e is XtreamException && refused(e) -> Failure.LINK_REFUSED
+        else -> Failure.LINK_UNREACHABLE
+    }
 
     private fun refused(e: XtreamException): Boolean {
         val code = Regex("HTTP (\\d{3})").find(e.message.orEmpty())?.groupValues?.get(1)?.toIntOrNull()
