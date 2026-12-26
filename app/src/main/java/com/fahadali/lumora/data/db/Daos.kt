@@ -274,6 +274,10 @@ interface PlaylistDao {
     @Query("UPDATE playlists SET source = :source WHERE id = :id")
     suspend fun setSource(id: Long, source: String)
 
+    /** That column only: a rename made meanwhile stays. */
+    @Query("UPDATE playlists SET epgUpdatedAt = :at WHERE id = :id")
+    suspend fun guideUpdated(id: Long, at: Long)
+
     @Query("DELETE FROM playlists WHERE id = :id")
     suspend fun delete(id: Long)
 }
@@ -289,6 +293,19 @@ interface ChannelDao {
 
     @Query("DELETE FROM channels WHERE playlistId = :playlistId")
     suspend fun deleteForPlaylist(playlistId: Long)
+
+    @androidx.room.Update
+    suspend fun updateAll(channels: List<ChannelEntity>)
+
+    @Query("SELECT id FROM channels WHERE playlistId = :playlistId")
+    suspend fun idsOf(playlistId: Long): List<Long>
+
+    /** At most 900 at a time. */
+    @Query("SELECT * FROM channels WHERE playlistId = :playlistId AND url IN (:urls)")
+    suspend fun byUrls(playlistId: Long, urls: List<String>): List<ChannelEntity>
+
+    @Query("DELETE FROM channels WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
 
     @Query("SELECT kind, COUNT(*) AS count FROM channels WHERE playlistId = :playlistId GROUP BY kind")
     fun observeKinds(playlistId: Long): Flow<List<KindCount>>
@@ -952,6 +969,13 @@ interface ProgrammeDao {
 
     @Query("DELETE FROM programmes WHERE playlistId = :playlistId")
     suspend fun deleteForPlaylist(playlistId: Long)
+
+    @Query("SELECT MAX(id) FROM programmes")
+    suspend fun lastId(): Long?
+
+    /** Some of [playlistId]'s programmes from [from] to [to] (row ids), at most [limit]: how many went. */
+    @Query("DELETE FROM programmes WHERE id IN (SELECT id FROM programmes WHERE playlistId = :playlistId AND id BETWEEN :from AND :to LIMIT :limit)")
+    suspend fun deleteSome(playlistId: Long, from: Long, to: Long, limit: Int): Int
 
     /** Programmes overlapping [from, to) for a batch of channels (keep keys under ~900). */
     @Query(

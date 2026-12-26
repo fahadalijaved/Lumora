@@ -370,7 +370,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
                 }
                 launch {
                     // The day's picks (P5): they follow the adult filter and the database itself.
-                    shell.activePlaylist.map { it?.id }.distinctUntilChanged()
+                    shell.activePlaylist.map { p -> p?.takeUnless { com.fahadali.lumora.data.ImportProgress.comingIn(it) }?.id }.distinctUntilChanged()
                         .flatMapLatest { id -> if (id == null) flowOf(null to emptyList<ChannelEntity>()) else repo.heroPicks(id, kind).map { id to it } }
                         .collect { (id, picks) ->
                             heroFor = id
@@ -405,7 +405,17 @@ class HomeFragment : Fragment(), MainActivity.Section {
                 }
                 shell.activePlaylist
                     // null = playlist not known yet: don't render (or release the splash) on that.
-                    .flatMapLatest { p -> if (p == null) flowOf(null) else m.rows(p).onStart { leaveFor(p) } }
+                    .flatMapLatest { p ->
+                        when {
+                            p == null -> flowOf(null)
+                            com.fahadali.lumora.data.ImportProgress.comingIn(p) -> flowOf(null).onStart {
+                                leaveFor(p)
+                                // The splash doesn't wait for it: "Setting up" stands over the page.
+                                if (kind == null) view?.post { if (isAdded) shell.markReady() }
+                            }
+                            else -> m.rows(p).onStart { leaveFor(p) }
+                        }
+                    }
                     .collect { rows ->
                         if (rows == null) return@collect
                         val forPlaylist = shell.activePlaylist.value?.id

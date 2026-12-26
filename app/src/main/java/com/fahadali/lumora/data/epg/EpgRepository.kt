@@ -2,7 +2,6 @@ package com.fahadali.lumora.data.epg
 
 import android.content.Context
 import android.util.Xml
-import androidx.room.withTransaction
 import com.fahadali.lumora.data.PlaylistRepository
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.data.db.ProgrammeEntity
@@ -83,8 +82,9 @@ class EpgRepository(
             val from = now - KEEP_PAST_MS
             val to = now + KEEP_FUTURE_MS
             var count = 0
-            db.withTransaction {
-                dao.deleteForPlaylist(playlist.id)
+            // In small steps, as the lists are (ListSaver): the new guide beside the old one, which goes once it is whole.
+            val last = dao.lastId() ?: 0L
+            try {
                 for (tmp in files) decode(tmp.inputStream()).use { input ->
                     val xml = Xml.newPullParser().apply { setInput(input, null) }
                     val parser = XmltvParser(xml)
@@ -105,14 +105,21 @@ class EpgRepository(
                     }
                     if (batch.isNotEmpty()) dao.insertAll(batch)
                 }
-                db.playlists().get(playlist.id)?.let {
-                    db.playlists().update(it.copy(epgUpdatedAt = System.currentTimeMillis()))
-                }
+            } catch (e: Exception) {
+                // Half a guide is none: the old one stays.
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { drop(playlist.id, last + 1, Long.MAX_VALUE) }
+                throw e
             }
+            drop(playlist.id, 0L, last)
+            db.playlists().guideUpdated(playlist.id, System.currentTimeMillis())
             count
         } finally {
             files.forEach { it.delete() }
         }
+    }
+
+    private suspend fun drop(playlistId: Long, from: Long, to: Long) {
+        while (dao.deleteSome(playlistId, from, to, BATCH) > 0) Unit
     }
 
     suspend fun programmesFor(playlistId: Long, keys: List<String>, from: Long, to: Long) =

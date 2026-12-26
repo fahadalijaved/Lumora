@@ -1460,27 +1460,28 @@ class PlaylistRepository(
 
             var count = 0
             var epgUrl: String? = null
-            db.withTransaction {
-                // Rows get new ids on every refresh: remember resume links by URL to re-point them after.
-                val refs = progress.detailsRefs(playlist.id)
-                channels.deleteForPlaylist(playlist.id)
-                val batch = ArrayList<ChannelEntity>(BATCH)
-                val read = ImportProgress.Counted(tmp.inputStream())
-                decode(read).bufferedReader().use { reader ->
-                    // Every url-tvg the header names (only the first was kept).
-                    val cursor = M3uParser().open(reader) { epgUrl = it.epgUrls.joinToString(",").ifEmpty { null } }
-                    while (true) {
-                        val entry = cursor.next() ?: break
-                        batch += entry.toEntity(playlist.id, count++)
-                        if (batch.size >= BATCH) {
-                            channels.insertAll(withTitleKeys(batch))
-                            batch.clear()
-                            ImportProgress.at(playlist.id, ImportProgress.Step(null, saved = count, fraction = read.bytes / size))
-                        }
+            val saver = ListSaver.of(db, playlist.id)
+            val batch = ArrayList<ChannelEntity>(BATCH)
+            val read = ImportProgress.Counted(tmp.inputStream())
+            decode(read).bufferedReader().use { reader ->
+                // Every url-tvg the header names (only the first was kept).
+                val cursor = M3uParser().open(reader) { epgUrl = it.epgUrls.joinToString(",").ifEmpty { null } }
+                while (true) {
+                    val entry = cursor.next() ?: break
+                    batch += entry.toEntity(playlist.id, count++)
+                    if (batch.size >= BATCH) {
+                        saver.save(withTitleKeys(batch))
+                        batch.clear()
+                        ImportProgress.at(playlist.id, ImportProgress.Step(null, saved = count, fraction = read.bytes / size))
                     }
                 }
-                if (batch.isNotEmpty()) channels.insertAll(withTitleKeys(batch))
-                if (count == 0) throw IOException(context.getString(com.fahadali.lumora.R.string.playlist_no_channels))
+            }
+            if (count == 0) throw IOException(context.getString(com.fahadali.lumora.R.string.playlist_no_channels))
+            saver.save(withTitleKeys(batch))
+            // Resume points whose title's row goes point at the one that stands for it now.
+            val refs = progress.detailsRefs(playlist.id)
+            saver.dropGone()
+            db.withTransaction {
                 for (ref in refs) progress.setDetails(ref.progressPlaylistId, ref.progressUrl, channels.byUrl(playlist.id, ref.channelUrl)?.id)
                 // Only what this refresh learned: a rename or a user-agent change made while it
                 // ran has to survive it.
@@ -1578,43 +1579,44 @@ class PlaylistRepository(
             var before = 0L
             // The lists (films, series) whose items say more than a name: their facts are kept after.
             val factsKinds = HashSet<String>()
-            db.withTransaction {
-                // Rows get new ids on every refresh: remember resume links by URL to re-point them after.
-                val refs = progress.detailsRefs(playlist.id)
-                channels.deleteForPlaylist(playlist.id)
-                for ((kind, _, _) in sections) {
-                    val categories = File(dir, "$kind.cat.json").reader().use { XtreamParser.parseCategories(it) }
-                    val rank = categories.keys.withIndex().associate { (i, id) -> id to i }
-                    val perCategory = HashMap<String?, Int>()
-                    val batch = ArrayList<ChannelEntity>(BATCH)
-                    val read = ImportProgress.Counted(File(dir, "$kind.json").inputStream())
-                    read.bufferedReader().use { reader ->
-                        val cursor = XtreamParser.StreamCursor(reader, kind)
-                        while (true) {
-                            val s = cursor.next() ?: break
-                            val r = rank[s.categoryId] ?: categories.size
-                            val local = perCategory.merge(s.categoryId, 1, Int::plus)!!
-                            batch += s.toEntity(
-                                playlistId = playlist.id,
-                                // Keep the server's category order, then item order inside each.
-                                position = r * CATEGORY_STRIDE + local,
-                                group = categories[s.categoryId] ?: UNCATEGORIZED,
-                                client = client,
-                                liveExt = liveExt,
-                            )
-                            total++
-                            if (kind != Kind.LIVE && s.hasFacts) factsKinds += kind
-                            if (batch.size >= BATCH) {
-                                channels.insertAll(withTitleKeys(batch))
-                                batch.clear()
-                                ImportProgress.at(playlist.id, ImportProgress.Step(kind, saved = total, fraction = (before + read.bytes) / size))
-                            }
+            val saver = ListSaver.of(db, playlist.id)
+            for ((kind, _, _) in sections) {
+                val categories = File(dir, "$kind.cat.json").reader().use { XtreamParser.parseCategories(it) }
+                val rank = categories.keys.withIndex().associate { (i, id) -> id to i }
+                val perCategory = HashMap<String?, Int>()
+                val batch = ArrayList<ChannelEntity>(BATCH)
+                val read = ImportProgress.Counted(File(dir, "$kind.json").inputStream())
+                read.bufferedReader().use { reader ->
+                    val cursor = XtreamParser.StreamCursor(reader, kind)
+                    while (true) {
+                        val s = cursor.next() ?: break
+                        val r = rank[s.categoryId] ?: categories.size
+                        val local = perCategory.merge(s.categoryId, 1, Int::plus)!!
+                        batch += s.toEntity(
+                            playlistId = playlist.id,
+                            // Keep the server's category order, then item order inside each.
+                            position = r * CATEGORY_STRIDE + local,
+                            group = categories[s.categoryId] ?: UNCATEGORIZED,
+                            client = client,
+                            liveExt = liveExt,
+                        )
+                        total++
+                        if (kind != Kind.LIVE && s.hasFacts) factsKinds += kind
+                        if (batch.size >= BATCH) {
+                            saver.save(withTitleKeys(batch))
+                            batch.clear()
+                            ImportProgress.at(playlist.id, ImportProgress.Step(kind, saved = total, fraction = (before + read.bytes) / size))
                         }
                     }
-                    if (batch.isNotEmpty()) channels.insertAll(withTitleKeys(batch))
-                    before += read.bytes
                 }
-                if (total == 0) throw IOException(context.getString(com.fahadali.lumora.R.string.xtream_no_channels))
+                saver.save(withTitleKeys(batch))
+                before += read.bytes
+            }
+            if (total == 0) throw IOException(context.getString(com.fahadali.lumora.R.string.xtream_no_channels))
+            // Resume points whose title's row goes point at the one that stands for it now.
+            val refs = progress.detailsRefs(playlist.id)
+            saver.dropGone()
+            db.withTransaction {
                 for (ref in refs) progress.setDetails(ref.progressPlaylistId, ref.progressUrl, channels.byUrl(playlist.id, ref.channelUrl)?.id)
                 // Only what this refresh learned (see updateAfterRefresh): a password changed
                 // mid-refresh used to be reverted to the one the refresh started with.

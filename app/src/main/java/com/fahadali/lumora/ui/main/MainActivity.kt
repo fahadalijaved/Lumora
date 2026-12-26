@@ -285,6 +285,14 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
      */
     private val warmPending = mutableListOf<() -> Unit>()
 
+    /** The open playlist's list comes in for the first time: the curtain stands for that ("Setting up"), and there are no rows to wait for. */
+    private val settingUp: Boolean
+        get() = activePlaylist.value?.let { com.fahadali.lumora.data.ImportProgress.comingIn(it) && it.id in refreshing.value } == true
+
+    private fun liftCurtain() {
+        if (!settingUp) curtain.hide { playEntrance() }
+    }
+
     private fun warmUp(whole: Boolean = false, done: () -> Unit) {
         warmPending += done
         warmJob?.cancel()
@@ -293,13 +301,13 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             // Over to another playlist: the page on screen first, alone, and until it is really in. With the other tabs' queries
             // beside it a long playlist wasn't ready within [WARMUP_MAX_MS], and the curtain lifted off the old one.
             if (whole) kotlinx.coroutines.withTimeoutOrNull(SWITCH_MAX_MS) {
-                if (hasNoPlaylists.value) return@withTimeoutOrNull
+                if (hasNoPlaylists.value || settingUp) return@withTimeoutOrNull
                 val p = activePlaylist.first { it != null } ?: return@withTimeoutOrNull
                 (supportFragmentManager.findFragmentByTag("section_$current") as? com.fahadali.lumora.ui.home.HomeFragment)?.awaitRows(p.id)
             }
             kotlinx.coroutines.withTimeoutOrNull(WARMUP_MAX_MS) {
                 // Nothing to load yet (first launch, no playlist): don't hold the splash.
-                if (hasNoPlaylists.value) return@withTimeoutOrNull
+                if (hasNoPlaylists.value || settingUp) return@withTimeoutOrNull
                 val p = activePlaylist.first { it != null } ?: return@withTimeoutOrNull
                 preloadTabs()
                 val pages = (TABS + current).mapNotNull { supportFragmentManager.findFragmentByTag("section_$it") as? com.fahadali.lumora.ui.home.HomeFragment }.distinct()
@@ -339,7 +347,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             // A longer wait says what it is.
             val words = if (onReady != null) null else lifecycleScope.launch {
                 kotlinx.coroutines.delay(SWITCH_WORDS_MS)
-                if (curtain.isShowing) curtain.show(activePlaylist.value?.name, getString(R.string.r3_nav_curtain_loading))
+                if (curtain.isShowing && !settingUp) curtain.show(activePlaylist.value?.name, getString(R.string.r3_nav_curtain_loading))
             }
             warmUp(whole = true) {
                 words?.cancel()
@@ -347,7 +355,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
                 // (profile switch, then straight out of the app) threw "state already saved".
                 lifecycleScope.launch {
                     lifecycle.withResumed {
-                        if (onReady != null) onReady() else curtain.hide { playEntrance() }
+                        if (onReady != null) onReady() else liftCurtain()
                     }
                 }
             }
@@ -390,7 +398,7 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             val gated = app.relockDue()
             if (!gated) curtain.show()
             rebuildSections()
-            warmUp { if (!gated) curtain.hide { playEntrance() } }
+            warmUp { if (!gated) liftCurtain() }
         }
     }
 
@@ -780,7 +788,8 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
                             skipped = p?.id
                             curtain.hide { playEntrance() }
                         }
-                        if (now && !importing && !curtain.isShowing && p?.id != skipped) {
+                        // Also over the curtain of a switch: that one has nothing to wait for then ([liftCurtain]).
+                        if (now && !importing && p?.id != skipped) {
                             importing = true
                             if (offline) showWaiting() else showImporting()
                         } else if (now && importing && curtain.isShowing) {
