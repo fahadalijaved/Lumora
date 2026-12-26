@@ -124,6 +124,7 @@
     <string name="tv_iptv_start_last_line">IPTV-তে Lumora সরাসরি শেষ দেখা চ্যানেলে খোলে</string>
     <string name="tv_sync_title">ফোন জোড়া দিন</string>
     <string name="tv_sync_steps">ফোনে Lumora খুলুন: সেটিংস › সোর্স ও অ্যাকাউন্ট › ফোন ও টিভি › টিভি যোগ করুন, তারপর এই নম্বর লিখুন।\nঅথবা ফোনের ক্যামেরা দিয়ে কোডটি স্ক্যান করুন।</string>
+    <string name="tv_sync_all">আমার ফোনের সবকিছু</string>
     <string name="tv_sync_add">একটি ফোন জোড়া দিন</string>
     <string name="tv_sync_remove">এই ফোন সরান</string>
     <string name="tv_sync_over">অনেকবার ভুল নম্বর। নতুন নম্বরের জন্য আবার শুরু করুন।</string>

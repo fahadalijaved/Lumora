@@ -125,6 +125,7 @@
     <string name="tv_iptv_start_last_line">Cu IPTV, Lumora se deschide direct pe ultimul canal urmărit</string>
     <string name="tv_sync_title">Asociază telefonul</string>
     <string name="tv_sync_steps">Pe telefon, deschide Lumora: Setări › Surse și conturi › Telefon și TV › Adaugă un televizor, și scrie acest număr.\nSau scanează codul cu camera telefonului.</string>
+    <string name="tv_sync_all">Tot de pe telefonul meu</string>
     <string name="tv_sync_add">Asociază un telefon</string>
     <string name="tv_sync_remove">Elimină telefonul</string>
     <string name="tv_sync_over">Prea multe numere greșite. Ia-o de la capăt pentru unul nou.</string>

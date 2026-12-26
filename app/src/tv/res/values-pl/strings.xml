@@ -126,6 +126,7 @@
     <string name="tv_iptv_start_last_line">Przy IPTV Lumora otwiera się od razu na ostatnio oglądanym kanale</string>
     <string name="tv_sync_title">Sparuj telefon</string>
     <string name="tv_sync_steps">Na telefonie otwórz Lumora: Ustawienia › Źródła i konta › Telefon i TV › Dodaj telewizor, i wpisz ten numer.\nAlbo zeskanuj kod aparatem telefonu.</string>
+    <string name="tv_sync_all">Wszystko z mojego telefonu</string>
     <string name="tv_sync_add">Sparuj telefon</string>
     <string name="tv_sync_remove">Usuń ten telefon</string>
     <string name="tv_sync_over">Za dużo błędnych numerów. Zacznij od nowa, aby dostać nowy.</string>

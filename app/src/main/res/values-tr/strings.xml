@@ -744,6 +744,7 @@
     <string name="devices_profiles_line">Resimler, PIN’ler ve eklentilerle</string>
     <string name="devices_plays_on">%1$s üzerinde oynatılıyor</string>
     <string name="devices_plays_not">%1$s şu anda oynatamıyor. Önce orada Lumora’yı aç.</string>
+    <string name="devices_there">Açık, bir şey oynamıyor</string>
     <string name="devices_favourites">Favoriler ve Listem</string>
     <string name="cine_grids_actor">Oyuncu</string>
     <string name="cine_grids_quick_episodes">Bölümler</string>

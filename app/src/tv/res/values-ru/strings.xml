@@ -126,6 +126,7 @@
     <string name="tv_iptv_start_last_line">В режиме IPTV Lumora сразу открывает последний канал</string>
     <string name="tv_sync_title">Свяжите телефон</string>
     <string name="tv_sync_steps">На телефоне откройте Lumora: Настройки › Источники и аккаунты › Телефон и ТВ › Добавить телевизор — и введите этот номер.\nИли отсканируйте код камерой телефона.</string>
+    <string name="tv_sync_all">Всё с моего телефона</string>
     <string name="tv_sync_add">Связать телефон</string>
     <string name="tv_sync_remove">Удалить телефон</string>
     <string name="tv_sync_over">Слишком много неверных номеров. Начните заново, чтобы получить новый.</string>

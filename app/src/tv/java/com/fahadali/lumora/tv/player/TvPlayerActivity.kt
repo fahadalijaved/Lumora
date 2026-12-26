@@ -1464,6 +1464,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
     private fun load(intent: Intent) {
         saveProgress()
+        // Sent here from a phone: from exactly where it was there, whatever this TV remembers.
+        intent.getLongExtra(EXTRA_START_AT, -1).takeIf { it >= 0 }?.let { pendingSeekMs = it; intent.removeExtra(EXTRA_START_AT) }
         playlistId = intent.getLongExtra(EXTRA_PLAYLIST_ID, -1)
         // Another queue or list: nothing of the last one is "Back to" or held any more.
         lastChannel = null
@@ -5301,6 +5303,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         private const val LAST_PILL_MAX_DP = 180
         private const val PILL_GAP_DP = 10
         private const val EXTRA_PLAYLIST_ID = "playlist_id"
+        /** Where to start, over what is remembered (TvFromPhone). */
+        internal const val EXTRA_START_AT = "start_at"
         private const val EXTRA_CHANNEL_ID = "channel_id"
         private const val EXTRA_GROUP = "group"
         private const val EXTRA_FAVORITES = "favorites"

@@ -751,6 +751,7 @@
     <string name="devices_profiles_line">Cu imagini, PIN-uri și addonuri</string>
     <string name="devices_plays_on">Se redă pe %1$s</string>
     <string name="devices_plays_not">%1$s nu poate reda acum. Deschide mai întâi Lumora acolo.</string>
+    <string name="devices_there">Pornit, nu se redă nimic</string>
     <string name="devices_favourites">Favorite și Lista mea</string>
     <string name="cine_grids_actor">Actor sau actriță</string>
     <string name="cine_grids_quick_episodes">Episoade</string>

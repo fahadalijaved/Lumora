@@ -744,6 +744,7 @@
     <string name="devices_profiles_line">Med bilder, PIN-koder och tillägg</string>
     <string name="devices_plays_on">Spelas på %1$s</string>
     <string name="devices_plays_not">%1$s kan inte spela upp det just nu. Öppna Lumora där först.</string>
+    <string name="devices_there">På, inget spelas</string>
     <string name="devices_favourites">Favoriter och Min lista</string>
     <string name="cine_grids_actor">Skådespelare</string>
     <string name="cine_grids_quick_episodes">Avsnitt</string>

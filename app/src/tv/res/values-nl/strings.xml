@@ -124,6 +124,7 @@
     <string name="tv_iptv_start_last_line">Met IPTV opent Lumora meteen op wat je het laatst keek</string>
     <string name="tv_sync_title">Koppel je telefoon</string>
     <string name="tv_sync_steps">Open Lumora op je telefoon: Instellingen › Bronnen en accounts › Telefoon en tv › Tv toevoegen, en typ dit nummer.\nOf scan de code met de camera van je telefoon.</string>
+    <string name="tv_sync_all">Alles van mijn telefoon</string>
     <string name="tv_sync_add">Telefoon koppelen</string>
     <string name="tv_sync_remove">Deze telefoon verwijderen</string>
     <string name="tv_sync_over">Te veel verkeerde nummers. Begin opnieuw voor een nieuw nummer.</string>

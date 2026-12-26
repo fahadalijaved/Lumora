@@ -52,7 +52,8 @@ class TvFromPhone(private val app: LumoraApp) : SyncHub.Player {
             return@runBlocking true
         }
         val item = TvPlayerActivity.QueueItem(title, line, url, text("poster"), page)
-        start(front, TvPlayerActivity.queueIntent(front, pid, listOf(item), 0, stream?.let { mapOf(url to it) }.orEmpty()), said)
+        val intent = TvPlayerActivity.queueIntent(front, pid, listOf(item), 0, stream?.let { mapOf(url to it) }.orEmpty())
+        start(front, if (of > 0) intent.putExtra(TvPlayerActivity.EXTRA_START_AT, at) else intent, said)
     }
 
     private suspend fun start(front: ComponentActivity, intent: Intent, said: String?): Boolean = withContext(Dispatchers.Main) {

@@ -124,6 +124,7 @@
     <string name="tv_iptv_start_last_line">Mit IPTV öffnet Lumora direkt, was du zuletzt gesehen hast</string>
     <string name="tv_sync_title">Handy koppeln</string>
     <string name="tv_sync_steps">Öffne Lumora am Handy: Einstellungen › Quellen und Konten › Handy und TV › Fernseher hinzufügen, und tippe diese Nummer ein.\nOder scanne den Code mit der Handykamera.</string>
+    <string name="tv_sync_all">Alles von meinem Handy</string>
     <string name="tv_sync_add">Handy koppeln</string>
     <string name="tv_sync_remove">Handy entfernen</string>
     <string name="tv_sync_over">Zu viele falsche Nummern. Starte neu, dann gibt es eine neue.</string>

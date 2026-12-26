@@ -124,6 +124,7 @@
     <string name="tv_iptv_start_last_line">IPTV’de Lumora doğrudan son izlediğin kanalda açılır</string>
     <string name="tv_sync_title">Telefonunu eşleştir</string>
     <string name="tv_sync_steps">Telefonda Lumora’yı aç: Ayarlar › Kaynaklar ve hesaplar › Telefon ve TV › TV ekle, sonra bu numarayı yaz.\nYa da kodu telefonun kamerasıyla tara.</string>
+    <string name="tv_sync_all">Telefonumdaki her şey</string>
     <string name="tv_sync_add">Telefon eşleştir</string>
     <string name="tv_sync_remove">Bu telefonu kaldır</string>
     <string name="tv_sync_over">Çok fazla yanlış numara. Yenisi için baştan başla.</string>

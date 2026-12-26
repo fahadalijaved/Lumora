@@ -45,6 +45,9 @@ object TvPhones {
         } + TvMenu.Item(act.getString(R.string.tv_sync_add), R.drawable.tv_ic_add) { PairPage(act, onChange).open() })
     }
 
+    /** Straight to the code ("Who's watching?" on a new TV). */
+    fun pair(act: ComponentActivity) = PairPage(act) {}.open()
+
     private class PairPage(private val act: ComponentActivity, private val onChange: () -> Unit) {
         private val hub = act.app.sync
         private val root = FrameLayout(act).apply {

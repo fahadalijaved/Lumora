@@ -114,6 +114,7 @@
     <!-- Phone and TV in sync (2026-12-26). -->
     <string name="tv_sync_title">Pair your phone</string>
     <string name="tv_sync_steps">On your phone, open Lumora: Settings › Sources and accounts › Phone and TV › Add a TV, and type this number.\nOr scan the code with the phone\'s camera.</string>
+    <string name="tv_sync_all">Everything from my phone</string>
     <string name="tv_sync_add">Pair a phone</string>
     <string name="tv_sync_remove">Remove this phone</string>
     <string name="tv_sync_over">Too many wrong numbers. Start again for a new one.</string>

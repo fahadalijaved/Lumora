@@ -189,7 +189,33 @@ internal class WatchingArea(private val app: LumoraApp, private val ids: SyncIds
                 put("page", w.detailsChannelId?.let { app.database.channels().get(it) }?.url)
             }.toString()
         }
+        // The ticks: a profile's own, and one set for all the IPTV playlists (WatchedStores).
+        for ((id, p) in app.syncProfiles(ids)) for (url in app.watchedFor(p.id).keys.value) if (url.startsWith("stremio:")) out[tick(id, url)] = ON
+        for (url in app.watchedFor(NOBODY).keys.value) if (!url.startsWith("stremio:")) out[tick("", url)] = ON
         return out
+    }
+
+    private fun tick(owner: String, url: String) = SyncKey.of(name, owner, TICK, url)
+
+    /** Thousands of ticks at the first talk: a profile's in one go, not one file written per tick. */
+    override suspend fun putAll(changes: Map<String, String?>): Set<String> {
+        val (ticks, rest) = changes.entries.partition { SyncKey.parts(it.key).let { p -> p.size == 4 && p[2] == TICK } }
+        val done = HashSet(super.putAll(rest.associate { it.key to it.value }))
+        val profiles = app.syncProfiles(ids)
+        for ((owner, of) in ticks.groupBy { SyncKey.parts(it.key)[1] }) {
+            val store = app.watchedFor(if (owner.isEmpty()) NOBODY else profiles[owner]?.id ?: continue)
+            val (on, off) = of.partition { it.value != null }
+            if (on.isNotEmpty()) store.setAll(on.map { SyncKey.parts(it.key)[3] }, true)
+            if (off.isNotEmpty()) store.setAll(off.map { SyncKey.parts(it.key)[3] }, false)
+            of.mapTo(done) { it.key }
+        }
+        return done
+    }
+
+    private companion object {
+        const val TICK = "tick"
+        /** No profile: the ticks all IPTV playlists share. */
+        const val NOBODY = 0L
     }
 
     override suspend fun put(key: String, value: String?): Boolean {

@@ -125,6 +125,7 @@
     <string name="tv_iptv_start_last_line">Com IPTV, o Lumora abre direto no que você assistiu por último</string>
     <string name="tv_sync_title">Pareie seu celular</string>
     <string name="tv_sync_steps">No celular, abra o Lumora: Configurações › Fontes e contas › Celular e TV › Adicionar TV, e digite este número.\nOu escaneie o código com a câmera do celular.</string>
+    <string name="tv_sync_all">Tudo do meu celular</string>
     <string name="tv_sync_add">Parear um celular</string>
     <string name="tv_sync_remove">Remover este celular</string>
     <string name="tv_sync_over">Muitos números errados. Comece de novo para receber outro.</string>

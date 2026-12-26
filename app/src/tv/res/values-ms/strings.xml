@@ -123,6 +123,7 @@
     <string name="tv_iptv_start_last_line">Dengan IPTV, Lumora terus membuka saluran terakhir ditonton</string>
     <string name="tv_sync_title">Pasangkan telefon anda</string>
     <string name="tv_sync_steps">Pada telefon, buka Lumora: Tetapan › Sumber dan akaun › Telefon dan TV › Tambah TV, dan taip nombor ini.\nAtau imbas kod dengan kamera telefon.</string>
+    <string name="tv_sync_all">Semuanya dari telefon saya</string>
     <string name="tv_sync_add">Pasangkan telefon</string>
     <string name="tv_sync_remove">Alih keluar telefon ini</string>
     <string name="tv_sync_over">Terlalu banyak nombor salah. Mula semula untuk nombor baharu.</string>
