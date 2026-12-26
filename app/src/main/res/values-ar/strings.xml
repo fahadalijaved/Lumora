@@ -770,6 +770,8 @@
     <string name="devices_lists_line">بيانات الدخول والمجموعات المخفية والأسماء</string>
     <string name="devices_profiles">الملفات الشخصية والحسابات</string>
     <string name="devices_profiles_line">مع الصور ورموز PIN والإضافات</string>
+    <string name="devices_plays_on">يُعرض على %1$s</string>
+    <string name="devices_plays_not">لا يمكن لـ %1$s تشغيله الآن. افتح Lumora هناك أولًا.</string>
     <string name="devices_favourites">المفضلة وقائمتي</string>
     <string name="cine_grids_actor">ممثل</string>
     <string name="cine_grids_quick_episodes">الحلقات</string>

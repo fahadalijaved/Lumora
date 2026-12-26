@@ -756,6 +756,8 @@
     <string name="devices_lists_line">Loginy, ukryte grupy, nazwy</string>
     <string name="devices_profiles">Profile i konta</string>
     <string name="devices_profiles_line">Ze zdjęciami, kodami PIN i dodatkami</string>
+    <string name="devices_plays_on">Odtwarzane na: %1$s</string>
+    <string name="devices_plays_not">%1$s nie może tego teraz odtworzyć. Najpierw otwórz tam Lumorę.</string>
     <string name="devices_favourites">Ulubione i Moja lista</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Odcinki</string>

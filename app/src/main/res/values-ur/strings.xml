@@ -742,6 +742,8 @@
     <string name="devices_lists_line">لاگ اِن، چھپے گروپس، نام</string>
     <string name="devices_profiles">پروفائلز اور اکاؤنٹس</string>
     <string name="devices_profiles_line">تصاویر، PIN اور ایڈ آنز کے ساتھ</string>
+    <string name="devices_plays_on">%1$s پر چل رہا ہے</string>
+    <string name="devices_plays_not">%1$s ابھی اسے نہیں چلا سکتا۔ پہلے وہاں Lumora کھولیں۔</string>
     <string name="devices_favourites">پسندیدہ اور میری فہرست</string>
     <string name="cine_grids_actor">اداکار</string>
     <string name="cine_grids_quick_episodes">قسطیں</string>

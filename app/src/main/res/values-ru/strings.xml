@@ -756,6 +756,8 @@
     <string name="devices_lists_line">Логины, скрытые группы, названия</string>
     <string name="devices_profiles">Профили и аккаунты</string>
     <string name="devices_profiles_line">С фото, PIN-кодами и аддонами</string>
+    <string name="devices_plays_on">Идёт на %1$s</string>
+    <string name="devices_plays_not">%1$s сейчас не может это показать. Сначала откройте там Lumora.</string>
     <string name="devices_favourites">Избранное и Мой список</string>
     <string name="cine_grids_actor">Актёр</string>
     <string name="cine_grids_quick_episodes">Серии</string>

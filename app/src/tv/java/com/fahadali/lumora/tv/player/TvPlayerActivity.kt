@@ -1100,6 +1100,10 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
      * (TvPlayerActions.headerLine: the episode, a Stremio film's source playing, live: what's on),
      * and the badges once its own stream is in. Called on every start, source pick and guide answer.
      */
+    /** What is on, by its name (for a paired phone: TvFromPhone). */
+    @Volatile internal var nowShown: String = ""
+        private set
+
     private fun updateHeader() {
         val ch = current ?: return
         val item = queueItems.getOrNull(index)?.takeIf { it.url == ch.url }
@@ -1112,6 +1116,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             else -> Titles.clean(item?.title ?: ch.name)
         }
         binding.title.text = title
+        nowShown = title
         binding.headerLogo.contentDescription = title
         val onNow = guideNow?.takeIf { guideFor == ch.url }?.let { p ->
             getString(R.string.tv_r3pp_dot_join, p.title, getString(R.string.tv_r3pnl_until, clockFormat.format(java.util.Date(p.endMs))))

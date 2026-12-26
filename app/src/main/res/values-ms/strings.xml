@@ -735,6 +735,8 @@
     <string name="devices_lists_line">Log masuk, kumpulan tersembunyi, nama</string>
     <string name="devices_profiles">Profil dan akaun</string>
     <string name="devices_profiles_line">Dengan gambar, PIN dan addon</string>
+    <string name="devices_plays_on">Dimainkan pada %1$s</string>
+    <string name="devices_plays_not">%1$s tidak dapat memainkannya sekarang. Buka Lumora di sana dahulu.</string>
     <string name="devices_favourites">Kegemaran dan Senarai Saya</string>
     <string name="cine_grids_actor">Pelakon</string>
     <string name="cine_grids_quick_episodes">Episod</string>

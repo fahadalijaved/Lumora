@@ -117,6 +117,8 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         com.fahadali.lumora.ui.m3e.settings.M3eDialogFragment.pageLight = { TvLight.now }
         super.onCreate(savedInstanceState)
+        // "Play on that device", from a paired phone.
+        if (app.sync.player == null) app.sync.player = TvFromPhone(app)
         if (com.fahadali.lumora.BuildConfig.DEBUG) { TvNits.watch(application); TvNits.look(this) }
         pageColour()
         // Lumora's header face for the TV's bold text, before any view is built.

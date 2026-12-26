@@ -113,7 +113,7 @@ object TvPhones {
                 if (!withContext(Dispatchers.IO) { hub.invite() }) return@launch says(R.string.tv_r3_shell_phone_no_network)
                 if (!open) return@launch hub.uninvite()
                 cancel.requestFocus()
-                hub.shown.collect { it?.let(::show) }
+                hub.shown.collect { s -> if (s != null) show(s) }
             }
             jobs += act.lifecycleScope.launch {
                 delay(LIFETIME_MS)
