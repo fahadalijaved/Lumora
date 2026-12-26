@@ -132,10 +132,10 @@ class TvRowsSource(private val context: Context) {
     private fun iptvHome(p: PlaylistEntity, hide: Boolean): Flow<List<TvRow>> {
         val resume = repo.observeContinueWatching(p.id)
         val fresh = combine(
-            repo.observeRecentlyAdded(p.id, Kind.MOVIE, hide),
-            repo.observeRecentlyAdded(p.id, Kind.SERIES, hide),
-            repo.observeTopRated(p.id, Kind.MOVIE, hide),
-            repo.observeTopRated(p.id, Kind.SERIES, hide),
+            repo.observeRecentlyAdded(p.id, Kind.MOVIE, hide).inTurn(),
+            repo.observeRecentlyAdded(p.id, Kind.SERIES, hide).inTurn(),
+            repo.observeTopRated(p.id, Kind.MOVIE, hide).inTurn(),
+            repo.observeTopRated(p.id, Kind.SERIES, hide).inTurn(),
         ) { newM, newS, topM, topS -> listOf(newM, newS, topM, topS) }
         val totals = combine(kindTotal(p, Kind.MOVIE, hide), kindTotal(p, Kind.SERIES, hide)) { m, sr -> m to sr }
         val mine = combine(
@@ -184,7 +184,7 @@ class TvRowsSource(private val context: Context) {
             )
         }
         // A playlist with channels and nothing else: its groups are the page (it said "Nothing here yet").
-        val groups = combine(repo.observeGroups(p.id, Kind.LIVE, hide), totals) { gs, (m, sr) -> if (m + sr > 0) emptyList() else gs }
+        val groups = combine(repo.observeGroups(p.id, Kind.LIVE, hide).inTurn(), totals) { gs, (m, sr) -> if (m + sr > 0) emptyList() else gs }
         return combine(own, groups) { rows, gs ->
             rows + gs.take(LIVE_GROUPS).map { g ->
                 TvRow("group:live:${g.name}", g.name, TvStyle.LOGO, emptyList(), owner = p.id, loadKey = "live:${g.name}:${g.count}:${p.updatedAt}",
@@ -196,8 +196,8 @@ class TvRowsSource(private val context: Context) {
     private fun iptvKind(p: PlaylistEntity, k: String, hide: Boolean): Flow<List<TvRow>> {
         val series = k == Kind.SERIES
         val fixed = combine(
-            repo.observeRecentlyAdded(p.id, k, hide),
-            repo.observeTopRated(p.id, k, hide),
+            repo.observeRecentlyAdded(p.id, k, hide).inTurn(),
+            repo.observeTopRated(p.id, k, hide).inTurn(),
             favorites(p, k),
             kindTotal(p, k, hide),
         ) { fresh, top, fav, total ->
@@ -215,7 +215,7 @@ class TvRowsSource(private val context: Context) {
                     after = listOfNotNull(seeAllFavorites(p, k, fav.count, mixed = false))),
             )
         }
-        val categories = repo.observeGroups(p.id, k, hide).map { groups ->
+        val categories = repo.observeGroups(p.id, k, hide).inTurn().map { groups ->
             groups.map { g ->
                 TvRow(
                     key = "cat:${g.name}", title = g.name, style = TvStyle.POSTER, cards = emptyList(),
@@ -691,7 +691,7 @@ class TvRowsSource(private val context: Context) {
 
     /** Every title of [kind], every category counted (what the grid's "all" shows). */
     private fun kindTotal(p: PlaylistEntity, kind: String, hide: Boolean): Flow<Int> =
-        repo.observeAllGroups(p.id, kind, hide).map { gs -> gs.sumOf { it.count } }.distinctUntilChanged()
+        repo.observeAllGroups(p.id, kind, hide).inTurn().map { gs -> gs.sumOf { it.count } }.distinctUntilChanged()
 
     /** "See all" when the row shows fewer than there are ([count] > [limit]); opens the grid. */
     private fun seeAll(

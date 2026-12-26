@@ -265,7 +265,7 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 act.active.filterNotNull().flatMapLatest { p ->
                     combine(
-                        act.app.repository.observeGroups(p.id, Kind.LIVE, act.app.settings.hideAdult),
+                        act.app.repository.observeGroups(p.id, Kind.LIVE, act.app.settings.hideAdult).inTurn(),
                         act.app.repository.observeFavoriteCount(p.id, Kind.LIVE),
                         // The guide comes in after its channels: its row does too.
                         act.playlistsFlow.map { list -> list.firstOrNull { it.id == p.id }?.epgUpdatedAt }.distinctUntilChanged(),
