@@ -492,6 +492,8 @@
     <string name="share">Kongsi</string>
     <string name="any_episode">Mana-mana episod</string>
     <string name="importing_playlist">Menyediakan %1$s…</string>
+    <string name="import_downloading">Memuat turun</string>
+    <string name="import_saving">Menyimpan</string>
     <string name="importing_hint">Memuatkan saluran, filem dan siri. Ini hanya berlaku sekali.</string>
     <string name="chooser_welcome">Selamat datang ke Lumora</string>
     <string name="searching">Mencari…</string>

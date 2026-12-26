@@ -19,6 +19,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.fahadali.lumora.data.ImportProgress
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import kotlinx.coroutines.flow.Flow
@@ -57,7 +58,12 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             // A subscription ending soon (Xtream; the refresh brought its end date): told once per step.
             ExpiryWork.afterRefresh(applicationContext, id)
             // Guide data is a bonus: a failed / missing EPG never fails the refresh.
-            runCatching { repo.getPlaylist(id)?.let { applicationContext.app.epg.refresh(it) } }
+            try {
+                ImportProgress.at(id, ImportProgress.Step(ImportProgress.GUIDE))
+                runCatching { repo.getPlaylist(id)?.let { applicationContext.app.epg.refresh(it) } }
+            } finally {
+                ImportProgress.over(id)
+            }
         }
         return if (failed && runAttemptCount < 2 && inputData.getBoolean(KEY_PERIODIC, false)) Result.retry()
         else Result.success()

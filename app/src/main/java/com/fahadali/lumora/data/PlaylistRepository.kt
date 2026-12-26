@@ -1452,7 +1452,11 @@ class PlaylistRepository(
     private suspend fun refreshM3u(playlist: PlaylistEntity): Int {
         val tmp = File.createTempFile("playlist_", ".m3u", context.cacheDir)
         try {
-            openSource(playlist).use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            ImportProgress.at(playlist.id, ImportProgress.Step(null))
+            openSource(playlist).use { input ->
+                tmp.outputStream().use { ImportProgress.copy(input, it) { n -> ImportProgress.at(playlist.id, ImportProgress.Step(null, bytes = n)) } }
+            }
+            val size = tmp.length().coerceAtLeast(1L).toFloat()
 
             var count = 0
             var epgUrl: String? = null
@@ -1461,7 +1465,8 @@ class PlaylistRepository(
                 val refs = progress.detailsRefs(playlist.id)
                 channels.deleteForPlaylist(playlist.id)
                 val batch = ArrayList<ChannelEntity>(BATCH)
-                decode(tmp.inputStream()).bufferedReader().use { reader ->
+                val read = ImportProgress.Counted(tmp.inputStream())
+                decode(read).bufferedReader().use { reader ->
                     // Every url-tvg the header names (only the first was kept).
                     val cursor = M3uParser().open(reader) { epgUrl = it.epgUrls.joinToString(",").ifEmpty { null } }
                     while (true) {
@@ -1470,6 +1475,7 @@ class PlaylistRepository(
                         if (batch.size >= BATCH) {
                             channels.insertAll(withTitleKeys(batch))
                             batch.clear()
+                            ImportProgress.at(playlist.id, ImportProgress.Step(null, saved = count, fraction = read.bytes / size))
                         }
                     }
                 }
@@ -1482,6 +1488,7 @@ class PlaylistRepository(
             }
             return count
         } finally {
+            ImportProgress.over(playlist.id)
             tmp.delete()
         }
     }
@@ -1561,10 +1568,14 @@ class PlaylistRepository(
             // Download everything first; a slow server must not hold the DB transaction open.
             for ((kind, catAction, listAction) in sections) {
                 client.downloadTo(catAction, File(dir, "$kind.cat.json"))
-                client.downloadTo(listAction, File(dir, "$kind.json"))
+                ImportProgress.at(playlist.id, ImportProgress.Step(kind))
+                client.downloadTo(listAction, File(dir, "$kind.json")) { n -> ImportProgress.at(playlist.id, ImportProgress.Step(kind, bytes = n)) }
             }
 
             var total = 0
+            // How far the saving is: what was read of the three lists together.
+            val size = sections.sumOf { (kind, _, _) -> File(dir, "$kind.json").length() }.coerceAtLeast(1L).toFloat()
+            var before = 0L
             // The lists (films, series) whose items say more than a name: their facts are kept after.
             val factsKinds = HashSet<String>()
             db.withTransaction {
@@ -1576,7 +1587,8 @@ class PlaylistRepository(
                     val rank = categories.keys.withIndex().associate { (i, id) -> id to i }
                     val perCategory = HashMap<String?, Int>()
                     val batch = ArrayList<ChannelEntity>(BATCH)
-                    File(dir, "$kind.json").bufferedReader().use { reader ->
+                    val read = ImportProgress.Counted(File(dir, "$kind.json").inputStream())
+                    read.bufferedReader().use { reader ->
                         val cursor = XtreamParser.StreamCursor(reader, kind)
                         while (true) {
                             val s = cursor.next() ?: break
@@ -1595,10 +1607,12 @@ class PlaylistRepository(
                             if (batch.size >= BATCH) {
                                 channels.insertAll(withTitleKeys(batch))
                                 batch.clear()
+                                ImportProgress.at(playlist.id, ImportProgress.Step(kind, saved = total, fraction = (before + read.bytes) / size))
                             }
                         }
                     }
                     if (batch.isNotEmpty()) channels.insertAll(withTitleKeys(batch))
+                    before += read.bytes
                 }
                 if (total == 0) throw IOException(context.getString(com.fahadali.lumora.R.string.xtream_no_channels))
                 for (ref in refs) progress.setDetails(ref.progressPlaylistId, ref.progressUrl, channels.byUrl(playlist.id, ref.channelUrl)?.id)
@@ -1613,6 +1627,7 @@ class PlaylistRepository(
             if (factsKinds.isNotEmpty()) keepXtreamFacts(playlist.id, client, dir, factsKinds)
             return total
         } finally {
+            ImportProgress.over(playlist.id)
             dir.deleteRecursively()
         }
     }

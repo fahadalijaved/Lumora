@@ -41,6 +41,11 @@ abstract class LumoraDatabase : RoomDatabase() {
         fun create(context: Context): LumoraDatabase =
             Room.databaseBuilder(context, LumoraDatabase::class.java, "lumora.db")
                 .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
+                .addCallback(object : RoomDatabase.Callback() {
+                    // A long playlist's rows go into four sorted indexes: with SQLite's 2 MB it wrote and read the same pages over
+                    // and over (measured with 150,000 rows, 2026-12-26: half the time with 16). The writing connection's only.
+                    override fun onOpen(db: SupportSQLiteDatabase) = db.execSQL("PRAGMA cache_size = -16000")
+                })
                 .build()
 
         /**

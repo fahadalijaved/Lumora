@@ -492,6 +492,8 @@
     <string name="share">Bagikan</string>
     <string name="any_episode">Episode acak</string>
     <string name="importing_playlist">Menyiapkan %1$s…</string>
+    <string name="import_downloading">Mengunduh</string>
+    <string name="import_saving">Menyimpan</string>
     <string name="importing_hint">Memuat channel, film, dan serial. Ini hanya sekali.</string>
     <string name="chooser_welcome">Selamat datang di Lumora</string>
     <string name="searching">Mencari…</string>

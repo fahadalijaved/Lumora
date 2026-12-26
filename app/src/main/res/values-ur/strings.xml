@@ -497,6 +497,8 @@
     <string name="share">شیئر کریں</string>
     <string name="any_episode">کوئی بھی قسط</string>
     <string name="importing_playlist">%1$s سیٹ اپ ہو رہی ہے…</string>
+    <string name="import_downloading">ڈاؤن لوڈ ہو رہا ہے</string>
+    <string name="import_saving">محفوظ ہو رہا ہے</string>
     <string name="importing_hint">چینلز، فلمیں اور سیریز لوڈ ہو رہی ہیں۔ یہ صرف ایک بار ہوتا ہے۔</string>
     <string name="chooser_welcome">Lumora میں خوش آمدید</string>
     <string name="searching">تلاش جاری ہے…</string>
