@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.core.os.bundleOf
@@ -44,13 +45,18 @@ class ChannelNameDialog : M3eDialogFragment() {
         }
         // The cursor stands in the name, and the keyboard is up: there is nothing else to do here.
         val field = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+        val keyboard = LocalSoftwareKeyboardController.current
         FormDialog(
             onDismissRequest = { dismiss() },
             confirmButton = { LumoraDialogMainAction(label = stringResource(R.string.save), onClick = save) },
             dismissButton = { TextButton(onClick = { dismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.cancel)) } },
             title = { Text(stringResource(R.string.channel_rename)) },
             text = {
+                // In here: the box stands in the dialog's own window, which is there only now.
+                LaunchedEffect(Unit) {
+                    runCatching { field.requestFocus() }
+                    keyboard?.show()
+                }
                 FormField(
                     name, { name = it }, stringResource(R.string.playlist_name), modifier = Modifier.focusRequester(field), hint = stringResource(R.string.channel_rename_hint),
                     capitalization = KeyboardCapitalization.Sentences, last = true, onDone = save,
