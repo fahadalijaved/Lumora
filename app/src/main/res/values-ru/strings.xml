@@ -507,6 +507,8 @@
     <string name="share">Поделиться</string>
     <string name="any_episode">Случайная серия</string>
     <string name="importing_playlist">Подготовка: %1$s…</string>
+    <string name="import_downloading">Загрузка</string>
+    <string name="import_saving">Сохранение</string>
     <string name="importing_hint">Загружаем каналы, фильмы и сериалы. Это нужно только один раз.</string>
     <string name="chooser_welcome">Добро пожаловать в Lumora</string>
     <string name="searching">Поиск…</string>

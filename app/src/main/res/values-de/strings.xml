@@ -497,6 +497,8 @@
     <string name="share">Teilen</string>
     <string name="any_episode">Zufallsfolge</string>
     <string name="importing_playlist">%1$s wird eingerichtet…</string>
+    <string name="import_downloading">Wird geladen</string>
+    <string name="import_saving">Wird gespeichert</string>
     <string name="importing_hint">Sender, Filme und Serien werden geladen. Das passiert nur einmal.</string>
     <string name="chooser_welcome">Willkommen bei Lumora</string>
     <string name="searching">Suche läuft…</string>

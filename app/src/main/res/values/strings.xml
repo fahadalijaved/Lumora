@@ -520,6 +520,8 @@
     <string name="share">Share</string>
     <string name="any_episode">Any episode</string>
     <string name="importing_playlist">Setting up %1$s…</string>
+    <string name="import_downloading">Downloading</string>
+    <string name="import_saving">Saving</string>
     <string name="importing_hint">Loading channels, movies and series. This happens once.</string>
     <string name="chooser_welcome">Welcome to Lumora</string>
     <string name="searching">Searching…</string>

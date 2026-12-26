@@ -198,6 +198,9 @@ class LoadingCurtain(private val activity: MainActivity) {
     private var actionLabel by mutableStateOf<CharSequence?>(null)
     private var onAction: (() -> Unit)? = null
 
+    /** How far the wait is, where that is known. */
+    private var share by mutableStateOf<Float?>(null)
+
     private val view = ComposeView(activity).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         // Over the page, the tab bar and the top chips (they sit on the same content frame).
@@ -234,10 +237,18 @@ class LoadingCurtain(private val activity: MainActivity) {
     ) {
         this.message = message
         this.detail = detail
+        share = null
         this.actionLabel = actionLabel?.takeIf { onAction != null }
         this.onAction = onAction
         words = true
         show()
+    }
+
+    /** Where the wait is now: [line] in the hint's place, and a bar once [fraction] is known. */
+    fun progress(line: CharSequence, fraction: Float?) {
+        if (!words) return
+        detail = line
+        share = fraction
     }
 
     fun show() {
@@ -347,6 +358,13 @@ class LoadingCurtain(private val activity: MainActivity) {
                             color = cs.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(top = 6.dp).widthIn(max = hintMax),
+                        )
+                    }
+                    val far = share.takeIf { words }
+                    if (far != null) {
+                        androidx.compose.material3.LinearWavyProgressIndicator(
+                            progress = { far.coerceIn(0f, 1f) },
+                            modifier = Modifier.padding(top = 20.dp).widthIn(max = hintMax),
                         )
                     }
                     if (action != null) {

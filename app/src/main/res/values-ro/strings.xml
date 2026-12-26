@@ -502,6 +502,8 @@
     <string name="share">Distribuie</string>
     <string name="any_episode">Orice episod</string>
     <string name="importing_playlist">Se pregătește %1$s…</string>
+    <string name="import_downloading">Se descarcă</string>
+    <string name="import_saving">Se salvează</string>
     <string name="importing_hint">Se încarcă canalele, filmele și serialele. Se întâmplă o singură dată.</string>
     <string name="chooser_welcome">Bun venit în Lumora</string>
     <string name="searching">Se caută…</string>

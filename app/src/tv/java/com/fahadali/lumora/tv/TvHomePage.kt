@@ -100,6 +100,10 @@ class TvHomePage(
     }
     private val emptyTitle = act.tvText(28f).apply { typeface = TV_TITLE; gravity = Gravity.CENTER }
     private val emptyHint = act.tvText(17f, TvColors.TEXT2, lines = 3).apply { gravity = Gravity.CENTER }
+    /** How far the first import is, once that is known. */
+    private val emptyBar = com.fahadali.lumora.tv.player.TvProgressLine(act).apply { isVisible = false }
+    private var importing: com.fahadali.lumora.data.ImportProgress.Step? = null
+    private var settingUp = false
 
     private val hasHero get() = !library && !hero.isEmpty
 
@@ -126,6 +130,7 @@ class TvHomePage(
         }
         empty.addView(emptyTitle)
         empty.addView(emptyHint, LinearLayout.LayoutParams(act.dp(560), -2).apply { topMargin = act.dp(12) })
+        empty.addView(emptyBar, LinearLayout.LayoutParams(act.dp(420), act.dp(6)).apply { topMargin = act.dp(22) })
         root.addView(empty, FrameLayout.LayoutParams(-1, -1))
 
         root.viewTreeObserver.addOnGlobalFocusChangeListener(ViewTreeObserver.OnGlobalFocusChangeListener { old, new ->
@@ -139,6 +144,12 @@ class TvHomePage(
                 act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id && a.updatedAt == b.updatedAt }.flatMapLatest { p ->
                     combine(rowsOf(p), act.refreshing) { list, busy -> Triple(p, list, p.id in busy) }
                 }.collect { (p, list, busy) -> show(p, list, busy) }
+            }
+        }
+        act.lifecycleScope.launch {
+            act.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                act.active.filterNotNull().map { it.id }.distinctUntilChanged().flatMapLatest { com.fahadali.lumora.data.ImportProgress.of(it) }
+                    .collect { step -> importing = step; sayImport() }
             }
         }
         if (!library && kind == null) act.lifecycleScope.launch {
@@ -213,8 +224,22 @@ class TvHomePage(
             library -> R.string.tv_r1_pages_library_empty_hint
             else -> R.string.tv_nothing_here_hint
         })
+        settingUp = busy && list.isEmpty()
+        sayImport()
         if (list.isEmpty() && act.currentPage === this) act.light(null, null, null)
         place(animate = false)
+    }
+
+    /** What the import is doing, in the hint's place, and the bar under it. */
+    private fun sayImport() {
+        val step = importing.takeIf { settingUp }
+        if (step != null) emptyHint.text = com.fahadali.lumora.data.ImportProgress.line(act, step)
+        val far = step?.fraction
+        emptyBar.isVisible = far != null
+        if (far != null) {
+            emptyBar.fillColor = TvLight.accent
+            emptyBar.fraction = far
+        }
     }
 
     // ── The hero and the rows share the screen ──

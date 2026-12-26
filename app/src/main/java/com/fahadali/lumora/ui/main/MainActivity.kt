@@ -779,6 +779,18 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
                     }
             }
         }
+        // What the first import is doing, in the hint's place while the curtain is up for it.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                activePlaylist.map { it?.id }.distinctUntilChanged()
+                    .flatMapLatest { id -> if (id == null) flowOf(null) else com.fahadali.lumora.data.ImportProgress.of(id) }
+                    .collect { step ->
+                        if (step != null && importing && curtain.isShowing) {
+                            curtain.progress(com.fahadali.lumora.data.ImportProgress.line(this@MainActivity, step), step.fraction)
+                        }
+                    }
+            }
+        }
         // THIS profile's downloads (W6-DLVISIBLE): the pill, the strip's ring and its Downloads
         // button. Downloads.summaryFor moves only on counts and whole percents; sampled on top so
         // the shell takes at most ~2 updates a second (a state change goes through at once).

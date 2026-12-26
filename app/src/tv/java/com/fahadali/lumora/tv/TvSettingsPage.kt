@@ -11,6 +11,7 @@ import android.widget.ScrollView
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
+import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.fahadali.lumora.data.AppLanguage
@@ -264,7 +265,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     }
 
     /** [on]: it is a switch, and says so at its end. */
-    private fun row(title: String, value: String? = null, icon: Int? = null, on: Boolean? = null, onClick: () -> Unit) {
+    private fun row(title: String, value: String? = null, icon: Int? = null, on: Boolean? = null, onClick: () -> Unit): TextView {
         val t = act.tvText(17f, TvColors.TEXT, bold = true)
         t.text = title
         val v = act.tvText(13.5f, TvColors.TEXT2, lines = 2)
@@ -292,7 +293,11 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row.tag = title
         row.setOnClickListener { onClick() }
         column.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = act.dp(8) })
+        return v
     }
+
+    /** The lines that follow an import, in place: making the rows again would take the focus along. */
+    private val following = ArrayList<kotlinx.coroutines.Job>()
 
     /** On or off: OK flips it. [words]: what it does. */
     private fun flip(key: SettingsKeys.Bool, title: Int, words: Int?, icon: Int) {
@@ -415,6 +420,8 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     }
 
     private fun iptv() {
+        following.forEach { it.cancel() }
+        following.clear()
         val busy = act.refreshing.value
         act.playlistsFlow.value.filterNot { it.isStremio }.forEach { p ->
             val status = when {
@@ -422,7 +429,12 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
                 p.updatedAt == 0L -> act.getString(R.string.tv_never_updated)
                 else -> act.getString(R.string.tv_items_updated, p.channelCount, DateUtils.getRelativeTimeSpanString(p.updatedAt))
             }
-            row(p.name, status, R.drawable.ic_source_iptv) { act.dialogs.showActions(p) { act.enter(p) } }
+            val line = row(p.name, status, R.drawable.ic_source_iptv) { act.dialogs.showActions(p) { act.enter(p) } }
+            if (p.id in busy) following += act.lifecycleScope.launch {
+                com.fahadali.lumora.data.ImportProgress.of(p.id).collect { step ->
+                    line.text = step?.let { com.fahadali.lumora.data.ImportProgress.line(act, it) } ?: status
+                }
+            }
         }
         row(act.getString(R.string.tv_add_playlist), act.getString(R.string.tv_add_iptv_hint), R.drawable.tv_ic_add) { act.dialogs.showAddChooser() }
         oneOf(SettingsKeys.AUTO_REFRESH_HOURS, R.string.pref_auto_refresh, R.drawable.tv_ic_refresh)

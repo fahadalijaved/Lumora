@@ -492,6 +492,8 @@
     <string name="share">分享</string>
     <string name="any_episode">随机一集</string>
     <string name="importing_playlist">正在设置 %1$s…</string>
+    <string name="import_downloading">正在下载</string>
+    <string name="import_saving">正在保存</string>
     <string name="importing_hint">正在加载频道、电影和剧集，只需这一次。</string>
     <string name="chooser_welcome">欢迎使用 Lumora</string>
     <string name="searching">正在搜索…</string>

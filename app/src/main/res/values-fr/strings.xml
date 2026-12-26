@@ -502,6 +502,8 @@
     <string name="share">Partager</string>
     <string name="any_episode">Épisode au hasard</string>
     <string name="importing_playlist">Préparation de %1$s…</string>
+    <string name="import_downloading">Téléchargement</string>
+    <string name="import_saving">Enregistrement</string>
     <string name="importing_hint">Chargement des chaînes, films et séries. Cela n\'arrive qu\'une fois.</string>
     <string name="chooser_welcome">Bienvenue dans Lumora</string>
     <string name="searching">Recherche…</string>

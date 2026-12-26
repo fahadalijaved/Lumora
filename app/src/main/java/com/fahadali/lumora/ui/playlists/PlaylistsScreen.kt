@@ -96,6 +96,7 @@ private fun PlaylistsPage(shell: PlaylistHost) {
         if (nullable != null) nullable.collectAsStateWithLifecycle().value else shell.playlists.collectAsStateWithLifecycle().value
     val active by shell.activePlaylist.collectAsStateWithLifecycle()
     val busy by shell.refreshing.collectAsStateWithLifecycle()
+    val importing by com.fahadali.lumora.data.ImportProgress.all.collectAsStateWithLifecycle()
     val pending by PlaylistDeletes.pending.collectAsStateWithLifecycle()
     val rows = all?.let { playlistRows(it, active?.id, busy, pending) }
     LaunchedEffect(rows) { host.changed() }
@@ -157,7 +158,7 @@ private fun PlaylistsPage(shell: PlaylistHost) {
                 entry(
                     key = p.id.toString(),
                     title = p.name,
-                    subtitle = summary(context, r, error, warning),
+                    subtitle = summary(context, r, error, warning, importing[p.id]),
                     leading = { if (r.active) InUseIcon(playlistIcon(p)) else RowIcon(playlistIcon(p), IconStyle.TONAL, Tone.SECONDARY) },
                     trailing = {
                         // The one in use: the pencil in the page accent's tonal circle (the row's
@@ -288,7 +289,7 @@ private const val WARNING_CONTRAST = 4.5
  * failed update ("Error: HTTP 404") in the page scheme's error colour, "Ends in 3 days" in the
  * warning tone ([warningTone] of the page's own scheme), both a step bolder.
  */
-private fun summary(context: android.content.Context, r: PlaylistRow, error: Color, warning: Color): AnnotatedString {
+private fun summary(context: android.content.Context, r: PlaylistRow, error: Color, warning: Color, step: com.fahadali.lumora.data.ImportProgress.Step?): AnnotatedString {
     val p = r.playlist
     val res = context.resources
     val expiry = ExpiryNotice.state(p)
@@ -298,7 +299,7 @@ private fun summary(context: android.content.Context, r: PlaylistRow, error: Col
         ExpiryNotice.State.OK -> null
     }
     val parts: List<CharSequence?> = when {
-        r.refreshing -> listOf(res.getString(R.string.updating))
+        r.refreshing -> listOf(step?.let { com.fahadali.lumora.data.ImportProgress.line(context, it) } ?: res.getString(R.string.updating))
         p.lastError != null -> listOf(ending, flagged(keepTogether(playlistError(res, p.lastError)), error))
         p.updatedAt == 0L -> listOf(ending, res.getString(R.string.never_updated))
         else -> listOf(

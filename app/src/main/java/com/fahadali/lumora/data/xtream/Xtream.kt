@@ -110,10 +110,10 @@ class XtreamClient(
     }
 
     /** Big list endpoints go to a file first so parsing can happen inside one DB transaction. */
-    suspend fun downloadTo(action: String, file: File) = withContext(Dispatchers.IO) {
+    suspend fun downloadTo(action: String, file: File, came: (Long) -> Unit = {}) = withContext(Dispatchers.IO) {
         call(api(action)).use { r ->
             val body = r.body ?: throw XtreamException("Empty response")
-            file.outputStream().use { body.byteStream().copyTo(it) }
+            file.outputStream().use { com.fahadali.lumora.data.ImportProgress.copy(body.byteStream(), it, came) }
         }
     }
 

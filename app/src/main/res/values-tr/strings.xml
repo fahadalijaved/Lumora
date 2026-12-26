@@ -497,6 +497,8 @@
     <string name="share">Paylaş</string>
     <string name="any_episode">Rastgele bölüm</string>
     <string name="importing_playlist">%1$s hazırlanıyor…</string>
+    <string name="import_downloading">İndiriliyor</string>
+    <string name="import_saving">Kaydediliyor</string>
     <string name="importing_hint">Kanallar, filmler ve diziler yükleniyor. Bu yalnızca bir kez olur.</string>
     <string name="chooser_welcome">Lumora\'ya hoş geldiniz</string>
     <string name="searching">Aranıyor…</string>
