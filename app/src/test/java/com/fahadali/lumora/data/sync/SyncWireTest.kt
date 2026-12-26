@@ -41,12 +41,13 @@ class SyncWireTest {
     private val tvPeers = SyncPeers(prefs("tv"))
     private val shown = java.util.concurrent.LinkedBlockingQueue<String>()
     @Volatile private var played: String? = null
-    private val phone = SyncCaller(SyncMe("1" + "a".repeat(32), "Phone"), phonePeers, SyncTalk(File(tmp.root, "p"), "1phone", listOf(phoneHas)))
-    private val tv = SyncListener(SyncMe("0" + "b".repeat(32), "Living room"), tvPeers, SyncTalk(File(tmp.root, "t"), "0tv", listOf(tvHas)), events = object : SyncListener.Events {
+    // Lazy: the folder is there only once the test runs.
+    private val phone by lazy { SyncCaller(SyncMe("1" + "a".repeat(32), "Phone"), phonePeers, SyncTalk(File(tmp.root, "p"), "1phone", listOf(phoneHas))) }
+    private val tv by lazy { SyncListener(SyncMe("0" + "b".repeat(32), "Living room"), tvPeers, SyncTalk(File(tmp.root, "t"), "0tv", listOf(tvHas)), events = object : SyncListener.Events {
         override fun number(number: String?) { shown += number ?: "closed" }
         override fun play(what: JsonObject): Boolean { played = what.get("url").asString; return true }
         override fun playing() = "A film"
-    }).apply { start(0) }
+    }).apply { start(0) } }
 
     @After fun stop() = tv.stop()
 
