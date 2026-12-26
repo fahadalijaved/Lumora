@@ -750,6 +750,8 @@
     <string name="devices_lists_line">Girişler, gizli gruplar, adlar</string>
     <string name="devices_profiles">Profiller ve hesaplar</string>
     <string name="devices_profiles_line">Resimler, PIN’ler ve eklentilerle</string>
+    <string name="devices_plays_on">%1$s üzerinde oynatılıyor</string>
+    <string name="devices_plays_not">%1$s şu anda oynatamıyor. Önce orada Lumora’yı aç.</string>
     <string name="devices_favourites">Favoriler ve Listem</string>
     <string name="cine_grids_actor">Oyuncu</string>
     <string name="cine_grids_quick_episodes">Bölümler</string>

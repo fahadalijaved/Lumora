@@ -757,6 +757,8 @@
     <string name="devices_lists_line">Identifiants, groupes masqués, noms</string>
     <string name="devices_profiles">Profils et comptes</string>
     <string name="devices_profiles_line">Avec images, codes PIN et addons</string>
+    <string name="devices_plays_on">Lecture sur %1$s</string>
+    <string name="devices_plays_not">%1$s ne peut pas le lire pour l’instant. Ouvrez d’abord Lumora dessus.</string>
     <string name="devices_favourites">Favoris et Ma liste</string>
     <string name="cine_grids_actor">Acteur ou actrice</string>
     <string name="cine_grids_quick_episodes">Épisodes</string>

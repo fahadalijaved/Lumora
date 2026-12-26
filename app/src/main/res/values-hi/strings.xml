@@ -750,6 +750,8 @@
     <string name="devices_lists_line">लॉगिन, छिपे समूह, नाम</string>
     <string name="devices_profiles">प्रोफ़ाइल और खाते</string>
     <string name="devices_profiles_line">तस्वीर, PIN और ऐडऑन के साथ</string>
+    <string name="devices_plays_on">%1$s पर चल रहा है</string>
+    <string name="devices_plays_not">%1$s अभी इसे नहीं चला सकता। पहले वहाँ Lumora खोलें।</string>
     <string name="devices_favourites">पसंदीदा और मेरी सूची</string>
     <string name="cine_grids_actor">कलाकार</string>
     <string name="cine_grids_quick_episodes">एपिसोड</string>

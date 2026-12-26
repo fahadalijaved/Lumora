@@ -757,6 +757,8 @@
     <string name="devices_lists_line">Accessi, gruppi nascosti, nomi</string>
     <string name="devices_profiles">Profili e account</string>
     <string name="devices_profiles_line">Con immagini, PIN e addon</string>
+    <string name="devices_plays_on">In riproduzione su %1$s</string>
+    <string name="devices_plays_not">%1$s non può riprodurlo ora. Apri prima Lumora lì.</string>
     <string name="devices_favourites">Preferiti e La mia lista</string>
     <string name="cine_grids_actor">Cast</string>
     <string name="cine_grids_quick_episodes">Episodi</string>

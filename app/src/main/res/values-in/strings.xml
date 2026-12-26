@@ -743,6 +743,8 @@
     <string name="devices_lists_line">Login, grup tersembunyi, nama</string>
     <string name="devices_profiles">Profil dan akun</string>
     <string name="devices_profiles_line">Dengan gambar, PIN, dan addon</string>
+    <string name="devices_plays_on">Diputar di %1$s</string>
+    <string name="devices_plays_not">%1$s belum bisa memutarnya sekarang. Buka Lumora di sana dulu.</string>
     <string name="devices_favourites">Favorit dan Daftar Saya</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Episode</string>

@@ -757,6 +757,8 @@
     <string name="devices_lists_line">Accesos, grupos ocultos, nombres</string>
     <string name="devices_profiles">Perfiles y cuentas</string>
     <string name="devices_profiles_line">Con imágenes, PIN y complementos</string>
+    <string name="devices_plays_on">Se reproduce en %1$s</string>
+    <string name="devices_plays_not">%1$s no puede reproducirlo ahora. Abre primero Lumora allí.</string>
     <string name="devices_favourites">Favoritos y Mi lista</string>
     <string name="cine_grids_actor">Reparto</string>
     <string name="cine_grids_quick_episodes">Episodios</string>

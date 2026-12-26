@@ -115,7 +115,7 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
         listener.stop()
     }
 
-    private fun address(): String? = runCatching {
+    private fun address(): String? = demo()?.host ?: runCatching {
         NetworkInterface.getNetworkInterfaces().asSequence().filter { it.isUp && !it.isLoopback && !it.isPointToPoint }
             .flatMap { it.inetAddresses.asSequence() }.filterIsInstance<Inet4Address>().map { it.hostAddress.orEmpty() }.firstOrNull(SyncInvite::atHome)
     }.getOrNull()
@@ -166,7 +166,11 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
 
     // ── The phone ──
 
-    fun nearby() = finder.tvs()
+    fun nearby() = demo()?.let { kotlinx.coroutines.flow.flowOf(it) } ?: finder.tvs()
+
+    /** A test's TV, where there is no home network (debug builds, `cache/sync-demo.txt`: id, name, address and port, a line each). */
+    private fun demo(): SyncFound? = if (!com.fahadali.lumora.BuildConfig.DEBUG) null
+    else runCatching { File(app.cacheDir, "sync-demo.txt").readLines() }.getOrNull()?.takeIf { it.size >= 4 }?.let { SyncFound(it[0], it[1], it[2], it[3].toInt(), open = true) }
 
     suspend fun pair(invite: SyncInvite): SyncPeer = paired(caller.pair(invite))
 
@@ -200,6 +204,14 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
     suspend fun playing(id: String): String? = there(id) { caller.playing(id) ?: throw IOException("away") }
 
     suspend fun play(id: String, what: JsonObject): Boolean = there(id) { caller.play(id, what) } ?: false
+
+    /** What [playlistId] is called between the devices, and which of this device's playlists or profiles [owner] is. */
+    suspend fun ownerOf(playlistId: Long): String? = owners().entries.firstOrNull { it.value.id == playlistId }?.key
+
+    suspend fun playlistOf(owner: String): Long? = owners()[owner]?.id
+
+    private suspend fun owners() =
+        app.database.playlists().getAll().filter { !it.isStremio && !it.isLocalFile }.associateBy { ids.of(it) } + app.syncProfiles(ids)
 
     fun share(id: String, area: String, on: Boolean) {
         peers.change(id) { it.copy(share = if (on) it.share + area else it.share - area) }

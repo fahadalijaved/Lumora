@@ -554,8 +554,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
      */
     private fun showCastPanel() {
         val cast = com.fahadali.lumora.player.cast.Casting.context(this)
+        // The paired TVs play it themselves, in Lumora: first, and also on a phone without Google's cast.
+        val paired = app.sync.peers.all().filter { it.tv }
         if (cast == null) {
-            showBanner(getString(R.string.cast_unavailable))
+            if (paired.isEmpty()) showBanner(getString(R.string.cast_unavailable))
+            else sheet.list(getString(R.string.cast), paired.map { it.name }) { i -> playOn(paired[i]) }
             return
         }
         val session = cast.sessionManager.currentCastSession
@@ -579,8 +582,10 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         }
         val routes = castRoutes(cast)
         val items = if (routes.isEmpty()) listOf(getString(R.string.cast_searching)) else routes.map { it.name }
-        sheet.list(getString(R.string.cast), items + getString(R.string.cast_smart_view)) { i ->
+        sheet.list(getString(R.string.cast), paired.map { it.name } + items + getString(R.string.cast_smart_view)) { at ->
+            val i = at - paired.size
             when {
+                i < 0 -> playOn(paired[at])
                 i == items.size -> openSmartView()
                 routes.isEmpty() -> {
                     // Look harder for a moment, then show what turned up.
@@ -593,6 +598,35 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                     mediaRouter.selectRoute(routes[i])
                 }
             }
+        }
+    }
+
+    /** "Play on that device" (data/sync): Lumora on the paired TV goes on with this, from the same source at the same place. */
+    private fun playOn(tv: com.fahadali.lumora.data.sync.SyncPeer) {
+        val ch = current ?: return
+        val live = ch.kind == Kind.LIVE
+        val item = queueItems.getOrNull(index)?.takeIf { it.url == ch.url }
+        val at = if (live) 0L else filmPosition()
+        val of = if (live) 0L else player.duration.coerceAtLeast(0)
+        // A file of this phone is of no use there: the TV finds a source of its own then.
+        val stream = pickedStreams[ch.url]?.takeIf { !isLocal(it) }
+        showBanner(getString(R.string.cast_looking))
+        lifecycleScope.launch {
+            val owner = app.sync.ownerOf(owner(ch))
+            val ok = owner != null && app.sync.play(tv.id, com.google.gson.JsonObject().apply {
+                addProperty("owner", owner)
+                addProperty("url", ch.url)
+                addProperty("kind", ch.kind)
+                addProperty("title", item?.title ?: ch.name)
+                addProperty("line", item?.subtitle.orEmpty())
+                (item?.poster ?: ch.logo)?.let { addProperty("poster", it) }
+                addProperty("at", at)
+                addProperty("of", of)
+                stream?.let { addProperty("stream", com.google.gson.Gson().toJson(it)) }
+            })
+            if (isFinishing || isDestroyed) return@launch
+            if (ok && current?.url == ch.url) player.pause()
+            showBanner(getString(if (ok) R.string.devices_plays_on else R.string.devices_plays_not, tv.name), long = !ok)
         }
     }
 
