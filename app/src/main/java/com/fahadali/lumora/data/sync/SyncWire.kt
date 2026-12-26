@@ -144,7 +144,7 @@ class SyncListener(
         serve(c, peer, channel)
     }
 
-    private fun serve(c: Socket, peer: SyncPeer, channel: SyncChannel) = with(SyncWire) {
+    private fun serve(c: Socket, peer: SyncPeer, channel: SyncChannel): Unit = with(SyncWire) {
         while (true) {
             val m = channel.heard()
             // Removed here while the line was open.
