@@ -4303,11 +4303,30 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     closed = {
                         guideOpen = false
                         syncParts()
+                        followList()
                     },
                 ),
             )
         }
         return true
+    }
+
+    /** A channel hidden or renamed in the guide: Up / Down and the numbers follow, and what plays goes on. */
+    private fun followList() {
+        val pid = playlistId
+        val group = zapGroup
+        val favourites = zapFavourites
+        lifecycleScope.launch {
+            val now = repo.channelsForZapping(pid, Kind.LIVE, group, favourites)
+            val playing = current ?: return@launch
+            if (!liveChannel() || pid != playlistId || group != zapGroup || favourites != zapFavourites || now.isEmpty()) return@launch
+            val at = now.indexOfFirst { it.url == playing.url }
+            if (at < 0 || now.size == channels.size && now.indices.all { now[it] == channels[it] }) return@launch
+            channels = now
+            index = at
+            updateHeader()
+            updateActions()
+        }
     }
 
     private fun playRecording(recording: Intent) {
