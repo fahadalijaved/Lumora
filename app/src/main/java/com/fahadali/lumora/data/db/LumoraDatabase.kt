@@ -18,8 +18,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ProgrammeEntity::class,
         // v6 (B5): what is known about titles beyond their rows.
         TitleFactsEntity::class,
+        // v8: groups gone from every list.
+        HiddenGroupEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
     autoMigrations = [
         // v2: Xtream account columns, channel kind/streamId/containerExt/rating, watch_progress.
@@ -36,6 +38,7 @@ abstract class LumoraDatabase : RoomDatabase() {
     abstract fun progress(): ProgressDao
     abstract fun programmes(): ProgrammeDao
     abstract fun facts(): TitleFactsDao
+    abstract fun hiddenGroups(): HiddenGroupDao
 
     companion object {
         fun create(context: Context): LumoraDatabase =
@@ -44,7 +47,7 @@ abstract class LumoraDatabase : RoomDatabase() {
                 // connection, so on the owner's TV every page waited behind the one before it, and all of them behind an import
                 // (2026-12-26: "Connections: 1 active, 0 idle, 0 available").
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
-                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .addCallback(object : RoomDatabase.Callback() {
                     // A long playlist's rows go into seven sorted indexes: with SQLite's 2 MB it wrote and read the same pages over
                     // and over (measured with 150,000 rows, 2026-12-26: half the time with 16). The writing connection's only.
@@ -127,6 +130,14 @@ abstract class LumoraDatabase : RoomDatabase() {
             "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_addedAt_position` ON `channels` (`playlistId` ASC, `kind` ASC, `addedAt` DESC, `position` ASC)",
             "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_score_position` ON `channels` (`playlistId` ASC, `kind` ASC, `score` DESC, `position` ASC)",
         )
+
+        internal const val SQL_7_8 =
+            "CREATE TABLE IF NOT EXISTS `hidden_groups` (`playlistId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `name` TEXT NOT NULL, PRIMARY KEY(`playlistId`, `kind`, `name`))"
+
+        /** v8: filled from the settings at the app's start (CategoryPrefs.mirror). */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(SQL_7_8)
+        }
 
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {

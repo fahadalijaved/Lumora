@@ -365,7 +365,7 @@ class TvGuideFragment : Fragment(), MainActivity.Section, OwnHeaderPage, EpgGrid
         val hide = ctx.app.settings.hideAdult
         val groups = repo.observeGroups(p.id, Kind.LIVE, hide).first()
         // All channels counts everything live, hidden categories too (Live TV's All row, the channel list's).
-        val total = repo.observeAllGroups(p.id, Kind.LIVE, hide).first().sumOf { it.count }
+        val total = repo.observeGroups(p.id, Kind.LIVE, hide).first().sumOf { it.count }
         val favourites = repo.observeFavoriteCount(p.id, Kind.LIVE).first()
         val choices = categoryChoices(
             lead = listOf(

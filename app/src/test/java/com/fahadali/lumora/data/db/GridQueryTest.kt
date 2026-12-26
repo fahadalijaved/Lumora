@@ -19,7 +19,7 @@ import java.sql.Connection
 import java.sql.DriverManager
 
 /**
- * The grids' facts queries (R3-02: P31 / P32 / P33) on a real SQLite made from 6.json, running the
+ * The grids' facts queries (R3-02: P31 / P32 / P33) on a real SQLite made from 8.json, running the
  * very SQL text the DAO's @Query annotations hold (GRID_* / FAVORITES_BY_YEAR_SQL / PRUNE_FACTS_SQL
  * in Daos.kt), bound the way Room binds it (each `:name` a `?`, a list one `?` per item), and paged
  * the way Room's paging source wraps it. Plus a timing print on 100k rows (the owner's playlists
@@ -33,7 +33,7 @@ class GridQueryTest {
     @Before
     fun open() {
         db = DriverManager.getConnection("jdbc:sqlite::memory:")
-        val s = JsonParser.parseString(File(schemas, "6.json").readText()).asJsonObject.getAsJsonObject("database")
+        val s = JsonParser.parseString(File(schemas, "8.json").readText()).asJsonObject.getAsJsonObject("database")
         for (e in s.getAsJsonArray("entities").map { it.asJsonObject }) {
             val table = e.get("tableName").asString
             exec(e.get("createSql").asString.replace("\${TABLE_NAME}", table))

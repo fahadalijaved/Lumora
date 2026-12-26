@@ -691,7 +691,7 @@ class TvRowsSource(private val context: Context) {
 
     /** Every title of [kind], every category counted (what the grid's "all" shows). */
     private fun kindTotal(p: PlaylistEntity, kind: String, hide: Boolean): Flow<Int> =
-        repo.observeAllGroups(p.id, kind, hide).inTurn().map { gs -> gs.sumOf { it.count } }.distinctUntilChanged()
+        repo.observeGroups(p.id, kind, hide).inTurn().map { gs -> gs.sumOf { it.count } }.distinctUntilChanged()
 
     /** "See all" when the row shows fewer than there are ([count] > [limit]); opens the grid. */
     private fun seeAll(

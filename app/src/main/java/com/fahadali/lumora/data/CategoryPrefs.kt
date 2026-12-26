@@ -3,6 +3,8 @@ package com.fahadali.lumora.data
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.fahadali.lumora.data.db.GroupCount
+import com.fahadali.lumora.data.db.HiddenGroupDao
+import com.fahadali.lumora.data.db.HiddenGroupEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,8 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * The provider categories a playlist hides, and the ones pinned to the top in the user's order
  * (per playlist and kind). Every category list follows: PlaylistRepository.observeGroups maps the
- * provider's list through [apply]. Hidden categories only leave the category lists: their
- * channels are still in All channels, search and zapping.
+ * provider's list through [apply]. Hidden is gone from everywhere (2026-12-26; it only left the category lists before): the
+ * queries look at the hidden_groups table, which [mirror] keeps the same as what is stored here.
  */
 class CategoryPrefs(private val prefs: SharedPreferences) {
 
@@ -26,6 +28,29 @@ class CategoryPrefs(private val prefs: SharedPreferences) {
 
     fun pinned(playlistId: Long, kind: String): List<String> =
         prefs.getString(pinnedKey(playlistId, kind), null)?.split(SEP)?.filter { it.isNotEmpty() }.orEmpty()
+
+    /** Every hidden category of every playlist, as the table has them. */
+    private fun all(): Set<HiddenGroupEntity> = prefs.all.flatMapTo(HashSet()) { (key, value) ->
+        val m = HIDDEN.matchEntire(key) ?: return@flatMapTo emptyList()
+        (value as? Set<*>).orEmpty().map { HiddenGroupEntity(m.groupValues[1].toLong(), m.groupValues[2], it.toString()) }
+    }
+
+    /** The table as it is stored here: at the app's start (after an update, a restored backup) and after every change. */
+    suspend fun mirror(dao: HiddenGroupDao) {
+        val want = all()
+        val have = dao.all().toSet()
+        (have - want).toList().chunked(CHUNK).forEach { dao.remove(it) }
+        (want - have).toList().chunked(CHUNK).forEach { dao.add(it) }
+    }
+
+    /** Only [show] of [names] stay ("Hide all but these"), or all of them do ([show] = null). */
+    fun showOnly(playlistId: Long, kind: String, names: Collection<String>, show: Set<String>?) {
+        prefs.edit {
+            putStringSet(hiddenKey(playlistId, kind), if (show == null) emptySet() else names.filterNot { it in show }.toSet())
+            if (show != null) putString(pinnedKey(playlistId, kind), pinned(playlistId, kind).filter { it in show }.joinToString(SEP))
+        }
+        _version.value++
+    }
 
     fun setHidden(playlistId: Long, kind: String, name: String, hide: Boolean) {
         val now = hidden(playlistId, kind).toMutableSet().apply { if (hide) add(name) else remove(name) }
@@ -66,5 +91,7 @@ class CategoryPrefs(private val prefs: SharedPreferences) {
     private companion object {
         /** Between pinned names (a character no category name has). */
         const val SEP = "\u001F"
+        const val CHUNK = 200
+        val HIDDEN = Regex("cat_hidden_(\\d+)_(\\w+)")
     }
 }

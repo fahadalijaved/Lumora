@@ -54,6 +54,10 @@ internal const val FACTS_JOIN =
  *  - "favorites f CROSS JOIN channels c": SQLite's word for "in this order". It went through every title looking for a favourite.
  */
 
+/** A channel row that isn't in a group its owner hid ([HiddenGroupEntity]). */
+private const val NOT_HIDDEN_C =
+    "NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = c.playlistId AND h.kind = c.kind AND h.name = c.groupTitle)"
+
 /** A grid's rows and their My List flag (every grid query starts so). */
 private const val GRID_ROWS = " FROM channels c LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url"
 
@@ -66,7 +70,8 @@ private const val GRID_WHERE =
         " AND c.kind = :kind" +
         " AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')" +
         " AND (:favoritesOnly = 0 OR f.url IS NOT NULL)" +
-        " AND $NOT_ADULT_C"
+        " AND $NOT_ADULT_C" +
+        " AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)"
 
 /**
  * [GRID_WHERE]'s rows with their facts, narrowed by a genre (as the addon spells it, any case)
@@ -452,6 +457,7 @@ interface ChannelDao {
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND (:query = '' OR c.name LIKE '%' || :query || '%')
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
+          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)
         ORDER BY
           CASE WHEN :query = '' THEN 0
                WHEN c.name LIKE :query THEN 0
@@ -490,6 +496,7 @@ interface ChannelDao {
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND $NAME_MATCHES
           AND $NOT_ADULT_C
+          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)
         ORDER BY
           CASE WHEN c.name GLOB :exact THEN 0
                WHEN c.name GLOB :prefix OR c.name GLOB ('*[:|] ' || :prefix) THEN 1
@@ -584,6 +591,7 @@ interface ChannelDao {
         WHERE c.playlistId = :playlistId
           AND c.name LIKE '%' || :query || '%'
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
+          AND $NOT_HIDDEN_C
         GROUP BY c.kind
         """
     )
@@ -597,6 +605,7 @@ interface ChannelDao {
         WHERE c.playlistId = :playlistId
           AND $NAME_MATCHES
           AND $NOT_ADULT_C
+          AND $NOT_HIDDEN_C
         GROUP BY c.kind
         """
     )
@@ -619,6 +628,7 @@ interface ChannelDao {
           AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
+          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)
         ORDER BY CASE WHEN :favoritesOnly = 1 THEN f.addedAt ELSE c.position END
         """
     )
@@ -638,6 +648,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind AND name LIKE '%' || :query || '%'
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
         ORDER BY CASE WHEN name LIKE :query || '%' THEN 0 WHEN name LIKE '% ' || :query || '%' OR name LIKE '%: ' || :query || '%' THEN 1 ELSE 2 END,
           position
         LIMIT :limit
@@ -656,6 +667,7 @@ interface ChannelDao {
         LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url
         WHERE c.playlistId = :playlistId AND c.kind = :kind AND c.name LIKE '%' || :query || '%'
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
+          AND $NOT_HIDDEN_C
         GROUP BY c.url
         ORDER BY CASE WHEN c.name LIKE :query || '%' THEN 0 WHEN c.name LIKE '% ' || :query || '%' OR c.name LIKE '%: ' || :query || '%' THEN 1 ELSE 2 END,
           c.position, c.url
@@ -673,6 +685,7 @@ interface ChannelDao {
         WHERE c.playlistId = :playlistId AND c.kind = :kind
           AND $NAME_MATCHES
           AND $NOT_ADULT_C
+          AND $NOT_HIDDEN_C
         GROUP BY c.url
         ORDER BY CASE WHEN c.name GLOB :exact OR c.name GLOB :prefix THEN 0
                       WHEN c.name GLOB :word OR c.name GLOB ('*[:|] ' || :prefix) THEN 1
@@ -763,6 +776,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind AND logo IS NOT NULL AND logo != ''
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
         ORDER BY addedAt DESC, position LIMIT :limit
         """
     )
@@ -807,6 +821,7 @@ interface ChannelDao {
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind
           AND score IS NOT NULL AND logo IS NOT NULL AND logo != ''
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
         ORDER BY score DESC, position LIMIT :limit
         """
     )
@@ -827,6 +842,7 @@ interface ChannelDao {
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind IN (:kinds)
           AND (rating IS NULL OR CAST(rating AS REAL) = 0 OR CAST(rating AS REAL) >= 6.5)
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
+          AND NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = channels.playlistId AND h.kind = channels.kind AND h.name = channels.groupTitle)
         ORDER BY RANDOM() LIMIT 1
         """
     )
@@ -963,6 +979,19 @@ interface TitleFactsDao {
     /** A deleted playlist's own rows (owner 0, the Stremio titles' facts, are everyone's). */
     @Query("DELETE FROM title_facts WHERE owner = :owner")
     suspend fun deleteOwner(owner: Long): Int
+}
+
+/** [HiddenGroupEntity]: written by CategoryPrefs only. */
+@Dao
+interface HiddenGroupDao {
+    @Query("SELECT * FROM hidden_groups")
+    suspend fun all(): List<HiddenGroupEntity>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun add(groups: List<HiddenGroupEntity>)
+
+    @androidx.room.Delete
+    suspend fun remove(groups: List<HiddenGroupEntity>)
 }
 
 @Dao

@@ -1448,6 +1448,7 @@ class PlaylistRepository(
             var count = 0
             var epgUrl: String? = null
             val saver = ListSaver.of(db, playlist.id)
+            val leftOut = app.listParts.leftOut(playlist.id)
             val batch = ArrayList<ChannelEntity>(BATCH)
             val read = ImportProgress.Counted(tmp.inputStream())
             decode(read).bufferedReader().use { reader ->
@@ -1455,7 +1456,10 @@ class PlaylistRepository(
                 val cursor = M3uParser().open(reader) { epgUrl = it.epgUrls.joinToString(",").ifEmpty { null } }
                 while (true) {
                     val entry = cursor.next() ?: break
-                    batch += entry.toEntity(playlist.id, count++)
+                    val row = entry.toEntity(playlist.id, count)
+                    if (row.kind in leftOut) continue
+                    count++
+                    batch += row
                     if (batch.size >= BATCH) {
                         saver.save(withTitleKeys(batch))
                         batch.clear()
@@ -1551,7 +1555,7 @@ class PlaylistRepository(
             Triple(Kind.LIVE, ACTION_LIVE_CATEGORIES, ACTION_LIVE_STREAMS),
             Triple(Kind.MOVIE, ACTION_VOD_CATEGORIES, ACTION_VOD_STREAMS),
             Triple(Kind.SERIES, ACTION_SERIES_CATEGORIES, ACTION_SERIES),
-        )
+        ).filter { (kind, _, _) -> app.listParts.loads(playlist.id, kind) }
         try {
             // Download everything first; a slow server must not hold the DB transaction open.
             for ((kind, catAction, listAction) in sections) {

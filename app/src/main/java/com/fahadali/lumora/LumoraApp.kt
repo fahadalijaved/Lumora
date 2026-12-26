@@ -166,6 +166,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
     val skips: com.fahadali.lumora.data.SkipSegments by lazy { com.fahadali.lumora.data.SkipSegments(http, java.io.File(filesDir, "skip")) }
 
     /** Hidden / pinned categories (every category list follows, see PlaylistRepository.observeGroups). */
+    val listParts: com.fahadali.lumora.data.ListParts by lazy { com.fahadali.lumora.data.ListParts(settings.prefs) }
     val categoryPrefs: com.fahadali.lumora.data.CategoryPrefs by lazy { com.fahadali.lumora.data.CategoryPrefs(settings.prefs) }
 
     /** On mobile data (or another metered network) right now. */
@@ -348,6 +349,18 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
         // blocking first touch there (the whole settings file, WorkManager's database, binder calls,
         // OkHttp's TLS set-up, every addon manifest parsed with Gson).
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { warmUp() }
+        // The queries' copy of what groups are hidden, now and after every change.
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            categoryPrefs.version.collect {
+                try {
+                    categoryPrefs.mirror(database.hiddenGroups())
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.w("Lumora", "hidden groups: not written", e)
+                }
+            }
+        }
         // Browse screens run at the panel's top refresh rate (120 Hz on the Fold) for silky
         // scrolling. Players are left alone so ExoPlayer can match the video's frame rate.
         // Not in the TV app: on a TV the "refresh rate" is the HDMI mode, and the TV player resets
