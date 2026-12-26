@@ -314,12 +314,12 @@ interface ChannelDao {
     @Query(
         """
         SELECT name, count FROM (
-            SELECT groupTitle AS name, COUNT(*) AS count, MIN(position) AS first FROM channels
+            SELECT groupTitle AS name, COUNT(*) AS count, MIN(position) AS firstAt FROM channels
             WHERE playlistId = :playlistId AND kind = :kind
             GROUP BY groupTitle LIMIT -1
         )
         WHERE (:hideAdult = 0 OR NOT (lower(name) LIKE '%adult%' OR lower(name) LIKE '%xxx%' OR name LIKE '%18+%' OR lower(name) LIKE '%porn%'))
-        ORDER BY first
+        ORDER BY firstAt
         """
     )
     fun observeGroups(playlistId: Long, kind: String, hideAdult: Boolean): Flow<List<GroupCount>>
