@@ -806,4 +806,30 @@
     <!-- A film's page: a row with every film of its series, first to last; under the film whose page it is -->
     <string name="series_in_order">The series in order</string>
     <string name="series_this_film">This film</string>
+
+    <!-- Phone and TV in sync (2026-12-26). -->
+    <string name="devices">Phone and TV</string>
+    <string name="devices_line">Both stay the same</string>
+    <string name="devices_intro">Pair your TV once. What you add or change on one is then on the other, at home on the same Wi-Fi.</string>
+    <string name="devices_add">Add a TV</string>
+    <string name="devices_add_how">On the TV, open Settings › Phone and TV. It shows a number and a code to scan.</string>
+    <string name="devices_number">Number on the TV</string>
+    <string name="devices_looking">Looking for your TV…</string>
+    <string name="devices_found">Found: %1$s</string>
+    <string name="devices_pair">Pair</string>
+    <string name="devices_pair_ask">Pair with this TV?</string>
+    <string name="devices_pair_ask_line">It gets your playlists, profiles and accounts. Only do this if you just scanned the code on your own TV.</string>
+    <string name="devices_paired">%1$s is paired</string>
+    <string name="devices_pair_failed">That didn\'t work. The TV shows a new number for every try.</string>
+    <string name="devices_in_sync">In sync · %1$s</string>
+    <string name="devices_syncing">Syncing…</string>
+    <string name="devices_away">Off or away</string>
+    <string name="devices_now">Sync now</string>
+    <string name="devices_remove">Remove this TV</string>
+    <string name="devices_remove_line">They stop staying the same. Nothing is deleted on either.</string>
+    <string name="devices_lists">IPTV playlists</string>
+    <string name="devices_lists_line">Logins, hidden groups, names</string>
+    <string name="devices_profiles">Profiles and accounts</string>
+    <string name="devices_profiles_line">With pictures, PINs and addons</string>
+    <string name="devices_favourites">Favourites and My List</string>
 </resources>

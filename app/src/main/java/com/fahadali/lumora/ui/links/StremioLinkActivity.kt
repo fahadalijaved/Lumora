@@ -14,7 +14,10 @@ class StremioLinkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         intent?.data?.let { link ->
-            startActivity(
+            // A TV's QR code, opened by the phone's camera: Settings asks before it pairs.
+            if (link.scheme == com.fahadali.lumora.data.sync.SyncInvite.SCHEME) {
+                startActivity(com.fahadali.lumora.ui.settings.SettingsActivity.pairIntent(this, link.toString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } else startActivity(
                 Intent(this, MainActivity::class.java)
                     .setAction(Intent.ACTION_VIEW)
                     .setData(link)
