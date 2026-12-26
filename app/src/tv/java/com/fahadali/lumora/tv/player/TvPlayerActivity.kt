@@ -204,6 +204,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             .setLoadControl(
                 DefaultLoadControl.Builder()
                     .setBufferDurationsMs((bufferMs / 2).coerceAtLeast(2_500), bufferMs.coerceAtLeast(5_000), 1_500, 3_000)
+                    // The film's first seconds stay: WarmSound goes back to them, and without this asked the source for them again.
+                    .setBackBuffer(2_000, true)
                     .build()
             )
             .setAudioAttributes(

@@ -19,4 +19,9 @@ class SpeakerSoundTest {
         assertFalse("a stick in a TV", SpeakerSound.speakersOnly(listOf(AudioDeviceInfo.TYPE_HDMI)))
         assertFalse("nothing listed", SpeakerSound.speakersOnly(emptyList()))
     }
+
+    @Test fun onlyWhatIsSurelyDecodedHere() {
+        assertTrue(listOf("audio/ac3", "audio/eac3", "audio/eac3-joc").all(SpeakerSound::dolby))
+        assertFalse("a film with no decoder for it would be silent", listOf("audio/ac4", "audio/vnd.dts.uhd;profile=p2", "audio/raw", null).any(SpeakerSound::dolby))
+    }
 }
