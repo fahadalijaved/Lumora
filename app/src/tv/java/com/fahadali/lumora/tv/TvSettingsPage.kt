@@ -339,6 +339,8 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.tv_switch_profile), act.active.value?.name, R.drawable.tv_ic_profile) { act.showProfiles() }
         act.active.value?.let { p -> row(act.getString(R.string.tv_avatar), act.getString(R.string.tv_avatar_line), R.drawable.tv_ic_palette) { act.editPicture(p) } }
         act.active.value?.let { p -> row(act.getString(R.string.tv_set_edit_profile), act.getString(R.string.tv_set_edit_profile_line), R.drawable.tv_ic_edit) { act.editProfile(p) } }
+        val phones = act.app.sync.peers.all().filterNot { it.tv }
+        row(act.getString(R.string.devices), phones.joinToString(", ") { it.name }.ifEmpty { act.getString(R.string.devices_line) }, R.drawable.tv_ic_swap) { TvPhones.open(act) { refresh() } }
         val ask = prefs.getBoolean(KEY_TV_ASK_PROFILE, true)
         row(act.getString(R.string.tv_r1_pages_ask_profile), act.getString(if (ask) R.string.tv_r1_pages_ask_profile_on else R.string.tv_r1_pages_ask_profile_off), R.drawable.tv_ic_profiles, ask) {
             prefs.edit().putBoolean(KEY_TV_ASK_PROFILE, !ask).apply()

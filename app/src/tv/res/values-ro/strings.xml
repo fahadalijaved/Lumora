@@ -123,6 +123,12 @@
     <string name="tv_iptv_channels_back">Readu canalele ascunse</string>
     <string name="tv_iptv_start_last">Pornește pe ultimul canal</string>
     <string name="tv_iptv_start_last_line">Cu IPTV, Lumora se deschide direct pe ultimul canal urmărit</string>
+    <string name="tv_sync_title">Asociază telefonul</string>
+    <string name="tv_sync_steps">Pe telefon, deschide Lumora: Setări › Surse și conturi › Telefon și TV › Adaugă un televizor, și scrie acest număr.\nSau scanează codul cu camera telefonului.</string>
+    <string name="tv_sync_add">Asociază un telefon</string>
+    <string name="tv_sync_remove">Elimină telefonul</string>
+    <string name="tv_sync_over">Prea multe numere greșite. Ia-o de la capăt pentru unul nou.</string>
+    <string name="tv_sync_from_phone">De pe telefonul tău, la %1$s</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d seeder</item>
         <item quantity="few">%d seederi</item>

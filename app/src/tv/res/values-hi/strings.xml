@@ -122,6 +122,12 @@
     <string name="tv_iptv_channels_back">छिपे चैनल वापस लाएँ</string>
     <string name="tv_iptv_start_last">पिछले चैनल से शुरू करें</string>
     <string name="tv_iptv_start_last_line">IPTV में Lumora सीधे पिछले देखे चैनल पर खुलता है</string>
+    <string name="tv_sync_title">अपना फ़ोन जोड़ें</string>
+    <string name="tv_sync_steps">फ़ोन पर Lumora खोलें: सेटिंग › स्रोत और खाते › फ़ोन और टीवी › टीवी जोड़ें, और यह नंबर लिखें।\nया फ़ोन के कैमरे से कोड स्कैन करें।</string>
+    <string name="tv_sync_add">फ़ोन जोड़ें</string>
+    <string name="tv_sync_remove">यह फ़ोन हटाएँ</string>
+    <string name="tv_sync_over">बहुत सारे ग़लत नंबर। नए नंबर के लिए फिर से शुरू करें।</string>
+    <string name="tv_sync_from_phone">आपके फ़ोन से, %1$s पर</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d सीडर</item>
         <item quantity="other">%d सीडर</item>

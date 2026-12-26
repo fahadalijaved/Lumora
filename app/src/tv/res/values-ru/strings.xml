@@ -124,6 +124,12 @@
     <string name="tv_iptv_channels_back">Вернуть скрытые каналы</string>
     <string name="tv_iptv_start_last">Начинать с последнего канала</string>
     <string name="tv_iptv_start_last_line">В режиме IPTV Lumora сразу открывает последний канал</string>
+    <string name="tv_sync_title">Свяжите телефон</string>
+    <string name="tv_sync_steps">На телефоне откройте Lumora: Настройки › Источники и аккаунты › Телефон и ТВ › Добавить телевизор — и введите этот номер.\nИли отсканируйте код камерой телефона.</string>
+    <string name="tv_sync_add">Связать телефон</string>
+    <string name="tv_sync_remove">Удалить телефон</string>
+    <string name="tv_sync_over">Слишком много неверных номеров. Начните заново, чтобы получить новый.</string>
+    <string name="tv_sync_from_phone">С телефона, с %1$s</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d сид</item>
         <item quantity="few">%d сида</item>

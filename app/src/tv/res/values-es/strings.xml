@@ -123,6 +123,12 @@
     <string name="tv_iptv_channels_back">Recuperar canales ocultos</string>
     <string name="tv_iptv_start_last">Empezar en el último canal</string>
     <string name="tv_iptv_start_last_line">Con IPTV, Lumora se abre directamente en lo último que viste</string>
+    <string name="tv_sync_title">Vincula tu teléfono</string>
+    <string name="tv_sync_steps">En el teléfono, abre Lumora: Ajustes › Fuentes y cuentas › Teléfono y TV › Añadir una TV, y escribe este número.\nO escanea el código con la cámara del teléfono.</string>
+    <string name="tv_sync_add">Vincular un teléfono</string>
+    <string name="tv_sync_remove">Quitar este teléfono</string>
+    <string name="tv_sync_over">Demasiados números incorrectos. Empieza de nuevo para obtener otro.</string>
+    <string name="tv_sync_from_phone">Desde tu teléfono, en %1$s</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d seeder</item>
         <item quantity="many">%d seeders</item>

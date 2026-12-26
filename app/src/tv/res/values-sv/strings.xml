@@ -122,6 +122,12 @@
     <string name="tv_iptv_channels_back">Ta tillbaka dolda kanaler</string>
     <string name="tv_iptv_start_last">Starta på senaste kanalen</string>
     <string name="tv_iptv_start_last_line">Med IPTV öppnas Lumora direkt på det du såg senast</string>
+    <string name="tv_sync_title">Parkoppla telefonen</string>
+    <string name="tv_sync_steps">Öppna Lumora på telefonen: Inställningar › Källor och konton › Telefon och TV › Lägg till en TV, och skriv in numret.\nEller skanna koden med telefonens kamera.</string>
+    <string name="tv_sync_add">Parkoppla en telefon</string>
+    <string name="tv_sync_remove">Ta bort telefonen</string>
+    <string name="tv_sync_over">För många fel nummer. Börja om för att få ett nytt.</string>
+    <string name="tv_sync_from_phone">Från din telefon, vid %1$s</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d seeder</item>
         <item quantity="other">%d seeders</item>

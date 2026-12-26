@@ -121,6 +121,12 @@
     <string name="tv_iptv_channels_back">恢复隐藏的频道</string>
     <string name="tv_iptv_start_last">从上次的频道开始</string>
     <string name="tv_iptv_start_last_line">使用 IPTV 时，Lumora 直接打开你上次观看的频道</string>
+    <string name="tv_sync_title">配对你的手机</string>
+    <string name="tv_sync_steps">在手机上打开 Lumora：设置 › 来源和账号 › 手机和电视 › 添加电视，然后输入这个号码。\n或者用手机相机扫描二维码。</string>
+    <string name="tv_sync_add">配对手机</string>
+    <string name="tv_sync_remove">移除这部手机</string>
+    <string name="tv_sync_over">错误次数过多。重新开始可获得新号码。</string>
+    <string name="tv_sync_from_phone">来自你的手机，从 %1$s 继续</string>
     <plurals name="tv_seeds">
         <item quantity="other">%d 个做种者</item>
     </plurals>

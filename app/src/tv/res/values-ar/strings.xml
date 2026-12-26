@@ -126,6 +126,12 @@
     <string name="tv_iptv_channels_back">إعادة القنوات المخفية</string>
     <string name="tv_iptv_start_last">البدء بآخر قناة</string>
     <string name="tv_iptv_start_last_line">مع IPTV يفتح Lumora مباشرة على آخر ما شاهدته</string>
+    <string name="tv_sync_title">اربط هاتفك</string>
+    <string name="tv_sync_steps">على هاتفك افتح Lumora: الإعدادات › المصادر والحسابات › الهاتف والتلفاز › إضافة تلفاز، واكتب هذا الرقم.\nأو امسح الرمز بكاميرا الهاتف.</string>
+    <string name="tv_sync_add">ربط هاتف</string>
+    <string name="tv_sync_remove">إزالة هذا الهاتف</string>
+    <string name="tv_sync_over">أرقام خاطئة كثيرة. ابدأ من جديد للحصول على رقم آخر.</string>
+    <string name="tv_sync_from_phone">من هاتفك، عند %1$s</string>
     <plurals name="tv_seeds">
         <item quantity="zero">لا بذور</item>
         <item quantity="one">بذرة واحدة</item>
