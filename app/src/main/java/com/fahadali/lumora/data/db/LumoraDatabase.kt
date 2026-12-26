@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         // v6 (B5): what is known about titles beyond their rows.
         TitleFactsEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
     autoMigrations = [
         // v2: Xtream account columns, channel kind/streamId/containerExt/rating, watch_progress.
@@ -40,7 +40,7 @@ abstract class LumoraDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): LumoraDatabase =
             Room.databaseBuilder(context, LumoraDatabase::class.java, "lumora.db")
-                .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .addCallback(object : RoomDatabase.Callback() {
                     // A long playlist's rows go into four sorted indexes: with SQLite's 2 MB it wrote and read the same pages over
                     // and over (measured with 150,000 rows, 2026-12-26: half the time with 16). The writing connection's only.
@@ -105,6 +105,26 @@ abstract class LumoraDatabase : RoomDatabase() {
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 for (sql in SQL_5_6) db.execSQL(sql)
+            }
+        }
+
+        /**
+         * v7: a long IPTV playlist's pages without reading the whole list for each row (the owner, 2026-12-26: a minute from
+         * Stremio to IPTV and back). 200,000 rows: the newest 251 ms -> 1, the best rated 238 -> 1, the categories 628 -> 149.
+         * Nothing is taken away: one column more, worked out from the rating that is there, and the indexes made anew.
+         */
+        internal val SQL_6_7 = listOf(
+            "ALTER TABLE `channels` ADD COLUMN `score` REAL",
+            "UPDATE `channels` SET `score` = CAST(`rating` AS REAL) WHERE `rating` IS NOT NULL AND `rating` != ''",
+            "DROP INDEX IF EXISTS `index_channels_playlistId_kind_groupTitle`",
+            "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_groupTitle_position` ON `channels` (`playlistId`, `kind`, `groupTitle`, `position`)",
+            "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_addedAt_position` ON `channels` (`playlistId` ASC, `kind` ASC, `addedAt` DESC, `position` ASC)",
+            "CREATE INDEX IF NOT EXISTS `index_channels_playlistId_kind_score_position` ON `channels` (`playlistId` ASC, `kind` ASC, `score` DESC, `position` ASC)",
+        )
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (sql in SQL_6_7) db.execSQL(sql)
             }
         }
     }

@@ -736,7 +736,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind AND logo IS NOT NULL AND logo != ''
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-        ORDER BY (addedAt IS NULL), addedAt DESC, position LIMIT :limit
+        ORDER BY addedAt DESC, position LIMIT :limit
         """
     )
     fun observeRecentlyAdded(playlistId: Long, kind: String, limit: Int, hideAdult: Boolean): Flow<List<ChannelEntity>>
@@ -778,9 +778,9 @@ interface ChannelDao {
     @Query(
         """
         SELECT * FROM channels WHERE playlistId = :playlistId AND kind = :kind
-          AND rating IS NOT NULL AND rating != '' AND logo IS NOT NULL AND logo != ''
+          AND score IS NOT NULL AND logo IS NOT NULL AND logo != ''
           AND (:hideAdult = 0 OR NOT (lower(groupTitle) LIKE '%adult%' OR lower(groupTitle) LIKE '%xxx%' OR groupTitle LIKE '%18+%' OR lower(groupTitle) LIKE '%porn%'))
-        ORDER BY CAST(rating AS REAL) DESC, position LIMIT :limit
+        ORDER BY score DESC, position LIMIT :limit
         """
     )
     fun observeTopRated(playlistId: Long, kind: String, limit: Int, hideAdult: Boolean): Flow<List<ChannelEntity>>

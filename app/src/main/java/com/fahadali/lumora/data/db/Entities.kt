@@ -65,7 +65,11 @@ object Kind {
     indices = [
         Index(value = ["playlistId", "position"]),
         Index(value = ["playlistId", "groupTitle"]),
-        Index(value = ["playlistId", "kind", "groupTitle"]),
+        // With the position: the categories in the provider's order are read from the index alone (v7).
+        Index(value = ["playlistId", "kind", "groupTitle", "position"]),
+        // v7: the newest and the best rated of a long playlist, without reading all of it for a row of 24.
+        Index(value = ["playlistId", "kind", "addedAt", "position"], orders = [Index.Order.ASC, Index.Order.ASC, Index.Order.DESC, Index.Order.ASC]),
+        Index(value = ["playlistId", "kind", "score", "position"], orders = [Index.Order.ASC, Index.Order.ASC, Index.Order.DESC, Index.Order.ASC]),
         // v6 (P33): an IPTV "All movies / All series" list grouped by title.
         Index(value = ["playlistId", "kind", "titleKey"]),
     ],
@@ -105,7 +109,17 @@ data class ChannelEntity(
      * Stremio titles (one row per title already) and rows imported before v6 (until the next refresh).
      */
     val titleKey: String? = null,
+    /** v7: [rating] as a number, to sort by ([scoreOf]). */
+    val score: Double? = scoreOf(rating),
 )
+
+/** What SQLite's CAST(rating AS REAL) makes of it, so rows from before v7 and after it sort alike; null without a rating. */
+fun scoreOf(rating: String?): Double? {
+    if (rating.isNullOrEmpty()) return null
+    return LEADING_NUMBER.find(rating)?.value?.trim()?.toDoubleOrNull() ?: 0.0
+}
+
+private val LEADING_NUMBER = Regex("^\\s*[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?")
 
 /** Keyed by stream URL so favorites survive a playlist refresh. */
 @Entity(
