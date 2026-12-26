@@ -358,9 +358,15 @@ internal fun M3uForm(
         check0.run(
             work = { check(s, ua.trim()) },
             failed = { ex ->
-                urlError = if (ex is NotAPlaylist) context.getString(R.string.playlist_not_m3u)
-                else if (ex.loginRefused()) ex.message?.takeUnless { HTTP_ONLY.matches(it) } ?: context.getString(R.string.playlist_login_wrong)
-                else com.fahadali.lumora.data.xtream.LoginReason.after(context.getString(R.string.playlist_unreachable), ex)
+                val refused = ex.loginRefused()
+                val said = context.getString(
+                    if (ex is NotAPlaylist) R.string.playlist_not_m3u else if (refused) R.string.playlist_login_wrong else R.string.playlist_unreachable,
+                )
+                urlError = when {
+                    refused -> ex.message?.takeUnless { HTTP_ONLY.matches(it) } ?: said
+                    ex is NotAPlaylist -> said
+                    else -> com.fahadali.lumora.data.xtream.LoginReason.after(said, ex)
+                }
             },
             done = { onSave(fields) },
         )
