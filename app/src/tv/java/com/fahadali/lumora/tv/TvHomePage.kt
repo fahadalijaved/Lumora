@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 
 /**
@@ -143,6 +144,9 @@ class TvHomePage(
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id && a.updatedAt == b.updatedAt }.flatMapLatest { p ->
                     combine(rowsOf(p), act.refreshing) { list, busy -> Triple(p, list, p.id in busy) }
+                        // Another profile: the last one's titles go at once. They stood there until the new rows were in, which a
+                        // long playlist's take seconds for, so Stremio went on showing IPTV (the owner, 2026-12-26).
+                        .onStart { if (profile != null && profile?.id != p.id) leave(p) }
                 }.collect { (p, list, busy) -> show(p, list, busy) }
             }
         }
@@ -165,7 +169,9 @@ class TvHomePage(
         }
         if (!library) act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id }.flatMapLatest { p -> heroOf(p).map { p.id to it } }.collect { (id, items) ->
+                act.active.filterNotNull().distinctUntilChanged { a, b -> a.id == b.id }.flatMapLatest { p ->
+                    heroOf(p).map { p.id to it }.onStart { if (heroFor != 0L && heroFor != p.id) { hero.submit(emptyList()); place(animate = false) } }
+                }.collect { (id, items) ->
                     val first = heroFor != id
                     hero.submit(items)
                     heroFor = id
@@ -201,6 +207,13 @@ class TvHomePage(
             logo = p.poster, url = Stremio.key(type, if (series) Stremio.showIdOf(id) else id), kind = if (series) Kind.SERIES else Kind.MOVIE,
         )
         return TvHeroCards.Item("r:${ch.url}", name, ch, p)
+    }
+
+    /** On the way to [p]: nothing of the profile before it is left on the page. */
+    private fun leave(p: PlaylistEntity) {
+        show(p, emptyList(), busy = false)
+        emptyTitle.text = p.name
+        emptyHint.setText(R.string.loading)
     }
 
     private fun show(p: PlaylistEntity, list: List<TvRow>, busy: Boolean) {
