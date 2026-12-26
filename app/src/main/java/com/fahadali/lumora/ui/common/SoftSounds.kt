@@ -61,8 +61,8 @@ internal object SoftSounds {
                 if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
                 t.reloadStaticData()
                 t.play()
-            } catch (_: IllegalStateException) {
-                // The phone has no track to give right now: a sound less, never a crash.
+            } catch (_: RuntimeException) {
+                // The phone has no track to give right now (said in more ways than one): a sound less, never a crash.
                 tracks.remove(note)?.release()
             }
         }
