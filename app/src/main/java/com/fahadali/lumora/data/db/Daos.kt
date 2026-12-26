@@ -319,6 +319,17 @@ interface ChannelDao {
     @Query("SELECT kind, COUNT(*) AS count FROM channels WHERE playlistId = :playlistId GROUP BY kind")
     fun observeKinds(playlistId: Long): Flow<List<KindCount>>
 
+    /** How many channels of each group their owner hid one by one: they don't count. From the hidden ones, so it costs nothing. */
+    @Query(
+        """
+        SELECT c.groupTitle AS name, COUNT(*) AS count FROM hidden_groups h
+        CROSS JOIN channels c ON c.playlistId = h.playlistId AND c.url = h.name
+        WHERE h.playlistId = :playlistId AND h.kind = 'url' AND c.kind = :kind
+        GROUP BY c.groupTitle
+        """
+    )
+    fun observeHiddenOnes(playlistId: Long, kind: String): Flow<List<GroupCount>>
+
     // The LIMIT keeps the adult words outside: asked once per category, not once per title (140,000 films: 199 ms -> 43).
     @Query(
         """

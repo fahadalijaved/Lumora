@@ -83,16 +83,26 @@ internal object TvGuide {
             else close { if (ch.url != over.url) over.watch(ch, grid.channels) }
         }
         fun play(recording: android.content.Intent) = if (over == null) act.startActivity(recording) else close { over.play(recording) }
-        grid.onOk = { ch, e -> TvProgramme.ok(act, p, ch, e, { watch(ch) }, ::play, grid::remindersChanged) }
-        grid.onHold = { ch, e -> TvProgramme.menu(act, p, ch, e, { watch(ch) }, ::play, grid::remindersChanged) }
+        grid.onOk = { ch, e -> TvProgramme.ok(act, p, ch, e, { watch(ch) }, ::play, grid::changed) }
+        grid.onHold = { ch, e -> TvProgramme.menu(act, p, ch, e, { watch(ch) }, ::play, grid::changed) }
         overlay.onBack = { if (!grid.toNow()) close() }
         overlay.open()
         root.animate().alpha(1f).setDuration(200).withEndAction { if (overlay.isOpen && over == null) overlay.hideBehind() }.start()
         grid.requestFocus()
-        act.lifecycleScope.launch {
-            val channels = act.app.repository.channelsForZapping(p.id, Kind.LIVE, group, favorites)
+        suspend fun load() = act.app.repository.channelsForZapping(p.id, Kind.LIVE, group, favorites).also { channels ->
             empty.isVisible = channels.isEmpty()
-            if (channels.isEmpty()) empty.setText(R.string.tv_no_channels) else grid.show(channels, channels.indexOfFirst { it.url == over?.url }.coerceAtLeast(0))
+            if (channels.isEmpty()) empty.setText(R.string.tv_no_channels)
+        }
+        act.lifecycleScope.launch {
+            val channels = load()
+            if (channels.isNotEmpty()) grid.show(channels, channels.indexOfFirst { it.url == over?.url }.coerceAtLeast(0))
+        }
+        // A channel hidden or renamed here: the rows follow, the cursor stays.
+        grid.onChanged = {
+            act.lifecycleScope.launch {
+                delay(TABLE_MS)
+                grid.follow(load())
+            }
         }
     }
 
@@ -122,8 +132,11 @@ internal object TvGuide {
         /** Read once, and again when one was set here: never while drawing. */
         private var reminded = TvReminders.keys(act)
 
-        fun remindersChanged() {
+        var onChanged: () -> Unit = {}
+
+        fun changed() {
             reminded = TvReminders.keys(act)
+            onChanged()
             tell()
             invalidate()
         }
@@ -173,6 +186,14 @@ internal object TvGuide {
         fun stop() {
             job?.cancel()
             clock?.cancel()
+        }
+
+        fun follow(list: List<ChannelEntity>) {
+            channels = list
+            row = row.coerceIn(0, list.lastIndex.coerceAtLeast(0))
+            ask()
+            tell()
+            follow()
         }
 
         fun show(list: List<ChannelEntity>, at: Int) {
@@ -455,6 +476,8 @@ internal object TvGuide {
     /** Over a picture: how much of it stays free above the guide. */
     private const val OVER_TOP_DP = 104
     private const val ONE_LINE_DP = 22
+    /** What is hidden is written for the queries a moment after it is chosen. */
+    private const val TABLE_MS = 300L
 }
 
 /** The guide's cursor, free of views (TvGuideRulesTest). Programmes are in order of their start. */

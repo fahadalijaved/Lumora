@@ -106,7 +106,11 @@ class PlaylistRepository(
      * Browse, the guide's and the channel list's pickers, Home and the TV app all read this.
      */
     fun observeGroups(playlistId: Long, kind: String, hideAdult: Boolean): Flow<List<com.fahadali.lumora.data.db.GroupCount>> =
-        kotlinx.coroutines.flow.combine(channels.observeGroups(playlistId, kind, hideAdult), app.categoryPrefs.version) { groups, _ ->
+        kotlinx.coroutines.flow.combine(
+            channels.observeGroups(playlistId, kind, hideAdult), channels.observeHiddenOnes(playlistId, kind), app.categoryPrefs.version,
+        ) { all, gone, _ ->
+            val less = gone.associate { it.name to it.count }
+            val groups = if (less.isEmpty()) all else all.mapNotNull { g -> g.copy(count = g.count - (less[g.name] ?: 0)).takeIf { it.count > 0 } }
             app.categoryPrefs.apply(playlistId, kind, groups)
         }
 
