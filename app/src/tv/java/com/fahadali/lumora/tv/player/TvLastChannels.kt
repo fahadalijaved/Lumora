@@ -42,7 +42,7 @@ internal class TvLastChannels(
     private val closed: () -> Unit,
 ) {
     private val lines = HashMap<String, android.widget.TextView>()
-    private val onNow = NowPlaying(act.lifecycleScope, act.app.epg, { playlistId }) { say() }
+    private val onNow: NowPlaying = NowPlaying(act.lifecycleScope, act.app.epg, { playlistId }) { say() }
     private val away = Runnable { close() }
 
     private val root = object : FrameLayout(act) {
@@ -112,7 +112,9 @@ internal class TvLastChannels(
         setOnClickListener { close { pick(ch) } }
     }
 
-    private fun say() = last.forEach { ch -> lines[ch.url]?.text = onNow.get(ch.tvgId)?.title ?: ch.groupTitle }
+    private fun say() {
+        last.forEach { ch -> lines[ch.url]?.text = onNow.get(ch.tvgId)?.title ?: ch.groupTitle }
+    }
 
     fun close(then: () -> Unit = {}) {
         if (!overlay.isOpen) return
