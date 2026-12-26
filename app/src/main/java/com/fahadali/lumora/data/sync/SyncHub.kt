@@ -1,0 +1,249 @@
+package com.fahadali.lumora.data.sync
+
+import android.content.Context
+import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
+import com.fahadali.lumora.LumoraApp
+import com.fahadali.lumora.data.plugins.Plugins
+import com.fahadali.lumora.work.RefreshScheduler
+import com.google.gson.JsonObject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
+import java.net.Inet4Address
+import java.net.NetworkInterface
+import java.security.SecureRandom
+
+/**
+ * Phone and TV in sync (the owner, 2026-12-26), as the app uses it. The TV ([tv]) listens while Lumora is open there; the phone
+ * calls it when Lumora comes to the front, every minute while it is, and once more as it goes. Without a paired device nothing
+ * of this runs, and nothing of it ever leaves the home network.
+ */
+class SyncHub(private val app: LumoraApp, val tv: Boolean) {
+    enum class How { IDLE, WORKING, AWAY }
+
+    val peers = SyncPeers(app.secrets)
+    private val finder = SyncFinder(app)
+    private val ids = SyncIds(app.getSharedPreferences("sync_ids", Context.MODE_PRIVATE))
+
+    val me: SyncMe by lazy {
+        // Kept with the keys: a phone set up from another one's backup is a device of its own.
+        val id = app.secrets.getString(KEY_ME, null) ?: ((if (tv) "0" else "1") + SyncPeers.hex(ByteArray(16).also(SecureRandom()::nextBytes))).also {
+            app.secrets.edit().putString(KEY_ME, it).commit()
+        }
+        val called = runCatching { Settings.Global.getString(app.contentResolver, "device_name") }.getOrNull()
+        SyncMe(id, called?.trim()?.ifEmpty { null } ?: Build.MODEL ?: "Lumora")
+    }
+
+    private val talk by lazy {
+        SyncTalk(
+            // The logins are in it: where no backup looks.
+            File(app.noBackupFilesDir, "sync/ledger.json"), me.id,
+            listOf(
+                ListsArea(app, ids) { RefreshScheduler.refreshNow(app, it, replace = true) }, PluginsArea { Plugins.store },
+                ProfilesArea(app, ids), FavouritesArea(app, ids), WatchingArea(app, ids),
+            ),
+        )
+    }
+    private val caller by lazy { SyncCaller(me, peers, talk) }
+
+    /** Moves on whenever a paired device came, went or was talked to: the pages read [peers] again. */
+    private val _version = MutableStateFlow(0)
+    val version: StateFlow<Int> = _version.asStateFlow()
+
+    /** How it is with each paired TV right now, by its id. */
+    private val _how = MutableStateFlow<Map<String, How>>(emptyMap())
+    val how: StateFlow<Map<String, How>> = _how.asStateFlow()
+
+    // ── The TV ──
+
+    /** What the TV's code page shows: null, no page. */
+    data class Shown(val number: String?, val invite: SyncInvite?, val paired: SyncPeer? = null)
+
+    private val _shown = MutableStateFlow<Shown?>(null)
+    val shown: StateFlow<Shown?> = _shown.asStateFlow()
+
+    /** Set by the TV app: plays what a phone sent, and says what is playing. */
+    @Volatile var player: Player? = null
+
+    interface Player {
+        fun play(what: JsonObject): Boolean
+        fun playing(): String
+    }
+
+    private val listener by lazy {
+        SyncListener(me, peers, talk, events = object : SyncListener.Events {
+            override fun number(number: String?) { _shown.value = _shown.value?.copy(number = number) }
+            override fun paired(peer: SyncPeer) {
+                _shown.value = _shown.value?.copy(paired = peer)
+                _version.value++
+            }
+            override fun synced(peer: SyncPeer) { _version.value++ }
+            override fun play(what: JsonObject) = player?.play(what) == true
+            override fun playing() = player?.playing().orEmpty()
+        })
+    }
+
+    /** The page with the code opens. False: no home network to be found on. */
+    fun invite(): Boolean {
+        val host = address() ?: return false
+        listener.start()
+        val (secret, number) = listener.invite()
+        _shown.value = Shown(number, SyncInvite(host, listener.port, secret))
+        finder.show(me, listener.port, open = true)
+        return true
+    }
+
+    fun uninvite() {
+        listener.uninvite()
+        _shown.value = null
+        if (front && peers.all().isNotEmpty()) finder.show(me, listener.port, open = false) else rest()
+    }
+
+    private fun rest() {
+        finder.hide()
+        listener.stop()
+    }
+
+    private fun address(): String? = runCatching {
+        NetworkInterface.getNetworkInterfaces().asSequence().filter { it.isUp && !it.isLoopback && !it.isPointToPoint }
+            .flatMap { it.inetAddresses.asSequence() }.filterIsInstance<Inet4Address>().map { it.hostAddress.orEmpty() }.firstOrNull(SyncInvite::atHome)
+    }.getOrNull()
+
+    // ── In front, and not ──
+
+    @Volatile private var front = false
+    private var beat: Job? = null
+    private val lastTry = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    fun onFront() {
+        front = true
+        beat?.cancel()
+        beat = app.appScope.launch(Dispatchers.IO) {
+            // Nobody paired: nothing to do, now or in a minute.
+            if (peers.all().isEmpty()) return@launch
+            if (tv) {
+                listener.start()
+                finder.show(me, listener.port, open = false)
+                return@launch
+            }
+            // Not in the way of the first screen.
+            delay(START_MS)
+            while (isActive) {
+                syncAll()
+                delay(EVERY_MS)
+            }
+        }
+    }
+
+    fun onAway() {
+        front = false
+        beat?.cancel()
+        if (tv) {
+            _shown.value = null
+            app.appScope.launch(Dispatchers.IO) { if (!front) rest() }
+        } else if (peers.all().isNotEmpty()) app.appScope.launch(Dispatchers.IO) { syncAll() }
+    }
+
+    private suspend fun syncAll() {
+        for (p in peers.all()) if (p.tv) {
+            // One that isn't there isn't asked every minute: looking for it costs the phone's battery.
+            val since = SystemClock.elapsedRealtime() - (lastTry[p.id] ?: -AWAY_MS)
+            if (_how.value[p.id] == How.AWAY && since < AWAY_MS) continue
+            sync(p.id)
+        }
+    }
+
+    // ── The phone ──
+
+    fun nearby() = finder.tvs()
+
+    suspend fun pair(invite: SyncInvite): SyncPeer = paired(caller.pair(invite))
+
+    suspend fun pair(tv: SyncFound, number: String): SyncPeer = paired(caller.pair(tv.host, tv.port, number))
+
+    private suspend fun paired(peer: SyncPeer): SyncPeer {
+        _version.value++
+        app.appScope.launch {
+            sync(peer.id)
+            // The first one: from now on every minute.
+            if (front) onFront()
+        }
+        return peer
+    }
+
+    /** True: both are the same now. */
+    suspend fun sync(id: String): Boolean {
+        _how.value += id to How.WORKING
+        lastTry[id] = SystemClock.elapsedRealtime()
+        val ok = there(id) {
+            val left = caller.sync(id)
+            if (left > 0) Log.i(TAG, "sync: $left things later")
+            true
+        } ?: false
+        _how.value += id to if (ok) How.IDLE else How.AWAY
+        _version.value++
+        return ok
+    }
+
+    /** What each paired TV is doing; null: off or away. */
+    suspend fun playing(id: String): String? = there(id) { caller.playing(id) ?: throw IOException("away") }
+
+    suspend fun play(id: String, what: JsonObject): Boolean = there(id) { caller.play(id, what) } ?: false
+
+    fun share(id: String, area: String, on: Boolean) {
+        peers.change(id) { it.copy(share = if (on) it.share + area else it.share - area) }
+        _version.value++
+        if (on) app.appScope.launch { sync(id) }
+    }
+
+    suspend fun remove(id: String) {
+        if (tv) peers.remove(id) else caller.remove(id)
+        _how.value -= id
+        _version.value++
+        if (tv && peers.all().isEmpty() && _shown.value == null) rest()
+    }
+
+    /** [block], where the TV was last, else where it is found now. Null: it isn't there. */
+    private suspend fun <T> there(id: String, block: suspend () -> T): T? {
+        try {
+            return block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: NotPaired) {
+            Log.w(TAG, "sync: the TV doesn't know this phone")
+            return null
+        } catch (e: IOException) {
+            // Another address since then, or off.
+        }
+        val was = peers.get(id) ?: return null
+        val at = finder.find(id) ?: return null
+        if (at.host == was.host && at.port == was.port) return null
+        peers.change(id) { it.copy(host = at.host, port = at.port) }
+        return try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    private companion object {
+        const val TAG = "Lumora"
+        const val KEY_ME = "sync_me"
+        const val START_MS = 4_000L
+        const val EVERY_MS = 60_000L
+        const val AWAY_MS = 5 * 60_000L
+    }
+}
