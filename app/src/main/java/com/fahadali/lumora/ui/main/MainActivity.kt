@@ -285,11 +285,18 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
      */
     private val warmPending = mutableListOf<() -> Unit>()
 
-    private fun warmUp(done: () -> Unit) {
+    private fun warmUp(whole: Boolean = false, done: () -> Unit) {
         warmPending += done
         warmJob?.cancel()
         warmJob = lifecycleScope.launch {
             val started = android.os.SystemClock.elapsedRealtime()
+            // Over to another playlist: the page on screen first, alone, and until it is really in. With the other tabs' queries
+            // beside it a long playlist wasn't ready within [WARMUP_MAX_MS], and the curtain lifted off the old one.
+            if (whole) kotlinx.coroutines.withTimeoutOrNull(SWITCH_MAX_MS) {
+                if (hasNoPlaylists.value) return@withTimeoutOrNull
+                val p = activePlaylist.first { it != null } ?: return@withTimeoutOrNull
+                (supportFragmentManager.findFragmentByTag("section_$current") as? com.fahadali.lumora.ui.home.HomeFragment)?.awaitRows(p.id)
+            }
             kotlinx.coroutines.withTimeoutOrNull(WARMUP_MAX_MS) {
                 // Nothing to load yet (first launch, no playlist): don't hold the splash.
                 if (hasNoPlaylists.value) return@withTimeoutOrNull
@@ -329,7 +336,13 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         settings.activePlaylistId = id
         lifecycleScope.launch {
             activePlaylist.first { it?.id == id }
-            warmUp {
+            // A longer wait says what it is.
+            val words = if (onReady != null) null else lifecycleScope.launch {
+                kotlinx.coroutines.delay(SWITCH_WORDS_MS)
+                if (curtain.isShowing) curtain.show(activePlaylist.value?.name, getString(R.string.r3_nav_curtain_loading))
+            }
+            warmUp(whole = true) {
+                words?.cancel()
                 // The hand-over commits fragments and animates. Finishing it after the user had left
                 // (profile switch, then straight out of the app) threw "state already saved".
                 lifecycleScope.launch {
@@ -2119,6 +2132,9 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         private const val SPLASH_MAX_MS = 12_000L
         private const val WARMUP_MIN_MS = 250L
         private const val WARMUP_MAX_MS = 9_000L
+        /** The page of a playlist switched to; past this it says itself that it loads. */
+        private const val SWITCH_MAX_MS = 45_000L
+        private const val SWITCH_WORDS_MS = 1_500L
         private const val REBUILD_AFTER_MS = 30 * 60 * 1000L
         private const val SPINNER_DELAY_MS = 300L
         private val TABS = setOf(R.id.nav_home, R.id.nav_live, R.id.nav_movies, R.id.nav_series, R.id.nav_library)

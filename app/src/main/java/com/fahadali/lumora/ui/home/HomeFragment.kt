@@ -76,6 +76,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -160,6 +161,8 @@ class HomeFragment : Fragment(), MainActivity.Section {
     /** Cover screen Home at "Remote": the rows in the remote's order. */
     private var remoteOn = false
     private var heroPicks: List<ChannelEntity> = emptyList()
+    /** Whose they are. */
+    private var heroFor: Long? = null
 
     /** The rows as the rows flow gave them, for the playlist [baseFor]; [lastShown]: as last shown. */
     private var baseRows: List<HomeRow>? = null
@@ -368,9 +371,10 @@ class HomeFragment : Fragment(), MainActivity.Section {
                 launch {
                     // The day's picks (P5): they follow the adult filter and the database itself.
                     shell.activePlaylist.map { it?.id }.distinctUntilChanged()
-                        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repo.heroPicks(id, kind) }
-                        .collect {
-                            heroPicks = it.take(HERO_ITEMS)
+                        .flatMapLatest { id -> if (id == null) flowOf(null to emptyList<ChannelEntity>()) else repo.heroPicks(id, kind).map { id to it } }
+                        .collect { (id, picks) ->
+                            heroFor = id
+                            heroPicks = picks.take(HERO_ITEMS)
                             submitHero()
                             heroGap()
                             applyLumen()
@@ -401,7 +405,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
                 }
                 shell.activePlaylist
                     // null = playlist not known yet: don't render (or release the splash) on that.
-                    .flatMapLatest { p -> if (p == null) flowOf(null) else m.rows(p) }
+                    .flatMapLatest { p -> if (p == null) flowOf(null) else m.rows(p).onStart { leaveFor(p) } }
                     .collect { rows ->
                         if (rows == null) return@collect
                         val forPlaylist = shell.activePlaylist.value?.id
@@ -416,6 +420,35 @@ class HomeFragment : Fragment(), MainActivity.Section {
                     }
             }
         }
+    }
+
+    /**
+     * On the way to [p]: nothing of the playlist before it stays on the page. Its rows stood there until the new ones were in,
+     * so with a long playlist IPTV opened on Stremio's titles (the owner, 2026-12-26). The page says that it loads meanwhile.
+     */
+    private fun leaveFor(p: PlaylistEntity) {
+        val u = ui ?: return
+        if ((baseFor ?: return) == p.id) return
+        baseRows = null
+        lastShown = null
+        baseFor = null
+        pendingSwitch = true
+        settled = null
+        model?.rowsFor = null
+        u.rows = emptyList()
+        u.empty = null
+        u.fallback = null
+        u.loaded = false
+        // The hero's titles are the old playlist's too, unless the new one's are in already.
+        if (heroFor != p.id) {
+            heroPicks = emptyList()
+            submitHero()
+        }
+    }
+
+    /** The rows of [playlistId] are on the page. */
+    suspend fun awaitRows(playlistId: Long) {
+        while (model?.rowsFor != playlistId) delay(40)
     }
 
     /**
@@ -1335,7 +1368,7 @@ class HomeFragment : Fragment(), MainActivity.Section {
      * and warms the poster cache, so scrolling later never shows rows filling in.
      */
     suspend fun prepare(playlistId: Long) {
-        while (model?.rowsFor != playlistId) delay(40)
+        awaitRows(playlistId)
         val m = model ?: return
         val rows = ui?.rows.orEmpty()
         m.prepare(rows, hero?.logoUrls.orEmpty(), spoilerSafe)
