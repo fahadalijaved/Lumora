@@ -494,6 +494,9 @@
     <string name="importing_playlist">%1$s 설정 중…</string>
     <string name="import_downloading">다운로드 중</string>
     <string name="import_saving">저장 중</string>
+    <string name="iptv_loads">불러올 항목</string>
+    <string name="iptv_loads_line">보지 않는 것은 빼세요. 목록이 더 빨리 불러와집니다</string>
+    <string name="iptv_loads_one">하나는 켜져 있어야 합니다</string>
     <string name="importing_hint">채널, 영화, 시리즈를 불러오고 있어요. 처음 한 번만 하면 돼요.</string>
     <string name="chooser_welcome">Lumora에 오신 것을 환영해요</string>
     <string name="searching">검색 중…</string>

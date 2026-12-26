@@ -122,6 +122,12 @@ class TvLivePage(private val act: TvMainActivity) : TvPage {
             row.setOnClickListener {
                 enterChannels()
             }
+            row.setOnLongClickListener {
+                val p = act.active.value
+                val name = groups.getOrNull(h.bindingAdapterPosition)?.name
+                if (p != null) if (name != null) TvGroups.menu(act, p, Kind.LIVE, name) { TvGroups.open(act, p) } else TvGroups.open(act, p)
+                true
+            }
             return h
         }
 

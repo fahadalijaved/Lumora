@@ -235,6 +235,12 @@ class PlaylistRepository(
         return groups.flatMap { g -> listOf(g.primary) + g.versions }.map { it.channel }
     }
 
+    /** [name] blank: the provider's again, once the list is refreshed. */
+    suspend fun renameChannel(ch: ChannelEntity, name: String) {
+        app.channelNames.set(ch.playlistId, ch.url, name)
+        if (name.isNotBlank()) channels.byUrl(ch.playlistId, ch.url)?.let { channels.updateAll(listOf(it.copy(name = name.trim()))) }
+    }
+
     suspend fun channelByUrl(playlistId: Long, url: String) = channels.byUrl(playlistId, url)
 
     /**
@@ -1423,7 +1429,9 @@ class PlaylistRepository(
      * core: the rules cost ~10-40 µs a name and a provider's list can hold 100k titles, inside the
      * import's transaction.
      */
-    private suspend fun withTitleKeys(rows: List<ChannelEntity>): List<ChannelEntity> {
+    private suspend fun withTitleKeys(provider: List<ChannelEntity>): List<ChannelEntity> {
+        val named = provider.firstOrNull()?.let { app.channelNames.of(it.playlistId) }.orEmpty()
+        val rows = if (named.isEmpty()) provider else provider.map { r -> named[r.url]?.let { r.copy(name = it) } ?: r }
         if (rows.none { it.kind == Kind.MOVIE || it.kind == Kind.SERIES }) return rows.toList()
         return kotlinx.coroutines.coroutineScope {
             rows.chunked(TITLE_KEY_CHUNK).map { part ->

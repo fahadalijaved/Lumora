@@ -58,6 +58,10 @@ internal const val FACTS_JOIN =
 private const val NOT_HIDDEN_C =
     "NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = c.playlistId AND h.kind = c.kind AND h.name = c.groupTitle)"
 
+/** ... and wasn't hidden itself ([com.fahadali.lumora.data.CategoryPrefs.ONE]): not in its own group either. */
+private const val NOT_GONE_C =
+    "NOT EXISTS (SELECT 1 FROM hidden_groups h WHERE h.playlistId = c.playlistId AND h.kind = 'url' AND h.name = c.url)"
+
 /** A grid's rows and their My List flag (every grid query starts so). */
 private const val GRID_ROWS = " FROM channels c LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url"
 
@@ -71,7 +75,7 @@ private const val GRID_WHERE =
         " AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')" +
         " AND (:favoritesOnly = 0 OR f.url IS NOT NULL)" +
         " AND $NOT_ADULT_C" +
-        " AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)"
+        " AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C) AND (:favoritesOnly = 1 OR $NOT_GONE_C)"
 
 /**
  * [GRID_WHERE]'s rows with their facts, narrowed by a genre (as the addon spells it, any case)
@@ -457,7 +461,7 @@ interface ChannelDao {
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND (:query = '' OR c.name LIKE '%' || :query || '%')
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
-          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)
+          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C) AND (:favoritesOnly = 1 OR $NOT_GONE_C)
         ORDER BY
           CASE WHEN :query = '' THEN 0
                WHEN c.name LIKE :query THEN 0
@@ -496,7 +500,7 @@ interface ChannelDao {
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND $NAME_MATCHES
           AND $NOT_ADULT_C
-          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)
+          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C) AND (:favoritesOnly = 1 OR $NOT_GONE_C)
         ORDER BY
           CASE WHEN c.name GLOB :exact THEN 0
                WHEN c.name GLOB :prefix OR c.name GLOB ('*[:|] ' || :prefix) THEN 1
@@ -591,7 +595,7 @@ interface ChannelDao {
         WHERE c.playlistId = :playlistId
           AND c.name LIKE '%' || :query || '%'
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
-          AND $NOT_HIDDEN_C
+          AND $NOT_HIDDEN_C AND $NOT_GONE_C
         GROUP BY c.kind
         """
     )
@@ -605,7 +609,7 @@ interface ChannelDao {
         WHERE c.playlistId = :playlistId
           AND $NAME_MATCHES
           AND $NOT_ADULT_C
-          AND $NOT_HIDDEN_C
+          AND $NOT_HIDDEN_C AND $NOT_GONE_C
         GROUP BY c.kind
         """
     )
@@ -628,7 +632,7 @@ interface ChannelDao {
           AND c.groupTitle BETWEEN COALESCE(:group, '') AND COALESCE(:group, X'')
           AND (:favoritesOnly = 0 OR f.url IS NOT NULL)
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
-          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C)
+          AND (:group IS NOT NULL OR :favoritesOnly = 1 OR $NOT_HIDDEN_C) AND (:favoritesOnly = 1 OR $NOT_GONE_C)
         ORDER BY CASE WHEN :favoritesOnly = 1 THEN f.addedAt ELSE c.position END
         """
     )
@@ -667,7 +671,7 @@ interface ChannelDao {
         LEFT JOIN favorites f ON f.playlistId = c.playlistId AND f.url = c.url
         WHERE c.playlistId = :playlistId AND c.kind = :kind AND c.name LIKE '%' || :query || '%'
           AND (:hideAdult = 0 OR NOT (lower(c.groupTitle) LIKE '%adult%' OR lower(c.groupTitle) LIKE '%xxx%' OR c.groupTitle LIKE '%18+%' OR lower(c.groupTitle) LIKE '%porn%'))
-          AND $NOT_HIDDEN_C
+          AND $NOT_HIDDEN_C AND $NOT_GONE_C
         GROUP BY c.url
         ORDER BY CASE WHEN c.name LIKE :query || '%' THEN 0 WHEN c.name LIKE '% ' || :query || '%' OR c.name LIKE '%: ' || :query || '%' THEN 1 ELSE 2 END,
           c.position, c.url
@@ -685,7 +689,7 @@ interface ChannelDao {
         WHERE c.playlistId = :playlistId AND c.kind = :kind
           AND $NAME_MATCHES
           AND $NOT_ADULT_C
-          AND $NOT_HIDDEN_C
+          AND $NOT_HIDDEN_C AND $NOT_GONE_C
         GROUP BY c.url
         ORDER BY CASE WHEN c.name GLOB :exact OR c.name GLOB :prefix THEN 0
                       WHEN c.name GLOB :word OR c.name GLOB ('*[:|] ' || :prefix) THEN 1

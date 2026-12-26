@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
+import com.fahadali.lumora.data.CategoryPrefs
 import com.fahadali.lumora.data.db.GroupCount
 import com.fahadali.lumora.data.db.Kind
 import com.fahadali.lumora.data.db.PlaylistEntity
@@ -68,13 +69,20 @@ internal object TvGroups {
                 else prefs.showOnly(p.id, kind, groups.map { it.name }, pinned)
             }
             everything.setOnClickListener { prefs.showOnly(p.id, kind, groups.map { it.name }, null) }
+            val back = act.tvPill(act.getString(R.string.tv_iptv_channels_back))
+            back.isVisible = kind == Kind.LIVE && prefs.hidden(p.id, CategoryPrefs.ONE).isNotEmpty()
+            back.setOnClickListener {
+                prefs.showOnly(p.id, CategoryPrefs.ONE, emptyList(), null)
+                everything.requestFocus()
+                back.isVisible = false
+            }
             root.addView(LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
                 clipChildren = false
                 clipToPadding = false
                 addView(act.tvText(30f).apply { typeface = TV_TITLE; setText(R.string.tv_iptv_groups) }, inset())
                 addView(act.tvText(15f, TvColors.TEXT2, lines = 2).apply { setText(R.string.tv_iptv_groups_about) }, inset().apply { topMargin = act.dp(6) })
-                addView(act.tvButtonRow(onlyPinned, everything), LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(48); topMargin = act.dp(16) })
+                addView(act.tvButtonRow(onlyPinned, everything, back), LinearLayout.LayoutParams(-2, -2).apply { marginStart = act.dp(48); topMargin = act.dp(16) })
                 addView(list, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = act.dp(8) })
             }, FrameLayout.LayoutParams(-1, -1).apply { topMargin = act.dp(34) })
             fun close() = overlay.close { done -> job?.cancel(); root.animate().alpha(0f).setDuration(140).withEndAction { done() }.start() }

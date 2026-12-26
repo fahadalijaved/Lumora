@@ -359,6 +359,7 @@ object TvNav {
                             }
                             TvNotice.show(activity, done)
                         })
+                        if (live) addAll(TvProgramme.own(act, ch))
                         if (ch.kind == Kind.MOVIE) {
                             val on = watched.isWatched(ch.url)
                             add(TvMenu.Item(activity.getString(if (on) R.string.mark_unwatched else R.string.mark_watched), R.drawable.tv_ic_check) { watched.set(ch.url, !on) })

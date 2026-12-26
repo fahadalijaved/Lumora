@@ -159,6 +159,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         profiles = TvProfiles(this)
         root.addView(profiles.view, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        TvReminders.follow(this, free = { !overlayOpen && !profiles.isShowing }) { ch -> TvNav.open(this, ch) }
         // Only the page colour until it's known where the app starts (the picker, or straight into
         // Home): the rail never flashes up before the picker covers it.
         rail.view.visibility = View.INVISIBLE
@@ -276,6 +277,18 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         profiles.show(first = true)
         if (last != null) prebuildHome()
     }
+
+    /** Asked for in Settings: with IPTV, the TV is on at once, on the channel watched last. Once per start of the app. */
+    private fun startOnLast(p: PlaylistEntity) {
+        if (startedOnLast || p.isStremio || !com.fahadali.lumora.ui.settings.SettingsKeys.TV_START_LAST.get(settings.prefs)) return
+        startedOnLast = true
+        lifecycleScope.launch {
+            val ch = repo.observeRecentChannels(p.id).first().firstOrNull { it.kind == Kind.LIVE } ?: return@launch
+            if (active.value?.id == p.id && !overlayOpen) TvNav.open(this@TvMainActivity, ch)
+        }
+    }
+
+    private var startedOnLast = false
 
     /**
      * Home for the profile the picker starts on, built while the picker is up: its rows bind and
@@ -590,6 +603,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         rail.view.visibility = View.VISIBLE
         profiles.hide()
         select(NAV_HOME)
+        startOnLast(p)
         if (p.isStremio) {
             val offered = "tv_stremio_offered_${p.id}"
             if (app.stremioFor(p.id).accountEmail == null && (forceSignIn || !settings.prefs.getBoolean(offered, false))) {

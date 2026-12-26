@@ -519,6 +519,9 @@
     <string name="importing_playlist">جارٍ إعداد %1$s…</string>
     <string name="import_downloading">جارٍ التنزيل</string>
     <string name="import_saving">جارٍ الحفظ</string>
+    <string name="iptv_loads">ما الذي يُحمَّل</string>
+    <string name="iptv_loads_line">استبعد ما لا تشاهده لتُحمَّل القائمة أسرع</string>
+    <string name="iptv_loads_one">يجب أن يبقى واحد منها مفعّلًا</string>
     <string name="importing_hint">جارٍ تحميل القنوات والأفلام والمسلسلات. يحدث هذا مرة واحدة فقط.</string>
     <string name="chooser_welcome">مرحبًا بك في Lumora</string>
     <string name="searching">جارٍ البحث…</string>

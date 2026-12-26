@@ -86,4 +86,28 @@
     <!-- Settings > Pure black, on and off. -->
     <string name="tv_pure_black_on">On  ·  true black, for an OLED TV</string>
     <string name="tv_pure_black_off">Off  ·  the page takes the title\'s colour</string>
+
+    <!-- The IPTV side (2026-12-26). -->
+    <string name="tv_iptv_last_channels">Last channels</string>
+    <string name="tv_iptv_not_kept">%1$s doesn\'t keep this programme</string>
+    <string name="tv_iptv_will_remind">Lumora will remind you here, a minute before it starts</string>
+    <string name="tv_iptv_aired">Already aired</string>
+    <string name="tv_iptv_aired_kept">Already aired  ·  OK plays it</string>
+    <string name="tv_iptv_groups">Channel groups</string>
+    <string name="tv_iptv_groups_line">Hide what you never watch, pin what you do</string>
+    <string name="tv_iptv_groups_about">OK shows or hides a group, hold OK pins or moves it. Hidden is gone everywhere: lists, search and zapping.</string>
+    <string name="tv_iptv_only_pinned">Only the pinned ones</string>
+    <string name="tv_iptv_show_all">Show all</string>
+    <string name="tv_iptv_pin_first">Pin a group first: hold OK on it</string>
+    <string name="tv_iptv_pin">Pin to the top</string>
+    <string name="tv_iptv_unpin">Unpin</string>
+    <string name="tv_iptv_pinned">Pinned</string>
+    <string name="tv_iptv_hide_group">Hide this group</string>
+    <string name="tv_iptv_show_group">Show this group</string>
+    <string name="tv_iptv_rename">Rename</string>
+    <string name="tv_iptv_hide_channel">Hide this channel</string>
+    <string name="tv_iptv_hidden">%1$s is hidden</string>
+    <string name="tv_iptv_channels_back">Bring hidden channels back</string>
+    <string name="tv_iptv_start_last">Start on the last channel</string>
+    <string name="tv_iptv_start_last_line">With IPTV, Lumora opens straight on what you watched last</string>
 </resources>

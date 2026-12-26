@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
+import com.fahadali.lumora.data.CategoryPrefs
 import com.fahadali.lumora.data.db.ChannelEntity
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.data.db.ProgrammeEntity
@@ -31,6 +32,23 @@ internal object TvProgramme {
         }
     }
 
+    /** Its name, and whether it is there at all. */
+    fun own(act: ComponentActivity, ch: ChannelEntity, changed: () -> Unit = {}): List<TvMenu.Item> = if (ch.playlistId <= 0 || ch.url.isBlank()) emptyList() else listOf(
+        TvMenu.Item(act.getString(R.string.tv_iptv_rename), R.drawable.tv_ic_edit) {
+            TvPrompt.show(act, act.getString(R.string.tv_iptv_rename), ch.name) { name ->
+                act.lifecycleScope.launch {
+                    act.app.repository.renameChannel(ch, name)
+                    changed()
+                }
+            }
+        },
+        TvMenu.Item(act.getString(R.string.tv_iptv_hide_channel), R.drawable.tv_ic_close) {
+            act.app.categoryPrefs.setHidden(ch.playlistId, CategoryPrefs.ONE, ch.url, true)
+            TvNotice.show(act, act.getString(R.string.tv_iptv_hidden, ch.name))
+            changed()
+        },
+    )
+
     /** Hold OK: everything there is for it. */
     fun menu(act: ComponentActivity, playlist: PlaylistEntity, ch: ChannelEntity, p: ProgrammeEntity?, watch: () -> Unit, play: (Intent) -> Unit, changed: () -> Unit) {
         act.lifecycleScope.launch {
@@ -52,6 +70,7 @@ internal object TvProgramme {
                     act.lifecycleScope.launch { act.app.repository.setFavorite(ch.playlistId, ch.url, !favourite, ch) }
                     TvNotice.show(act, if (favourite) R.string.removed_favorite else R.string.added_favorite)
                 })
+                addAll(own(act, ch, changed))
             })
         }
     }

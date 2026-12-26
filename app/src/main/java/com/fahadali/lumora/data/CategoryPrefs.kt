@@ -88,10 +88,13 @@ class CategoryPrefs(private val prefs: SharedPreferences) {
         return pinned.mapNotNull { byName[it] } + visible.filter { it.name !in pinned }
     }
 
-    private companion object {
+    companion object {
+        /** The "kind" single channels are hidden under, by their address. */
+        const val ONE = "url"
+
         /** Between pinned names (a character no category name has). */
-        const val SEP = "\u001F"
-        const val CHUNK = 200
-        val HIDDEN = Regex("cat_hidden_(\\d+)_(\\w+)")
+        private const val SEP = "\u001F"
+        private const val CHUNK = 200
+        private val HIDDEN = Regex("cat_hidden_(\\d+)_(\\w+)")
     }
 }
