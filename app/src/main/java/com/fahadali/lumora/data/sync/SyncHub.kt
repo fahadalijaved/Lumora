@@ -124,7 +124,7 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
 
     @Volatile private var front = false
     private var beat: Job? = null
-    private val lastTry = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val lastLook = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     fun onFront() {
         front = true
@@ -157,10 +157,10 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
 
     private suspend fun syncAll() {
         for (p in peers.all()) if (p.tv) {
-            // One that isn't there isn't asked every minute: looking for it costs the phone's battery.
-            val since = SystemClock.elapsedRealtime() - (lastTry[p.id] ?: -AWAY_MS)
-            if (_how.value[p.id] == How.AWAY && since < AWAY_MS) continue
-            sync(p.id)
+            // Switched on again it is in step within the minute: a knock at its last address costs next to nothing. Looking
+            // for it all over the network does, so that is only now and then.
+            val look = SystemClock.elapsedRealtime() - (lastLook[p.id] ?: -AWAY_MS) >= AWAY_MS
+            sync(p.id, look, quiet = _how.value[p.id] == How.AWAY)
         }
     }
 
@@ -187,10 +187,10 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
     }
 
     /** True: both are the same now. */
-    suspend fun sync(id: String): Boolean {
-        _how.value += id to How.WORKING
-        lastTry[id] = SystemClock.elapsedRealtime()
-        val ok = there(id) {
+    suspend fun sync(id: String, look: Boolean = true, quiet: Boolean = false): Boolean {
+        // One that was away isn't said to be busy every minute.
+        if (!quiet) _how.value += id to How.WORKING
+        val ok = there(id, look) {
             val left = caller.sync(id)
             if (left > 0) Log.i(TAG, "sync: $left things later")
             true
@@ -249,7 +249,7 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
     }
 
     /** [block], where the TV was last, else where it is found now. Null: it isn't there. */
-    private suspend fun <T> there(id: String, block: suspend () -> T): T? {
+    private suspend fun <T> there(id: String, look: Boolean = true, block: suspend () -> T): T? {
         try {
             return block()
         } catch (e: CancellationException) {
@@ -260,6 +260,8 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
         } catch (e: IOException) {
             // Another address since then, or off.
         }
+        if (!look) return null
+        lastLook[id] = SystemClock.elapsedRealtime()
         val was = peers.get(id) ?: return null
         val at = finder.find(id) ?: return null
         if (at.host == was.host && at.port == was.port) return null

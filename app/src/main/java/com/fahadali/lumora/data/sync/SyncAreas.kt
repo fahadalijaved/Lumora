@@ -103,6 +103,12 @@ internal class ListsArea(private val app: LumoraApp, private val ids: SyncIds, p
                 p.xtreamPass?.let { addProperty("pass", it) }
                 p.epgOverride?.let { addProperty("guide", it) }
             }.toString()
+            val look = app.stremioProfiles.look(p.id, p.name)
+            out[SyncKey.of(name, LOOK, id)] = JsonObject().apply {
+                addProperty("sign", look.avatar)
+                addProperty("colour", look.color)
+                addProperty("shape", look.shape)
+            }.toString()
             for (kind in Kind.ALL + CategoryPrefs.ONE) {
                 for (g in app.categoryPrefs.hidden(p.id, kind)) out[SyncKey.of(name, HIDDEN, id, kind, g)] = ON
                 val pinned = app.categoryPrefs.pinned(p.id, kind)
@@ -122,6 +128,12 @@ internal class ListsArea(private val app: LumoraApp, private val ids: SyncIds, p
         if (what == LIST) return putList(id, p, value)
         // Its playlist isn't here: taken away is then taken away, anything else waits for it.
         if (p == null) return value == null
+        if (what == LOOK) {
+            val o = value?.let { JsonParser.parseString(it).asJsonObject } ?: return true
+            val look = app.stremioProfiles.look(p.id, p.name)
+            app.stremioProfiles.setLook(p.id, look.copy(avatar = o.get("sign").asInt, color = o.get("colour").asInt, shape = o.get("shape").asInt))
+            return true
+        }
         val kind = part.getOrNull(3) ?: return true
         when (what) {
             HIDDEN -> app.categoryPrefs.setHidden(p.id, kind, part.getOrNull(4) ?: return true, value != null)
@@ -163,6 +175,7 @@ internal class ListsArea(private val app: LumoraApp, private val ids: SyncIds, p
 
     private companion object {
         const val LIST = "list"
+        const val LOOK = "look"
         const val HIDDEN = "hidden"
         const val PINNED = "pinned"
         const val CALLED = "called"

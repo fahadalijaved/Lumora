@@ -196,6 +196,7 @@ private fun PickerPageThemed(picker: ProfilePicker, state: PickerState, start: S
                     ) { LumoraLoading(contained = true, size = 56.dp) }
                 }
                 ManageSlot(picker, state)
+                PairedSlot(state)
                 HintLine(state)
             }
         }
@@ -445,6 +446,24 @@ private fun rememberEntrance(state: PickerState, id: Long, index: Int): Animatab
         }
     }
     return enter
+}
+
+/** The paired TVs, here too: which there are, and the way to them. Nothing without one. */
+@Composable
+private fun PairedSlot(state: PickerState) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val hub = remember(context) { (context.applicationContext as com.fahadali.lumora.LumoraApp).sync }
+    val moved by hub.version.collectAsStateWithLifecycle()
+    val names = remember(moved) { hub.peers.all().filter { it.tv }.joinToString("  \u00b7  ") { it.name } }
+    // Only from inside the app: at the start this page is the lock before profiles with a PIN, and a paired TV gets the accounts.
+    if (names.isEmpty() || state.opening != null || state.origin != ProfilePicker.Origin.CHIP) return
+    TextButton(
+        onClick = { context.startActivity(com.fahadali.lumora.ui.settings.SettingsActivity.intent(context, com.fahadali.lumora.ui.settings.SettingsActivity.Page.DEVICES)) },
+        shapes = ButtonDefaults.shapes(),
+    ) {
+        androidx.compose.material3.Icon(com.fahadali.lumora.ui.m3e.components.LumoraIcons.cast, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+        Text(names, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
 }
 
 /** "Manage profiles" / "Done", and in its place while a profile opens, M3E's contained loading indicator (one fixed slot: nothing shifts). */
