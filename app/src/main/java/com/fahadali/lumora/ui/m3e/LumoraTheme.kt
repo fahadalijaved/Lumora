@@ -90,10 +90,9 @@ fun LumoraTheme(
     // One structure whatever the seed (null <-> a colour): the content keeps its state when it changes.
     val look = if (seed == null) rememberHostLook(activity, dark, applied) else rememberSeedLook(activity, seed, dark, applied)
     SideEffect { applied.look = look }
-    // Soft sounds on: ours is the only one a tap makes.
+    // Soft sounds on: ours is the only one a tap makes. Not by the view's own switch: Compose plays the click through the view its
+    // window's context hangs on, which isn't the one a page can see (2026-12-26: both were still heard).
     val ours = com.fahadali.lumora.ui.common.SoftSounds.on(context)
-    val host = androidx.compose.ui.platform.LocalView.current
-    SideEffect { if (host.isSoundEffectsEnabled == ours) host.isSoundEffectsEnabled = !ours }
     // The scheme on screen: the look's, or on its way there (a cross-fade from the last one shown).
     val blend = rememberThemeBlend(look.scheme, seed, activity)
     val type = LumoraTypography
@@ -109,8 +108,7 @@ fun LumoraTheme(
             colorScheme = blend.shown,
             motionScheme = LumoraMotion,
             typography = if (fromTheRight) remember(type) { type.fromTheRight() } else type,
-            content = content,
-        )
+        ) { androidx.compose.ui.platform.SoundEffectOnInteraction(enabled = !ours, content = content) }
     }
 }
 
