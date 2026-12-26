@@ -138,7 +138,7 @@ object ItemActions {
                 // survives a fold, built from the channel's own fields.
                 if (ch.id > 0) add(Triple(R.string.backup_channel, BACKUP_ICON) { BackupChannelDialog.show(context, ch) })
                 if (ch.id > 0) {
-                    add(Triple(R.string.channel_rename, LumoraIcons.Menu.editRows) { ChannelNameDialog.show(context, ch) })
+                    add(Triple(R.string.channel_rename, LumoraIcons.Menu.rename) { ChannelNameDialog.show(context, ch) })
                     add(Triple(R.string.channel_hide, LumoraIcons.Menu.hide) {
                         val prefs = context.app.categoryPrefs
                         prefs.setHidden(ch.playlistId, com.fahadali.lumora.data.CategoryPrefs.ONE, ch.url, true)
