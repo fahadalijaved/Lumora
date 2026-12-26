@@ -50,6 +50,23 @@ class PlainHttpTest {
         assertEquals("http://tv.example:8080/", PlainHttp.instead("https://tv.example:8080/", IOException("wrapped", android), false).toString())
     }
 
+    @Test fun theLookBeforeAnImportGoesWhereTheImportGoes() = kotlinx.coroutines.runBlocking {
+        val asked = ArrayList<String>()
+        val got = PlainHttp.orPlain(link, everLoaded = false) { at -> asked += at; if (at.startsWith("https")) throw notTls; "a playlist" }
+        assertEquals("a playlist", got)
+        assertEquals(listOf(link, link.replaceFirst("https", "http")), asked)
+        for ((error, loaded) in listOf(notTls to true, IOException("timeout") to false)) {
+            asked.clear()
+            try {
+                PlainHttp.orPlain<String>(link, loaded) { at -> asked += at; throw error }
+                fail("no second look")
+            } catch (e: IOException) {
+                assertEquals(error, e)
+            }
+            assertEquals("the login never goes out in http here", listOf(link), asked)
+        }
+    }
+
     @Test fun aLoginThatHasTravelledSafelyKeepsDoingSo() {
         assertNull("it has worked over https", PlainHttp.instead(link, notTls, everLoaded = true))
         assertNull("https on its own port", PlainHttp.instead("https://tv.example/get.php?username=u", notTls, false))

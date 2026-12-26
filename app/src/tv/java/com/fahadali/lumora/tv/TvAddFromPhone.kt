@@ -429,10 +429,12 @@ private class PhonePage(
         when (p) {
             is TvPhoneForm.Link -> Unit
             is TvPhoneForm.XtreamLogin -> {
-                XtreamClient(http, p.host, p.user, p.pass, PlaylistRepository.DEFAULT_USER_AGENT).account()
+                com.fahadali.lumora.data.xtream.PlainHttp.orPlain(p.host.toString(), everLoaded = false) { at ->
+                    XtreamClient(http, at.toHttpUrlOrNull()!!, p.user, p.pass, PlaylistRepository.DEFAULT_USER_AGENT).account()
+                }
             }
-            is TvPhoneForm.M3uLink -> {
-                val request = Request.Builder().url(p.url)
+            is TvPhoneForm.M3uLink -> com.fahadali.lumora.data.xtream.PlainHttp.orPlain(p.url, everLoaded = false) { at ->
+                val request = Request.Builder().url(at)
                     .header("User-Agent", PlaylistRepository.DEFAULT_USER_AGENT)
                     // Only the start is wanted (a server that ignores it sends it all: 512 bytes are read).
                     .header("Range", "bytes=0-2047")
