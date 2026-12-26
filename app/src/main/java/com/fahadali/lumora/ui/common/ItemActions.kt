@@ -137,6 +137,16 @@ object ItemActions {
                 // Where the player goes by itself when this one freezes (LiveRescue): a picker that
                 // survives a fold, built from the channel's own fields.
                 if (ch.id > 0) add(Triple(R.string.backup_channel, BACKUP_ICON) { BackupChannelDialog.show(context, ch) })
+                if (ch.id > 0) {
+                    add(Triple(R.string.channel_rename, LumoraIcons.Menu.rename) { ChannelNameDialog.show(context, ch) })
+                    add(Triple(R.string.channel_hide, LumoraIcons.Menu.hide) {
+                        val prefs = context.app.categoryPrefs
+                        prefs.setHidden(ch.playlistId, com.fahadali.lumora.data.CategoryPrefs.ONE, ch.url, true)
+                        Hud.show(context, context.getString(R.string.channel_hidden, ch.name), context.getString(R.string.undo)) {
+                            prefs.setHidden(ch.playlistId, com.fahadali.lumora.data.CategoryPrefs.ONE, ch.url, false)
+                        }
+                    })
+                }
             } else {
                 if (ch.kind == Kind.MOVIE) add(Triple(R.string.play, LumoraIcons.Menu.play) { playMovie(context, ch) })
                 // Watched / not, without opening the page (Nuvio has it on every poster).
@@ -521,6 +531,8 @@ object ItemActions {
         R.string.action_resume to { LumoraIcons.Menu.play },
         R.string.tv_guide to { LumoraIcons.Menu.guide },
         R.string.backup_channel to { BACKUP_ICON },
+        R.string.channel_rename to { LumoraIcons.Menu.rename },
+        R.string.channel_hide to { LumoraIcons.Menu.hide },
         R.string.hub_drop to { DROP_ICON },
         R.string.mark_watched to { LumoraIcons.Menu.check },
         R.string.mark_unwatched to { UNWATCHED_ICON },

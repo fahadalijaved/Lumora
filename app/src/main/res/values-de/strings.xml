@@ -499,6 +499,17 @@
     <string name="importing_playlist">%1$s wird eingerichtet…</string>
     <string name="import_downloading">Wird geladen</string>
     <string name="import_saving">Wird gespeichert</string>
+    <string name="last_channels">Letzte Sender</string>
+    <string name="channel_rename">Umbenennen</string>
+    <string name="channel_hide">Diesen Sender ausblenden</string>
+    <string name="channel_hidden">%1$s ist ausgeblendet</string>
+    <string name="channels_back">Ausgeblendete Sender zurückholen</string>
+    <string name="start_last">Mit dem letzten Sender starten</string>
+    <string name="start_last_line">Mit IPTV öffnet Lumora direkt, was du zuletzt gesehen hast</string>
+    <string name="channel_rename_hint">Leer lassen: wieder der Name deines Anbieters</string>
+    <string name="iptv_loads">Was geladen wird</string>
+    <string name="iptv_loads_line">Lass weg, was du nicht siehst: Die Liste lädt schneller</string>
+    <string name="iptv_loads_one">Eines davon muss an bleiben</string>
     <string name="importing_hint">Sender, Filme und Serien werden geladen. Das passiert nur einmal.</string>
     <string name="chooser_welcome">Willkommen bei Lumora</string>
     <string name="searching">Suche läuft…</string>

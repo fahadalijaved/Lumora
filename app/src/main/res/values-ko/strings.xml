@@ -494,6 +494,17 @@
     <string name="importing_playlist">%1$s 설정 중…</string>
     <string name="import_downloading">다운로드 중</string>
     <string name="import_saving">저장 중</string>
+    <string name="last_channels">최근 채널</string>
+    <string name="channel_rename">이름 바꾸기</string>
+    <string name="channel_hide">이 채널 숨기기</string>
+    <string name="channel_hidden">%1$s을(를) 숨겼습니다</string>
+    <string name="channels_back">숨긴 채널 되돌리기</string>
+    <string name="start_last">마지막 채널로 시작</string>
+    <string name="start_last_line">IPTV에서는 Lumora가 마지막으로 본 채널로 바로 열립니다</string>
+    <string name="channel_rename_hint">비워 두면 제공업체의 이름으로 돌아갑니다</string>
+    <string name="iptv_loads">불러올 항목</string>
+    <string name="iptv_loads_line">보지 않는 것은 빼세요. 목록이 더 빨리 불러와집니다</string>
+    <string name="iptv_loads_one">하나는 켜져 있어야 합니다</string>
     <string name="importing_hint">채널, 영화, 시리즈를 불러오고 있어요. 처음 한 번만 하면 돼요.</string>
     <string name="chooser_welcome">Lumora에 오신 것을 환영해요</string>
     <string name="searching">검색 중…</string>

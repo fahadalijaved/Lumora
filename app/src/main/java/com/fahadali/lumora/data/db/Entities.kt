@@ -123,6 +123,14 @@ fun scoreOf(rating: String?): Double? {
 
 private val LEADING_NUMBER = Regex("^\\s*[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?")
 
+/**
+ * v8: the groups a playlist's owner hid ([com.fahadali.lumora.data.CategoryPrefs] keeps them; this is its copy for the queries).
+ * Hidden is gone from everywhere: all channels, search, zapping, Home (the owner, 2026-12-26). Asked for by name on purpose, a
+ * group still opens, and a favourite in one stays a favourite.
+ */
+@Entity(tableName = "hidden_groups", primaryKeys = ["playlistId", "kind", "name"])
+data class HiddenGroupEntity(val playlistId: Long, val kind: String, val name: String)
+
 /** Keyed by stream URL so favorites survive a playlist refresh. */
 @Entity(
     tableName = "favorites",

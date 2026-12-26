@@ -499,6 +499,17 @@
     <string name="importing_playlist">Förbereder %1$s…</string>
     <string name="import_downloading">Laddar ned</string>
     <string name="import_saving">Sparar</string>
+    <string name="last_channels">Senaste kanalerna</string>
+    <string name="channel_rename">Byt namn</string>
+    <string name="channel_hide">Dölj den här kanalen</string>
+    <string name="channel_hidden">%1$s är dold</string>
+    <string name="channels_back">Ta tillbaka dolda kanaler</string>
+    <string name="start_last">Starta på senaste kanalen</string>
+    <string name="start_last_line">Med IPTV öppnas Lumora direkt på det du såg senast</string>
+    <string name="channel_rename_hint">Lämna tomt för leverantörens namn</string>
+    <string name="iptv_loads">Vad som laddas</string>
+    <string name="iptv_loads_line">Hoppa över det du inte ser: listan laddas snabbare</string>
+    <string name="iptv_loads_one">En av dem måste vara på</string>
     <string name="importing_hint">Laddar kanaler, filmer och serier. Det här händer bara en gång.</string>
     <string name="chooser_welcome">Välkommen till Lumora</string>
     <string name="searching">Söker…</string>

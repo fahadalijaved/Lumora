@@ -504,6 +504,17 @@
     <string name="importing_playlist">Se pregătește %1$s…</string>
     <string name="import_downloading">Se descarcă</string>
     <string name="import_saving">Se salvează</string>
+    <string name="last_channels">Ultimele canale</string>
+    <string name="channel_rename">Redenumește</string>
+    <string name="channel_hide">Ascunde acest canal</string>
+    <string name="channel_hidden">%1$s este ascuns</string>
+    <string name="channels_back">Readu canalele ascunse</string>
+    <string name="start_last">Pornește pe ultimul canal</string>
+    <string name="start_last_line">Cu IPTV, Lumora se deschide direct pe ultimul canal urmărit</string>
+    <string name="channel_rename_hint">Lasă gol pentru a reveni la numele furnizorului</string>
+    <string name="iptv_loads">Ce se încarcă</string>
+    <string name="iptv_loads_line">Lasă deoparte ce nu urmărești: lista se încarcă mai repede</string>
+    <string name="iptv_loads_one">Unul dintre ele trebuie să rămână pornit</string>
     <string name="importing_hint">Se încarcă canalele, filmele și serialele. Se întâmplă o singură dată.</string>
     <string name="chooser_welcome">Bun venit în Lumora</string>
     <string name="searching">Se caută…</string>

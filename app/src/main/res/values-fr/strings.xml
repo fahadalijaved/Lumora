@@ -504,6 +504,17 @@
     <string name="importing_playlist">Préparation de %1$s…</string>
     <string name="import_downloading">Téléchargement</string>
     <string name="import_saving">Enregistrement</string>
+    <string name="last_channels">Dernières chaînes</string>
+    <string name="channel_rename">Renommer</string>
+    <string name="channel_hide">Masquer cette chaîne</string>
+    <string name="channel_hidden">%1$s est masquée</string>
+    <string name="channels_back">Rétablir les chaînes masquées</string>
+    <string name="start_last">Démarrer sur la dernière chaîne</string>
+    <string name="start_last_line">Avec l’IPTV, Lumora s’ouvre directement sur la dernière chaîne regardée</string>
+    <string name="channel_rename_hint">Laissez vide pour revenir au nom du fournisseur</string>
+    <string name="iptv_loads">Ce qui est chargé</string>
+    <string name="iptv_loads_line">Laissez de côté ce que vous ne regardez pas : la liste se charge plus vite</string>
+    <string name="iptv_loads_one">L’un d’eux doit rester activé</string>
     <string name="importing_hint">Chargement des chaînes, films et séries. Cela n\'arrive qu\'une fois.</string>
     <string name="chooser_welcome">Bienvenue dans Lumora</string>
     <string name="searching">Recherche…</string>

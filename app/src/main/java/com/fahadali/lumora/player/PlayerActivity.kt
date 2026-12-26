@@ -340,12 +340,13 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             val hide = settings.hideAdult
             val groups = repo.observeGroups(pid, Kind.LIVE, hide).first()
             val favorites = repo.observeFavoriteCount(pid, Kind.LIVE).first()
-            val all = repo.observeAllGroups(pid, Kind.LIVE, hide).first().sumOf { it.count }
+            val all = repo.observeGroups(pid, Kind.LIVE, hide).first().sumOf { it.count }
             return ChannelDrawer.Groups(groups, favorites, all)
         }
 
         override suspend fun channels(key: ChannelDrawer.ListKey): List<ChannelEntity> =
-            repo.channelsForZapping(playlistId, Kind.LIVE, key.group, key.favoritesOnly)
+            if (key == ChannelDrawer.ListKey.LAST) repo.observeRecentChannels(playlistId).first().filter { it.kind == Kind.LIVE }.take(LAST_CHANNELS)
+            else repo.channelsForZapping(playlistId, Kind.LIVE, key.group, key.favoritesOnly)
     }
 
     /**
@@ -354,6 +355,19 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
      * Back to live and a restore come back to it.
      */
     private fun pickFromDrawer(p: ChannelDrawer.Pick) {
+        // The last channels are a way to a channel, not a list to zap through: it goes on in all of them.
+        if (p.key == ChannelDrawer.ListKey.LAST) {
+            val pick = p.list.getOrNull(p.index) ?: return
+            lifecycleScope.launch {
+                val all = repo.channelsForZapping(playlistId, Kind.LIVE, null, false)
+                val at = all.indexOfFirst { it.url == pick.url }
+                // In a hidden group: its own group is the list then.
+                if (at >= 0) return@launch pickFromDrawer(ChannelDrawer.Pick(all, at, ChannelDrawer.ListKey.ALL))
+                val own = repo.channelsForZapping(playlistId, Kind.LIVE, pick.groupTitle, false)
+                own.indexOfFirst { it.url == pick.url }.takeIf { it >= 0 }?.let { pickFromDrawer(ChannelDrawer.Pick(own, it, ChannelDrawer.ListKey(pick.groupTitle, false))) }
+            }
+            return
+        }
         if (p.list !== channels) {
             val playingId = current?.id
             val previousId = channels.getOrNull(previousIndex)?.id
@@ -2795,17 +2809,16 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     private var liveReturn: Intent? = null
 
     private fun canStartOver(ch: ChannelEntity, show: com.fahadali.lumora.data.xtream.EpgEntry?): Boolean =
-        show != null && (ch.catchupDays ?: 0) > 0 && ch.streamId != null && xtream != null &&
+        show != null && (xtream != null || ch.streamId == null) && com.fahadali.lumora.data.epg.CatchUp.possible(ch, show.startMs, System.currentTimeMillis()) &&
             System.currentTimeMillis() - show.startMs > FROM_START_AFTER_MS
 
     /** The live programme from its beginning (the provider's catch-up), with a way back to live. */
     private fun playFromStart() {
         val ch = current ?: return
         val show = fromStart ?: return
-        val client = xtream ?: return
         lifecycleScope.launch {
-            val tz = repo.getPlaylist(owner(ch))?.serverTimezone
-            val url = client.timeshiftUrl(ch.streamId!!, show.startMs, show.endMs, tz)
+            val playlist = repo.getPlaylist(owner(ch)) ?: return@launch
+            val url = com.fahadali.lumora.data.epg.CatchUp.url(ch, playlist, xtream, show.startMs, show.endMs, System.currentTimeMillis()) ?: return@launch
             liveReturn = intent
             val catchUp = queueIntent(
                 this@PlayerActivity, owner(ch),
@@ -7241,6 +7254,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         /** Playing well this long: the feeds tried may all be tried again later. */
         private const val GOOD_PLAY_MS = 60_000L
         /** "From the start" once the programme has been on longer than this. */
+        private const val LAST_CHANNELS = 10
         private const val FROM_START_AFTER_MS = 3 * 60_000L
         private const val EXTRA_CHANNEL_IDS = "channel_ids"
         /** The unlock button stays this long after a tap on a locked screen. */

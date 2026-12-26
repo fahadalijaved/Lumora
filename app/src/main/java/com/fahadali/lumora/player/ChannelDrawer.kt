@@ -170,6 +170,9 @@ class ChannelDrawer(
         companion object {
             val ALL = ListKey(null, false)
             val FAVORITES = ListKey(null, true)
+
+            /** The channels watched last (no provider's group is called so). */
+            val LAST = ListKey("\u0000last", false)
         }
     }
 
@@ -509,6 +512,7 @@ class ChannelDrawer(
             if (seen.add(keyOf(key))) out += GroupOption(key, label, count)
         }
         zapKey?.takeIf { it.group != null }?.let { k -> add(k, k.group!!, g?.groups?.firstOrNull { it.name == k.group }?.count) }
+        add(ListKey.LAST, ctx.getString(R.string.last_channels), null)
         add(ListKey.FAVORITES, ctx.getString(R.string.favorites), g?.favorites)
         add(ListKey.ALL, ctx.getString(R.string.all_channels), g?.all)
         g?.groups?.forEach { add(ListKey(it.name, false), it.name, it.count) }

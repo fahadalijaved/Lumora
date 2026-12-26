@@ -509,6 +509,17 @@
     <string name="importing_playlist">Подготовка: %1$s…</string>
     <string name="import_downloading">Загрузка</string>
     <string name="import_saving">Сохранение</string>
+    <string name="last_channels">Последние каналы</string>
+    <string name="channel_rename">Переименовать</string>
+    <string name="channel_hide">Скрыть этот канал</string>
+    <string name="channel_hidden">Скрыто: %1$s</string>
+    <string name="channels_back">Вернуть скрытые каналы</string>
+    <string name="start_last">Начинать с последнего канала</string>
+    <string name="start_last_line">В режиме IPTV Lumora сразу открывает последний канал</string>
+    <string name="channel_rename_hint">Оставьте пустым, чтобы вернуть название провайдера</string>
+    <string name="iptv_loads">Что загружать</string>
+    <string name="iptv_loads_line">Уберите то, что не смотрите: список загрузится быстрее</string>
+    <string name="iptv_loads_one">Что-то одно должно остаться включённым</string>
     <string name="importing_hint">Загружаем каналы, фильмы и сериалы. Это нужно только один раз.</string>
     <string name="chooser_welcome">Добро пожаловать в Lumora</string>
     <string name="searching">Поиск…</string>

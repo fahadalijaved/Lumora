@@ -171,12 +171,9 @@ class GuideActivity : AppCompatActivity() {
     }
 
     private fun canCatchUp(e: EpgEntry): Boolean {
-        // Catch-up is the provider's timeshift: Xtream only.
         val ch = channel ?: return false
-        if (client == null || ch.streamId == null) return false
-        val days = ch.catchupDays ?: 0
-        val withinWindow = System.currentTimeMillis() - e.startMs < days * DateUtils.DAY_IN_MILLIS
-        return e.hasArchive || (days > 0 && withinWindow)
+        // The server said so for this very programme, else what the channel says it keeps.
+        return e.hasArchive && client != null && ch.streamId != null || com.fahadali.lumora.data.epg.CatchUp.possible(ch, e.startMs, System.currentTimeMillis())
     }
 
     private fun watchLive() {
@@ -211,11 +208,10 @@ class GuideActivity : AppCompatActivity() {
     }
 
     private fun catchUp(e: EpgEntry) {
-        val c = client ?: return
         val ch = channel ?: return
         val pl = playlist ?: return
-        val id = ch.streamId ?: return
-        val url = c.timeshiftUrl(id, e.startMs, e.endMs, pl.serverTimezone)
+        val url = ch.streamId?.let { id -> client?.timeshiftUrl(id, e.startMs, e.endMs, pl.serverTimezone) }
+            ?: com.fahadali.lumora.data.epg.CatchUp.url(ch, pl, client, e.startMs, e.endMs, System.currentTimeMillis()) ?: return
         startActivity(
             PlayerActivity.queueIntent(
                 this, ch.playlistId,

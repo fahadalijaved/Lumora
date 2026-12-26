@@ -499,6 +499,17 @@
     <string name="importing_playlist">%1$s instellen…</string>
     <string name="import_downloading">Downloaden</string>
     <string name="import_saving">Opslaan</string>
+    <string name="last_channels">Laatste zenders</string>
+    <string name="channel_rename">Naam wijzigen</string>
+    <string name="channel_hide">Deze zender verbergen</string>
+    <string name="channel_hidden">%1$s is verborgen</string>
+    <string name="channels_back">Verborgen zenders terughalen</string>
+    <string name="start_last">Starten op de laatste zender</string>
+    <string name="start_last_line">Met IPTV opent Lumora meteen op wat je het laatst keek</string>
+    <string name="channel_rename_hint">Laat leeg voor de naam van je aanbieder</string>
+    <string name="iptv_loads">Wat er wordt geladen</string>
+    <string name="iptv_loads_line">Laat weg wat je niet kijkt: de lijst laadt sneller</string>
+    <string name="iptv_loads_one">Eén ervan moet aan blijven</string>
     <string name="importing_hint">Zenders, films en series worden geladen. Dit gebeurt maar één keer.</string>
     <string name="chooser_welcome">Welkom bij Lumora</string>
     <string name="searching">Zoeken…</string>

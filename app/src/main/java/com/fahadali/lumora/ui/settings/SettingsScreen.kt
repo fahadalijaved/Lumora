@@ -314,6 +314,12 @@ private fun SourcesPage(env: SettingsEnv, host: SettingsHost) {
                         }
                     }
                 }
+                shell.activePlaylist.value?.let { p ->
+                    val names = listOf(com.fahadali.lumora.data.db.Kind.LIVE to R.string.tab_live, com.fahadali.lumora.data.db.Kind.MOVIE to R.string.tab_movies, com.fahadali.lumora.data.db.Kind.SERIES to R.string.tab_series)
+                        .filter { (kind, _) -> env.app.listParts.loads(p.id, kind) }.joinToString(", ") { (_, name) -> env.s(name) }
+                    action("iptv_loads", env.s(R.string.iptv_loads), names) { shell.dialogs.showAccount(p) {} }
+                }
+                switchPref(env, SettingsKeys.TV_START_LAST, R.string.start_last, R.string.start_last_line) { SettingsKeys.TV_START_LAST.set(env.prefs, it) }
                 // Automatic refresh updates IPTV playlists and guides only.
                 listPref(env, host, SettingsKeys.AUTO_REFRESH_HOURS, R.string.pref_auto_refresh) {
                     SettingsKeys.AUTO_REFRESH_HOURS.set(env.prefs, it)

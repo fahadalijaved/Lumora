@@ -264,7 +264,21 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         warmUp {
             ready = true
             splash?.let(::dismissSplash)
-            if (!chooser.isShowing && !profilePicker.isShowing) playEntrance()
+            if (!chooser.isShowing && !profilePicker.isShowing) {
+                playEntrance()
+                startOnLast()
+            }
+        }
+    }
+
+    /** Asked for in Settings: with IPTV, straight to the channel watched last. Once per start of the app, not after a fold. */
+    private fun startOnLast() {
+        val p = activePlaylist.value ?: return
+        if (startedOnLast || p.isStremio || !com.fahadali.lumora.ui.settings.SettingsKeys.TV_START_LAST.get(settings.prefs)) return
+        startedOnLast = true
+        lifecycleScope.launch {
+            val ch = repo.observeRecentChannels(p.id).first().firstOrNull { it.kind == com.fahadali.lumora.data.db.Kind.LIVE } ?: return@launch
+            lifecycle.withResumed { com.fahadali.lumora.ui.common.Navigator.open(this@MainActivity, ch) }
         }
     }
 
@@ -290,7 +304,10 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         get() = activePlaylist.value?.let { com.fahadali.lumora.data.ImportProgress.comingIn(it) && it.id in refreshing.value } == true
 
     private fun liftCurtain() {
-        if (!settingUp) curtain.hide { playEntrance() }
+        if (settingUp) return
+        curtain.hide { playEntrance() }
+        // Over to IPTV, or IPTV was the answer to the start question.
+        startOnLast()
     }
 
     private fun warmUp(whole: Boolean = false, done: () -> Unit) {
@@ -919,7 +936,12 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
             val last = settings.prefs.getLong(KEY_LAST_IPTV, -1)
             val iptv = playlists.value.filterNot { it.isStremio }
             val target = iptv.firstOrNull { it.id == last } ?: iptv.firstOrNull()
-            if (target == null) dialogs.showAddChooser() else switchPlaylist(target.id)
+            if (target == null) dialogs.showAddChooser() else {
+                val there = target.id == activePlaylist.value?.id
+                switchPlaylist(target.id)
+                // The page was ready under the question: nothing lifts, so it is said here.
+                if (there) startOnLast()
+            }
             return
         }
         // Stremio: "Who's watching?" first (Netflix / Nuvio style).
@@ -2143,6 +2165,8 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         private const val WARMUP_MAX_MS = 9_000L
         /** The page of a playlist switched to; past this it says itself that it loads. */
         private const val SWITCH_MAX_MS = 45_000L
+        /** The process's, not the screen's: a fold makes the screen again. */
+        private var startedOnLast = false
         private const val SWITCH_WORDS_MS = 1_500L
         private const val REBUILD_AFTER_MS = 30 * 60 * 1000L
         private const val SPINNER_DELAY_MS = 300L

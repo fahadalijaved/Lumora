@@ -494,6 +494,17 @@
     <string name="importing_playlist">Menyiapkan %1$s…</string>
     <string name="import_downloading">Mengunduh</string>
     <string name="import_saving">Menyimpan</string>
+    <string name="last_channels">Saluran terakhir</string>
+    <string name="channel_rename">Ganti nama</string>
+    <string name="channel_hide">Sembunyikan saluran ini</string>
+    <string name="channel_hidden">%1$s disembunyikan</string>
+    <string name="channels_back">Kembalikan saluran tersembunyi</string>
+    <string name="start_last">Mulai dari saluran terakhir</string>
+    <string name="start_last_line">Dengan IPTV, Lumora langsung membuka yang terakhir ditonton</string>
+    <string name="channel_rename_hint">Kosongkan untuk kembali ke nama dari penyedia</string>
+    <string name="iptv_loads">Yang dimuat</string>
+    <string name="iptv_loads_line">Lewati yang tidak kamu tonton: daftar dimuat lebih cepat</string>
+    <string name="iptv_loads_one">Salah satunya harus tetap aktif</string>
     <string name="importing_hint">Memuat channel, film, dan serial. Ini hanya sekali.</string>
     <string name="chooser_welcome">Selamat datang di Lumora</string>
     <string name="searching">Mencari…</string>

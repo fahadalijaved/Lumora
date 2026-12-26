@@ -50,9 +50,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,6 +64,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahadali.lumora.R
+import com.fahadali.lumora.ui.m3e.components.LumoraFilterChip
+import com.fahadali.lumora.ui.common.Hud
+import com.fahadali.lumora.data.db.Kind
+import com.fahadali.lumora.app
 import com.fahadali.lumora.data.ExpiryNotice
 import com.fahadali.lumora.data.db.PlaylistEntity
 import com.fahadali.lumora.ui.m3e.components.LumoraSheetBottom
@@ -258,6 +264,7 @@ class AccountDialog : M3eDialogFragment() {
                                 }
                             }
                         }
+                        if (!playlist.isStremio) WhatItLoads(playlist.id)
                         // Edit playlist: a tonal button of the content (not a settings row inside
                         // the dialog), under the account lines.
                         FilledTonalButton(
@@ -336,6 +343,28 @@ class AccountDialog : M3eDialogFragment() {
 
         fun newInstance(id: Long, onPlaylistsPage: Boolean) = AccountDialog().apply {
             arguments = bundleOf(ARG_ID to id, ARG_ON_PAGE to onPlaylistsPage)
+        }
+    }
+}
+
+/** Live TV, films, series: what of the list is loaded ([com.fahadali.lumora.data.ListParts]). Refresh, right below, brings it. */
+@Composable
+private fun WhatItLoads(playlistId: Long) {
+    val context = LocalContext.current
+    val parts = context.app.listParts
+    var out by remember { mutableStateOf(parts.leftOut(playlistId)) }
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
+        Text(stringResource(R.string.iptv_loads), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.iptv_loads_line), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+        // Their names are as long as the language makes them: over two lines, never cut.
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((kind, name) in listOf(Kind.LIVE to R.string.tab_live, Kind.MOVIE to R.string.tab_movies, Kind.SERIES to R.string.tab_series)) {
+                val on = kind !in out
+                LumoraFilterChip(selected = on, onClick = {
+                    if (!parts.set(playlistId, kind, !on)) Hud.show(context, R.string.iptv_loads_one)
+                    out = parts.leftOut(playlistId)
+                }, label = stringResource(name))
+            }
         }
     }
 }

@@ -317,6 +317,14 @@ private fun EditCategoriesContent(
         if (q.isEmpty()) {
             val help = strings.getString(R.string.live_edit_help)
             add("d:help", PageBlock.TYPE_DESCRIPTION) { PageDescription(help) }
+            if (kind == com.fahadali.lumora.data.db.Kind.LIVE && cats.hidden(playlistId, com.fahadali.lumora.data.CategoryPrefs.ONE).isNotEmpty()) {
+                add("d:back", PageBlock.TYPE_DESCRIPTION) {
+                    androidx.compose.material3.TextButton(
+                        onClick = { cats.showOnly(playlistId, com.fahadali.lumora.data.CategoryPrefs.ONE, emptyList(), null); host.changed() },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    ) { Text(strings.getString(R.string.channels_back)) }
+                }
+            }
         }
         val order = pinned.map { it.name }
 

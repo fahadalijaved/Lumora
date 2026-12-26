@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.BookmarkRemove
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.GridView
@@ -249,6 +250,7 @@ object LumoraIcons {
         val pin: ImageVector get() = Icons.Outlined.PushPin
         val reorder: ImageVector get() = Icons.Outlined.Reorder
         val backup: ImageVector get() = Icons.Outlined.SwapHoriz
+        val rename: ImageVector get() = Icons.Outlined.Edit
         val hide: ImageVector get() = Icons.Outlined.VisibilityOff
         val show: ImageVector get() = Icons.Outlined.Visibility
         val feeds: ImageVector get() = Icons.Outlined.GridView
