@@ -380,11 +380,13 @@ private class PhonePage(
                 throw e
             } catch (e: Exception) {
                 val f = if (p is TvPhoneForm.XtreamLogin) TvPhoneForm.xtreamFailure(e) else TvPhoneForm.m3uFailure(e)
-                f to e.message
+                f to e
             }
             if (failure != null) {
-                ui(my) { status.setText(R.string.tv_r3_shell_phone_check_failed) }
-                return@runBlocking TvPhoneForm.Reply(422, failureText(failure.first, failure.second), field = failure.first.field, retry = true)
+                // On the TV too: the phone's page may be gone by the time somebody asks why.
+                val why = failureText(failure.first, failure.second)
+                ui(my) { status.text = why }
+                return@runBlocking TvPhoneForm.Reply(422, why, field = failure.first.field, retry = true)
             }
         }
         if (!alive || my != session) return@runBlocking TvPhoneForm.Reply(410, copy.closed, closed = true)
@@ -459,9 +461,9 @@ private class PhonePage(
         return id
     }
 
-    private fun failureText(f: TvPhoneForm.Failure, detail: String?): String {
-        if (f == TvPhoneForm.Failure.SERVER_SAID) return ctx.getString(R.string.tv_r3_shell_page_server_said, detail.orEmpty())
-        return ctx.getString(
+    private fun failureText(f: TvPhoneForm.Failure, e: Exception): String {
+        if (f == TvPhoneForm.Failure.SERVER_SAID) return ctx.getString(R.string.tv_r3_shell_page_server_said, e.message.orEmpty())
+        val said = ctx.getString(
             when (f) {
                 TvPhoneForm.Failure.REFUSED -> R.string.tv_r3_shell_page_refused
                 TvPhoneForm.Failure.UNREACHABLE, TvPhoneForm.Failure.SERVER_SAID -> R.string.tv_r3_shell_page_unreachable_server
@@ -470,6 +472,8 @@ private class PhonePage(
                 TvPhoneForm.Failure.LINK_UNREACHABLE -> R.string.tv_r3_shell_page_unreachable_link
             },
         )
+        val unreached = f == TvPhoneForm.Failure.UNREACHABLE || f == TvPhoneForm.Failure.LINK_UNREACHABLE
+        return if (unreached) com.fahadali.lumora.data.xtream.LoginReason.after(said, e) else said
     }
 
     private fun added(id: Long, name: String) {
