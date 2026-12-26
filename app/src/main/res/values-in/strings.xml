@@ -724,7 +724,7 @@
     <string name="devices_line">Keduanya tetap sama</string>
     <string name="devices_intro">Pasangkan TV sekali saja. Yang kamu tambah atau ubah di satu perangkat ada juga di yang lain, di rumah dengan Wi-Fi yang sama.</string>
     <string name="devices_add">Tambah TV</string>
-    <string name="devices_add_how">Di TV, buka Setelan › Ponsel dan TV. TV menampilkan nomor dan kode untuk dipindai.</string>
+    <string name="devices_add_how">Di TV, buka Pengaturan › Ponsel dan TV. TV menampilkan nomor dan kode untuk dipindai.</string>
     <string name="devices_number">Nomor di TV</string>
     <string name="devices_looking">Mencari TV-mu…</string>
     <string name="devices_found">Ditemukan: %1$s</string>
