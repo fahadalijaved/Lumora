@@ -76,6 +76,8 @@ internal object UpdateOffer {
                     val waiting = s is UpdateUi.Ready && Updates.wanted(act) == version
                     val offer = (s is UpdateUi.Found || s is UpdateUi.Ready) && Updates.autoCheck(act) && Updates.offerDue(act, version)
                     if (!waiting && !offer) return@collectLatest
+                    // What stands over the page comes a moment after the start: covered or not is only known then.
+                    delay(1000)
                     while (!free()) delay(300)
                     open(act)
                     Updates.markOffered(act, version)
