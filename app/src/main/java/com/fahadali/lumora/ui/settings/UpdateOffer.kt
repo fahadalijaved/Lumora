@@ -34,6 +34,8 @@ import kotlinx.coroutines.launch
  */
 internal object UpdateOffer {
     private const val TAG = "update_offer"
+    private const val LOOK_MS = 300L
+    private const val CALM_LOOKS = 5
 
     private val asked = MutableStateFlow<UpdateUi>(UpdateUi.Idle)
     private var job: Job? = null
@@ -65,8 +67,11 @@ internal object UpdateOffer {
         }
     }
 
-    /** From the main page's onCreate. [free]: nothing stands over the page (who's watching, a PIN, the loading screen, a menu). */
-    fun follow(act: AppCompatActivity, free: () -> Boolean) {
+    /**
+     * From the main page's onCreate. [covered]: a start screen stands over the page (who's watching, the loading screen).
+     * [free]: nothing at all does, a menu or a PIN neither; not asked any more once the offer itself is up.
+     */
+    fun follow(act: AppCompatActivity, covered: () -> Boolean, free: () -> Boolean = { !covered() }) {
         act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 if (Updates.lookAtOpening(act)) check(act, show = false)
@@ -76,22 +81,41 @@ internal object UpdateOffer {
                     val waiting = s is UpdateUi.Ready && Updates.wanted(act) == version
                     val offer = (s is UpdateUi.Found || s is UpdateUi.Ready) && Updates.autoCheck(act) && Updates.offerDue(act, version)
                     if (!waiting && !offer) return@collectLatest
-                    // What stands over the page comes a moment after the start: covered or not is only known then.
-                    delay(1000)
-                    while (!free()) delay(300)
-                    open(act)
-                    Updates.markOffered(act, version)
-                    Updates.markTold(act, version)
-                    if (waiting) act.app.appScope.launch { UpdateInstaller.carryOn(act.applicationContext, (s as UpdateUi.Ready).file, version) }
+                    while (true) {
+                        settled(free = free)
+                        open(act)
+                        Updates.markTold(act, version)
+                        if (waiting) act.app.appScope.launch { UpdateInstaller.carryOn(act.applicationContext, (s as UpdateUi.Ready).file, version) }
+                        // Gone: it was answered. Something came over the page: it steps aside, and comes back when that is gone.
+                        while (isOpen(act) && !covered()) delay(LOOK_MS)
+                        if (!isOpen(act)) break
+                        close(act)
+                    }
                 }
             }
         }
     }
 
+    /** Free for a second and a half on end: between two start screens the page lies open for a moment. */
+    internal suspend fun settled(everyMs: Long = LOOK_MS, free: () -> Boolean) {
+        var calm = 0
+        while (calm < CALM_LOOKS) {
+            delay(everyMs)
+            calm = if (free()) calm + 1 else 0
+        }
+    }
+
+    private fun isOpen(act: AppCompatActivity) = act.supportFragmentManager.findFragmentByTag(TAG) != null
+
+    private fun close(act: AppCompatActivity) {
+        val fm = act.supportFragmentManager
+        if (!fm.isStateSaved) fm.findFragmentByTag(TAG)?.let { fm.beginTransaction().remove(it).commitNowAllowingStateLoss() }
+    }
+
     fun open(act: AppCompatActivity) {
         val fm = act.supportFragmentManager
         if (act.isFinishing || fm.isStateSaved || fm.findFragmentByTag(TAG) != null) return
-        fm.beginTransaction().add(android.R.id.content, UpdateDialog(), TAG).commitAllowingStateLoss()
+        fm.beginTransaction().add(android.R.id.content, UpdateDialog(), TAG).commitNowAllowingStateLoss()
     }
 
     /** What there is to open: a newer one found, on its way, ready, or one whose download failed. */
@@ -121,6 +145,8 @@ internal class UpdateDialog : M3eDialogFragment() {
             onInstall = { (state as? UpdateUi.Ready)?.let { r -> scope.launch { UpdateInstaller.start(context, r.file, r.release.version) } } },
             onDismiss = {
                 UpdateInstaller.forget(context)
+                // Only an answer keeps it quiet for a day; hidden while it downloads, it comes back when that is done.
+                if (state !is UpdateUi.Downloading) updateVersion(state)?.let { Updates.markOffered(context, it) }
                 dismiss()
             },
             installing = installing,
