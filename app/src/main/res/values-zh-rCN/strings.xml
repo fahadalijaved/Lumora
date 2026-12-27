@@ -642,6 +642,7 @@
     <string name="update_installing_permission">需要先允许 Lumora 安装应用。请在打开的页面中开启，然后返回，安装会自动继续。</string>
     <string name="update_installing_preparing">正在准备更新…</string>
     <string name="update_installing_confirm">正在安装。请在手机弹出的窗口中确认更新。</string>
+    <string name="update_installing_still">仍未获得允许。如果列表中有两个 Lumora，请将两个都打开，然后返回。</string>
     <string name="update_open_settings">打开设置</string>
     <string name="update_show_again">再次显示</string>
     <string name="update_try_again">重试</string>

@@ -656,6 +656,7 @@
     <string name="update_installing_permission">O celular precisa permitir que o Lumora instale apps. Ative isso na tela que se abre e volte: a instalação continua sozinha.</string>
     <string name="update_installing_preparing">Preparando a atualização…</string>
     <string name="update_installing_confirm">Instalando. O celular está pedindo que você confirme a atualização.</string>
+    <string name="update_installing_still">Ainda não está permitido. Se o Lumora aparecer duas vezes nessa lista, ative os dois e volte.</string>
     <string name="update_open_settings">Abrir configurações</string>
     <string name="update_show_again">Mostrar de novo</string>
     <string name="update_try_again">Tentar de novo</string>

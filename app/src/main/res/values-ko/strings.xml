@@ -642,6 +642,7 @@
     <string name="update_installing_permission">Lumora가 앱을 설치할 수 있도록 허용해야 해요. 열리는 화면에서 켠 다음 돌아오면 설치가 자동으로 계속돼요.</string>
     <string name="update_installing_preparing">업데이트를 준비하는 중…</string>
     <string name="update_installing_confirm">설치 중이에요. 휴대폰에 표시된 창에서 업데이트를 확인해 주세요.</string>
+    <string name="update_installing_still">아직 허용되지 않았습니다. 목록에 Lumora가 두 번 있으면 둘 다 켠 다음 돌아오세요.</string>
     <string name="update_open_settings">설정 열기</string>
     <string name="update_show_again">다시 표시</string>
     <string name="update_try_again">다시 시도</string>

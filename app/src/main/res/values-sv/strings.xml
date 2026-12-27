@@ -649,6 +649,7 @@
     <string name="update_installing_permission">Telefonen behöver tillåta att Lumora installerar appar. Slå på det på skärmen som öppnas och kom sedan tillbaka: installationen fortsätter av sig själv.</string>
     <string name="update_installing_preparing">Förbereder uppdateringen…</string>
     <string name="update_installing_confirm">Installerar. Telefonen ber dig bekräfta uppdateringen.</string>
+    <string name="update_installing_still">Det är fortfarande inte tillåtet. Om Lumora finns två gånger i listan slår du på båda och kommer sedan tillbaka.</string>
     <string name="update_open_settings">Öppna inställningar</string>
     <string name="update_show_again">Visa igen</string>
     <string name="update_try_again">Försök igen</string>

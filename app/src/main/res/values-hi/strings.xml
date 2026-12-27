@@ -649,6 +649,7 @@
     <string name="update_installing_permission">आपके फ़ोन पर Lumora को ऐप इंस्टॉल करने की अनुमति चाहिए। खुलने वाली स्क्रीन पर इसे चालू करें, फिर वापस आएं: इंस्टॉल अपने-आप आगे बढ़ेगा।</string>
     <string name="update_installing_preparing">अपडेट तैयार हो रहा है…</string>
     <string name="update_installing_confirm">इंस्टॉल हो रहा है। आपका फ़ोन अपडेट की पुष्टि करने के लिए पूछ रहा है।</string>
+    <string name="update_installing_still">अभी भी अनुमति नहीं मिली है। अगर उस सूची में Lumora दो बार है, तो दोनों चालू करें और फिर वापस आएँ।</string>
     <string name="update_open_settings">सेटिंग खोलें</string>
     <string name="update_show_again">फिर से दिखाएं</string>
     <string name="update_try_again">फिर कोशिश करें</string>

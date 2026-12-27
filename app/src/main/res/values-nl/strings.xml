@@ -649,6 +649,7 @@
     <string name="update_installing_permission">Je telefoon moet Lumora toestaan apps te installeren. Zet dat aan op het scherm dat opent en kom dan terug: de installatie gaat vanzelf verder.</string>
     <string name="update_installing_preparing">De update wordt voorbereid…</string>
     <string name="update_installing_confirm">Installeren. Je telefoon vraagt je de update te bevestigen.</string>
+    <string name="update_installing_still">Het is nog niet toegestaan. Staat Lumora twee keer in die lijst, zet ze dan allebei aan en kom terug.</string>
     <string name="update_open_settings">Instellingen openen</string>
     <string name="update_show_again">Opnieuw tonen</string>
     <string name="update_try_again">Opnieuw proberen</string>

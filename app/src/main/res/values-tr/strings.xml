@@ -649,6 +649,7 @@
     <string name="update_installing_permission">Telefonunuzun, Lumora\'nın uygulama yüklemesine izin vermesi gerekiyor. Açılan ekranda izni açıp geri dönün: yükleme kendiliğinden devam eder.</string>
     <string name="update_installing_preparing">Güncelleme hazırlanıyor…</string>
     <string name="update_installing_confirm">Yükleniyor. Telefonunuz güncellemeyi onaylamanızı istiyor.</string>
+    <string name="update_installing_still">Hâlâ izin verilmedi. Lumora o listede iki kez görünüyorsa ikisini de açıp geri dönün.</string>
     <string name="update_open_settings">Ayarları aç</string>
     <string name="update_show_again">Tekrar göster</string>
     <string name="update_try_again">Tekrar dene</string>

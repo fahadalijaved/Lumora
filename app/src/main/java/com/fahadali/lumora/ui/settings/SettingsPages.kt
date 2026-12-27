@@ -440,7 +440,7 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
                         scope.launch { UpdateInstaller.start(context, ready.file, ready.release.version) }
                     }
                 },
-                onDismiss = { host.dismiss() },
+                onDismiss = { UpdateInstaller.forget(context); host.dismiss() },
                 installing = installing,
                 onAllow = { UpdateInstaller.askForPermission(context) },
                 onConfirmAgain = { UpdateInstaller.confirmAgain(context) },

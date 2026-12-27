@@ -649,6 +649,7 @@
     <string name="update_installing_permission">آپ کے فون کو چاہیے کہ Lumora کو ایپس انسٹال کرنے کی اجازت دے۔ کھلنے والی اسکرین پر اسے آن کریں، پھر واپس آئیں: انسٹال خود جاری رہے گا۔</string>
     <string name="update_installing_preparing">اپ ڈیٹ تیار ہو رہی ہے…</string>
     <string name="update_installing_confirm">انسٹال ہو رہا ہے۔ آپ کا فون اپ ڈیٹ کی تصدیق مانگ رہا ہے۔</string>
+    <string name="update_installing_still">ابھی تک اجازت نہیں ملی۔ اگر اس فہرست میں Lumora دو بار ہے تو دونوں کو آن کریں، پھر واپس آئیں۔</string>
     <string name="update_open_settings">سیٹنگز کھولیں</string>
     <string name="update_show_again">دوبارہ دکھائیں</string>
     <string name="update_try_again">دوبارہ کوشش کریں</string>
