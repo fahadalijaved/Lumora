@@ -95,10 +95,10 @@ fun ProfilePinDialog(
         ProfilePin.MODE_UNLOCK -> title ?: stringResource(R.string.pin_enter)
         else -> stringResource(if (first == null) R.string.pin_choose else R.string.pin_confirm)
     }
+    val parental = remember { ParentalPin(context) }
+    val lock = context.app.profileLock
+    fun right(p: String) = if (profile >= 0) lock.check(profile, p) else parental.check(p)
     val submit: () -> Unit = submit@{
-        val parental = ParentalPin(context)
-        val lock = context.app.profileLock
-        fun right(p: String) = if (profile >= 0) lock.check(profile, p) else parental.check(p)
         if (mode == ProfilePin.MODE_SET) {
             when {
                 first == null && entered.length < MIN_DIGITS -> error = R.string.pin_too_short
@@ -140,7 +140,13 @@ fun ProfilePinDialog(
             Column {
                 LumoraPinField(
                     value = entered,
-                    onValueChange = { v -> entered = v.filter { it.isDigit() }.take(MAX_DIGITS); error = null },
+                    onValueChange = { v ->
+                        val more = v.length > entered.length
+                        entered = v.filter { it.isDigit() }.take(MAX_DIGITS)
+                        error = null
+                        // The right last digit is enough: OK is for a PIN that isn't right (or a new one's first round).
+                        if (more && entered.length >= MIN_DIGITS && if (mode == ProfilePin.MODE_SET) entered == first else right(entered)) submit()
+                    },
                     error = error,
                     modifier = Modifier.focusRequester(focus),
                     onDone = { submit() },

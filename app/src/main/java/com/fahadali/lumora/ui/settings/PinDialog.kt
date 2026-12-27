@@ -84,11 +84,10 @@ class PinDialog : M3eDialogFragment() {
             else result(KEY_RESULT, bundleOf(RESULT_EVENT to event, RESULT_PURPOSE to purpose))
             dismiss()
         }
+        val pin = remember { ParentalPin(requireContext()) }
+        val lock = app.profileLock
+        fun right(p: String) = if (profile >= 0) lock.check(profile, p) else pin.check(p)
         val submit: () -> Unit = submit@{
-            val ctx = context ?: return@submit
-            val lock = app.profileLock
-            val pin = ParentalPin(ctx)
-            fun right(p: String) = if (profile >= 0) lock.check(profile, p) else pin.check(p)
             if (mode == MODE_SET) {
                 when {
                     first == null && entered.length < 4 -> error = R.string.pin_too_short
@@ -132,7 +131,13 @@ class PinDialog : M3eDialogFragment() {
                 val keyboard = LocalSoftwareKeyboardController.current
                 PinField(
                     value = entered,
-                    onValueChange = { v -> entered = v.filter { it.isDigit() }.take(MAX_DIGITS); error = null },
+                    onValueChange = { v ->
+                        val more = v.length > entered.length
+                        entered = v.filter { it.isDigit() }.take(MAX_DIGITS)
+                        error = null
+                        // The right last digit is enough: OK is for a PIN that isn't right (or a new one's first round).
+                        if (more && entered.length >= 4 && if (mode == MODE_SET) entered == first else right(entered)) submit()
+                    },
                     error = error,
                     modifier = Modifier.focusRequester(focus),
                     onDone = submit,

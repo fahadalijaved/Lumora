@@ -87,10 +87,10 @@ fun PinPrompt(mode: String, profile: Long, onDone: (String) -> Unit) {
         onDone(event)
         host.changed()
     }
+    val pin = remember { ParentalPin(context) }
+    val lock = context.app.profileLock
+    fun right(p: String) = if (profile >= 0) lock.check(profile, p) else pin.check(p)
     val submit: () -> Unit = submit@{
-        val pin = ParentalPin(context)
-        val lock = context.app.profileLock
-        fun right(p: String) = if (profile >= 0) lock.check(profile, p) else pin.check(p)
         if (mode == PinDialog.MODE_SET) {
             when {
                 first == null && entered.length < 4 -> error = R.string.pin_too_short
@@ -129,7 +129,13 @@ fun PinPrompt(mode: String, profile: Long, onDone: (String) -> Unit) {
             val keyboard = LocalSoftwareKeyboardController.current
             PinField(
                 value = entered,
-                onValueChange = { v -> entered = v.filter { it.isDigit() }.take(PinDialog.MAX_DIGITS); error = null },
+                onValueChange = { v ->
+                    val more = v.length > entered.length
+                    entered = v.filter { it.isDigit() }.take(PinDialog.MAX_DIGITS)
+                    error = null
+                    // The right last digit is enough: OK is for a PIN that isn't right (or a new one's first round).
+                    if (more && entered.length >= 4 && if (mode == PinDialog.MODE_SET) entered == first else right(entered)) submit()
+                },
                 error = error,
                 modifier = Modifier.focusRequester(focus),
                 onDone = submit,
