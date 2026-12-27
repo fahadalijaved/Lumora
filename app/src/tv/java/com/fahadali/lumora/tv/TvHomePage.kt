@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.fahadali.lumora.ui.settings.UpdateOffer
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.db.ChannelEntity
@@ -159,8 +160,7 @@ class TvHomePage(
         }
         if (!library && kind == null) act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                TvUpdates.checkDaily(act)
-                TvUpdates.state(act).map { s -> if (TvUpdates.waiting(s)) com.fahadali.lumora.ui.settings.updateVersion(s) else null }.distinctUntilChanged().collect { v ->
+                UpdateOffer.state(act).map { s -> com.fahadali.lumora.ui.settings.updateVersion(s) }.distinctUntilChanged().collect { v ->
                     if (v == newer) return@collect
                     newer = v
                     // Never under the finger: with the focus among them they are dressed again the next time.
@@ -488,7 +488,7 @@ class TvHomePage(
     private fun dressChips(p: PlaylistEntity) {
         chips.removeAllViews()
         // A newer Lumora comes first, until it is in.
-        newer?.let { v -> chip(act.getString(R.string.tv_update_chip, v), R.drawable.tv_ic_refresh, null) { TvUpdates.open(act) } }
+        newer?.let { v -> chip(act.getString(R.string.tv_update_chip, v), R.drawable.tv_ic_refresh, null) { UpdateOffer.open(act) } }
         chip(act.getString(R.string.pick_for_me), R.drawable.tv_ic_dice, null) { pickForMe(p) }
         // These rows exist (nobody found them in the phone's Settings either): gone once one service is on.
         val some = TvServices.any(act, p.id)

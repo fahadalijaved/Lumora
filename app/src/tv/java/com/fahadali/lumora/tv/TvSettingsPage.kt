@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.lumora.ui.settings.UpdateOffer
 import com.fahadali.lumora.data.AppLanguage
 import com.fahadali.lumora.data.db.Kind
 import com.fahadali.lumora.ui.lumen.LumoraPrefs
@@ -99,7 +100,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     init {
         act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(act.active, act.playlistsFlow, act.refreshing, TvUpdates.state(act)) { a, list, busy, up ->
+                combine(act.active, act.playlistsFlow, act.refreshing, UpdateOffer.state(act)) { a, list, busy, up ->
                     // A download tells how far it is many times a second: the row only says that it is on its way.
                     update = up
                     listOf(a, list, busy, TvUpdates.line(act, up))
@@ -576,7 +577,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
 
     private fun about() {
         row(act.getString(R.string.update_check), TvUpdates.line(act, update), R.drawable.tv_ic_refresh) {
-            if (TvUpdates.waiting(update)) TvUpdates.open(act) else TvUpdates.check(act, show = true)
+            if (UpdateOffer.waiting(update)) UpdateOffer.open(act) else UpdateOffer.check(act, show = true)
         }
         val version = com.fahadali.lumora.BuildConfig.VERSION_NAME
         row(act.getString(R.string.tv_about), act.getString(R.string.tv_r1_pages_about_value, version), R.drawable.tv_ic_info) { TvAbout.show(act) }
