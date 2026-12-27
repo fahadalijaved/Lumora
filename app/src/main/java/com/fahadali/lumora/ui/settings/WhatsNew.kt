@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -129,7 +130,7 @@ internal fun ChangesPrompt(title: String, versions: List<Changes.Version>, onDis
         modifier = Modifier.remoteScroll(scroll, rememberCoroutineScope()),
         title = { Text(title) },
         text = {
-            Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).dialogScroll(scroll, MaterialTheme.colorScheme.surfaceContainerHigh), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).dialogScroll(scroll, MaterialTheme.colorScheme.surfaceContainerHigh), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                 versions.forEachIndexed { i, v ->
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         // Several at once (an update that skipped some): each under its number.
@@ -184,6 +185,7 @@ internal fun WhatsNewPage() {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val all by produceState<List<Changes.Version>?>(null) { value = withContext(Dispatchers.IO) { Changes.all(context) } }
+    val words = LocalResources.current
     val mine = stringResource(R.string.changes_this)
     val earlier = stringResource(R.string.changes_earlier)
     SettingsPage(title = stringResource(R.string.changes)) {
@@ -207,7 +209,7 @@ internal fun WhatsNewPage() {
             group("earlier") {
                 for (v in rest) {
                     val said = v.parts.flatMap { it.lines }.filter { it.lead.isNotEmpty() }.take(3).joinToString(", ") { it.lead.trimEnd('.', ',', ':') }
-                    link("v_" + v.name, context.getString(R.string.update_dialog_title, v.name), listOfNotNull(dayOf(v.date, locale), said.ifEmpty { null }).joinToString("\n")) { host.open(KEY + v.name) }
+                    link("v_" + v.name, words.getString(R.string.update_dialog_title, v.name), listOfNotNull(dayOf(v.date, locale), said.ifEmpty { null }).joinToString("\n")) { host.open(KEY + v.name) }
                 }
             }
         }
