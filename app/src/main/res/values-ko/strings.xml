@@ -749,6 +749,12 @@
     <string name="devices_which">코드를 표시하는 TV가 둘 이상입니다. 어느 것이 내 TV인가요?</string>
     <string name="devices_privacy">휴대전화와 TV를 연결한 경우에만 이 정보가 다른 기기로도 전달됩니다. 암호화되어 집 네트워크로만 전송되며 서버를 거치지 않습니다.</string>
     <string name="devices_favourites">즐겨찾기와 내 목록</string>
+    <string name="finger_next">다음부터 내 지문 사용</string>
+    <string name="finger_open">%1$s 열기</string>
+    <string name="finger_pin">PIN 사용</string>
+    <string name="tv_unlock">%2$s에서 %1$s 잠금 해제</string>
+    <string name="tv_unlock_failed">%1$s에서 더 이상 PIN을 묻지 않습니다</string>
+    <string name="devices_unreached">휴대전화가 TV에 연결할 수 없습니다. 둘 다 같은 Wi-Fi에 있어야 하고, VPN이 홈 네트워크를 허용해야 합니다.</string>
     <string name="cine_grids_actor">배우</string>
     <string name="cine_grids_quick_episodes">에피소드</string>
     <string name="cine_grids_details_series">상세정보 및 에피소드</string>

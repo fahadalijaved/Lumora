@@ -2,11 +2,18 @@
 
 package com.fahadali.lumora.ui.main
 
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
@@ -15,21 +22,26 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
@@ -55,6 +67,8 @@ fun ProfilePinDialog(
     profile: Long,
     /** The question's own title ("Enter Dad's PIN"); null: the plain one for [mode]. */
     title: String? = null,
+    /** What the fingerprint sheet says ("Open Dad") where a finger may do instead of the PIN; null: only the PIN. */
+    finger: String? = null,
     onDismiss: () -> Unit,
     onDone: (event: String) -> Unit,
 ) {
@@ -63,6 +77,19 @@ fun ProfilePinDialog(
     var entered by rememberSaveable(mode, profile) { mutableStateOf("") }
     var error by rememberSaveable(mode, profile) { mutableStateOf<Int?>(null) }
     val focus = remember { FocusRequester() }
+    val activity = LocalActivity.current
+    val canFinger = remember(mode, profile) { finger != null && profile >= 0 && mode == ProfilePin.MODE_UNLOCK && activity != null && Fingerprint.ready(context) }
+    var byPin by rememberSaveable(mode, profile) { mutableStateOf(!canFinger || !context.app.profileFinger.opens(profile)) }
+    var next by rememberSaveable(mode, profile) { mutableStateOf(true) }
+    if (!byPin && activity != null && finger != null) {
+        val done by rememberUpdatedState(onDone)
+        val dismiss by rememberUpdatedState(onDismiss)
+        DisposableEffect(profile) {
+            val end = Fingerprint.ask(activity, finger, onOk = { done(ProfilePin.EVENT_UNLOCKED) }, onPin = { byPin = true }, onCancel = { dismiss() })
+            onDispose { end() }
+        }
+        return
+    }
     val heading = when (mode) {
         ProfilePin.MODE_REMOVE -> stringResource(R.string.pin_enter_current)
         ProfilePin.MODE_UNLOCK -> title ?: stringResource(R.string.pin_enter)
@@ -96,6 +123,7 @@ fun ProfilePinDialog(
             if (mode == ProfilePin.MODE_REMOVE) {
                 if (profile >= 0) lock.clear(profile) else parental.clear()
             }
+            if (canFinger) context.app.profileFinger.set(profile, next)
             onDone(if (mode == ProfilePin.MODE_REMOVE) ProfilePin.EVENT_REMOVED else ProfilePin.EVENT_UNLOCKED)
         } else {
             entered = ""
@@ -109,13 +137,22 @@ fun ProfilePinDialog(
         title = { Text(heading) },
         text = {
             val keyboard = LocalSoftwareKeyboardController.current
-            LumoraPinField(
-                value = entered,
-                onValueChange = { v -> entered = v.filter { it.isDigit() }.take(MAX_DIGITS); error = null },
-                error = error,
-                modifier = Modifier.focusRequester(focus),
-                onDone = { submit() },
-            )
+            Column {
+                LumoraPinField(
+                    value = entered,
+                    onValueChange = { v -> entered = v.filter { it.isDigit() }.take(MAX_DIGITS); error = null },
+                    error = error,
+                    modifier = Modifier.focusRequester(focus),
+                    onDone = { submit() },
+                )
+                if (canFinger) Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp).toggleable(next, role = Role.Checkbox) { next = it },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = next, onCheckedChange = null)
+                    Text(stringResource(R.string.finger_next), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
             LaunchedEffect(Unit) {
                 runCatching { focus.requestFocus() }
                 keyboard?.show()

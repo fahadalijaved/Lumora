@@ -837,4 +837,12 @@
     <string name="devices_which">More than one TV shows a code. Which one is yours?</string>
     <string name="devices_privacy">Only if you pair a phone and a TV do these also go to the other one: encrypted, over your home network, to no server.</string>
     <string name="devices_favourites">Favourites and My List</string>
+
+    <!-- Phone and TV: a profile opened from the phone (2026-12-27). -->
+    <string name="finger_next">Use my fingerprint next time</string>
+    <string name="finger_open">Open %1$s</string>
+    <string name="finger_pin">Use the PIN</string>
+    <string name="tv_unlock">Unlock %1$s on %2$s</string>
+    <string name="tv_unlock_failed">%1$s isn’t asking any more</string>
+    <string name="devices_unreached">Your phone can’t reach the TV. Both must be on the same Wi-Fi, and a VPN has to allow the home network.</string>
 </resources>

@@ -756,6 +756,12 @@
     <string name="devices_which">Mehr als ein Fernseher zeigt einen Code. Welcher ist deiner?</string>
     <string name="devices_privacy">Nur wenn du ein Handy und einen Fernseher koppelst, gehen diese Daten auch zum anderen Gerät: verschlüsselt, über dein Heimnetz, an keinen Server.</string>
     <string name="devices_favourites">Favoriten und Meine Liste</string>
+    <string name="finger_next">Nächstes Mal meinen Fingerabdruck nehmen</string>
+    <string name="finger_open">%1$s öffnen</string>
+    <string name="finger_pin">PIN eingeben</string>
+    <string name="tv_unlock">%1$s auf %2$s entsperren</string>
+    <string name="tv_unlock_failed">%1$s fragt nicht mehr danach</string>
+    <string name="devices_unreached">Dein Handy erreicht den Fernseher nicht. Beide müssen im selben WLAN sein, und ein VPN muss das Heimnetz zulassen.</string>
     <string name="cine_grids_actor">Schauspieler</string>
     <string name="cine_grids_quick_episodes">Folgen</string>
     <string name="cine_grids_details_series">Details &amp; Folgen</string>

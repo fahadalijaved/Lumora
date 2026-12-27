@@ -277,6 +277,10 @@ class ProfilePicker(private val activity: MainActivity, private val onPick: (Pla
     internal fun pinTitle(profile: Long): String? =
         if (profile < 0) null else tile(profile)?.let { activity.getString(R.string.profile_pin_enter, it.p.name) }
 
+    /** A finger may open a profile; its editor, where the lock comes off, wants the PIN. */
+    internal fun pinFinger(profile: Long): String? =
+        tile(profile)?.takeIf { ProfilePin.parse(state.pin)?.third == PURPOSE_OPEN }?.let { activity.getString(R.string.finger_open, it.p.name) }
+
     internal fun onPinDismiss() {
         state.pin = null
     }

@@ -763,6 +763,12 @@
     <string name="devices_which">Más de una TV muestra un código. ¿Cuál es la tuya?</string>
     <string name="devices_privacy">Solo si vinculas un teléfono y una TV pasan también al otro: cifrados, por tu red doméstica, sin ningún servidor.</string>
     <string name="devices_favourites">Favoritos y Mi lista</string>
+    <string name="finger_next">Usar mi huella la próxima vez</string>
+    <string name="finger_open">Abrir %1$s</string>
+    <string name="finger_pin">Usar el PIN</string>
+    <string name="tv_unlock">Desbloquear %1$s en %2$s</string>
+    <string name="tv_unlock_failed">%1$s ya no pide el PIN</string>
+    <string name="devices_unreached">El teléfono no puede conectar con la TV. Los dos deben estar en la misma red Wi-Fi, y la VPN debe permitir la red doméstica.</string>
     <string name="cine_grids_actor">Reparto</string>
     <string name="cine_grids_quick_episodes">Episodios</string>
     <string name="cine_grids_details_series">Detalles y episodios</string>

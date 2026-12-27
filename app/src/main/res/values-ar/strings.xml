@@ -784,6 +784,12 @@
     <string name="devices_which">أكثر من تلفاز يعرض رمزًا. أيها تلفازك؟</string>
     <string name="devices_privacy">فقط إذا ربطت هاتفًا وتلفازًا تنتقل هذه البيانات أيضًا إلى الجهاز الآخر: مشفّرة، عبر شبكتك المنزلية، وليس إلى أي خادم.</string>
     <string name="devices_favourites">المفضلة وقائمتي</string>
+    <string name="finger_next">استخدم بصمتي في المرة القادمة</string>
+    <string name="finger_open">فتح %1$s</string>
+    <string name="finger_pin">استخدام رمز PIN</string>
+    <string name="tv_unlock">فتح %1$s على %2$s</string>
+    <string name="tv_unlock_failed">لم يعد %1$s يطلب الرمز</string>
+    <string name="devices_unreached">لا يصل هاتفك إلى التلفاز. يجب أن يكونا على شبكة Wi-Fi نفسها، وأن يسمح تطبيق VPN بالشبكة المنزلية.</string>
     <string name="cine_grids_actor">ممثل</string>
     <string name="cine_grids_quick_episodes">الحلقات</string>
     <string name="cine_grids_details_series">التفاصيل والحلقات</string>

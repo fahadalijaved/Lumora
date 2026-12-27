@@ -12,7 +12,9 @@ import com.google.gson.JsonObject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -91,6 +93,7 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
             override fun synced(peer: SyncPeer) { _version.value++ }
             override fun play(what: JsonObject) = player?.play(what) == true
             override fun playing() = player?.playing().orEmpty()
+            override fun unlock(id: String, lock: String) = opened(id, lock)
         })
     }
 
@@ -108,6 +111,38 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
         listener.uninvite()
         _shown.value = null
         if (front && peers.all().isNotEmpty()) finder.show(me, listener.port, open = false) else rest()
+    }
+
+    // A profile's PIN is asked on the TV: a paired phone can open it (the owner, 2026-12-27).
+
+    private class Asked(val id: String, val profile: Long, val open: () -> Unit)
+    @Volatile private var asking: Asked? = null
+
+    /** The PIN of [profile] is asked here. [open], on the main thread: a phone opened it. Returns what ends the question. */
+    fun askPhones(profile: Long, open: () -> Unit): () -> Unit {
+        val mine = Asked(SyncPeers.hex(ByteArray(16).also(SecureRandom()::nextBytes)), profile, open)
+        asking = mine
+        app.appScope.launch(Dispatchers.IO) {
+            val owner = ownerOf(profile) ?: return@launch
+            val lock = app.profileLock.carried(profile) ?: return@launch
+            synchronized(this@SyncHub) { if (asking === mine) listener.asks.value = SyncAsk(mine.id, owner, SyncAsk.proof(mine.id, lock)) }
+        }
+        return { over(mine) }
+    }
+
+    /** False: it was over already. */
+    @Synchronized private fun over(a: Asked): Boolean {
+        if (asking !== a) return false
+        asking = null
+        listener.asks.value = SyncAsk.NONE
+        return true
+    }
+
+    private fun opened(id: String, lock: String): Boolean {
+        val a = asking?.takeIf { it.id == id } ?: return false
+        if (app.profileLock.carried(a.profile) != lock || !over(a)) return false
+        app.appScope.launch(Dispatchers.Main) { a.open() }
+        return true
     }
 
     private fun rest() {
@@ -141,6 +176,8 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
                     talk.note(SyncPeer.AREAS)
                 }
             }
+            // The TV may be asking for a PIN this very moment.
+            else for (p in peers.all()) if (p.tv) launch { listenTo(p.id) }
             // Not in the way of the first screen.
             delay(START_MS)
             while (isActive) {
@@ -153,6 +190,7 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
     fun onAway() {
         front = false
         beat?.cancel()
+        _asked.value = null
         if (tv) {
             _shown.value = null
             app.appScope.launch(Dispatchers.IO) {
@@ -172,6 +210,39 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
     }
 
     // ── The phone ──
+
+    /** [tv] asks for the PIN of [profile] (this phone's own id of it, called [name]). */
+    data class TvAsk(val tv: SyncPeer, val id: String, val profile: Long, val name: String)
+
+    private val _asked = MutableStateFlow<TvAsk?>(null)
+    val asked: StateFlow<TvAsk?> = _asked.asStateFlow()
+
+    /** Hears what the TV asks for as long as Lumora is in front. One that is off, or too old for this, is tried again now and then. */
+    private suspend fun listenTo(id: String) {
+        var seen = ""
+        while (true) {
+            val from = SystemClock.elapsedRealtime()
+            val a = try { caller.waits(id, seen) } catch (e: IOException) { null }
+            currentCoroutineContext().ensureActive()
+            val same = a != null && a.id == seen
+            seen = a?.id.orEmpty()
+            if (!same) {
+                val tv = peers.get(id) ?: return
+                val ask = if (a == null || a.id.isEmpty()) null else playlistOf(a.owner)
+                    // The same lock here: else its PIN would be another one.
+                    ?.takeIf { p -> app.profileLock.carried(p)?.let { SyncAsk.proof(a.id, it) } == a.proof }
+                    ?.let { p -> app.repository.getPlaylist(p)?.let { TvAsk(tv, a.id, p, it.name) } }
+                if (ask != null) _asked.value = ask else if (_asked.value?.tv?.id == id) _asked.value = null
+            }
+            if (a == null) delay(AGAIN_MS) else if (same && SystemClock.elapsedRealtime() - from < SHORT_MS) delay(SHORT_MS)
+        }
+    }
+
+    /** Opens it there. False: the TV isn't asking any more, or is gone. */
+    suspend fun unlock(a: TvAsk): Boolean {
+        val lock = app.profileLock.carried(a.profile) ?: return false
+        return try { caller.unlock(a.tv.id, a.id, lock) } catch (e: IOException) { false }
+    }
 
     fun nearby() = demo()?.let { kotlinx.coroutines.flow.flowOf(it) } ?: finder.tvs()
 
@@ -291,6 +362,8 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
         const val KEY_ME = "sync_me"
         const val START_MS = 4_000L
         const val EVERY_MS = 60_000L
+        const val AGAIN_MS = 10_000L
+        const val SHORT_MS = 1_000L
         const val AWAY_MS = 5 * 60_000L
     }
 }

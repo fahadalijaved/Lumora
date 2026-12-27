@@ -749,6 +749,12 @@
     <string name="devices_which">Lebih daripada satu TV memaparkan kod. Yang mana satu milik anda?</string>
     <string name="devices_privacy">Hanya jika anda memasangkan telefon dan TV, data ini turut dihantar ke peranti satu lagi: disulitkan, melalui rangkaian rumah anda, tanpa pelayan.</string>
     <string name="devices_favourites">Kegemaran dan Senarai Saya</string>
+    <string name="finger_next">Guna cap jari saya lain kali</string>
+    <string name="finger_open">Buka %1$s</string>
+    <string name="finger_pin">Guna PIN</string>
+    <string name="tv_unlock">Buka kunci %1$s pada %2$s</string>
+    <string name="tv_unlock_failed">%1$s tidak lagi meminta PIN</string>
+    <string name="devices_unreached">Telefon anda tidak dapat mencapai TV. Kedua-duanya mesti pada Wi-Fi yang sama, dan VPN mesti membenarkan rangkaian rumah.</string>
     <string name="cine_grids_actor">Pelakon</string>
     <string name="cine_grids_quick_episodes">Episod</string>
     <string name="cine_grids_details_series">Butiran &amp; episod</string>

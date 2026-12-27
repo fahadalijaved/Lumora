@@ -1106,6 +1106,7 @@ private fun Dialogs(a: DownloadsActivity, ui: DownloadsUi) {
             mode = mode,
             profile = profile,
             title = stringResource(R.string.profile_pin_enter, a.ownerName(profile)),
+            finger = stringResource(R.string.finger_open, a.ownerName(profile)),
             onDismiss = { ui.pin = null },
             onDone = { event ->
                 ui.pin = null

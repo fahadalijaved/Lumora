@@ -756,6 +756,12 @@
     <string name="devices_which">একাধিক টিভিতে কোড দেখাচ্ছে। আপনারটি কোনটি?</string>
     <string name="devices_privacy">শুধু ফোন ও টিভি জোড়া দিলে এগুলো অন্যটিতেও যায়: এনক্রিপ্ট করা, আপনার বাড়ির নেটওয়ার্কে, কোনো সার্ভারে নয়।</string>
     <string name="devices_favourites">প্রিয় ও আমার তালিকা</string>
+    <string name="finger_next">পরের বার আমার আঙুলের ছাপ ব্যবহার করুন</string>
+    <string name="finger_open">%1$s খুলুন</string>
+    <string name="finger_pin">PIN ব্যবহার করুন</string>
+    <string name="tv_unlock">%2$s-এ %1$s আনলক করুন</string>
+    <string name="tv_unlock_failed">%1$s আর PIN চাইছে না</string>
+    <string name="devices_unreached">ফোন টিভির সঙ্গে যোগাযোগ করতে পারছে না। দুটিই একই Wi-Fi-এ থাকতে হবে, আর VPN-এ হোম নেটওয়ার্কের অনুমতি থাকতে হবে।</string>
     <string name="cine_grids_actor">অভিনয়শিল্পী</string>
     <string name="cine_grids_quick_episodes">এপিসোড</string>
     <string name="cine_grids_details_series">বিবরণ ও এপিসোড</string>

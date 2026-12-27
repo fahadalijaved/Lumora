@@ -756,6 +756,12 @@
     <string name="devices_which">Meer dan één tv toont een code. Welke is van jou?</string>
     <string name="devices_privacy">Alleen als je een telefoon en een tv koppelt, gaan deze gegevens ook naar de andere: versleuteld, via je thuisnetwerk, naar geen enkele server.</string>
     <string name="devices_favourites">Favorieten en Mijn lijst</string>
+    <string name="finger_next">Volgende keer mijn vingerafdruk gebruiken</string>
+    <string name="finger_open">%1$s openen</string>
+    <string name="finger_pin">Pincode gebruiken</string>
+    <string name="tv_unlock">%1$s ontgrendelen op %2$s</string>
+    <string name="tv_unlock_failed">%1$s vraagt er niet meer om</string>
+    <string name="devices_unreached">Je telefoon kan de tv niet bereiken. Beide moeten op dezelfde wifi zitten en een VPN moet het thuisnetwerk toestaan.</string>
     <string name="cine_grids_actor">Acteur</string>
     <string name="cine_grids_quick_episodes">Afleveringen</string>
     <string name="cine_grids_details_series">Details &amp; afleveringen</string>
