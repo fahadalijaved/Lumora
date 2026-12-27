@@ -643,6 +643,15 @@
     <string name="update_installing_preparing">업데이트를 준비하는 중…</string>
     <string name="update_installing_confirm">설치 중이에요. 휴대폰에 표시된 창에서 업데이트를 확인해 주세요.</string>
     <string name="update_installing_still">아직 허용되지 않았습니다. 목록에 Lumora가 두 번 있으면 둘 다 켠 다음 돌아오세요.</string>
+    <string name="changes">새로운 기능</string>
+    <string name="changes_summary">이 버전과 이전 버전에서 바뀐 점</string>
+    <string name="changes_new">새 기능</string>
+    <string name="changes_better">개선</string>
+    <string name="changes_fixed">수정</string>
+    <string name="changes_this">현재 버전</string>
+    <string name="changes_earlier">이전 버전</string>
+    <string name="changes_all">모든 버전</string>
+    <string name="changes_updated">%1$s의 새로운 기능</string>
     <string name="update_open_settings">설정 열기</string>
     <string name="update_show_again">다시 표시</string>
     <string name="update_try_again">다시 시도</string>

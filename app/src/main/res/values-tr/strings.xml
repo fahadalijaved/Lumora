@@ -650,6 +650,15 @@
     <string name="update_installing_preparing">Güncelleme hazırlanıyor…</string>
     <string name="update_installing_confirm">Yükleniyor. Telefonunuz güncellemeyi onaylamanızı istiyor.</string>
     <string name="update_installing_still">Hâlâ izin verilmedi. Lumora o listede iki kez görünüyorsa ikisini de açıp geri dönün.</string>
+    <string name="changes">Yenilikler</string>
+    <string name="changes_summary">Bu sürümde ve öncekilerde neler değişti</string>
+    <string name="changes_new">Yeni</string>
+    <string name="changes_better">Daha iyi</string>
+    <string name="changes_fixed">Düzeltildi</string>
+    <string name="changes_this">Bu sürüm</string>
+    <string name="changes_earlier">Önceki sürümler</string>
+    <string name="changes_all">Tüm sürümler</string>
+    <string name="changes_updated">%1$s sürümündeki yenilikler</string>
     <string name="update_open_settings">Ayarları aç</string>
     <string name="update_show_again">Tekrar göster</string>
     <string name="update_try_again">Tekrar dene</string>

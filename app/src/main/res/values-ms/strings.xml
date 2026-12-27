@@ -643,6 +643,15 @@
     <string name="update_installing_preparing">Menyediakan kemas kini…</string>
     <string name="update_installing_confirm">Memasang. Telefon anda meminta anda mengesahkan kemas kini.</string>
     <string name="update_installing_still">Masih belum dibenarkan. Jika Lumora ada dua kali dalam senarai itu, hidupkan kedua-duanya, kemudian kembali.</string>
+    <string name="changes">Apa yang baharu</string>
+    <string name="changes_summary">Perubahan dalam versi ini dan versi sebelumnya</string>
+    <string name="changes_new">Baharu</string>
+    <string name="changes_better">Lebih baik</string>
+    <string name="changes_fixed">Dibaiki</string>
+    <string name="changes_this">Versi ini</string>
+    <string name="changes_earlier">Versi terdahulu</string>
+    <string name="changes_all">Semua versi</string>
+    <string name="changes_updated">Apa yang baharu dalam %1$s</string>
     <string name="update_open_settings">Buka tetapan</string>
     <string name="update_show_again">Tunjukkan lagi</string>
     <string name="update_try_again">Cuba lagi</string>

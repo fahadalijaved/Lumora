@@ -183,6 +183,8 @@ fun FormDialog(
     text: (@Composable () -> Unit)? = null,
     neutralButton: (@Composable () -> Unit)? = null,
     bodyGap: Dp = 20.dp,
+    /** On the window itself (a remote's keys, before its buttons get them). */
+    modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
     // Down from a field is the main action (Cancel was nearer, and first).
@@ -193,7 +195,7 @@ fun FormDialog(
         LumoraDialogScrim()
         Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 24.dp), contentAlignment = Alignment.Center) {
             Surface(
-                modifier = Modifier.widthIn(min = 280.dp, max = 560.dp),
+                modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = cs.surfaceContainerHigh,
                 contentColor = cs.onSurfaceVariant,

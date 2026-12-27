@@ -664,6 +664,15 @@
     <string name="update_installing_preparing">Przygotowywanie aktualizacji…</string>
     <string name="update_installing_confirm">Instalowanie. Telefon prosi o potwierdzenie aktualizacji.</string>
     <string name="update_installing_still">Nadal brak zgody. Jeśli Lumora jest na tej liście dwa razy, włącz obie pozycje i wróć.</string>
+    <string name="changes">Co nowego</string>
+    <string name="changes_summary">Co zmieniło się w tej wersji i we wcześniejszych</string>
+    <string name="changes_new">Nowe</string>
+    <string name="changes_better">Lepsze</string>
+    <string name="changes_fixed">Naprawione</string>
+    <string name="changes_this">Ta wersja</string>
+    <string name="changes_earlier">Wcześniejsze wersje</string>
+    <string name="changes_all">Wszystkie wersje</string>
+    <string name="changes_updated">Co nowego w wersji %1$s</string>
     <string name="update_open_settings">Otwórz ustawienia</string>
     <string name="update_show_again">Pokaż ponownie</string>
     <string name="update_try_again">Spróbuj ponownie</string>

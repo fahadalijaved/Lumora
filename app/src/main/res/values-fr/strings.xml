@@ -657,6 +657,15 @@
     <string name="update_installing_preparing">Préparation de la mise à jour…</string>
     <string name="update_installing_confirm">Installation. Votre téléphone vous demande de confirmer la mise à jour.</string>
     <string name="update_installing_still">Ce n\'est toujours pas autorisé. Si Lumora apparaît deux fois dans cette liste, activez les deux, puis revenez.</string>
+    <string name="changes">Nouveautés</string>
+    <string name="changes_summary">Ce qui a changé dans cette version et dans les précédentes</string>
+    <string name="changes_new">Nouveau</string>
+    <string name="changes_better">Amélioré</string>
+    <string name="changes_fixed">Corrigé</string>
+    <string name="changes_this">Cette version</string>
+    <string name="changes_earlier">Versions précédentes</string>
+    <string name="changes_all">Toutes les versions</string>
+    <string name="changes_updated">Nouveautés de la version %1$s</string>
     <string name="update_open_settings">Ouvrir les paramètres</string>
     <string name="update_show_again">Afficher à nouveau</string>
     <string name="update_try_again">Réessayer</string>

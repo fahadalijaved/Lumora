@@ -14,10 +14,12 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.fahadali.lumora.app
+import com.fahadali.lumora.data.update.Changes
 import com.fahadali.lumora.data.update.UpdateInstaller
 import com.fahadali.lumora.data.update.Updates
 import com.fahadali.lumora.ui.m3e.settings.M3eDialogFragment
 import com.fahadali.lumora.work.UpdateDownloadWork
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * A newer Lumora offers itself when the app is opened (the owner, 2026-12-27: "it should be giving update automatically at opening
@@ -34,6 +37,7 @@ import kotlinx.coroutines.launch
  */
 internal object UpdateOffer {
     private const val TAG = "update_offer"
+    private const val NEWS_TAG = "whats_new"
     private const val LOOK_MS = 300L
     private const val CALM_LOOKS = 5
 
@@ -74,6 +78,16 @@ internal object UpdateOffer {
     fun follow(act: AppCompatActivity, covered: () -> Boolean, free: () -> Boolean = { !covered() }) {
         act.lifecycleScope.launch {
             act.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                // First what the last update brought, then whether there is a newer one.
+                if (withContext(Dispatchers.IO) { Changes.sinceLastTime(act) }.isNotEmpty()) {
+                    while (true) {
+                        settled(free = free)
+                        open(act, NEWS_TAG) { WhatsNewDialog() }
+                        while (isOpen(act, NEWS_TAG) && !covered()) delay(LOOK_MS)
+                        if (!isOpen(act, NEWS_TAG)) break
+                        close(act, NEWS_TAG)
+                    }
+                }
                 if (Updates.lookAtOpening(act)) check(act, show = false)
                 state(act).collectLatest { s ->
                     val version = updateVersion(s) ?: return@collectLatest
@@ -105,17 +119,19 @@ internal object UpdateOffer {
         }
     }
 
-    private fun isOpen(act: AppCompatActivity) = act.supportFragmentManager.findFragmentByTag(TAG) != null
+    private fun isOpen(act: AppCompatActivity, tag: String = TAG) = act.supportFragmentManager.findFragmentByTag(tag) != null
 
-    private fun close(act: AppCompatActivity) {
+    private fun close(act: AppCompatActivity, tag: String = TAG) {
         val fm = act.supportFragmentManager
-        if (!fm.isStateSaved) fm.findFragmentByTag(TAG)?.let { fm.beginTransaction().remove(it).commitNowAllowingStateLoss() }
+        if (!fm.isStateSaved) fm.findFragmentByTag(tag)?.let { fm.beginTransaction().remove(it).commitNowAllowingStateLoss() }
     }
 
-    fun open(act: AppCompatActivity) {
+    fun open(act: AppCompatActivity) = open(act, TAG) { UpdateDialog() }
+
+    private fun open(act: AppCompatActivity, tag: String, make: () -> M3eDialogFragment) {
         val fm = act.supportFragmentManager
-        if (act.isFinishing || fm.isStateSaved || fm.findFragmentByTag(TAG) != null) return
-        fm.beginTransaction().add(android.R.id.content, UpdateDialog(), TAG).commitNowAllowingStateLoss()
+        if (act.isFinishing || fm.isStateSaved || fm.findFragmentByTag(tag) != null) return
+        fm.beginTransaction().add(android.R.id.content, make(), tag).commitNowAllowingStateLoss()
     }
 
     /** What there is to open: a newer one found, on its way, ready, or one whose download failed. */

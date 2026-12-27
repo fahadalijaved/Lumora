@@ -396,6 +396,7 @@ internal fun AboutPage(env: SettingsEnv, host: SettingsHost) {
     SettingsPage(title = stringResource(R.string.settings_about)) {
         group("about") {
             info("version", appName, env.s(R.string.pref_version, BuildConfig.VERSION_NAME))
+            pageLink("changes", env.s(R.string.changes), env.s(R.string.changes_summary)) { env.open(SettingsActivity.Page.CHANGES) }
             action(
                 "check_update",
                 env.s(R.string.update_check),

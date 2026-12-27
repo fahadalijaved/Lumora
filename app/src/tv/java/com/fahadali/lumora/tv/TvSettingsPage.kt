@@ -14,6 +14,9 @@ import androidx.lifecycle.Lifecycle
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.lumora.data.update.Changes
+import com.fahadali.lumora.ui.settings.dayOf
+import com.fahadali.lumora.ui.settings.titleOf
 import com.fahadali.lumora.ui.settings.UpdateOffer
 import com.fahadali.lumora.data.AppLanguage
 import com.fahadali.lumora.data.db.Kind
@@ -579,6 +582,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         row(act.getString(R.string.update_check), TvUpdates.line(act, update), R.drawable.tv_ic_refresh) {
             if (UpdateOffer.waiting(update)) UpdateOffer.open(act) else UpdateOffer.check(act, show = true)
         }
+        row(act.getString(R.string.changes), act.getString(R.string.changes_summary), R.drawable.tv_ic_history) { TvAbout.changes(act) }
         val version = com.fahadali.lumora.BuildConfig.VERSION_NAME
         row(act.getString(R.string.tv_about), act.getString(R.string.tv_r1_pages_about_value, version), R.drawable.tv_ic_info) { TvAbout.show(act) }
     }
@@ -636,7 +640,7 @@ private object TvHomeRows {
  * Settings › About, the TV way: a panel with the version, what Lumora keeps and where (worded for
  * this TV), and the open-source licences; each licence opens full screen, scrolled with the remote.
  */
-private object TvAbout {
+internal object TvAbout {
     private const val PANEL_DP = 560
 
     fun show(act: TvMainActivity) {
@@ -706,8 +710,40 @@ private object TvAbout {
         return row
     }
 
-    /** One notice, full screen (opaque: the screen behind stops drawing), Up / Down to read on. */
-    private fun notice(act: TvMainActivity, id: String, title: String) {
+    /** What's new: this version's notes, then every earlier version's, read on with the remote. */
+    fun changes(act: TvMainActivity) = reader(act, act.getString(R.string.changes)) {
+        val all = Changes.all(act)
+        val now = Changes.installed(all)
+        val locale = act.resources.configuration.locales[0]
+        android.text.SpannableStringBuilder().apply {
+            fun styled(text: CharSequence, vararg how: Any) = append(text).also { for (h in how) setSpan(h, length - text.length, length, 0) }
+            fun colour(c: Int) = android.text.style.ForegroundColorSpan(c)
+            fun bold() = android.text.style.StyleSpan(android.graphics.Typeface.BOLD)
+            for (v in listOfNotNull(now) + all.filter { it !== now && it.name != null }) {
+                if (isNotEmpty()) append("\n\n\n")
+                val name = act.getString(R.string.update_dialog_title, if (v === now) com.fahadali.lumora.BuildConfig.VERSION_NAME.substringBefore('-') else v.name)
+                styled(name, bold(), colour(TvColors.TEXT), android.text.style.RelativeSizeSpan(1.45f))
+                val beside = listOfNotNull(act.getString(R.string.changes_this).takeIf { v === now }, dayOf(v.date, locale)).joinToString(" · ")
+                if (beside.isNotEmpty()) styled("   $beside", colour(TvColors.TEXT3))
+                for (p in v.parts) {
+                    append("\n\n")
+                    styled(act.getString(titleOf(p.kind)), bold(), colour(TvLight.accent))
+                    for (l in p.lines) {
+                        append("\n")
+                        if (l.lead.isNotEmpty()) styled(l.lead, bold(), colour(TvColors.TEXT))
+                        if (l.lead.isNotEmpty() && l.text.isNotEmpty()) append(' ')
+                        append(l.text)
+                    }
+                }
+            }
+        }
+    }
+
+    /** One notice, full screen. */
+    private fun notice(act: TvMainActivity, id: String, title: String) = reader(act, title) { Notices.text(act, id) }
+
+    /** A long text, full screen (opaque: the screen behind stops drawing), Up / Down to read on. */
+    private fun reader(act: TvMainActivity, title: String, read: () -> CharSequence) {
         val root = FrameLayout(act).apply { setBackgroundColor(TvColors.BG); alpha = 0f; isClickable = true }
         val col = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
@@ -752,7 +788,7 @@ private object TvAbout {
         root.animate().alpha(1f).setDuration(200).withEndAction { if (overlay.isOpen) overlay.hideBehind() }.start()
         reader.requestFocus()
         act.lifecycleScope.launch {
-            val text = withContext(Dispatchers.IO) { Notices.text(act, id) }
+            val text = withContext(Dispatchers.IO) { read() }
             if (overlay.isOpen) body.text = text
         }
     }

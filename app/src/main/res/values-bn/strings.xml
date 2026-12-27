@@ -650,6 +650,15 @@
     <string name="update_installing_preparing">আপডেট তৈরি হচ্ছে…</string>
     <string name="update_installing_confirm">ইনস্টল হচ্ছে। আপনার ফোন আপডেটটি নিশ্চিত করতে বলছে।</string>
     <string name="update_installing_still">এখনও অনুমতি দেওয়া হয়নি। তালিকায় Lumora দুবার থাকলে দুটিই চালু করুন, তারপর ফিরে আসুন।</string>
+    <string name="changes">নতুন কী আছে</string>
+    <string name="changes_summary">এই সংস্করণে ও আগেরগুলোতে কী বদলেছে</string>
+    <string name="changes_new">নতুন</string>
+    <string name="changes_better">আরও ভালো</string>
+    <string name="changes_fixed">ঠিক করা হয়েছে</string>
+    <string name="changes_this">এই সংস্করণ</string>
+    <string name="changes_earlier">আগের সংস্করণ</string>
+    <string name="changes_all">সব সংস্করণ</string>
+    <string name="changes_updated">%1$s-এ নতুন কী আছে</string>
     <string name="update_open_settings">সেটিংস খুলুন</string>
     <string name="update_show_again">আবার দেখান</string>
     <string name="update_try_again">আবার চেষ্টা করুন</string>

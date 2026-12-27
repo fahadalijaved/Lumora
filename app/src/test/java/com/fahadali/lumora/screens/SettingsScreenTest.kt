@@ -131,6 +131,8 @@ class SettingsScreenTest {
     @Test fun downloads() = render(SettingsActivity.Page.DOWNLOADS)
     @Test fun parental() = render(SettingsActivity.Page.PARENTAL)
     @Test fun about() = render(SettingsActivity.Page.ABOUT)
+    /** What's new: this version's notes, the earlier ones below. */
+    @Test fun changes() = render(SettingsActivity.Page.CHANGES)
     @Test fun subtitleStyle() = render(SettingsActivity.Page.SUBTITLE_STYLE)
     /**
      * Open-source licences: the top of the list (Libraries), further down (the rest of the libraries,

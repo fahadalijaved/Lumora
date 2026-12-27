@@ -240,6 +240,9 @@ object Updates {
     private val BULLET = Regex("[-*+]\\s+(.*)")
     private val LINK = Regex("\\[([^\\]]+)]\\([^)]*\\)")
 
+    /** A line of the changes without its marks. */
+    internal fun plain(text: String): String = inline(text)
+
     /** One line's inline Markdown dropped: links keep their text, emphasis and code marks go. */
     private fun inline(text: String): String =
         LINK.replace(text) { it.groupValues[1] }
@@ -415,7 +418,7 @@ object Updates {
     /** Both channels can update themselves; only the TV build has nowhere to send anyone. */
     fun canUpdate(context: Context): Boolean = true
 
-    private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
+    internal fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
 
     /** Settings › About › Check automatically. */
     fun autoCheck(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO, true)

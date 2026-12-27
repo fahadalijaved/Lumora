@@ -643,6 +643,15 @@
     <string name="update_installing_preparing">正在准备更新…</string>
     <string name="update_installing_confirm">正在安装。请在手机弹出的窗口中确认更新。</string>
     <string name="update_installing_still">仍未获得允许。如果列表中有两个 Lumora，请将两个都打开，然后返回。</string>
+    <string name="changes">新增内容</string>
+    <string name="changes_summary">此版本及更早版本的变化</string>
+    <string name="changes_new">新增</string>
+    <string name="changes_better">改进</string>
+    <string name="changes_fixed">修复</string>
+    <string name="changes_this">此版本</string>
+    <string name="changes_earlier">更早的版本</string>
+    <string name="changes_all">所有版本</string>
+    <string name="changes_updated">%1$s 的新增内容</string>
     <string name="update_open_settings">打开设置</string>
     <string name="update_show_again">再次显示</string>
     <string name="update_try_again">重试</string>

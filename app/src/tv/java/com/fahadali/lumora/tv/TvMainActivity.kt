@@ -161,6 +161,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         profiles = TvProfiles(this)
         root.addView(profiles.view, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        com.fahadali.lumora.ui.settings.WhatsNewDialog.openAll = { a -> (a as? TvMainActivity)?.let(TvAbout::changes) }
         com.fahadali.lumora.ui.settings.UpdateOffer.follow(
             this, covered = { currentPage == null || profiles.isShowing },
             free = { currentPage != null && !profiles.isShowing && !overlayOpen && !TvPinPad.isOpen },

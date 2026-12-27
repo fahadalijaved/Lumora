@@ -184,6 +184,7 @@ private fun SettingsPageContent(
             SettingsActivity.Page.DEVICES -> DevicesPage(env, host, remember { SettingsActivity.inviteOf(env.activity.intent) })
             SettingsActivity.Page.SUBTITLE_STYLE -> SubtitleStylePage()
             SettingsActivity.Page.LICENCES -> LicencesPage()
+            SettingsActivity.Page.CHANGES -> WhatsNewPage()
             // View pages (SettingsActivity keeps their shell).
             SettingsActivity.Page.PLAYLISTS, SettingsActivity.Page.ADDONS -> Unit
         }

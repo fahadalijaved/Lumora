@@ -120,7 +120,7 @@ jobs:
           done
           (cd nightly && sha256sum *.apk > SHA256SUMS)
 
-          # What's new, really: every commit since the nightly that is up there now. Its body
+          # What's new since the nightly that is up there now. Its body
           # records the commit it was built from, so consecutive builds chain even when one fails
           # or is skipped; the push's own range is the fallback, and one commit the last resort.
           PREV=$(gh release view nightly --json body -q .body 2>/dev/null \
@@ -128,18 +128,17 @@ jobs:
           if [ -z "$PREV" ] || ! git cat-file -e "$PREV^{commit}" 2>/dev/null; then
             PREV="${{ github.event.before }}"
           fi
-          if [ -n "$PREV" ] && git cat-file -e "$PREV^{commit}" 2>/dev/null && [ "$PREV" != "$GITHUB_SHA" ]; then
-            LOG=$(git log --no-merges --reverse --pretty=format:'- %s' "$PREV..$GITHUB_SHA" | head -40)
-          else
-            LOG=$(git log --no-merges -1 --pretty=format:'- %s')
-          fi
-          [ -z "$LOG" ] && LOG="- No code changes since the last build."
+          # In words for people, from the app's own notes (assets/changes.md): what they say now and
+          # didn't then. The commits stay on GitHub for whoever wants them.
+          LOG=$(python3 tools/changes/changes.py nightly "$PREV")
 
           NOTES="Lumora debug $V, built from \`${GITHUB_SHA:0:7}\` on main.
 
           ## What's new
 
           $LOG
+
+          [Every commit](https://github.com/$GITHUB_REPOSITORY/compare/$PREV...$GITHUB_SHA)
 
           ---
 
