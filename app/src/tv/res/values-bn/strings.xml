@@ -129,6 +129,8 @@
     <string name="tv_sync_remove">এই ফোন সরান</string>
     <string name="tv_sync_over">অনেকবার ভুল নম্বর। নতুন নম্বরের জন্য আবার শুরু করুন।</string>
     <string name="tv_sync_from_phone">আপনার ফোন থেকে, %1$s-এ</string>
+    <string name="tv_sync_newest">ফোনে Lumora-র সর্বশেষ সংস্করণ লাগবে</string>
+    <string name="tv_sync_unlock">অথবা ফোনের Lumora দিয়ে আনলক করুন</string>
     <plurals name="tv_seeds">
         <item quantity="one">%dটি সিডার</item>
         <item quantity="other">%dটি সিডার</item>

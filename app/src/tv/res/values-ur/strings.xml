@@ -129,6 +129,8 @@
     <string name="tv_sync_remove">یہ فون ہٹائیں</string>
     <string name="tv_sync_over">بہت زیادہ غلط نمبر۔ نئے نمبر کے لیے دوبارہ شروع کریں۔</string>
     <string name="tv_sync_from_phone">آپ کے فون سے، %1$s پر</string>
+    <string name="tv_sync_newest">آپ کے فون میں تازہ ترین Lumora ہونا چاہیے</string>
+    <string name="tv_sync_unlock">یا اپنے فون کے Lumora سے ان لاک کریں</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d سیڈر</item>
         <item quantity="other">%d سیڈرز</item>

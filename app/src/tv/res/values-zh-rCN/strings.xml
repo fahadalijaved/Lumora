@@ -128,6 +128,8 @@
     <string name="tv_sync_remove">移除这部手机</string>
     <string name="tv_sync_over">错误次数过多。重新开始可获得新号码。</string>
     <string name="tv_sync_from_phone">来自你的手机，从 %1$s 继续</string>
+    <string name="tv_sync_newest">手机需要最新版 Lumora</string>
+    <string name="tv_sync_unlock">或用手机上的 Lumora 解锁</string>
     <plurals name="tv_seeds">
         <item quantity="other">%d 个做种者</item>
     </plurals>

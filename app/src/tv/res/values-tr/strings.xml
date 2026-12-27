@@ -129,6 +129,8 @@
     <string name="tv_sync_remove">Bu telefonu kaldır</string>
     <string name="tv_sync_over">Çok fazla yanlış numara. Yenisi için baştan başla.</string>
     <string name="tv_sync_from_phone">Telefonundan, %1$s</string>
+    <string name="tv_sync_newest">Telefonunda en yeni Lumora olmalı</string>
+    <string name="tv_sync_unlock">Ya da telefonundaki Lumora ile kilidi aç</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d seeder</item>
         <item quantity="other">%d seeder</item>

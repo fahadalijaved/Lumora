@@ -128,6 +128,8 @@
     <string name="tv_sync_remove">Hapus ponsel ini</string>
     <string name="tv_sync_over">Terlalu banyak nomor salah. Mulai lagi untuk nomor baru.</string>
     <string name="tv_sync_from_phone">Dari ponselmu, di %1$s</string>
+    <string name="tv_sync_newest">Ponselmu memerlukan Lumora terbaru</string>
+    <string name="tv_sync_unlock">Atau buka kunci dengan Lumora di ponselmu</string>
     <plurals name="tv_seeds">
         <item quantity="other">%d seeder</item>
     </plurals>

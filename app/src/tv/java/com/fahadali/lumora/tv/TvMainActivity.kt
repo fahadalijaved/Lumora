@@ -333,7 +333,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
             if (!profiles.isShowing) profiles.show(first = currentPage == null)
             gate = PinGate(target.id, url, pid)
             TvPinPad.ask(
-                this, pinFace(target, getString(R.string.tv_r3_shell_pin_resume)),
+                this, pinFace(target, getString(R.string.tv_r3_shell_pin_resume), phone = true),
                 check = { app.profileLock.check(target.id, it) },
                 onOk = {
                     gate = null
@@ -638,7 +638,7 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         if (TvPinPad.isOpen) return
         gate = PinGate(p.id)
         TvPinPad.ask(
-            this, pinFace(p, getString(R.string.tv_r3_shell_pin_enter)),
+            this, pinFace(p, getString(R.string.tv_r3_shell_pin_enter), phone = true),
             check = { app.profileLock.check(p.id, it) },
             onOk = {
                 gate = null
@@ -665,16 +665,17 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
 
     /**
      * [then] once [p]'s PIN is entered (at once when it has none): what a locked profile's other
-     * doors (Rename, Delete, Edit login, Change / Remove PIN, Open from Settings) go through.
+     * doors (Rename, Delete, Edit login, Change / Remove PIN, Open from Settings) go through. [phone]: a paired phone may
+     * open it too; only for going in, what changes the profile wants the PIN.
      */
-    fun unlockThen(p: PlaylistEntity, subtitle: Int = R.string.tv_r3_shell_pin_enter, then: () -> Unit) {
+    fun unlockThen(p: PlaylistEntity, subtitle: Int = R.string.tv_r3_shell_pin_enter, phone: Boolean = false, then: () -> Unit) {
         if (!app.profileLock.isLocked(p.id)) return then()
         if (TvPinPad.isOpen) return
-        TvPinPad.ask(this, pinFace(p, getString(subtitle)), check = { app.profileLock.check(p.id, it) }, onOk = then, onCancel = { refocus(p) })
+        TvPinPad.ask(this, pinFace(p, getString(subtitle), phone), check = { app.profileLock.check(p.id, it) }, onOk = then, onCancel = { refocus(p) })
     }
 
     /** The pad's head for [p]: its picture (as on its tile) and name, and what to do. */
-    private fun pinFace(p: PlaylistEntity, subtitle: String) = TvPinPad.Face(p.name, subtitle) { iv -> avatarFor(p, iv) }
+    private fun pinFace(p: PlaylistEntity, subtitle: String, phone: Boolean = false) = TvPinPad.Face(p.name, subtitle, p.id.takeIf { phone }) { iv -> avatarFor(p, iv) }
 
     /** Hold OK's PIN rows for [p]: Lock with a PIN, or Change PIN and Remove PIN (the current PIN first). */
     fun pinItems(p: PlaylistEntity): List<TvMenu.Item> {

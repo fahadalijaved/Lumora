@@ -131,6 +131,8 @@
     <string name="tv_sync_remove">Usuń ten telefon</string>
     <string name="tv_sync_over">Za dużo błędnych numerów. Zacznij od nowa, aby dostać nowy.</string>
     <string name="tv_sync_from_phone">Z telefonu, od %1$s</string>
+    <string name="tv_sync_newest">Telefon potrzebuje najnowszej wersji Lumora</string>
+    <string name="tv_sync_unlock">Albo odblokuj w Lumora na telefonie</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d seed</item>
         <item quantity="few">%d seedy</item>

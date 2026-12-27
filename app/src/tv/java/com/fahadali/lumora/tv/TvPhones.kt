@@ -66,7 +66,9 @@ object TvPhones {
             setPadding(act.dp(28), act.dp(12), act.dp(28), act.dp(12))
             background = TvLit(TvLight::card).apply { cornerRadius = act.dp(20).toFloat() }
         }
-        private val wifi = act.tvText(15f, TvColors.TEXT2, lines = 2).apply { setText(R.string.tv_r3_shell_phone_same_wifi) }
+        private val wifi = act.tvText(15f, TvColors.TEXT2, lines = 4).apply {
+            text = act.getString(R.string.tv_r3_shell_phone_same_wifi) + "\n" + act.getString(R.string.tv_sync_newest)
+        }
         private val qr = ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER }
         private val card = FrameLayout(act).apply {
             background = GradientDrawable().apply { cornerRadius = act.dp(28).toFloat(); setColor(0xFFFFFFFF.toInt()) }

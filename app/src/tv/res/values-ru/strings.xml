@@ -131,6 +131,8 @@
     <string name="tv_sync_remove">Удалить телефон</string>
     <string name="tv_sync_over">Слишком много неверных номеров. Начните заново, чтобы получить новый.</string>
     <string name="tv_sync_from_phone">С телефона, с %1$s</string>
+    <string name="tv_sync_newest">На телефоне нужна последняя версия Lumora</string>
+    <string name="tv_sync_unlock">Или разблокируйте через Lumora на телефоне</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d сид</item>
         <item quantity="few">%d сида</item>

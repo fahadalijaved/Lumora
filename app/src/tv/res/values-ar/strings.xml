@@ -133,6 +133,8 @@
     <string name="tv_sync_remove">إزالة هذا الهاتف</string>
     <string name="tv_sync_over">أرقام خاطئة كثيرة. ابدأ من جديد للحصول على رقم آخر.</string>
     <string name="tv_sync_from_phone">من هاتفك، عند %1$s</string>
+    <string name="tv_sync_newest">يحتاج هاتفك إلى أحدث إصدار من Lumora</string>
+    <string name="tv_sync_unlock">أو افتح القفل من Lumora على هاتفك</string>
     <plurals name="tv_seeds">
         <item quantity="zero">لا بذور</item>
         <item quantity="one">بذرة واحدة</item>

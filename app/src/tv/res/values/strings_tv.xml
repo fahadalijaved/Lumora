@@ -119,4 +119,8 @@
     <string name="tv_sync_remove">Remove this phone</string>
     <string name="tv_sync_over">Too many wrong numbers. Start again for a new one.</string>
     <string name="tv_sync_from_phone">From your phone, at %1$s</string>
+
+    <!-- Phone and TV: a profile opened from the phone (2026-12-27). -->
+    <string name="tv_sync_newest">Your phone needs the newest Lumora</string>
+    <string name="tv_sync_unlock">Or unlock with Lumora on your phone</string>
 </resources>

@@ -129,6 +129,8 @@
     <string name="tv_sync_remove">Ta bort telefonen</string>
     <string name="tv_sync_over">För många fel nummer. Börja om för att få ett nytt.</string>
     <string name="tv_sync_from_phone">Från din telefon, vid %1$s</string>
+    <string name="tv_sync_newest">Telefonen behöver den senaste versionen av Lumora</string>
+    <string name="tv_sync_unlock">Eller lås upp med Lumora på telefonen</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d seeder</item>
         <item quantity="other">%d seeders</item>

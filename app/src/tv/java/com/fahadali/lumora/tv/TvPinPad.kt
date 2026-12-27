@@ -18,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import com.fahadali.lumora.R
+import com.fahadali.lumora.app
 import com.fahadali.lumora.ui.common.Motion
 import java.lang.ref.WeakReference
 
@@ -48,8 +49,9 @@ object TvPinPad {
     /**
      * Who the pad is for: [title] (the profile's name), [subtitle] (what to do; each mode has its
      * own when null) and [avatar], which binds the profile's picture into the pad's round view.
+     * [phone]: this profile may also be opened by a paired phone while the pad is up.
      */
-    class Face(val title: CharSequence, val subtitle: CharSequence? = null, val avatar: ((ImageView) -> Unit)? = null)
+    class Face(val title: CharSequence, val subtitle: CharSequence? = null, val phone: Long? = null, val avatar: ((ImageView) -> Unit)? = null)
 
     /** Asks for a PIN: [onOk] once [check] says yes, [onCancel] on Back. */
     fun ask(activity: ComponentActivity, title: CharSequence, check: (String) -> Boolean, onOk: () -> Unit, onCancel: () -> Unit = {}) =
@@ -132,7 +134,7 @@ object TvPinPad {
         left.addView(step, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(8) })
         val dots = Dots(ctx)
         left.addView(dots, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ctx.dp(28) })
-        val message = ctx.tvText(16f, TvColors.TEXT2, lines = 2).apply { gravity = Gravity.CENTER }
+        val message = ctx.tvText(16f, TvColors.TEXT2, lines = 4).apply { gravity = Gravity.CENTER }
         left.addView(message, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(22) })
 
         // Right: the keys. 1 2 3 / 4 5 6 / 7 8 9 / delete 0 OK.
@@ -162,7 +164,12 @@ object TvPinPad {
             message.setTextColor(if (error) ERROR else TvColors.TEXT2)
         }
 
-        fun hint() = say(ctx.getString(R.string.tv_r3_shell_pin_keys_hint), error = false)
+        val phone = face.phone?.takeIf { rules.mode == TvPinRules.Mode.ASK && ctx.app.sync.peers.all().any { p -> !p.tv } }
+
+        fun hint() = say(
+            listOfNotNull(ctx.getString(R.string.tv_r3_shell_pin_keys_hint), phone?.let { ctx.getString(R.string.tv_sync_unlock) }).joinToString("\n"),
+            error = false,
+        )
 
         fun redraw() {
             dots.set(rules.dots, rules.typed.length)
@@ -193,10 +200,12 @@ object TvPinPad {
         }
 
         val overlay = TvOverlay(activity, root)
+        var endAsk: () -> Unit = {}
         fun close(then: () -> Unit) {
             if (closed) return
             closed = true
             busy = true
+            endAsk()
             root.removeCallbacks(tick)
             overlay.close { done ->
                 card.animate().translationY(ctx.dp(16).toFloat()).scaleX(0.98f).scaleY(0.98f).setDuration(140)
@@ -272,6 +281,23 @@ object TvPinPad {
         step.text = stepText()
         hint()
         redraw()
+        if (phone != null) {
+            endAsk = ctx.app.sync.askPhones(phone) {
+                // As the right PIN does; one just typed wins.
+                if (!busy && root.isAttachedToWindow) {
+                    busy = true
+                    overlay.onBack = {}
+                    root.removeCallbacks(tick)
+                    dots.set(MIN, MIN)
+                    root.postDelayed({ close { onDone("") } }, 120)
+                }
+            }
+            // The screen itself went (a recreation asks again).
+            root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = Unit
+                override fun onViewDetachedFromWindow(v: View) = endAsk()
+            })
+        }
         overlay.onBack = { close(onCancel) }
         overlay.open()
         // The pad covers everything: the screen behind isn't drawn (a full-screen layer less for a TV GPU).

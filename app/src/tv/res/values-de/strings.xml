@@ -129,6 +129,8 @@
     <string name="tv_sync_remove">Handy entfernen</string>
     <string name="tv_sync_over">Zu viele falsche Nummern. Starte neu, dann gibt es eine neue.</string>
     <string name="tv_sync_from_phone">Von deinem Handy, bei %1$s</string>
+    <string name="tv_sync_newest">Dein Handy braucht das neueste Lumora</string>
+    <string name="tv_sync_unlock">Oder mit Lumora auf deinem Handy entsperren</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d Seeder</item>
         <item quantity="other">%d Seeder</item>

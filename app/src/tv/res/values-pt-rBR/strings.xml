@@ -130,6 +130,8 @@
     <string name="tv_sync_remove">Remover este celular</string>
     <string name="tv_sync_over">Muitos números errados. Comece de novo para receber outro.</string>
     <string name="tv_sync_from_phone">Do seu celular, em %1$s</string>
+    <string name="tv_sync_newest">Seu celular precisa do Lumora mais recente</string>
+    <string name="tv_sync_unlock">Ou desbloqueie com o Lumora no celular</string>
     <plurals name="tv_seeds">
         <item quantity="one">%d seeder</item>
         <item quantity="many">%d seeders</item>
