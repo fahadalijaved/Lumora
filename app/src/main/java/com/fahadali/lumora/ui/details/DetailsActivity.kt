@@ -2269,17 +2269,20 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
      */
     private var seriesAsked = false
 
-    /** The films of this film's series, once the page is still; on mobile data only what is kept. */
+    /** The films of this film's series, once the page is up: they lead More like this. Little to ask, so on mobile data too. */
     private fun startSeries() {
         if (seriesAsked || stremio == null || channel.kind != Kind.MOVIE) return
         val meta = stremioMeta ?: return
         val imdb = (meta.preview.imdbId ?: meta.preview.id).takeIf { it.startsWith("tt") } ?: return
         seriesAsked = true
         lifecycleScope.launch {
-            delay(MORE_FROM_DELAY_MS)
-            val films = app.filmSeries.of(imdb, online = !app.isMetered())
+            delay(SERIES_DELAY_MS)
+            val films = app.filmSeries.of(imdb, online = true)
             if (films.size < 2) return@launch
             val pid = channel.playlistId
+            ui.seriesParts = tilesOf(pid, films.filter { it.id != imdb }, emptySet()).map { t ->
+                t.copy(favorite = try { repo.isFavorite(pid, t.row.url) } catch (e: CancellationException) { throw e } catch (_: Exception) { false })
+            }
             ui.filmSeries = MoreFrom(getString(R.string.series_in_order), tilesOf(pid, films, emptySet()).mapIndexed { i, t ->
                 val here = films[i].id == imdb
                 t.copy(subtitle = "${i + 1} · " + if (here) getString(R.string.series_this_film) else films[i].releaseInfo.orEmpty())
@@ -2458,6 +2461,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
         private const val DOWNLOAD_REBIND_MS = 250L
         private const val POSTER_ART_WAIT_MS = 400L
         private const val MORE_FROM_DELAY_MS = 1100L
+        private const val SERIES_DELAY_MS = 300L
         private const val MORE_FROM_MIN = 3
         private const val MIN_TRAILERS = 2
         private const val TRAILER_TITLES_DELAY_MS = 600L

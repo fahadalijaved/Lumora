@@ -682,11 +682,9 @@ internal fun pageRows(ui: DetailsUi, m: PageMetrics, labels: RowLabels): List<Pa
         }
         DetailsSection.MORE -> {
             if (sections.size == 1) rows += PageRow.Header(ui.relatedTitle, "related")
-            when (val r = ui.related) {
-                // The series' films have their own row.
-                is RelatedView.Shown -> r.tiles.filter { t -> ui.filmSeries?.tiles.orEmpty().none { it.row.url == t.row.url } }.chunked(m.gridColumns).forEachIndexed { i, c -> rows += PageRow.Posters(c, i) }
-                else -> rows += PageRow.RelatedNote(r)
-            }
+            val tiles = moreTiles(ui.seriesParts, ui.related)
+            if (tiles == null) rows += PageRow.RelatedNote(ui.related)
+            else tiles.chunked(m.gridColumns).forEachIndexed { i, c -> rows += PageRow.Posters(c, i) }
         }
         DetailsSection.DETAILS -> {
             if (ui.cast.isNotEmpty()) {

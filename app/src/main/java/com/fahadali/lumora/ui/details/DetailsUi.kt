@@ -131,6 +131,9 @@ class DetailsUi {
     /** The films of this film's series, in order; null: it stands alone. */
     var filmSeries by mutableStateOf<MoreFrom?>(null)
 
+    /** The others of them, plain posters: More like this begins with its own parts. */
+    var seriesParts by mutableStateOf<List<PosterTile>>(emptyList())
+
     // ── More like this ──
     var related by mutableStateOf<RelatedView>(RelatedView.Loading)
     /** "More like this", or an IPTV title's "More in <category>" (the page's lone section). */
@@ -227,6 +230,16 @@ sealed interface RelatedView {
     data object Empty : RelatedView
     /** Every source failed; [retry]: Try again can ask them again (else the page's own load failed). */
     data class Failed(val retry: Boolean) : RelatedView
+}
+
+/**
+ * More like this as it stands on the page: the film's own other parts first ("Scary Movie" 2, 3, 4 ...; the owner, 2026-12-27),
+ * then what is like it. With [parts] nothing else has to be found. Null: there are no posters, [view] says why.
+ */
+internal fun moreTiles(parts: List<PosterTile>, view: RelatedView): List<PosterTile>? = when {
+    view is RelatedView.Shown -> parts + view.tiles.filter { t -> parts.none { it.row.url == t.row.url } }
+    view == RelatedView.Loading || parts.isEmpty() -> null
+    else -> parts
 }
 
 @Immutable
