@@ -228,7 +228,7 @@ dependencies {
     // TV app only: its Continue watching on the Google TV home screen (Watch Next).
     "tvImplementation"("androidx.tvprovider:tvprovider:1.1.0")
     // TV app only: the QR code of "Add a playlist from your phone" (R3-16). Apache-2.0.
-    "tvImplementation"("com.google.zxing:core:3.5.4")
+    "tvImplementation"("com.google.zxing:core:3.6.0")
     // ── Compose, Material 3 Expressive (every phone screen) ──
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
