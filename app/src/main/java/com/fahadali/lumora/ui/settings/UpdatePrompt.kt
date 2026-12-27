@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearProgressIndicator
@@ -19,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -87,8 +87,10 @@ internal fun UpdatePrompt(
         is UpdateUi.DownloadFailed -> state.release
         else -> null
     } ?: return
+    val scroll = rememberScrollState()
     FormDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.remoteScroll(scroll, rememberCoroutineScope()),
         title = { Text(stringResource(R.string.update_dialog_title, release.version)) },
         text = {
             Column(Modifier.fillMaxWidth()) {
@@ -145,17 +147,13 @@ internal fun UpdatePrompt(
 
                     else -> Unit
                 }
+                val parts = remember(release.notes) { com.fahadali.lumora.data.update.Changes.partsOf(release.notes) }
                 val notes = remember(release.notes) { Updates.dialogNotes(release.notes) }
                 val busy = state is UpdateUi.Ready && installing != UpdateInstaller.Phase.Idle
                 if (notes.isNotBlank() && state !is UpdateUi.Downloading && !busy) {
-                    Text(
-                        notes,
-                        Modifier
-                            .padding(top = if (state is UpdateUi.Found) 0.dp else 16.dp)
-                            .heightIn(max = 320.dp)
-                            .verticalScroll(rememberScrollState()),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    val room = Modifier.padding(top = if (state is UpdateUi.Found) 0.dp else 16.dp).heightIn(max = 360.dp).dialogScroll(scroll, MaterialTheme.colorScheme.surfaceContainerHigh)
+                    // New, better and fixed as in What's new; a release written another way as plain text.
+                    if (parts.isNotEmpty()) ChangesText(parts, room) else Text(notes, room, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         },

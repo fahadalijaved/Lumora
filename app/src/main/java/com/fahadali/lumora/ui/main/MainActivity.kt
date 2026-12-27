@@ -513,6 +513,9 @@ class MainActivity : AppCompatActivity(), PlaylistHost, com.fahadali.lumora.ui.l
         }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        com.fahadali.lumora.ui.settings.WhatsNewDialog.openAll = { a ->
+            a.startActivity(com.fahadali.lumora.ui.settings.SettingsActivity.intent(a, com.fahadali.lumora.ui.settings.SettingsActivity.Page.CHANGES))
+        }
         com.fahadali.lumora.ui.settings.UpdateOffer.follow(this, covered = { pageCovered })
         dialogs = PlaylistDialogs(this) { pickFile.launch(arrayOf("*/*")) }
         edge = EdgeToEdge.install(this, binding.shellRoot, binding.fragmentContainer)

@@ -672,6 +672,15 @@
     <string name="update_installing_preparing">Подготовка обновления…</string>
     <string name="update_installing_confirm">Установка. Телефон просит подтвердить обновление.</string>
     <string name="update_installing_still">Разрешения всё ещё нет. Если Lumora есть в списке дважды, включите оба пункта и вернитесь.</string>
+    <string name="changes">Что нового</string>
+    <string name="changes_summary">Что изменилось в этой версии и в предыдущих</string>
+    <string name="changes_new">Новое</string>
+    <string name="changes_better">Улучшено</string>
+    <string name="changes_fixed">Исправлено</string>
+    <string name="changes_this">Эта версия</string>
+    <string name="changes_earlier">Предыдущие версии</string>
+    <string name="changes_all">Все версии</string>
+    <string name="changes_updated">Что нового в %1$s</string>
     <string name="update_open_settings">Открыть настройки</string>
     <string name="update_show_again">Показать снова</string>
     <string name="update_try_again">Повторить</string>

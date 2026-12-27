@@ -72,6 +72,8 @@ jobs:
       - name: Build the release APK
         run: |
           V="${VERSION_NAME#v}"
+          # The app shows its own notes (assets/changes.md): a release without a part there stops here.
+          [ "$GITHUB_REF_TYPE" != tag ] || python3 tools/changes/changes.py release "$V" > /dev/null
           ./gradlew :app:assemblePhoneRelease \
             -PversionCode=${{ github.run_number }} -PversionName="$V" --stacktrace
           mkdir -p dist
@@ -113,11 +115,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Notes written for this tag (.github/release-notes/v1.2.3.md) if there are any; the
-          # generated commit list is the fallback, which is no way to introduce a release.
+          # Notes written for this tag (.github/release-notes/v1.2.3.md) if there are any; else
+          # what the app itself says about this version.
           NOTES=".github/release-notes/${GITHUB_REF_NAME}.md"
           if [ -f "$NOTES" ]; then
             gh release create "$GITHUB_REF_NAME" dist/* --title "Lumora ${GITHUB_REF_NAME#v}" --notes-file "$NOTES"
           else
-            gh release create "$GITHUB_REF_NAME" dist/* --title "Lumora ${GITHUB_REF_NAME#v}" --generate-notes
+            { echo "## What's new"; echo; python3 tools/changes/changes.py release "${GITHUB_REF_NAME#v}"; } > notes.md
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Lumora ${GITHUB_REF_NAME#v}" --notes-file notes.md
           fi

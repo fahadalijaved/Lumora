@@ -183,6 +183,7 @@ private fun SettingsPageContent(
             SettingsActivity.Page.DEVICES -> DevicesPage(env, host, remember { SettingsActivity.inviteOf(env.activity.intent) })
             SettingsActivity.Page.SUBTITLE_STYLE -> SubtitleStylePage()
             SettingsActivity.Page.LICENCES -> LicencesPage()
+            SettingsActivity.Page.CHANGES -> WhatsNewPage()
             // View pages (SettingsActivity keeps their shell).
             SettingsActivity.Page.PLAYLISTS, SettingsActivity.Page.ADDONS -> Unit
         }
@@ -254,7 +255,7 @@ private fun sectionOf(page: SettingsActivity.Page): SettingsSection? = when (pag
     SettingsActivity.Page.SUBTITLES, SettingsActivity.Page.SUBTITLE_STYLE -> SettingsSection.SUBTITLES
     SettingsActivity.Page.DOWNLOADS -> SettingsSection.DOWNLOADS
     SettingsActivity.Page.PARENTAL -> SettingsSection.PARENTAL
-    SettingsActivity.Page.ABOUT, SettingsActivity.Page.LICENCES -> SettingsSection.ABOUT
+    SettingsActivity.Page.ABOUT, SettingsActivity.Page.LICENCES, SettingsActivity.Page.CHANGES -> SettingsSection.ABOUT
 }
 
 // ── Sources and accounts ──

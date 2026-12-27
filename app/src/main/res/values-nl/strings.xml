@@ -658,6 +658,15 @@
     <string name="update_installing_preparing">De update wordt voorbereid…</string>
     <string name="update_installing_confirm">Installeren. Je telefoon vraagt je de update te bevestigen.</string>
     <string name="update_installing_still">Het is nog niet toegestaan. Staat Lumora twee keer in die lijst, zet ze dan allebei aan en kom terug.</string>
+    <string name="changes">Wat is er nieuw</string>
+    <string name="changes_summary">Wat er in deze versie en eerdere versies is veranderd</string>
+    <string name="changes_new">Nieuw</string>
+    <string name="changes_better">Beter</string>
+    <string name="changes_fixed">Opgelost</string>
+    <string name="changes_this">Deze versie</string>
+    <string name="changes_earlier">Eerdere versies</string>
+    <string name="changes_all">Alle versies</string>
+    <string name="changes_updated">Nieuw in %1$s</string>
     <string name="update_open_settings">Instellingen openen</string>
     <string name="update_show_again">Opnieuw tonen</string>
     <string name="update_try_again">Opnieuw proberen</string>

@@ -651,6 +651,15 @@
     <string name="update_installing_preparing">Menyiapkan pembaruan…</string>
     <string name="update_installing_confirm">Memasang. Ponselmu memintamu mengonfirmasi pembaruan.</string>
     <string name="update_installing_still">Masih belum diizinkan. Jika Lumora muncul dua kali di daftar itu, aktifkan keduanya, lalu kembali.</string>
+    <string name="changes">Yang baru</string>
+    <string name="changes_summary">Yang berubah di versi ini dan versi sebelumnya</string>
+    <string name="changes_new">Baru</string>
+    <string name="changes_better">Lebih baik</string>
+    <string name="changes_fixed">Diperbaiki</string>
+    <string name="changes_this">Versi ini</string>
+    <string name="changes_earlier">Versi sebelumnya</string>
+    <string name="changes_all">Semua versi</string>
+    <string name="changes_updated">Yang baru di %1$s</string>
     <string name="update_open_settings">Buka pengaturan</string>
     <string name="update_show_again">Tampilkan lagi</string>
     <string name="update_try_again">Coba lagi</string>

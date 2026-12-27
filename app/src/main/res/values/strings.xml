@@ -708,6 +708,19 @@
     <string name="update_installing_confirm">Installing. Your phone is asking you to confirm the update.</string>
     <!-- Back from the settings screen for "install unknown apps", and it still isn't allowed. -->
     <string name="update_installing_still">It still isn\'t allowed. If Lumora is in that list twice, switch both on, then come back.</string>
+    <!-- What changed in Lumora: Settings, About, and a window once after an update. -->
+    <string name="changes">What\'s new</string>
+    <string name="changes_summary">What changed in this version, and in the ones before</string>
+    <!-- Headings over the lines of a version. -->
+    <string name="changes_new">New</string>
+    <string name="changes_better">Better</string>
+    <string name="changes_fixed">Fixed</string>
+    <string name="changes_this">This version</string>
+    <string name="changes_earlier">Earlier versions</string>
+    <!-- A button: opens the notes of every version. -->
+    <string name="changes_all">All versions</string>
+    <!-- After an update. %1$s: "0.1.7". -->
+    <string name="changes_updated">What\'s new in %1$s</string>
     <string name="update_open_settings">Open settings</string>
     <string name="update_show_again">Show it again</string>
     <string name="update_try_again">Try again</string>

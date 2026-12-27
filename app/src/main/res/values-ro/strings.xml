@@ -665,6 +665,15 @@
     <string name="update_installing_preparing">Se pregătește actualizarea…</string>
     <string name="update_installing_confirm">Se instalează. Telefonul îți cere să confirmi actualizarea.</string>
     <string name="update_installing_still">Încă nu este permis. Dacă Lumora apare de două ori în listă, activează-le pe ambele, apoi revino.</string>
+    <string name="changes">Noutăți</string>
+    <string name="changes_summary">Ce s-a schimbat în această versiune și în cele anterioare</string>
+    <string name="changes_new">Nou</string>
+    <string name="changes_better">Mai bine</string>
+    <string name="changes_fixed">Remediat</string>
+    <string name="changes_this">Această versiune</string>
+    <string name="changes_earlier">Versiuni anterioare</string>
+    <string name="changes_all">Toate versiunile</string>
+    <string name="changes_updated">Noutăți în %1$s</string>
     <string name="update_open_settings">Deschide setările</string>
     <string name="update_show_again">Arată din nou</string>
     <string name="update_try_again">Încearcă din nou</string>
