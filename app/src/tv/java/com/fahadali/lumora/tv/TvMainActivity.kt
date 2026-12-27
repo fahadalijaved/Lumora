@@ -161,7 +161,10 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         profiles = TvProfiles(this)
         root.addView(profiles.view, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
-        com.fahadali.lumora.ui.settings.UpdateOffer.follow(this) { currentPage != null && !profiles.isShowing && !overlayOpen && !TvPinPad.isOpen }
+        com.fahadali.lumora.ui.settings.UpdateOffer.follow(
+            this, covered = { currentPage == null || profiles.isShowing },
+            free = { currentPage != null && !profiles.isShowing && !overlayOpen && !TvPinPad.isOpen },
+        )
         TvReminders.follow(this, free = { !overlayOpen && !profiles.isShowing }) { ch -> TvNav.open(this, ch) }
         // Only the page colour until it's known where the app starts (the picker, or straight into
         // Home): the rail never flashes up before the picker covers it.
