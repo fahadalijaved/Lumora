@@ -608,7 +608,9 @@ class TvMainActivity : AppCompatActivity(), FocusRing.Exempt, TvShellHost {
         startOnLast(p)
         if (p.isStremio) {
             val offered = "tv_stremio_offered_${p.id}"
-            if (app.stremioFor(p.id).accountEmail == null && (forceSignIn || !settings.prefs.getBoolean(offered, false))) {
+            // One that came from a paired phone was asked there (data/sync/SyncPeople).
+            val settled = settings.prefs.getBoolean(offered, false) || settings.prefs.getBoolean("stremio_signin_offered_${p.id}", false)
+            if (app.stremioFor(p.id).accountEmail == null && (forceSignIn || !settled)) {
                 settings.prefs.edit().putBoolean(offered, true).apply()
                 // A QR code to scan, not an email + password typed with the remote.
                 TvStremioLink.show(this, p.id, beforeRefresh = { nameFromAccount(p.id) })
