@@ -195,7 +195,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-16-13921718-i7
+          key: robolectric-36-34-32
+
+      - name: The tests' Android, if it isn't here yet
+        run: bash tools/ci/tests-android.sh
 
       - name: Run the TV app's own unit tests
         run: ./gradlew :app:testTvDebugUnitTest --tests '*tv*' --stacktrace
