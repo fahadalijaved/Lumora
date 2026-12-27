@@ -671,6 +671,7 @@
     <string name="update_installing_permission">Телефон должен разрешить Lumora устанавливать приложения. Включите это на открывшемся экране и вернитесь: установка продолжится сама.</string>
     <string name="update_installing_preparing">Подготовка обновления…</string>
     <string name="update_installing_confirm">Установка. Телефон просит подтвердить обновление.</string>
+    <string name="update_installing_still">Разрешения всё ещё нет. Если Lumora есть в списке дважды, включите оба пункта и вернитесь.</string>
     <string name="update_open_settings">Открыть настройки</string>
     <string name="update_show_again">Показать снова</string>
     <string name="update_try_again">Повторить</string>

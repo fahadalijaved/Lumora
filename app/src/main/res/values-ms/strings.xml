@@ -650,6 +650,7 @@
     <string name="update_installing_permission">Telefon anda perlu membenarkan Lumora memasang apl. Hidupkannya pada skrin yang terbuka, kemudian kembali: pemasangan akan diteruskan sendiri.</string>
     <string name="update_installing_preparing">Menyediakan kemas kini…</string>
     <string name="update_installing_confirm">Memasang. Telefon anda meminta anda mengesahkan kemas kini.</string>
+    <string name="update_installing_still">Masih belum dibenarkan. Jika Lumora ada dua kali dalam senarai itu, hidupkan kedua-duanya, kemudian kembali.</string>
     <string name="update_open_settings">Buka tetapan</string>
     <string name="update_show_again">Tunjukkan lagi</string>
     <string name="update_try_again">Cuba lagi</string>

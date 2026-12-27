@@ -650,6 +650,7 @@
     <string name="update_installing_permission">Ponselmu perlu mengizinkan Lumora memasang aplikasi. Aktifkan izinnya di layar yang terbuka, lalu kembali: pemasangan berlanjut sendiri.</string>
     <string name="update_installing_preparing">Menyiapkan pembaruan…</string>
     <string name="update_installing_confirm">Memasang. Ponselmu memintamu mengonfirmasi pembaruan.</string>
+    <string name="update_installing_still">Masih belum diizinkan. Jika Lumora muncul dua kali di daftar itu, aktifkan keduanya, lalu kembali.</string>
     <string name="update_open_settings">Buka pengaturan</string>
     <string name="update_show_again">Tampilkan lagi</string>
     <string name="update_try_again">Coba lagi</string>

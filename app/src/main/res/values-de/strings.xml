@@ -657,6 +657,7 @@
     <string name="update_installing_permission">Dein Handy muss Lumora erlauben, Apps zu installieren. Schalte das auf der nächsten Seite ein und komm dann zurück: Die Installation läuft von selbst weiter.</string>
     <string name="update_installing_preparing">Das Update wird vorbereitet…</string>
     <string name="update_installing_confirm">Wird installiert. Dein Handy bittet dich, das Update zu bestätigen.</string>
+    <string name="update_installing_still">Es ist noch nicht erlaubt. Steht Lumora zweimal in der Liste, schalte beide ein und komm dann zurück.</string>
     <string name="update_open_settings">Einstellungen öffnen</string>
     <string name="update_show_again">Noch mal zeigen</string>
     <string name="update_try_again">Erneut versuchen</string>

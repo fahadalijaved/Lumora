@@ -62,6 +62,11 @@ object Updates {
     /** Local state: when the last look happened, and which version was offered last. */
     private const val KEY_LAST_CHECK = "updates_last_check"
     private const val KEY_TOLD = "updates_told_version"
+    private const val KEY_WANTED = "updates_wanted_version"
+    private const val KEY_OFFERED = "updates_offered_version"
+    private const val KEY_OFFERED_AT = "updates_offered_at"
+    private val OPENING_GAP_MS = TimeUnit.HOURS.toMillis(1)
+    private val OFFER_AGAIN_MS = TimeUnit.HOURS.toMillis(24)
 
     /** A look at GitHub is never made more often than this (the daily worker aside). */
     private val MIN_GAP_MS = TimeUnit.HOURS.toMillis(6)
@@ -407,5 +412,27 @@ object Updates {
 
     fun markTold(context: Context, version: String) {
         prefs(context).edit().putString(KEY_TOLD, version).apply()
+    }
+
+    /** The version whose install waits for "Install unknown apps" (null: none does). */
+    fun wanted(context: Context): String? = prefs(context).getString(KEY_WANTED, null)
+
+    /** Written at once: Android ends the app the moment that switch moves. */
+    @Suppress("ApplySharedPref")
+    fun setWanted(context: Context, version: String?) {
+        if (wanted(context) != version) prefs(context).edit().putString(KEY_WANTED, version).commit()
+    }
+
+    /** Lumora was opened: time to look again. More often than the daily job: whoever opens it wants to hear of it now. */
+    fun lookAtOpening(context: Context): Boolean =
+        autoCheck(context) && System.currentTimeMillis() - lastCheck(context) !in 0 until OPENING_GAP_MS
+
+    /** [version] may offer itself: it hasn't yet, or "Later" was a day ago. */
+    fun offerDue(context: Context, version: String, now: Long = System.currentTimeMillis()): Boolean =
+        prefs(context).getString(KEY_OFFERED, null) != version ||
+            now - prefs(context).getLong(KEY_OFFERED_AT, 0L) !in 0 until OFFER_AGAIN_MS
+
+    fun markOffered(context: Context, version: String, now: Long = System.currentTimeMillis()) {
+        prefs(context).edit().putString(KEY_OFFERED, version).putLong(KEY_OFFERED_AT, now).apply()
     }
 }

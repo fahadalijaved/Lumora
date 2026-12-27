@@ -123,7 +123,7 @@ internal fun UpdatePrompt(
                         )
 
                         is UpdateInstaller.Phase.NeedsPermission -> Text(
-                            stringResource(R.string.update_installing_permission),
+                            stringResource(if (installing.still) R.string.update_installing_still else R.string.update_installing_permission),
                             style = MaterialTheme.typography.bodyMedium,
                         )
 

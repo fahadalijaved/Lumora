@@ -49,7 +49,12 @@ object UpdateInstaller {
         data object Idle : Phase
 
         /** "Install unknown apps" is being asked for; the install carries on when it's allowed. */
-        data class NeedsPermission(val apk: File, val version: String) : Phase
+        data class NeedsPermission(
+            val apk: File,
+            val version: String,
+            /** Back from that screen, and it still isn't allowed: a device with two users lists Lumora twice. */
+            val still: Boolean = false,
+        ) : Phase
 
         /** The APK is being handed to the system (a few seconds for ~60 MB). */
         data class Preparing(val version: String) : Phase
@@ -75,7 +80,30 @@ object UpdateInstaller {
      */
     suspend fun resumed(context: Context) {
         val now = phase.value
-        if (now is Phase.NeedsPermission && canInstall(context)) start(context, now.apk, now.version)
+        if (now !is Phase.NeedsPermission) return
+        if (!canInstall(context)) {
+            phase.compareAndSet(now, now.copy(still = true))
+        } else if (phase.compareAndSet(now, Phase.Preparing(now.version))) {
+            // Taken once: the page and its dialog both come back to the front.
+            start(context, now.apk, now.version)
+        }
+    }
+
+    /**
+     * Android ENDS the app when "Install unknown apps" is switched, so the install that waited for it was forgotten and asked for
+     * it again, over and over (the owner, 2026-12-27). What waits is written down ([Updates.wanted]) and goes on from here.
+     */
+    suspend fun carryOn(context: Context, apk: File, version: String) {
+        if (Updates.wanted(context) != version) return
+        if (!phase.compareAndSet(Phase.Idle, Phase.NeedsPermission(apk, version))) return
+        resumed(context)
+    }
+
+    /** "Later": nothing waits for the permission any more. */
+    fun forget(context: Context) {
+        Updates.setWanted(context, null)
+        val now = phase.value
+        if (now is Phase.NeedsPermission) phase.compareAndSet(now, Phase.Idle)
     }
 
     /** Opens the system's confirmation again (it was dismissed by leaving, not refused). */
@@ -104,12 +132,18 @@ object UpdateInstaller {
      * session failed), and nothing is pending.
      */
     suspend fun start(context: Context, apk: File, version: String): Boolean = withContext(Dispatchers.IO) {
-        if (!apk.isFile || apk.length() <= 0) return@withContext false
+        if (!apk.isFile || apk.length() <= 0) {
+            Updates.setWanted(context, null)
+            phase.value = Phase.Idle
+            return@withContext false
+        }
         if (!canInstall(context)) {
+            Updates.setWanted(context, version)
             phase.value = Phase.NeedsPermission(apk, version)
             askForPermission(context)
             return@withContext false
         }
+        Updates.setWanted(context, null)
         phase.value = Phase.Preparing(version)
         val app = context.applicationContext
         val installer = app.packageManager.packageInstaller
