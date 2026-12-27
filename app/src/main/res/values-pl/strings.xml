@@ -762,6 +762,12 @@
     <string name="devices_which">Kod pokazuje więcej niż jeden telewizor. Który jest twój?</string>
     <string name="devices_privacy">Tylko jeśli sparujesz telefon i telewizor, te dane trafiają też na drugie urządzenie: zaszyfrowane, przez sieć domową, bez żadnego serwera.</string>
     <string name="devices_favourites">Ulubione i Moja lista</string>
+    <string name="finger_next">Następnym razem użyj mojego odcisku palca</string>
+    <string name="finger_open">Otwórz: %1$s</string>
+    <string name="finger_pin">Użyj kodu PIN</string>
+    <string name="tv_unlock">Odblokuj na %2$s: %1$s</string>
+    <string name="tv_unlock_failed">%1$s już nie prosi o PIN</string>
+    <string name="devices_unreached">Telefon nie może połączyć się z telewizorem. Oba muszą być w tej samej sieci Wi-Fi, a VPN musi zezwalać na sieć domową.</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Odcinki</string>
     <string name="cine_grids_details_series">Szczegóły i odcinki</string>

@@ -755,6 +755,12 @@
     <string name="devices_which">Mai multe televizoare afișează un cod. Care este al tău?</string>
     <string name="devices_privacy">Doar dacă asociezi un telefon și un televizor, aceste date ajung și pe celălalt: criptate, prin rețeaua de acasă, fără niciun server.</string>
     <string name="devices_favourites">Favorite și Lista mea</string>
+    <string name="finger_next">Folosește amprenta mea data viitoare</string>
+    <string name="finger_open">Deschide %1$s</string>
+    <string name="finger_pin">Folosește PIN-ul</string>
+    <string name="tv_unlock">Deblochează %1$s pe %2$s</string>
+    <string name="tv_unlock_failed">%1$s nu mai cere PIN-ul</string>
+    <string name="devices_unreached">Telefonul nu ajunge la televizor. Ambele trebuie să fie în aceeași rețea Wi-Fi, iar VPN-ul trebuie să permită rețeaua de acasă.</string>
     <string name="cine_grids_actor">Actor sau actriță</string>
     <string name="cine_grids_quick_episodes">Episoade</string>
     <string name="cine_grids_details_series">Detalii și episoade</string>

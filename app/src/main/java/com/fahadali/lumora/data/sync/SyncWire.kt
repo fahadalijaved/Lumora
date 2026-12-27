@@ -5,14 +5,20 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.SynchronousQueue
@@ -21,6 +27,20 @@ import java.util.concurrent.TimeUnit
 
 /** Who this device is to the others. The id sorts a phone over a TV (SyncLedger: where both had something, the phone's stays). */
 data class SyncMe(val id: String, val name: String)
+
+/**
+ * A TV asks for a profile's PIN ([owner]: what the profile is called between the devices), and a paired phone may open it instead.
+ * [proof] is of the lock the TV has: only a phone that keeps the same lock offers itself.
+ */
+data class SyncAsk(val id: String, val owner: String, val proof: String) {
+    companion object {
+        val NONE = SyncAsk("", "", "")
+        fun proof(id: String, lock: String) = SyncPeers.hex(MessageDigest.getInstance("SHA-256").digest("$id:$lock".toByteArray()))
+    }
+}
+
+/** Nobody answers at the address at all: off, or another network. */
+class SyncUnreached(cause: IOException) : IOException("not reached", cause)
 
 /** What two devices say over the network: the TV listens ([SyncListener]) while Lumora is open there, the phone calls ([SyncCaller]). */
 internal object SyncWire {
@@ -32,6 +52,8 @@ internal object SyncWire {
     const val WAIT_MS = 15_000
     /** The first talk of a long list, or a plugin that takes its time. */
     const val WORK_MS = 120_000
+    /** How long a TV keeps a phone's "wait" open when nothing is asked. */
+    const val HOLD_MS = 25_000L
 
     fun say(what: String, more: JsonObject.() -> Unit = {}) = JsonObject().apply { addProperty("do", what); more() }.toString().toByteArray()
     fun SyncChannel.heard(): JsonObject = JsonParser.parseString(String(take())).asJsonObject
@@ -55,6 +77,8 @@ class SyncListener(
         fun play(what: JsonObject): Boolean = false
         /** What this device is doing, for the phone's list ("" nothing). */
         fun playing(): String = ""
+        /** A phone opens the profile that is asked for ([id]: which question; [lock]: the lock it keeps for it). */
+        fun unlock(id: String, lock: String): Boolean = false
     }
 
     private class Door(val secret: ByteArray, @Volatile var number: String, @Volatile var wrong: Int = 0)
@@ -68,12 +92,17 @@ class SyncListener(
     private val watch by lazy { java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "lumora-sync-watch").apply { isDaemon = true } } }
     private var pool: ThreadPoolExecutor? = null
 
+    /** The PIN this TV is asking for right now: phones that wait hear of it at once. */
+    val asks = MutableStateFlow(SyncAsk.NONE)
+    /** One wait per phone: a newer one, or the end of listening, lets the older go. */
+    private val turns = MutableStateFlow<Map<String, Int>>(emptyMap())
+
     val port: Int get() = socket?.localPort ?: 0
 
     @Synchronized fun start(wanted: Int = PORT) {
         if (socket != null) return
         val s = runCatching { ServerSocket(wanted, 8) }.getOrElse { ServerSocket(0, 8) }
-        val p = ThreadPoolExecutor(0, 4, 15, TimeUnit.SECONDS, SynchronousQueue()) { r -> Thread(r, "lumora-sync").apply { isDaemon = true } }
+        val p = ThreadPoolExecutor(0, 12, 15, TimeUnit.SECONDS, SynchronousQueue()) { r -> Thread(r, "lumora-sync").apply { isDaemon = true } }
         socket = s
         pool = p
         Thread({
@@ -88,6 +117,7 @@ class SyncListener(
         door = null
         runCatching { socket?.close() }
         socket = null
+        turns.value = emptyMap()
         // Hung up, never interrupted: what is just being put in place gets done.
         lines.forEach { runCatching { it.close() } }
         pool?.shutdown()
@@ -177,10 +207,25 @@ class SyncListener(
                 }
                 "play" -> channel.send(say("play") { addProperty("ok", events.play(m)) })
                 "how" -> channel.send(say("how") { addProperty("playing", events.playing()) })
+                "wait" -> {
+                    val ask = hold(known.id, m.text("seen"))
+                    if (peers.get(peer.id) == null) return
+                    channel.send(say("ask") { addProperty("id", ask.id); addProperty("owner", ask.owner); addProperty("proof", ask.proof) })
+                }
+                "unlock" -> channel.send(say("unlock") { addProperty("ok", events.unlock(m.text("id"), m.text("lock"))) })
                 "bye" -> { peers.remove(known.id); return }
                 else -> return
             }
         }
+    }
+
+    /** What is asked, as soon as it isn't [seen] any more; after a while in any case. */
+    private fun hold(phone: String, seen: String): SyncAsk = runBlocking {
+        val mine = random.nextInt()
+        turns.update { it + (phone to mine) }
+        withTimeoutOrNull(SyncWire.HOLD_MS) {
+            combine(asks, turns) { a, t -> a.takeIf { it.id != seen || t[phone] != mine } }.first { it != null }
+        } ?: asks.value
     }
 
     companion object {
@@ -231,6 +276,16 @@ class SyncCaller(private val me: SyncMe, private val peers: SyncPeers, private v
         null
     }
 
+    /** What the TV asks for, once it isn't [seen] any more ([SyncAsk.NONE]: nothing). It takes its time. */
+    suspend fun waits(id: String, seen: String): SyncAsk = with(SyncWire) {
+        val m = ask(peers.get(id) ?: throw IOException("not paired"), HOLD_MS.toInt() + WAIT_MS, say("wait") { addProperty("seen", seen) })
+        SyncAsk(m.text("id"), m.text("owner"), m.text("proof"))
+    }
+
+    /** True: the profile is open there. */
+    suspend fun unlock(id: String, ask: String, lock: String): Boolean =
+        ask(peers.get(id) ?: throw IOException("not paired"), SyncWire.WAIT_MS, SyncWire.say("unlock") { addProperty("id", ask); addProperty("lock", lock) }).get("ok")?.asBoolean == true
+
     /** Forgotten here in any case, and there when it can be told. */
     suspend fun remove(id: String) {
         val peer = peers.get(id) ?: return
@@ -254,7 +309,7 @@ class SyncCaller(private val me: SyncMe, private val peers: SyncPeers, private v
     private suspend fun <T> call(host: String, port: Int, block: (Socket) -> T): T = withContext(Dispatchers.IO) {
         try {
             Socket().use { c ->
-                c.connect(InetSocketAddress(host, port), CONNECT_MS)
+                try { c.connect(InetSocketAddress(host, port), CONNECT_MS) } catch (e: IOException) { throw SyncUnreached(e) }
                 c.soTimeout = SyncWire.WAIT_MS
                 block(c)
             }

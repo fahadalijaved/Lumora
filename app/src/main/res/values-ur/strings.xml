@@ -748,6 +748,12 @@
     <string name="devices_which">ایک سے زیادہ ٹی وی کوڈ دکھا رہے ہیں۔ آپ کا کون سا ہے؟</string>
     <string name="devices_privacy">صرف فون اور ٹی وی جوڑنے پر یہ معلومات دوسرے آلے پر بھی جاتی ہیں: خفیہ کردہ، آپ کے گھر کے نیٹ ورک پر، کسی سرور پر نہیں۔</string>
     <string name="devices_favourites">پسندیدہ اور میری فہرست</string>
+    <string name="finger_next">اگلی بار میرا فنگر پرنٹ استعمال کریں</string>
+    <string name="finger_open">%1$s کھولیں</string>
+    <string name="finger_pin">PIN استعمال کریں</string>
+    <string name="tv_unlock">%2$s پر %1$s کو ان لاک کریں</string>
+    <string name="tv_unlock_failed">%1$s اب PIN نہیں مانگ رہا</string>
+    <string name="devices_unreached">فون ٹی وی تک نہیں پہنچ پا رہا۔ دونوں ایک ہی Wi-Fi پر ہونے چاہئیں، اور VPN میں گھر کے نیٹ ورک کی اجازت ہونی چاہیے۔</string>
     <string name="cine_grids_actor">اداکار</string>
     <string name="cine_grids_quick_episodes">قسطیں</string>
     <string name="cine_grids_details_series">تفصیلات اور قسطیں</string>

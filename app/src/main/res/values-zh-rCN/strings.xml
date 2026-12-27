@@ -741,6 +741,12 @@
     <string name="devices_which">有多台电视显示代码。哪台是你的？</string>
     <string name="devices_privacy">只有在你将手机和电视配对后，这些信息才会传到另一台设备：全程加密，仅通过家庭网络，不经过任何服务器。</string>
     <string name="devices_favourites">收藏和我的片单</string>
+    <string name="finger_next">下次使用我的指纹</string>
+    <string name="finger_open">打开 %1$s</string>
+    <string name="finger_pin">使用 PIN</string>
+    <string name="tv_unlock">在 %2$s 上解锁 %1$s</string>
+    <string name="tv_unlock_failed">%1$s 已不再询问</string>
+    <string name="devices_unreached">手机无法连接电视。两者必须在同一 Wi-Fi 下，且 VPN 需允许访问家庭网络。</string>
     <string name="cine_grids_actor">演员</string>
     <string name="cine_grids_quick_episodes">选集</string>
     <string name="cine_grids_details_series">详情和选集</string>

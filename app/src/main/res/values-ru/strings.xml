@@ -762,6 +762,12 @@
     <string name="devices_which">Код показывают несколько телевизоров. Какой из них ваш?</string>
     <string name="devices_privacy">Только если вы свяжете телефон и телевизор, эти данные попадут и на второе устройство: в зашифрованном виде, по домашней сети, без какого-либо сервера.</string>
     <string name="devices_favourites">Избранное и Мой список</string>
+    <string name="finger_next">В следующий раз по отпечатку пальца</string>
+    <string name="finger_open">Открыть: %1$s</string>
+    <string name="finger_pin">Ввести PIN-код</string>
+    <string name="tv_unlock">Разблокировать на %2$s: %1$s</string>
+    <string name="tv_unlock_failed">%1$s больше не запрашивает PIN-код</string>
+    <string name="devices_unreached">Телефон не может связаться с телевизором. Оба должны быть в одной сети Wi-Fi, а VPN должен разрешать домашнюю сеть.</string>
     <string name="cine_grids_actor">Актёр</string>
     <string name="cine_grids_quick_episodes">Серии</string>
     <string name="cine_grids_details_series">Подробности и серии</string>

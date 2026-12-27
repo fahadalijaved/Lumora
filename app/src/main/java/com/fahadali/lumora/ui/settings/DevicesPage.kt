@@ -33,6 +33,7 @@ import com.fahadali.lumora.R
 import com.fahadali.lumora.data.sync.SyncFound
 import com.fahadali.lumora.data.sync.SyncHub
 import com.fahadali.lumora.data.sync.SyncInvite
+import com.fahadali.lumora.data.sync.SyncUnreached
 import com.fahadali.lumora.data.sync.SyncPairing
 import com.fahadali.lumora.data.sync.SyncPeer
 import com.fahadali.lumora.ui.m3e.components.LumoraDialogMainAction
@@ -71,6 +72,8 @@ internal fun DevicesPage(env: SettingsEnv, host: SettingsHost, invite: SyncInvit
             host.snack(env.s(R.string.devices_paired, pair().name))
         } catch (e: CancellationException) {
             throw e
+        } catch (e: SyncUnreached) {
+            host.snack(env.s(R.string.devices_unreached))
         } catch (e: IOException) {
             host.snack(env.s(R.string.devices_pair_failed))
         }

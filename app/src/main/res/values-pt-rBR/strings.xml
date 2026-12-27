@@ -755,6 +755,12 @@
     <string name="devices_which">Mais de uma TV mostra um código. Qual é a sua?</string>
     <string name="devices_privacy">Só se você parear um celular e uma TV esses dados também vão para o outro: criptografados, pela sua rede doméstica, sem nenhum servidor.</string>
     <string name="devices_favourites">Favoritos e Minha lista</string>
+    <string name="finger_next">Usar minha digital na próxima vez</string>
+    <string name="finger_open">Abrir %1$s</string>
+    <string name="finger_pin">Usar o PIN</string>
+    <string name="tv_unlock">Desbloquear %1$s em %2$s</string>
+    <string name="tv_unlock_failed">%1$s não está mais pedindo o PIN</string>
+    <string name="devices_unreached">O celular não consegue acessar a TV. Os dois precisam estar no mesmo Wi-Fi, e a VPN precisa permitir a rede doméstica.</string>
     <string name="cine_grids_actor">Elenco</string>
     <string name="cine_grids_quick_episodes">Episódios</string>
     <string name="cine_grids_details_series">Detalhes e episódios</string>

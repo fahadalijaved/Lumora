@@ -219,6 +219,7 @@ private fun PickerPageThemed(picker: ProfilePicker, state: PickerState, start: S
             mode = mode,
             profile = profile,
             title = picker.pinTitle(profile),
+            finger = picker.pinFinger(profile),
             onDismiss = picker::onPinDismiss,
             onDone = picker::onPinDone,
         )

@@ -162,6 +162,10 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
     /** Stremio profiles locked with a PIN. */
     val profileLock: com.fahadali.lumora.data.ProfileLock by lazy { com.fahadali.lumora.data.ProfileLock(settings.prefs) }
 
+    /** Which profiles this phone's fingerprint opens. */
+    val profileFinger: com.fahadali.lumora.data.ProfileFinger by lazy { com.fahadali.lumora.data.ProfileFinger(secrets, profileLock) }
+    private val tvUnlock by lazy { com.fahadali.lumora.ui.main.TvUnlock(this) }
+
     /** Where episodes' intros, recaps and credits are (anime, AniSkip): kept per episode. */
     val skips: com.fahadali.lumora.data.SkipSegments by lazy { com.fahadali.lumora.data.SkipSegments(http, java.io.File(filesDir, "skip")) }
 
@@ -373,6 +377,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
             override fun onActivityResumed(activity: Activity) {
                 foregroundActivity = java.lang.ref.WeakReference(activity)
+                if (!TV_APP) tvUnlock.look()
                 if (!TV_APP && activity !is PlayerActivity && activity !is MultiViewActivity) activity.requestMaxRefreshRate()
             }
             // Remote / keyboard focus ring on every screen (Android TV).
@@ -406,6 +411,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
                 if (startedActivities++ == 0) {
                     followOtherDevices()
                     sync.onFront()
+                    if (!TV_APP) tvUnlock.start()
                     // Back from away: "Ask for the PIN again" (P40), decided here, before the stamp goes.
                     // Also the process's first screen put back after Android killed the app, when it
                     // is a page above the main screen (the Player, a title page): the same gate a

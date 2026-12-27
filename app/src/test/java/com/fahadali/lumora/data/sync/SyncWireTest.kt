@@ -3,7 +3,11 @@ package com.fahadali.lumora.data.sync
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.gson.JsonObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,12 +46,14 @@ class SyncWireTest {
     private val tvPeers = SyncPeers(prefs("tv"))
     private val shown = java.util.concurrent.LinkedBlockingQueue<String>()
     @Volatile private var played: String? = null
+    @Volatile private var opened: String? = null
     // Lazy: the folder is there only once the test runs.
     private val phone by lazy { SyncCaller(SyncMe("1" + "a".repeat(32), "Phone"), phonePeers, SyncTalk(File(tmp.root, "p"), "1phone", listOf(phoneHas))) }
     private val tv by lazy { SyncListener(SyncMe("0" + "b".repeat(32), "Living room"), tvPeers, SyncTalk(File(tmp.root, "t"), "0tv", listOf(tvHas)), events = object : SyncListener.Events {
         override fun number(number: String?) { shown += number ?: "closed" }
         override fun play(what: JsonObject): Boolean { played = what.get("url").asString; return true }
         override fun playing() = "A film"
+        override fun unlock(id: String, lock: String): Boolean { opened = lock; return id == "q1" }
     }).apply { start(0) } }
 
     @After fun stop() = tv.stop()
@@ -74,6 +80,44 @@ class SyncWireTest {
         assertEquals("A film", phone.playing(peer.id))
         assertTrue(phone.play(peer.id, JsonObject().apply { addProperty("url", "stremio:movie:tt1") }))
         assertEquals("stremio:movie:tt1", played)
+    }
+
+    @Test fun aWaitingPhoneHearsWhatTheTvAsksAndOpensIt() = runBlocking {
+        val peer = phone.pair("127.0.0.1", tv.port, tv.invite().second)
+        val heard = async(Dispatchers.IO) { phone.waits(peer.id, "") }
+        delay(300)
+        assertTrue(heard.isActive)
+        // Everything else goes on meanwhile.
+        assertEquals("A film", phone.playing(peer.id))
+        val ask = SyncAsk("q1", "stremio:dad", SyncAsk.proof("q1", "salt:hash"))
+        tv.asks.value = ask
+        assertEquals(ask, withTimeout(5_000) { heard.await() })
+        val over = async(Dispatchers.IO) { phone.waits(peer.id, "q1") }
+        assertTrue(phone.unlock(peer.id, "q1", "salt:hash"))
+        assertEquals("salt:hash", opened)
+        assertFalse(phone.unlock(peer.id, "older", "salt:hash"))
+        // The PIN was typed on the TV: the phone's question goes too.
+        tv.asks.value = SyncAsk.NONE
+        assertEquals(SyncAsk.NONE, withTimeout(5_000) { over.await() })
+    }
+
+    @Test fun aNewerWaitLetsTheOlderGo() = runBlocking {
+        val peer = phone.pair("127.0.0.1", tv.port, tv.invite().second)
+        val older = async(Dispatchers.IO) { phone.waits(peer.id, "") }
+        delay(300)
+        val newer = async(Dispatchers.IO) { phone.waits(peer.id, "") }
+        assertEquals(SyncAsk.NONE, withTimeout(5_000) { older.await() })
+        assertTrue(newer.isActive)
+        tv.asks.value = SyncAsk("q2", "o", "p")
+        assertEquals("q2", withTimeout(5_000) { newer.await() }.id)
+    }
+
+    @Test fun nobodyThereIsToldApartFromAWrongNumber() = runBlocking {
+        val port = tv.port
+        val number = tv.invite().second
+        fails { phone.pair("127.0.0.1", port, "%06d".format((number.toInt() + 1) % 1_000_000)) }
+        tv.stop()
+        assertTrue(runCatching { phone.pair("127.0.0.1", port, number) }.exceptionOrNull() is SyncUnreached)
     }
 
     @Test fun aNumberIsGoodForOneTryAndFiveWrongOnesCloseTheDoor() = runBlocking {

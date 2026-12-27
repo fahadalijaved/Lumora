@@ -741,6 +741,12 @@
     <string name="devices_which">Lebih dari satu TV menampilkan kode. Yang mana milikmu?</string>
     <string name="devices_privacy">Hanya jika kamu memasangkan ponsel dan TV, data ini juga dikirim ke perangkat lainnya: terenkripsi, lewat jaringan rumahmu, tanpa server.</string>
     <string name="devices_favourites">Favorit dan Daftar Saya</string>
+    <string name="finger_next">Pakai sidik jari saya lain kali</string>
+    <string name="finger_open">Buka %1$s</string>
+    <string name="finger_pin">Pakai PIN</string>
+    <string name="tv_unlock">Buka kunci %1$s di %2$s</string>
+    <string name="tv_unlock_failed">%1$s tidak meminta PIN lagi</string>
+    <string name="devices_unreached">Ponselmu tidak bisa menjangkau TV. Keduanya harus di Wi-Fi yang sama, dan VPN harus mengizinkan jaringan rumah.</string>
     <string name="cine_grids_actor">Aktor</string>
     <string name="cine_grids_quick_episodes">Episode</string>
     <string name="cine_grids_details_series">Detail &amp; episode</string>

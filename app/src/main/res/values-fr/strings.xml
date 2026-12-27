@@ -755,6 +755,12 @@
     <string name="devices_which">Plusieurs TV affichent un code. Laquelle est la vôtre ?</string>
     <string name="devices_privacy">Uniquement si vous associez un téléphone et une TV, ces données vont aussi vers l’autre appareil : chiffrées, sur votre réseau domestique, sans aucun serveur.</string>
     <string name="devices_favourites">Favoris et Ma liste</string>
+    <string name="finger_next">Utiliser mon empreinte la prochaine fois</string>
+    <string name="finger_open">Ouvrir %1$s</string>
+    <string name="finger_pin">Utiliser le code PIN</string>
+    <string name="tv_unlock">Déverrouiller %1$s sur %2$s</string>
+    <string name="tv_unlock_failed">%1$s ne demande plus le code</string>
+    <string name="devices_unreached">Votre téléphone n’arrive pas à joindre la TV. Les deux doivent être sur le même Wi-Fi, et un VPN doit autoriser le réseau domestique.</string>
     <string name="cine_grids_actor">Acteur ou actrice</string>
     <string name="cine_grids_quick_episodes">Épisodes</string>
     <string name="cine_grids_details_series">Détails et épisodes</string>

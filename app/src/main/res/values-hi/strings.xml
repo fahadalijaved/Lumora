@@ -748,6 +748,12 @@
     <string name="devices_which">एक से ज़्यादा टीवी पर कोड दिख रहा है। आपका कौन-सा है?</string>
     <string name="devices_privacy">केवल फ़ोन और टीवी जोड़ने पर ये दूसरे डिवाइस पर भी जाते हैं: एन्क्रिप्टेड, आपके घर के नेटवर्क पर, किसी सर्वर पर नहीं।</string>
     <string name="devices_favourites">पसंदीदा और मेरी सूची</string>
+    <string name="finger_next">अगली बार मेरा फ़िंगरप्रिंट इस्तेमाल करें</string>
+    <string name="finger_open">%1$s खोलें</string>
+    <string name="finger_pin">PIN इस्तेमाल करें</string>
+    <string name="tv_unlock">%2$s पर %1$s अनलॉक करें</string>
+    <string name="tv_unlock_failed">%1$s अब PIN नहीं माँग रहा</string>
+    <string name="devices_unreached">फ़ोन टीवी तक नहीं पहुँच पा रहा। दोनों एक ही Wi-Fi पर होने चाहिए, और VPN में घर के नेटवर्क की अनुमति होनी चाहिए।</string>
     <string name="cine_grids_actor">कलाकार</string>
     <string name="cine_grids_quick_episodes">एपिसोड</string>
     <string name="cine_grids_details_series">जानकारी और एपिसोड</string>

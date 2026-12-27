@@ -748,6 +748,12 @@
     <string name="devices_which">Birden fazla TV kod gösteriyor. Hangisi senin?</string>
     <string name="devices_privacy">Yalnızca bir telefonla bir TV’yi eşleştirirsen bu bilgiler diğerine de gider: şifreli olarak, ev ağın üzerinden, hiçbir sunucuya uğramadan.</string>
     <string name="devices_favourites">Favoriler ve Listem</string>
+    <string name="finger_next">Bir dahaki sefere parmak izimi kullan</string>
+    <string name="finger_open">%1$s profilini aç</string>
+    <string name="finger_pin">PIN’i kullan</string>
+    <string name="tv_unlock">%2$s üzerinde %1$s kilidini aç</string>
+    <string name="tv_unlock_failed">%1$s artık PIN istemiyor</string>
+    <string name="devices_unreached">Telefonun TV’ye ulaşamıyor. İkisi de aynı Wi-Fi ağında olmalı ve VPN ev ağına izin vermeli.</string>
     <string name="cine_grids_actor">Oyuncu</string>
     <string name="cine_grids_quick_episodes">Bölümler</string>
     <string name="cine_grids_details_series">Ayrıntılar ve bölümler</string>

@@ -748,6 +748,12 @@
     <string name="devices_which">Mer än en TV visar en kod. Vilken är din?</string>
     <string name="devices_privacy">Bara om du parkopplar en telefon och en TV går de här uppgifterna även till den andra: krypterat, över ditt hemnätverk, till ingen server.</string>
     <string name="devices_favourites">Favoriter och Min lista</string>
+    <string name="finger_next">Använd mitt fingeravtryck nästa gång</string>
+    <string name="finger_open">Öppna %1$s</string>
+    <string name="finger_pin">Använd PIN-koden</string>
+    <string name="tv_unlock">Lås upp %1$s på %2$s</string>
+    <string name="tv_unlock_failed">%1$s frågar inte längre</string>
+    <string name="devices_unreached">Telefonen når inte TV:n. Båda måste vara på samma wifi, och ett VPN måste tillåta hemnätverket.</string>
     <string name="cine_grids_actor">Skådespelare</string>
     <string name="cine_grids_quick_episodes">Avsnitt</string>
     <string name="cine_grids_details_series">Detaljer &amp; avsnitt</string>
