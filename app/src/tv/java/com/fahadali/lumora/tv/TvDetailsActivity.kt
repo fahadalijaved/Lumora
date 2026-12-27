@@ -626,8 +626,8 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         val meta = stremioMeta ?: return
         val imdb = (meta.preview.imdbId ?: meta.preview.id).takeIf { it.startsWith("tt") } ?: return
         filmRowStarted = true
-        kotlinx.coroutines.delay(1100)
-        val films = app.filmSeries.of(imdb, online = !app.isMetered())
+        kotlinx.coroutines.delay(300)
+        val films = app.filmSeries.of(imdb, online = true)
         val here = films.indexOfFirst { it.id == imdb }
         val cards = films.mapIndexed { i, p ->
             val row = p.toTransientRow(channel.playlistId, i)
