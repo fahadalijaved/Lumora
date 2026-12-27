@@ -730,6 +730,8 @@ internal object TvAbout {
                     styled(act.getString(titleOf(p.kind)), bold(), colour(TvLight.accent))
                     for (l in p.lines) {
                         append("\n")
+                        // Half a line of air between two of them.
+                        styled("\n", android.text.style.RelativeSizeSpan(0.5f))
                         if (l.lead.isNotEmpty()) styled(l.lead, bold(), colour(TvColors.TEXT))
                         if (l.lead.isNotEmpty() && l.text.isNotEmpty()) append(' ')
                         append(l.text)
