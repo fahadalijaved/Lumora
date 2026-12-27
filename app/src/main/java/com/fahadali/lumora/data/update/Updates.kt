@@ -105,6 +105,9 @@ object Updates {
      */
     suspend fun latest(context: Context): Release? = withContext(Dispatchers.IO) {
         try {
+            // A test's release (debug builds, `cache/update-demo.json`, as GitHub would answer).
+            if (BuildConfig.DEBUG) File(context.cacheDir, "update-demo.json").takeIf { it.isFile }
+                ?.let { return@withContext parse(JSONObject(it.readText()), allowPrerelease = true) }
             val request = Request.Builder()
                 .url(
                     when {
