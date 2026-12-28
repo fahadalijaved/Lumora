@@ -75,7 +75,7 @@ jobs:
         id: week
         run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: steps.pick.outputs.args != ''
         with:
           path: ~/lumora-design-refs/fixtures
@@ -95,7 +95,7 @@ jobs:
       # one refused download failed a whole run (five times on 2026-12-22).
       - name: The tests' Android, from the last run
         if: steps.pick.outputs.args != ''
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-36-34-32
