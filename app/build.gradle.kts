@@ -280,7 +280,7 @@ dependencies {
     implementation("io.github.peerless2012:ass-media:0.5.1")
     implementation("io.github.peerless2012:ass-kt:0.5.1")
     // Chromecast / Google TV: hand the stream to the TV, phone becomes the remote.
-    implementation("com.google.android.gms:play-services-cast-framework:22.1.0")
+    implementation("com.google.android.gms:play-services-cast-framework:23.0.0")
 
     implementation(libs.okhttp)
     // Plugins (Nuvio-format scrapers): QuickJS, embedded, runs each scraper's JavaScript in its
