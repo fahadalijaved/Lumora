@@ -821,6 +821,6 @@ internal fun listStateName(state: ListState): Int = when (state) {
     ListState.WATCHING -> R.string.hub_watching
     ListState.PLAN -> R.string.list_state_plan
     ListState.HOLD -> R.string.list_state_hold
-    ListState.DONE -> R.string.list_state_done
+    ListState.DONE -> R.string.hub_finished
     ListState.DROPPED -> R.string.hub_dropped
 }

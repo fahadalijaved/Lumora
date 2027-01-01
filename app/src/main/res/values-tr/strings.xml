@@ -710,7 +710,6 @@
     <string name="hub_finished">Bitti</string>
     <string name="list_state_plan">İzlenecek</string>
     <string name="list_state_hold">Beklemede</string>
-    <string name="list_state_done">Tamamlandı</string>
     <string name="list_state_move">Şuraya taşı…</string>
     <string name="list_state_moved">Taşındı: %1$s</string>
     <string name="hub_dropped">Bırakıldı</string>

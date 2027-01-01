@@ -724,7 +724,6 @@
     <string name="hub_finished">Просмотрено</string>
     <string name="list_state_plan">Буду смотреть</string>
     <string name="list_state_hold">Отложено</string>
-    <string name="list_state_done">Просмотрено</string>
     <string name="list_state_move">Переместить в…</string>
     <string name="list_state_moved">Перемещено: %1$s</string>
     <string name="hub_dropped">Брошено</string>

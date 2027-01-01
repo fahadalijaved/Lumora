@@ -703,7 +703,6 @@
     <string name="hub_finished">완료</string>
     <string name="list_state_plan">볼 예정</string>
     <string name="list_state_hold">보류</string>
-    <string name="list_state_done">완료</string>
     <string name="list_state_move">이동…</string>
     <string name="list_state_moved">%1$s(으)로 이동함</string>
     <string name="hub_dropped">중단함</string>

@@ -710,7 +710,6 @@
     <string name="hub_finished">Fertig</string>
     <string name="list_state_plan">Will ich sehen</string>
     <string name="list_state_hold">Pausiert</string>
-    <string name="list_state_done">Abgeschlossen</string>
     <string name="list_state_move">Verschieben nach…</string>
     <string name="list_state_moved">Verschoben nach: %1$s</string>
     <string name="hub_dropped">Abgebrochen</string>

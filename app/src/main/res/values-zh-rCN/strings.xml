@@ -703,7 +703,6 @@
     <string name="hub_finished">看完</string>
     <string name="list_state_plan">想看</string>
     <string name="list_state_hold">搁置</string>
-    <string name="list_state_done">已看完</string>
     <string name="list_state_move">移动到…</string>
     <string name="list_state_moved">已移动到“%1$s”</string>
     <string name="hub_dropped">弃看</string>

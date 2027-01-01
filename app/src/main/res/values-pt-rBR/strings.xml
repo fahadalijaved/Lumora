@@ -717,7 +717,6 @@
     <string name="hub_finished">Concluídos</string>
     <string name="list_state_plan">Quero ver</string>
     <string name="list_state_hold">Em pausa</string>
-    <string name="list_state_done">Concluído</string>
     <string name="list_state_move">Mover para…</string>
     <string name="list_state_moved">Movido para %1$s</string>
     <string name="hub_dropped">Abandonados</string>

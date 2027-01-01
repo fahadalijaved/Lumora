@@ -710,7 +710,6 @@
     <string name="hub_finished">Klaar</string>
     <string name="list_state_plan">Wil ik zien</string>
     <string name="list_state_hold">Gepauzeerd</string>
-    <string name="list_state_done">Voltooid</string>
     <string name="list_state_move">Verplaatsen naar…</string>
     <string name="list_state_moved">Verplaatst naar %1$s</string>
     <string name="hub_dropped">Gestopt</string>

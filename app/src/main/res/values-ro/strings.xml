@@ -717,7 +717,6 @@
     <string name="hub_finished">Terminate</string>
     <string name="list_state_plan">De văzut</string>
     <string name="list_state_hold">În așteptare</string>
-    <string name="list_state_done">Terminate</string>
     <string name="list_state_move">Mută în…</string>
     <string name="list_state_moved">Mutat în %1$s</string>
     <string name="hub_dropped">Abandonate</string>
