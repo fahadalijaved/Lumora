@@ -587,6 +587,7 @@ private class SourcesSession(
 
     fun render() {
         if (ended) return
+        val lastPlayed = lastPlayed
         val playable = results.values.flatten().filter(::usable).map { it to info(it) }
         val unopenable = results.values.sumOf { l -> l.count { !usable(it) } }
         // Every addon failed (as opposed to: they answered, with nothing).
