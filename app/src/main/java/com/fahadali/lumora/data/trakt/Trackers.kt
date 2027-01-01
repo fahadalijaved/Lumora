@@ -33,6 +33,9 @@ interface Tracker {
     /** [items] watched, now. */
     suspend fun markWatched(tokens: Tokens, items: List<Watched>)
 
+    /** A film or a show ([film] false), by its IMDb id, rated 1 to 10; null: the rating is taken back. */
+    suspend fun rate(tokens: Tokens, imdb: String, film: Boolean, rating: Int?)
+
     /** Everything the account has watched (films, and shows' episodes). */
     suspend fun history(tokens: Tokens): List<Watched>
 }
@@ -133,6 +136,12 @@ class TraktClient(private val http: OkHttpClient) : Tracker {
         if (status !in 200..299) throw IOException("HTTP $status")
     }
 
+    override suspend fun rate(tokens: Tokens, imdb: String, film: Boolean, rating: Int?) {
+        val path = if (rating == null) "/sync/ratings/remove" else "/sync/ratings"
+        val (status, _) = call(request(path, tokens).post(ratingBody(imdb, film, rating).toString().toRequestBody(JSON)).build())
+        if (status !in 200..299) throw IOException("HTTP $status")
+    }
+
     override suspend fun history(tokens: Tokens): List<Watched> {
         val out = ArrayList<Watched>()
         val (m, movies) = call(request("/sync/watched/movies", tokens).get().build())
@@ -206,6 +215,12 @@ class SimklClient(private val http: OkHttpClient) : Tracker {
         if (status !in 200..299) throw IOException("HTTP $status")
     }
 
+    override suspend fun rate(tokens: Tokens, imdb: String, film: Boolean, rating: Int?) {
+        val path = if (rating == null) "/sync/ratings/remove" else "/sync/ratings"
+        val (status, _) = call(request(path, tokens).post(ratingBody(imdb, film, rating).toString().toRequestBody(JSON)).build())
+        if (status !in 200..299) throw IOException("HTTP $status")
+    }
+
     override suspend fun history(tokens: Tokens): List<Watched> {
         val out = ArrayList<Watched>()
         val (m, movies) = call(request("/sync/all-items/movies/completed", tokens).get().build())
@@ -225,6 +240,16 @@ class SimklClient(private val http: OkHttpClient) : Tracker {
         }
         return out
     }
+}
+
+/** The /sync/ratings body both services take ([rating] null: for /sync/ratings/remove). */
+internal fun ratingBody(imdb: String, film: Boolean, rating: Int?): JsonObject = JsonObject().apply {
+    add(if (film) "movies" else "shows", JsonArray().apply {
+        add(JsonObject().apply {
+            if (rating != null) addProperty("rating", rating)
+            add("ids", JsonObject().apply { addProperty("imdb", imdb) })
+        })
+    })
 }
 
 private fun JsonObject.imdb(): String? = getAsJsonObject("ids")?.get("imdb")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.startsWith("tt") }

@@ -37,7 +37,8 @@ class WrongVideos(private val prefs: SharedPreferences) {
         private const val MOST = 1_000
         private val LOCK = Any()
         /** Said anew with every answer: how many share it, and the addon's own pictures. */
-        private val MOVING = Regex("""👤\s*\d+|[^\p{L}\p{N}.]+""")
+        private val MOVING = Regex("""👤\s*\d+""")
+        private val SIGNS = Regex("""[^\p{L}\p{N}.]+""")
 
         /** What [s] is known by, any of them is enough: the torrent's file, its file name; without either, all it says of itself. */
         fun ids(s: StreamItem): List<String> {
@@ -45,7 +46,7 @@ class WrongVideos(private val prefs: SharedPreferences) {
             s.infoHash?.takeIf { it.isNotBlank() }?.let { out += "t:${it.lowercase()}:${s.fileIdx ?: 0}" }
             s.filename?.trim()?.lowercase()?.takeIf { it.length >= NAME_MIN }?.let { out += "f:" + it.clean() }
             if (out.isEmpty()) {
-                val says = listOfNotNull(s.name, s.title).joinToString(" ").replace(MOVING, " ").trim().lowercase()
+                val says = listOfNotNull(s.name, s.title).joinToString(" ").replace(MOVING, " ").replace(SIGNS, " ").trim().lowercase()
                 out += if (says.length >= NAME_MIN) "n:${s.addonName.clean()}:$says" else "u:${s.url.orEmpty().clean()}"
             }
             return out

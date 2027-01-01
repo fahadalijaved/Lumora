@@ -1046,7 +1046,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 if (postHolding || player.playbackState == Player.STATE_ENDED) finish() else refocusUnderneath()
             },
             rated = rateKey?.let { taste.rating(owner, it) },
-            onRate = { r -> rateKey?.let { taste.rate(owner, it, r) } },
+            onRate = { r -> rateKey?.let { taste.rate(owner, it, r); app.trackers.rated(owner, it, r) } },
         )
         syncParts()
     }
