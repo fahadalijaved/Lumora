@@ -227,6 +227,8 @@
     <string name="tv_photo_page_pick">تصویر منتخب کریں</string>
     <string name="tv_sounds">ریموٹ کی آوازیں</string>
     <string name="tv_sounds_summary">آگے بڑھنے یا OK دبانے پر ہلکی سی کلک</string>
+    <string name="tv_seek_preview">آگے پیچھے کرتے وقت تصویر</string>
+    <string name="tv_seek_preview_summary">بائیں اور دائیں چلنے سے پہلے نئی جگہ پر فلم دکھاتے ہیں۔ اگر آپ کے ٹی وی کو مشکل ہو تو اسے بند کر دیں۔</string>
     <string name="tv_dolby_by_tv">Dolby کو ٹی وی ڈیکوڈ کرے</string>
     <string name="tv_dolby_by_tv_summary">ٹی وی کے اپنے اسپیکرز کے لیے۔ کچھ ٹی ویز پر تب آواز تصویر سے میل نہیں کھاتی۔ ساؤنڈ بار کو ہمیشہ اصلی Dolby ملتا ہے</string>
     <string name="tv_rest">اسکرین سیور</string>

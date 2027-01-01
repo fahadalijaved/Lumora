@@ -224,6 +224,8 @@
     <string name="tv_photo_page_pick">选择照片</string>
     <string name="tv_sounds">遥控器声音</string>
     <string name="tv_sounds_summary">移动或按 OK 时的轻微点击声</string>
+    <string name="tv_seek_preview">快进时显示画面</string>
+    <string name="tv_seek_preview_summary">按左右键时，会先显示新位置的画面再继续播放。如果电视吃力，请关闭。</string>
     <string name="tv_dolby_by_tv">由电视解码 Dolby</string>
     <string name="tv_dolby_by_tv_summary">用于电视自带的扬声器。在部分电视上，声音会与画面不同步。回音壁始终获得真正的 Dolby</string>
     <string name="tv_rest">屏幕保护</string>

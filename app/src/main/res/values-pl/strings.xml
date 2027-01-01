@@ -248,6 +248,9 @@
     <string name="action_remove_continue">Usuń z „Oglądaj dalej”</string>
     <string name="action_resume">Wznów</string>
     <string name="hero_show_title">Pokaż: %1$s</string>
+    <string name="episode_ratings">Oceny odcinków</string>
+    <string name="episode_ratings_chip">Oceny</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Pobierz S%1$d</string>
     <string name="action_details">Szczegóły</string>
     <string name="action_watch">Oglądaj</string>
@@ -389,6 +392,8 @@
     <string name="subs_preview_line">Tak będą wyglądać twoje napisy</string>
     <string name="subs_style_note">Dotyczy wszystkich filmów. Możesz to też zmienić podczas oglądania: Napisy › Styl.</string>
     <string name="pref_subs_style_summary">Rozmiar, kolor, tło i pozycja</string>
+    <string name="pref_subs_line_up">Samodzielne wyrównanie napisów</string>
+    <string name="pref_subs_line_up_summary">Lumora słucha filmu przez kilka minut i przesuwa napisy z dodatków, które pojawiają się za wcześnie lub za późno. Nic nie opuszcza urządzenia.</string>
     <string name="pref_subs_auto">Wczytuj napisy automatycznie</string>
     <string name="pref_subs_auto_summary">Gdy napisy są włączone, a film nie ma ich w twoim języku, dodamy najlepsze z twoich dodatków</string>
     <string name="subs_auto_loaded">Napisy: %1$s</string>
@@ -429,6 +434,9 @@
     </plurals>
     <string name="all_sources">Wszystkie</string>
     <string name="only_camera_recordings">Są tylko nagrania z kina</string>
+    <string name="wrong_video">Zły film</string>
+    <string name="wrong_video_undo">To właściwy film</string>
+    <string name="wrong_video_done">To źródło jest teraz ukryte. Wybierz inne.</string>
     <string name="stremio_show_torrents">Pokaż mimo to</string>
     <string name="torrent_finding_peers">Szukanie peerów…</string>
     <string name="torrent_progress">Peery: %1$d · %2$s/s · %3$d%%</string>
@@ -710,6 +718,11 @@
     <string name="hub_watching">Oglądane</string>
     <string name="hub_saved">Zapisane</string>
     <string name="hub_finished">Ukończone</string>
+    <string name="list_state_plan">Do obejrzenia</string>
+    <string name="list_state_hold">Wstrzymane</string>
+    <string name="list_state_done">Ukończone</string>
+    <string name="list_state_move">Przenieś do…</string>
+    <string name="list_state_moved">Przeniesiono do: %1$s</string>
     <string name="hub_dropped">Porzucone</string>
     <string name="hub_drop">Porzuć</string>
     <string name="hub_drop_done">%1$s: przeniesiono do Porzuconych</string>

@@ -239,6 +239,9 @@
     <string name="action_remove_continue">Alih keluar daripada Sambung menonton</string>
     <string name="action_resume">Sambung</string>
     <string name="hero_show_title">Tunjukkan %1$s</string>
+    <string name="episode_ratings">Penilaian episod</string>
+    <string name="episode_ratings_chip">Penilaian</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Muat turun S%1$d</string>
     <string name="action_details">Butiran</string>
     <string name="action_watch">Tonton</string>
@@ -377,6 +380,8 @@
     <string name="subs_preview_line">Beginilah rupa sari kata anda</string>
     <string name="subs_style_note">Digunakan untuk semua video. Anda juga boleh menukarnya semasa menonton: Sari kata › Gaya.</string>
     <string name="pref_subs_style_summary">Saiz, warna, latar belakang dan kedudukan</string>
+    <string name="pref_subs_line_up">Selaraskan sari kata sendiri</string>
+    <string name="pref_subs_line_up_summary">Lumora mendengar filem beberapa minit dan mengalih sari kata daripada addon anda yang muncul terlalu awal atau lewat. Tiada apa-apa keluar dari peranti anda.</string>
     <string name="pref_subs_auto">Muatkan sari kata secara automatik</string>
     <string name="pref_subs_auto_summary">Apabila sari kata dihidupkan dan video tiada sari kata dalam bahasa anda, yang terbaik daripada addon anda ditambah untuk anda</string>
     <string name="subs_auto_loaded">Sari kata: %1$s</string>
@@ -414,6 +419,9 @@
     </plurals>
     <string name="all_sources">Semua</string>
     <string name="only_camera_recordings">Hanya rakaman kamera tersedia</string>
+    <string name="wrong_video">Video salah</string>
+    <string name="wrong_video_undo">Bukan video salah</string>
+    <string name="wrong_video_done">Sumber itu kini disembunyikan. Pilih yang lain.</string>
     <string name="stremio_show_torrents">Tunjukkan juga</string>
     <string name="torrent_finding_peers">Mencari peer…</string>
     <string name="torrent_progress">%1$d peer · %2$s/s · %3$d%%</string>
@@ -689,6 +697,11 @@
     <string name="hub_watching">Ditonton</string>
     <string name="hub_saved">Disimpan</string>
     <string name="hub_finished">Selesai</string>
+    <string name="list_state_plan">Mahu ditonton</string>
+    <string name="list_state_hold">Ditangguh</string>
+    <string name="list_state_done">Selesai</string>
+    <string name="list_state_move">Pindah ke…</string>
+    <string name="list_state_moved">Dipindahkan ke %1$s</string>
     <string name="hub_dropped">Ditinggalkan</string>
     <string name="hub_drop">Tinggalkan</string>
     <string name="hub_drop_done">%1$s kini dalam Ditinggalkan</string>

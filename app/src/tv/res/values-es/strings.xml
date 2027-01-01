@@ -230,6 +230,8 @@
     <string name="tv_photo_page_pick">Elegir una foto</string>
     <string name="tv_sounds">Sonidos del mando</string>
     <string name="tv_sounds_summary">Un clic suave al moverte o pulsar OK</string>
+    <string name="tv_seek_preview">Imagen al avanzar</string>
+    <string name="tv_seek_preview_summary">Izquierda y Derecha muestran la película en el punto nuevo antes de seguir. Desactívalo si a tu TV le cuesta.</string>
     <string name="tv_dolby_by_tv">Dejar que la TV decodifique Dolby</string>
     <string name="tv_dolby_by_tv_summary">Para los altavoces de la propia TV. En algunas TV el sonido no va entonces sincronizado con la imagen. Una barra de sonido siempre recibe Dolby real</string>
     <string name="tv_rest">Salvapantallas</string>

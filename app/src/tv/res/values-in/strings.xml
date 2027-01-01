@@ -224,6 +224,8 @@
     <string name="tv_photo_page_pick">Pilih foto</string>
     <string name="tv_sounds">Suara remote</string>
     <string name="tv_sounds_summary">Klik lembut saat berpindah atau menekan OK</string>
+    <string name="tv_seek_preview">Gambar saat menggeser</string>
+    <string name="tv_seek_preview_summary">Kiri dan Kanan menampilkan film di posisi baru sebelum diputar lagi. Matikan jika TV-mu kewalahan.</string>
     <string name="tv_dolby_by_tv">Biarkan TV mendekode Dolby</string>
     <string name="tv_dolby_by_tv_summary">Untuk speaker bawaan TV. Di beberapa TV, suara jadi tidak selaras dengan gambar. Soundbar selalu mendapat Dolby asli</string>
     <string name="tv_rest">Screensaver</string>

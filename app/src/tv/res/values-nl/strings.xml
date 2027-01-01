@@ -227,6 +227,8 @@
     <string name="tv_photo_page_pick">Kies een foto</string>
     <string name="tv_sounds">Geluiden van de afstandsbediening</string>
     <string name="tv_sounds_summary">Een zachte klik als je beweegt of op OK drukt</string>
+    <string name="tv_seek_preview">Beeld tijdens het spoelen</string>
+    <string name="tv_seek_preview_summary">Links en Rechts tonen de film op de nieuwe plek voordat hij verdergaat. Zet het uit als je tv er moeite mee heeft.</string>
     <string name="tv_dolby_by_tv">Dolby door de tv laten decoderen</string>
     <string name="tv_dolby_by_tv_summary">Voor de eigen luidsprekers van de tv. Op sommige tv\'s loopt het geluid dan niet gelijk met het beeld. Een soundbar krijgt altijd echte Dolby</string>
     <string name="tv_rest">Screensaver</string>

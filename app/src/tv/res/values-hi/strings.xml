@@ -227,6 +227,8 @@
     <string name="tv_photo_page_pick">फ़ोटो चुनें</string>
     <string name="tv_sounds">रिमोट की आवाज़ें</string>
     <string name="tv_sounds_summary">आगे बढ़ने या OK दबाने पर हल्की क्लिक</string>
+    <string name="tv_seek_preview">आगे-पीछे करते समय तस्वीर</string>
+    <string name="tv_seek_preview_summary">बायाँ और दायाँ बटन चलने से पहले नई जगह पर फ़िल्म दिखाते हैं। अगर आपके टीवी को दिक़्क़त हो तो इसे बंद करें।</string>
     <string name="tv_dolby_by_tv">Dolby को टीवी डिकोड करे</string>
     <string name="tv_dolby_by_tv_summary">टीवी के अपने स्पीकर के लिए। कुछ टीवी पर तब आवाज़ तस्वीर से मेल नहीं खाती। साउंडबार को हमेशा असली Dolby मिलता है</string>
     <string name="tv_rest">स्क्रीनसेवर</string>

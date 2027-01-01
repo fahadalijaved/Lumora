@@ -230,6 +230,8 @@
     <string name="tv_photo_page_pick">Choisir une photo</string>
     <string name="tv_sounds">Sons de la télécommande</string>
     <string name="tv_sounds_summary">Un léger clic quand vous vous déplacez ou appuyez sur OK</string>
+    <string name="tv_seek_preview">Image pendant l\'avance</string>
+    <string name="tv_seek_preview_summary">Gauche et Droite montrent le film au nouvel endroit avant la reprise. Désactivez-le si votre TV peine.</string>
     <string name="tv_dolby_by_tv">Laisser la TV décoder le Dolby</string>
     <string name="tv_dolby_by_tv_summary">Pour les haut-parleurs de la TV. Sur certaines TV, le son est alors décalé par rapport à l\'image. Une barre de son reçoit toujours le vrai Dolby</string>
     <string name="tv_rest">Économiseur d’écran</string>

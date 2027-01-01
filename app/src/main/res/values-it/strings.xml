@@ -245,6 +245,9 @@
     <string name="action_remove_continue">Rimuovi da Continua a guardare</string>
     <string name="action_resume">Riprendi</string>
     <string name="hero_show_title">Mostra %1$s</string>
+    <string name="episode_ratings">Voti degli episodi</string>
+    <string name="episode_ratings_chip">Voti</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Scarica S%1$d</string>
     <string name="action_details">Dettagli</string>
     <string name="action_watch">Guarda</string>
@@ -385,6 +388,8 @@
     <string name="subs_preview_line">I tuoi sottotitoli saranno così</string>
     <string name="subs_style_note">Vale per tutti i video. Puoi cambiarlo anche mentre guardi: Sottotitoli › Stile.</string>
     <string name="pref_subs_style_summary">Dimensione, colore, sfondo e posizione</string>
+    <string name="pref_subs_line_up">Allinea i sottotitoli da solo</string>
+    <string name="pref_subs_line_up_summary">Lumora ascolta il film per qualche minuto e sposta i sottotitoli dei tuoi addon che arrivano in anticipo o in ritardo. Nulla lascia il tuo dispositivo.</string>
     <string name="pref_subs_auto">Carica i sottotitoli automaticamente</string>
     <string name="pref_subs_auto_summary">Se i sottotitoli sono attivi e il video non ne ha nella tua lingua, vengono aggiunti i migliori dai tuoi addon</string>
     <string name="subs_auto_loaded">Sottotitoli: %1$s</string>
@@ -424,6 +429,9 @@
     </plurals>
     <string name="all_sources">Tutte</string>
     <string name="only_camera_recordings">Disponibili solo registrazioni al cinema</string>
+    <string name="wrong_video">Video sbagliato</string>
+    <string name="wrong_video_undo">Non è un video sbagliato</string>
+    <string name="wrong_video_done">Questa fonte ora è nascosta. Scegline un\'altra.</string>
     <string name="stremio_show_torrents">Mostrale comunque</string>
     <string name="torrent_finding_peers">Ricerca di peer…</string>
     <string name="torrent_progress">%1$d peer · %2$s/s · %3$d%%</string>
@@ -703,6 +711,11 @@
     <string name="hub_watching">In corso</string>
     <string name="hub_saved">Salvati</string>
     <string name="hub_finished">Finiti</string>
+    <string name="list_state_plan">Da vedere</string>
+    <string name="list_state_hold">In pausa</string>
+    <string name="list_state_done">Completati</string>
+    <string name="list_state_move">Sposta in…</string>
+    <string name="list_state_moved">Spostato in %1$s</string>
     <string name="hub_dropped">Abbandonati</string>
     <string name="hub_drop">Abbandona</string>
     <string name="hub_drop_done">%1$s è ora in Abbandonati</string>

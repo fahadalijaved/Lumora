@@ -233,6 +233,8 @@
     <string name="tv_photo_page_pick">Wybierz zdjęcie</string>
     <string name="tv_sounds">Dźwięki pilota</string>
     <string name="tv_sounds_summary">Ciche kliknięcie przy ruchu i po naciśnięciu OK</string>
+    <string name="tv_seek_preview">Obraz podczas przewijania</string>
+    <string name="tv_seek_preview_summary">Lewo i Prawo pokazują film w nowym miejscu, zanim ruszy dalej. Wyłącz, jeśli telewizor sobie nie radzi.</string>
     <string name="tv_dolby_by_tv">Dekodowanie Dolby przez telewizor</string>
     <string name="tv_dolby_by_tv_summary">Dla głośników telewizora. Na niektórych telewizorach dźwięk nie zgadza się wtedy z obrazem. Soundbar zawsze dostaje prawdziwe Dolby</string>
     <string name="tv_rest">Wygaszacz ekranu</string>

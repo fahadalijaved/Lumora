@@ -227,6 +227,8 @@
     <string name="tv_photo_page_pick">Fotoğraf seç</string>
     <string name="tv_sounds">Kumanda sesleri</string>
     <string name="tv_sounds_summary">Gezinirken veya OK’a basınca hafif bir tık</string>
+    <string name="tv_seek_preview">Sararken görüntü</string>
+    <string name="tv_seek_preview_summary">Sol ve Sağ, film devam etmeden önce yeni yeri gösterir. TV\'niz zorlanıyorsa kapatın.</string>
     <string name="tv_dolby_by_tv">Dolby kodunu TV çözsün</string>
     <string name="tv_dolby_by_tv_summary">TV\'nin kendi hoparlörleri için. Bazı TV\'lerde ses görüntüyle uyuşmaz. Soundbar her zaman gerçek Dolby alır</string>
     <string name="tv_rest">Ekran koruyucu</string>

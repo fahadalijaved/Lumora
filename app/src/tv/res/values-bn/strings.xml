@@ -227,6 +227,8 @@
     <string name="tv_photo_page_pick">ছবি বেছে নিন</string>
     <string name="tv_sounds">রিমোটের শব্দ</string>
     <string name="tv_sounds_summary">সরলে বা OK চাপলে হালকা ক্লিক</string>
+    <string name="tv_seek_preview">এগোনোর সময় ছবি</string>
+    <string name="tv_seek_preview_summary">বাম ও ডান বোতাম চালু হওয়ার আগে নতুন জায়গায় ফিল্মটি দেখায়। আপনার টিভির অসুবিধা হলে বন্ধ করুন।</string>
     <string name="tv_dolby_by_tv">টিভিকে Dolby ডিকোড করতে দিন</string>
     <string name="tv_dolby_by_tv_summary">টিভির নিজের স্পিকারের জন্য। কিছু টিভিতে তখন শব্দ ছবির সঙ্গে মেলে না। সাউন্ডবার সবসময় আসল Dolby পায়</string>
     <string name="tv_rest">স্ক্রিনসেভার</string>

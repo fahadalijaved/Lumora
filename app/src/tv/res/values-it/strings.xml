@@ -230,6 +230,8 @@
     <string name="tv_photo_page_pick">Scegli una foto</string>
     <string name="tv_sounds">Suoni del telecomando</string>
     <string name="tv_sounds_summary">Un clic leggero quando ti sposti o premi OK</string>
+    <string name="tv_seek_preview">Immagine mentre avanzi</string>
+    <string name="tv_seek_preview_summary">Sinistra e Destra mostrano il film nel nuovo punto prima di riprendere. Disattivala se la TV fatica.</string>
     <string name="tv_dolby_by_tv">Lascia decodificare il Dolby alla TV</string>
     <string name="tv_dolby_by_tv_summary">Per gli altoparlanti della TV. Su alcune TV l\'audio non è più sincronizzato con l\'immagine. Una soundbar riceve sempre il vero Dolby</string>
     <string name="tv_rest">Salvaschermo</string>

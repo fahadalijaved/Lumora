@@ -254,6 +254,9 @@
     <string name="action_remove_continue">إزالة من متابعة المشاهدة</string>
     <string name="action_resume">استئناف</string>
     <string name="hero_show_title">عرض %1$s</string>
+    <string name="episode_ratings">تقييمات الحلقات</string>
+    <string name="episode_ratings_chip">التقييمات</string>
+    <string name="rating_season_short">م%1$d</string>
     <string name="download_season_short">تنزيل م%1$d</string>
     <string name="action_details">التفاصيل</string>
     <string name="action_watch">مشاهدة</string>
@@ -397,6 +400,8 @@
     <string name="subs_preview_line">هكذا ستظهر الترجمة</string>
     <string name="subs_style_note">يُطبَّق على كل الفيديوهات. يمكنك تغييره أيضًا أثناء المشاهدة: الترجمة › النمط.</string>
     <string name="pref_subs_style_summary">الحجم واللون والخلفية والموضع</string>
+    <string name="pref_subs_line_up">ضبط توقيت الترجمة تلقائيًا</string>
+    <string name="pref_subs_line_up_summary">يستمع Lumora إلى الفيلم لبضع دقائق ويحرّك الترجمات القادمة من إضافاتك إذا ظهرت مبكرًا أو متأخرًا. لا شيء يغادر جهازك.</string>
     <string name="pref_subs_auto">تحميل الترجمة تلقائيًا</string>
     <string name="pref_subs_auto_summary">عند تشغيل الترجمة وعدم توفرها بلغتك في الفيديو، تُضاف لك أفضل ترجمة من إضافاتك</string>
     <string name="subs_auto_loaded">الترجمة: %1$s</string>
@@ -439,6 +444,9 @@
     </plurals>
     <string name="all_sources">الكل</string>
     <string name="only_camera_recordings">لا تتوفر إلا نسخ مصوّرة بالكاميرا</string>
+    <string name="wrong_video">فيديو خاطئ</string>
+    <string name="wrong_video_undo">ليس فيديو خاطئًا</string>
+    <string name="wrong_video_done">تم إخفاء هذا المصدر. اختر مصدرًا آخر.</string>
     <string name="stremio_show_torrents">عرضها على أي حال</string>
     <string name="torrent_finding_peers">جارٍ البحث عن نظراء…</string>
     <string name="torrent_progress">النظراء: %1$d · %2$s/ث · %3$d%%</string>
@@ -724,6 +732,11 @@
     <string name="hub_watching">أشاهدها</string>
     <string name="hub_saved">محفوظة</string>
     <string name="hub_finished">منتهية</string>
+    <string name="list_state_plan">للمشاهدة لاحقًا</string>
+    <string name="list_state_hold">مؤجّل</string>
+    <string name="list_state_done">مكتمل</string>
+    <string name="list_state_move">نقل إلى…</string>
+    <string name="list_state_moved">تم النقل إلى %1$s</string>
     <string name="hub_dropped">متروكة</string>
     <string name="hub_drop">اتركه</string>
     <string name="hub_drop_done">%1$s الآن ضمن المتروكة</string>

@@ -239,6 +239,8 @@
     <string name="tv_photo_page_pick">اختيار صورة</string>
     <string name="tv_sounds">أصوات جهاز التحكم</string>
     <string name="tv_sounds_summary">نقرة خفيفة عند التنقل أو الضغط على OK</string>
+    <string name="tv_seek_preview">الصورة أثناء التقديم</string>
+    <string name="tv_seek_preview_summary">يعرض زرا اليسار واليمين الفيلم عند الموضع الجديد قبل متابعة التشغيل. أوقفه إذا كان تلفازك بطيئًا معه.</string>
     <string name="tv_dolby_by_tv">دع التلفزيون يفك ترميز Dolby</string>
     <string name="tv_dolby_by_tv_summary">لمكبرات صوت التلفزيون نفسه. في بعض أجهزة التلفزيون لا يتزامن الصوت عندها مع الصورة. مكبر الصوت الخارجي يحصل دائمًا على Dolby الحقيقي</string>
     <string name="tv_rest">شاشة التوقف</string>

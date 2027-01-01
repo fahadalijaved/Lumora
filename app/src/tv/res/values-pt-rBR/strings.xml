@@ -230,6 +230,8 @@
     <string name="tv_photo_page_pick">Escolher uma foto</string>
     <string name="tv_sounds">Sons do controle remoto</string>
     <string name="tv_sounds_summary">Um clique suave ao mover ou apertar OK</string>
+    <string name="tv_seek_preview">Imagem ao avançar</string>
+    <string name="tv_seek_preview_summary">Esquerda e Direita mostram o filme no novo ponto antes de continuar. Desative se a sua TV tiver dificuldade.</string>
     <string name="tv_dolby_by_tv">Deixar a TV decodificar Dolby</string>
     <string name="tv_dolby_by_tv_summary">Para os alto-falantes da própria TV. Em algumas TVs, o som fica fora de sincronia com a imagem. Uma soundbar sempre recebe Dolby de verdade</string>
     <string name="tv_rest">Protetor de tela</string>

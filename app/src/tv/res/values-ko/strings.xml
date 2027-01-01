@@ -224,6 +224,8 @@
     <string name="tv_photo_page_pick">사진 선택</string>
     <string name="tv_sounds">리모컨 소리</string>
     <string name="tv_sounds_summary">이동하거나 OK를 누를 때 나는 가벼운 클릭음</string>
+    <string name="tv_seek_preview">탐색 중 화면</string>
+    <string name="tv_seek_preview_summary">왼쪽과 오른쪽을 누르면 재생 전에 새 위치의 장면이 보입니다. TV가 버거워하면 끄세요.</string>
     <string name="tv_dolby_by_tv">TV에서 Dolby 디코딩</string>
     <string name="tv_dolby_by_tv_summary">TV 자체 스피커용입니다. 일부 TV에서는 소리와 화면이 맞지 않게 됩니다. 사운드바에는 항상 실제 Dolby가 전달됩니다</string>
     <string name="tv_rest">화면 보호기</string>

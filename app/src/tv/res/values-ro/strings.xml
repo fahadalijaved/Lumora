@@ -230,6 +230,8 @@
     <string name="tv_photo_page_pick">Alege o poză</string>
     <string name="tv_sounds">Sunetele telecomenzii</string>
     <string name="tv_sounds_summary">Un clic discret când te miști sau apeși OK</string>
+    <string name="tv_seek_preview">Imagine la derulare</string>
+    <string name="tv_seek_preview_summary">Stânga și Dreapta arată filmul în noul loc înainte să continue. Oprește-o dacă televizorul face față greu.</string>
     <string name="tv_dolby_by_tv">Lasă televizorul să decodeze Dolby</string>
     <string name="tv_dolby_by_tv_summary">Pentru difuzoarele televizorului. Pe unele televizoare, sunetul nu mai este sincronizat cu imaginea. Un soundbar primește mereu Dolby adevărat</string>
     <string name="tv_rest">Economizor de ecran</string>

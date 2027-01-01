@@ -227,6 +227,8 @@
     <string name="tv_photo_page_pick">Välj ett foto</string>
     <string name="tv_sounds">Fjärrkontrollens ljud</string>
     <string name="tv_sounds_summary">Ett mjukt klick när du flyttar dig eller trycker på OK</string>
+    <string name="tv_seek_preview">Bild när du spolar</string>
+    <string name="tv_seek_preview_summary">Vänster och Höger visar filmen på det nya stället innan den fortsätter. Stäng av om tv:n har svårt med det.</string>
     <string name="tv_dolby_by_tv">Låt tv:n avkoda Dolby</string>
     <string name="tv_dolby_by_tv_summary">För tv:ns egna högtalare. På vissa tv-apparater hamnar ljudet då i otakt med bilden. En soundbar får alltid äkta Dolby</string>
     <string name="tv_rest">Skärmsläckare</string>

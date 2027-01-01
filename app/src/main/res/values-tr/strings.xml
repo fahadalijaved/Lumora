@@ -242,6 +242,9 @@
     <string name="action_remove_continue">İzlemeye devam et listesinden kaldır</string>
     <string name="action_resume">Devam et</string>
     <string name="hero_show_title">Göster: %1$s</string>
+    <string name="episode_ratings">Bölüm puanları</string>
+    <string name="episode_ratings_chip">Puanlar</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d indir</string>
     <string name="action_details">Ayrıntılar</string>
     <string name="action_watch">İzle</string>
@@ -381,6 +384,8 @@
     <string name="subs_preview_line">Altyazılarınız böyle görünecek</string>
     <string name="subs_style_note">Tüm videolara uygulanır. İzlerken de değiştirebilirsiniz: Altyazılar › Stil.</string>
     <string name="pref_subs_style_summary">Boyut, renk, arka plan ve konum</string>
+    <string name="pref_subs_line_up">Altyazıları kendiliğinden eşitle</string>
+    <string name="pref_subs_line_up_summary">Lumora filmi birkaç dakika dinler ve eklentilerinizden gelen, erken ya da geç çıkan altyazıları yerine taşır. Cihazınızdan hiçbir şey çıkmaz.</string>
     <string name="pref_subs_auto">Altyazıları otomatik yükle</string>
     <string name="pref_subs_auto_summary">Altyazılar açıksa ve videoda sizin dilinizde altyazı yoksa eklentilerinizdeki en uygunu sizin için eklenir</string>
     <string name="subs_auto_loaded">Altyazı: %1$s</string>
@@ -419,6 +424,9 @@
     </plurals>
     <string name="all_sources">Tümü</string>
     <string name="only_camera_recordings">Yalnızca kamera kayıtları var</string>
+    <string name="wrong_video">Yanlış video</string>
+    <string name="wrong_video_undo">Yanlış video değil</string>
+    <string name="wrong_video_done">Bu kaynak artık gizli. Başka birini seçin.</string>
     <string name="stremio_show_torrents">Yine de göster</string>
     <string name="torrent_finding_peers">Eşler bulunuyor…</string>
     <string name="torrent_progress">%1$d eş · %2$s/sn · %%%3$d</string>
@@ -696,6 +704,11 @@
     <string name="hub_watching">İzleniyor</string>
     <string name="hub_saved">Kayıtlı</string>
     <string name="hub_finished">Bitti</string>
+    <string name="list_state_plan">İzlenecek</string>
+    <string name="list_state_hold">Beklemede</string>
+    <string name="list_state_done">Tamamlandı</string>
+    <string name="list_state_move">Şuraya taşı…</string>
+    <string name="list_state_moved">Taşındı: %1$s</string>
     <string name="hub_dropped">Bırakıldı</string>
     <string name="hub_drop">Bırak</string>
     <string name="hub_drop_done">%1$s artık Bırakıldı listesinde</string>

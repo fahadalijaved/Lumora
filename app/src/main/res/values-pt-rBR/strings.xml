@@ -245,6 +245,9 @@
     <string name="action_remove_continue">Remover de Continuar assistindo</string>
     <string name="action_resume">Retomar</string>
     <string name="hero_show_title">Mostrar %1$s</string>
+    <string name="episode_ratings">Notas dos episódios</string>
+    <string name="episode_ratings_chip">Notas</string>
+    <string name="rating_season_short">T%1$d</string>
     <string name="download_season_short">Baixar T%1$d</string>
     <string name="action_details">Detalhes</string>
     <string name="action_watch">Assistir</string>
@@ -385,6 +388,8 @@
     <string name="subs_preview_line">Suas legendas vão ficar assim</string>
     <string name="subs_style_note">Vale para todos os vídeos. Você também pode mudar enquanto assiste: Legendas › Estilo.</string>
     <string name="pref_subs_style_summary">Tamanho, cor, fundo e posição</string>
+    <string name="pref_subs_line_up">Ajustar legendas sozinhas</string>
+    <string name="pref_subs_line_up_summary">O Lumora ouve o filme por alguns minutos e move as legendas dos seus addons que chegam cedo ou tarde demais. Nada sai do seu aparelho.</string>
     <string name="pref_subs_auto">Carregar legendas automaticamente</string>
     <string name="pref_subs_auto_summary">Quando as legendas estão ativadas e o vídeo não tem nenhuma no seu idioma, a melhor dos seus addons é adicionada para você</string>
     <string name="subs_auto_loaded">Legendas: %1$s</string>
@@ -424,6 +429,9 @@
     </plurals>
     <string name="all_sources">Todas</string>
     <string name="only_camera_recordings">Só há gravações feitas no cinema</string>
+    <string name="wrong_video">Vídeo errado</string>
+    <string name="wrong_video_undo">Não é o vídeo errado</string>
+    <string name="wrong_video_done">Essa fonte está oculta agora. Escolha outra.</string>
     <string name="stremio_show_torrents">Mostrar mesmo assim</string>
     <string name="torrent_finding_peers">Procurando peers…</string>
     <string name="torrent_progress">%1$d peers · %2$s/s · %3$d%%</string>
@@ -703,6 +711,11 @@
     <string name="hub_watching">Assistindo</string>
     <string name="hub_saved">Salvos</string>
     <string name="hub_finished">Concluídos</string>
+    <string name="list_state_plan">Quero ver</string>
+    <string name="list_state_hold">Em pausa</string>
+    <string name="list_state_done">Concluído</string>
+    <string name="list_state_move">Mover para…</string>
+    <string name="list_state_moved">Movido para %1$s</string>
     <string name="hub_dropped">Abandonados</string>
     <string name="hub_drop">Abandonar</string>
     <string name="hub_drop_done">%1$s está em Abandonados agora</string>

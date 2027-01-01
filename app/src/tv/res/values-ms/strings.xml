@@ -224,6 +224,8 @@
     <string name="tv_photo_page_pick">Pilih foto</string>
     <string name="tv_sounds">Bunyi alat kawalan</string>
     <string name="tv_sounds_summary">Klik lembut apabila bergerak atau menekan OK</string>
+    <string name="tv_seek_preview">Gambar semasa mencari</string>
+    <string name="tv_seek_preview_summary">Kiri dan Kanan menunjukkan filem di tempat baharu sebelum ia dimainkan. Matikan jika TV anda sukar menanganinya.</string>
     <string name="tv_dolby_by_tv">Biarkan TV menyahkod Dolby</string>
     <string name="tv_dolby_by_tv_summary">Untuk pembesar suara TV sendiri. Pada sesetengah TV, bunyi menjadi tidak selari dengan gambar. Bar bunyi sentiasa mendapat Dolby sebenar</string>
     <string name="tv_rest">Penyelamat skrin</string>
