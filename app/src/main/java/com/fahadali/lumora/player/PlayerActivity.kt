@@ -2636,6 +2636,30 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     /** [addonSubs]' answer once it's in, for the title it's for (the Subtitles list reads it at once). */
     private var addonSubsReady: Pair<String, List<com.fahadali.lumora.data.stremio.SubtitleItem>>? = null
 
+    /** Subtitles from an addon that are out of step find their place by listening ([SubtitleLineUp]). */
+    private val lineUp by lazy {
+        SubtitleLineUp(lifecycleScope, sound.ear, settings.prefs, object : SubtitleLineUp.Host {
+            override fun showing(): String? {
+                val ch = current ?: return null
+                if (isLive() || sourceSetFor != ch.url || playingErrorClip() || C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes) return null
+                val id = selectedText()?.id
+                val from = subtitles.sourceOf(id)
+                // Made for exactly this file: in step already.
+                if (readyAddonSubs(ch.url)?.any { it.url == from && it.exact } == true) return null
+                return subtitles.unmoved(id)
+            }
+
+            override fun known(id: String): String? {
+                val ch = current ?: return null
+                val file = pickedStreams[ch.url]?.let { com.fahadali.lumora.data.stremio.WrongVideos.ids(it).first() } ?: ch.url
+                return SubtitleLineUp.word(subtitles.sourceOf(id) ?: return null, ch.url, file)
+            }
+
+            override suspend fun lines(id: String) = subtitles.linesOf(id)
+            override fun move(id: String, laterMs: Long, scale: Double) = subtitles.lineUp(id, laterMs, scale)
+        })
+    }
+
     /** The same, held against the file that plays: what was made for exactly it comes first. */
     private val fileSubs by lazy { FileSubtitles(lifecycleScope, app.http) { stremioRepo } }
 
@@ -4299,6 +4323,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
      * title only ([link]): an IPTV account may allow one connection.
      */
     private fun findChapters(target: ChannelEntity, link: Boolean) {
+        lineUp.film(target.url)
         chaptersJob?.cancel()
         chapters = emptyList()
         chapterStrip.cards = emptyList()
@@ -6172,6 +6197,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
 
     override fun onStart() {
         super.onStart()
+        lineUp.start()
         secondSubs?.run(true)
         app.torrentsIfStarted?.resumeStream()
         scanForTvs(active = false)
@@ -6189,6 +6215,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     }
 
     override fun onStop() {
+        lineUp.stop()
         secondSubs?.run(false)
         handler.removeCallbacks(nextTick)
         handler.removeCallbacks(placeTick)

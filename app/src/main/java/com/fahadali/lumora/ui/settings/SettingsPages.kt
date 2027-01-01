@@ -126,6 +126,10 @@ internal fun SubtitlesPage(env: SettingsEnv, host: SettingsHost) {
                 env, SettingsKeys.SUBTITLES_AUTO, R.string.pref_subs_auto, R.string.pref_subs_auto_summary,
                 enabled = SettingsKeys.SUBTITLES_ON.get(env.prefs),
             )
+            switchPref(
+                env, SettingsKeys.SUBTITLES_LINE_UP, R.string.pref_subs_line_up, R.string.pref_subs_line_up_summary,
+                enabled = SettingsKeys.SUBTITLES_ON.get(env.prefs),
+            )
             pageLink("subtitle_style", env.s(R.string.subs_style), env.s(R.string.pref_subs_style_summary)) {
                 env.open(SettingsActivity.Page.SUBTITLE_STYLE)
             }

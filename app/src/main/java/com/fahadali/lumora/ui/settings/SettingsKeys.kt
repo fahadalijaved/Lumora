@@ -111,6 +111,7 @@ object SettingsKeys {
     // ── Subtitles and audio (the language lists are filled in code: SettingsEnv.languageChoices) ──
     val SUBTITLES_ON = Bool("subtitles_on", false)
     val SUBTITLES_AUTO = Bool("subtitles_auto", true)
+    val SUBTITLES_LINE_UP = Bool("subtitles_line_up", true)
     val AUDIO_LANGUAGE = Str("audio_language", "")
     val SUBTITLE_LANGUAGE = Str("subtitle_language", "")
     val OPENSUBTITLES_API_KEY = Str("opensubtitles_api_key", "")
@@ -143,7 +144,7 @@ object SettingsKeys {
         TORRENT_UPLOAD, LIVE_FORMAT, BUFFER_SECONDS, SOFTWARE_DECODING,
     )
     val SOURCE_FILTERS = listOf(SOURCE_SORT, SOURCE_MAX_SIZE, SOURCE_HIDE, SOURCE_EXCLUDE_WORDS, SOURCE_SMALLER_ON_MOBILE)
-    val SUBTITLES = listOf(SUBTITLES_ON, SUBTITLES_AUTO, AUDIO_LANGUAGE, SUBTITLE_LANGUAGE, OPENSUBTITLES_API_KEY, SUBTITLE_LANGUAGES)
+    val SUBTITLES = listOf(SUBTITLES_ON, SUBTITLES_AUTO, SUBTITLES_LINE_UP, AUDIO_LANGUAGE, SUBTITLE_LANGUAGE, OPENSUBTITLES_API_KEY, SUBTITLE_LANGUAGES)
     val DOWNLOADS = listOf(DOWNLOADS_WIFI_ONLY, DOWNLOADS_DELETE_WATCHED, DOWNLOADS_NEXT_EPISODE)
     val PARENTAL = listOf(RELOCK_AFTER, ASK_PROFILE_AT_START, HIDE_ADULT)
 

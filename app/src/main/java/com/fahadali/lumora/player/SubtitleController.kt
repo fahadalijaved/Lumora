@@ -174,6 +174,7 @@ class SubtitleController(
         attached.clear()
         auto = null
         originals.clear()
+        stretched.clear()
         cameFrom.clear()
         offsetMs = 0
         syncId = null
@@ -317,6 +318,26 @@ class SubtitleController(
      */
     fun syncable(formatId: String?): Boolean = configOf(formatId) != null
 
+    /** The one showing, when nobody has moved it: its own id; null: not ours, or moved by hand. */
+    fun unmoved(formatId: String?): String? = configOf(formatId)?.id?.takeIf { it != syncId || offsetMs == 0L }
+
+    /** What [id]'s file says, with its times. */
+    suspend fun linesOf(id: String): List<com.fahadali.lumora.data.Transcript.Line>? = withContext(Dispatchers.IO) {
+        val cfg = configs().firstOrNull { it.id == id } ?: return@withContext null
+        runCatching { com.fahadali.lumora.data.Transcript.parse(read(cfg.uri, cfg.language)) }.getOrNull()
+    }
+
+    /** [id] moved to its place ([SubtitleLineUp]): made for another frame rate ([scale]), then [laterMs] later. By hand it goes on from there. */
+    fun lineUp(id: String, laterMs: Long, scale: Double) {
+        if (scale != 1.0) { originals.remove(id); stretched[id] = scale }
+        syncId = id
+        offsetMs = laterMs.coerceIn(-MAX_OFFSET_MS, MAX_OFFSET_MS)
+        handler.removeCallbacks(applyOffset)
+        shiftNow()
+    }
+
+    private val stretched = HashMap<String, Double>()
+
     private fun configOf(formatId: String?): MediaItem.SubtitleConfiguration? =
         formatId?.let { id -> configs().firstOrNull { c -> c.id != null && id.contains(c.id!!) } }
 
@@ -372,7 +393,7 @@ class SubtitleController(
         val offset = offsetMs
         activity.lifecycleScope.launch {
             val shifted = withContext(Dispatchers.IO) {
-                val text = originals[id] ?: runCatching { read(cfg.uri, cfg.language) }.getOrNull()?.also { originals[id] = it } ?: return@withContext null
+                val text = originals[id] ?: runCatching { read(cfg.uri, cfg.language) }.getOrNull()?.let { SubtitleShift.stretch(it, cfg.mimeType, stretched[id] ?: 1.0) }?.also { originals[id] = it } ?: return@withContext null
                 val file = java.io.File(subsDir, "sync_${id.hashCode().toUInt()}_$offset.${extFor(cfg.mimeType)}")
                 runCatching { file.writeText(SubtitleShift.shift(text, cfg.mimeType, offset)) }.getOrNull() ?: return@withContext null
                 Uri.fromFile(file)
