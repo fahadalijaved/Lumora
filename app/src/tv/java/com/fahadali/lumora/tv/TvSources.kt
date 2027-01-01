@@ -935,6 +935,7 @@ object TvSources {
             shownFilter = filter
             shownQuery = query
             var leftOut = 0
+            var wrong = 0
             when {
                 // Not out yet: when it airs, and a way to ask anyway. No addon was asked.
                 notOut -> out += Item.Note(ctx.getString(R.string.tv_r3src_note_airs), "airs") { askAnyway = true; load() }
@@ -946,6 +947,7 @@ object TvSources {
                     // is what Instant play would choose.
                     val (pool, hidden) = SourcePrefs.visible(prefs, all, metered, reveal = showHidden)
                     leftOut = hidden
+                    wrong = if (showHidden) 0 else all.count { it.first.wrong }
                     val shown = pool.filter { (s, i) -> matches(s, i) }
                         .sortedWith(SourcePrefs.comparator(prefs, SourcePrefs.pinned(prefs, repo.profileId), metered, main))
                     fun same(a: StreamItem, b: StreamItem?) = b != null && a.addonName == b.addonName &&
@@ -999,7 +1001,11 @@ object TvSources {
                     }
                 }
             }
-            if (leftOut > 0) out += Item.Note(ctx.resources.getQuantityString(R.plurals.sources_filtered_hidden, leftOut, leftOut) + "\n" + ctx.getString(R.string.stremio_show_torrents), "filtered") { showHidden = true; render() }
+            if (leftOut > 0) out += Item.Note(
+                listOfNotNull(
+                    (leftOut - wrong).takeIf { it > 0 }?.let { ctx.resources.getQuantityString(R.plurals.sources_filtered_hidden, it, it) },
+                    wrong.takeIf { it > 0 }?.let { ctx.getString(R.string.cine_player_label_state, ctx.getString(R.string.wrong_video), "$it") },
+                ).joinToString("\n") + "\n" + ctx.getString(R.string.stremio_show_torrents), "filtered") { showHidden = true; render() }
             if (torrents > 0 && !showTorrents && !notOut) {
                 out += Item.Note(
                     ctx.resources.getQuantityString(R.plurals.stremio_torrents_hidden, torrents, torrents) + "\n" + ctx.getString(R.string.stremio_show_torrents),
