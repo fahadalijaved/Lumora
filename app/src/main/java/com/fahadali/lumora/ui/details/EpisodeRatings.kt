@@ -206,7 +206,7 @@ internal fun RatingsChart(list: List<RatedEpisode>, seasonsDown: Boolean, modifi
                 }
             }
         }
-        if (from != null) Text(from, Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        if (from != null) Text(from, Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
     }
 }
 
