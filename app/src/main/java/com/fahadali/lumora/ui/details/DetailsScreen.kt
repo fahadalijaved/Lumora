@@ -2277,7 +2277,7 @@ private fun SeasonChips(ui: DetailsUi, m: PageMetrics, onSeason: (Int) -> Unit, 
     val cs = MaterialTheme.colorScheme
     val colors = LumoraChipDefaults.colors(containerColor = cs.secondaryContainer, labelColor = cs.onSecondaryContainer)
     // "Any episode" comes before the seasons.
-    val lead = (if (ui.showAny) 1 else 0) + (if (ui.ratings.isNotEmpty()) 1 else 0)
+    val lead = (if (ui.showAny) 1 else 0) + (if (ui.ratingsShown) 1 else 0)
     fun showing(season: Int) = if (season == 0) 0 else season - 1 + lead
     val state = rememberLazyListState(initialFirstVisibleItemIndex = showing(ui.seasonIndex))
     LaunchedEffect(ui.seasonIndex) {
@@ -2304,7 +2304,7 @@ private fun SeasonChips(ui: DetailsUi, m: PageMetrics, onSeason: (Int) -> Unit, 
                 modifier = Modifier.height(LumoraChipDefaults.Height),
             )
         }
-        if (ui.ratings.isNotEmpty()) item(key = "ratings") {
+        if (ui.ratingsShown) item(key = "ratings") {
             LumoraFilterChip(
                 selected = false,
                 onClick = host::onRatings,

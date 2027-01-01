@@ -241,6 +241,10 @@
     <string name="hero_show_title">Tunjukkan %1$s</string>
     <string name="episode_ratings">Penilaian episod</string>
     <string name="episode_ratings_chip">Penilaian</string>
+    <string name="episode_ratings_tvmaze">Penilaian daripada TVmaze</string>
+    <string name="episode_ratings_none">Belum ada sesiapa menilai episod ini.</string>
+    <string name="episode_ratings_failed">Penilaian tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.</string>
+    <string name="ratings_privacy">Apabila anda membuka penilaian episod sesuatu siri dan addon anda tiada penilaian, nombor IMDb siri itu dicari di TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Muat turun S%1$d</string>
     <string name="action_details">Butiran</string>

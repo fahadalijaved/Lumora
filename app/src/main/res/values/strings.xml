@@ -239,6 +239,10 @@
     <string name="hero_show_title">Show %1$s</string>
     <string name="episode_ratings">Episode ratings</string>
     <string name="episode_ratings_chip">Ratings</string>
+    <string name="episode_ratings_tvmaze">Ratings from TVmaze</string>
+    <string name="episode_ratings_none">Nobody has rated these episodes yet.</string>
+    <string name="episode_ratings_failed">The ratings could not be loaded. Check your connection and try again.</string>
+    <string name="ratings_privacy">When you open a show\'s episode ratings and your addon has none, its IMDb number is looked up at TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Download S%1$d</string>
     <string name="action_details">Details</string>

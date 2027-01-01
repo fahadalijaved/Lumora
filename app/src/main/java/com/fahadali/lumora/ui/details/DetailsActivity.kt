@@ -789,6 +789,8 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
             }.groupBy { it.season }
         stremioVideoIds = ids
         ui.ratings = EpisodeRatings.of(meta.videos)
+        ratingsImdb = (meta.imdbId ?: m.id).takeIf { it.startsWith("tt") }
+        ui.ratingsShown = ui.ratings.isNotEmpty() || ratingsImdb != null
         series = SeriesInfo(
             name = m.name, poster = m.poster, backdrop = m.background, plot = m.description,
             cast = null, director = null, genre = null, releaseDate = m.releaseInfo, rating = m.imdbRating,
@@ -1521,11 +1523,12 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
 
     override fun onSeason(index: Int) = pickSeason(index, user = true)
 
+    private var ratingsImdb: String? = null
+
     override fun onRatings() {
         val list = ui.ratings
-        if (list.isEmpty()) return
         ComposeSheet.show(this) { close ->
-            RatingsChart(list, seasonsDown = false, androidx.compose.ui.Modifier.navigationBarsPadding()) { e ->
+            Ratings(list, ratingsImdb, seasonsDown = false, androidx.compose.ui.Modifier.navigationBarsPadding()) { e ->
                 close {
                     pickSeason(seasonNumbers.indexOf(e.season), user = true)
                     ui.jumpTo = e.season to e.number

@@ -241,6 +241,10 @@
     <string name="hero_show_title">%1$s 보기</string>
     <string name="episode_ratings">에피소드 평점</string>
     <string name="episode_ratings_chip">평점</string>
+    <string name="episode_ratings_tvmaze">평점 제공: TVmaze</string>
+    <string name="episode_ratings_none">아직 이 에피소드를 평가한 사람이 없습니다.</string>
+    <string name="episode_ratings_failed">평점을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="ratings_privacy">시리즈의 에피소드 평점을 열었을 때 애드온에 평점이 없으면 해당 IMDb 번호를 TVmaze에서 조회합니다.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">시즌 %1$d 다운로드</string>
     <string name="action_details">상세정보</string>

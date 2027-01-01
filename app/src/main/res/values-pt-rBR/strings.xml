@@ -247,6 +247,10 @@
     <string name="hero_show_title">Mostrar %1$s</string>
     <string name="episode_ratings">Notas dos episódios</string>
     <string name="episode_ratings_chip">Notas</string>
+    <string name="episode_ratings_tvmaze">Notas do TVmaze</string>
+    <string name="episode_ratings_none">Ninguém avaliou estes episódios ainda.</string>
+    <string name="episode_ratings_failed">Não foi possível carregar as notas. Verifique sua conexão e tente de novo.</string>
+    <string name="ratings_privacy">Quando você abre as notas dos episódios de uma série e o seu addon não tem nenhuma, o número dela no IMDb é consultado no TVmaze.</string>
     <string name="rating_season_short">T%1$d</string>
     <string name="download_season_short">Baixar T%1$d</string>
     <string name="action_details">Detalhes</string>

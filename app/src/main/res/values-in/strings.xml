@@ -241,6 +241,10 @@
     <string name="hero_show_title">Tampilkan %1$s</string>
     <string name="episode_ratings">Nilai tiap episode</string>
     <string name="episode_ratings_chip">Nilai</string>
+    <string name="episode_ratings_tvmaze">Nilai dari TVmaze</string>
+    <string name="episode_ratings_none">Belum ada yang menilai episode ini.</string>
+    <string name="episode_ratings_failed">Nilai tidak dapat dimuat. Periksa koneksimu lalu coba lagi.</string>
+    <string name="ratings_privacy">Saat kamu membuka nilai episode sebuah serial dan addonmu tidak punya, nomor IMDb-nya dicari di TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Unduh S%1$d</string>
     <string name="action_details">Detail</string>

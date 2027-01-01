@@ -244,6 +244,10 @@
     <string name="hero_show_title">%1$s anzeigen</string>
     <string name="episode_ratings">Bewertungen der Folgen</string>
     <string name="episode_ratings_chip">Bewertungen</string>
+    <string name="episode_ratings_tvmaze">Bewertungen von TVmaze</string>
+    <string name="episode_ratings_none">Diese Folgen hat noch niemand bewertet.</string>
+    <string name="episode_ratings_failed">Die Bewertungen konnten nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="ratings_privacy">Wenn du die Bewertungen der Folgen einer Serie öffnest und dein Add-on keine hat, wird ihre IMDb-Nummer bei TVmaze nachgeschlagen.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d herunterladen</string>
     <string name="action_details">Details</string>

@@ -244,6 +244,10 @@
     <string name="hero_show_title">%1$s دکھائیں</string>
     <string name="episode_ratings">اقساط کی درجہ بندی</string>
     <string name="episode_ratings_chip">درجہ بندی</string>
+    <string name="episode_ratings_tvmaze">درجہ بندی TVmaze سے</string>
+    <string name="episode_ratings_none">ان اقساط کو ابھی کسی نے ریٹ نہیں کیا۔</string>
+    <string name="episode_ratings_failed">درجہ بندی لوڈ نہیں ہو سکی۔ کنکشن دیکھیں اور دوبارہ کوشش کریں۔</string>
+    <string name="ratings_privacy">جب آپ کسی سیریز کی اقساط کی درجہ بندی کھولتے ہیں اور آپ کے ایڈ آن میں کوئی نہ ہو تو اس کا IMDb نمبر TVmaze پر تلاش کیا جاتا ہے۔</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d ڈاؤن لوڈ کریں</string>
     <string name="action_details">تفصیلات</string>

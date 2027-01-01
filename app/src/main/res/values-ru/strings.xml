@@ -250,6 +250,10 @@
     <string name="hero_show_title">Показать: %1$s</string>
     <string name="episode_ratings">Оценки серий</string>
     <string name="episode_ratings_chip">Оценки</string>
+    <string name="episode_ratings_tvmaze">Оценки с TVmaze</string>
+    <string name="episode_ratings_none">Эти серии пока никто не оценил.</string>
+    <string name="episode_ratings_failed">Не удалось загрузить оценки. Проверьте подключение и попробуйте снова.</string>
+    <string name="ratings_privacy">Когда вы открываете оценки серий, а в аддоне их нет, номер сериала на IMDb ищется на TVmaze.</string>
     <string name="rating_season_short">С%1$d</string>
     <string name="download_season_short">Скачать S%1$d</string>
     <string name="action_details">Подробнее</string>

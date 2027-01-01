@@ -256,6 +256,10 @@
     <string name="hero_show_title">عرض %1$s</string>
     <string name="episode_ratings">تقييمات الحلقات</string>
     <string name="episode_ratings_chip">التقييمات</string>
+    <string name="episode_ratings_tvmaze">التقييمات من TVmaze</string>
+    <string name="episode_ratings_none">لم يقيّم أحد هذه الحلقات بعد.</string>
+    <string name="episode_ratings_failed">تعذّر تحميل التقييمات. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="ratings_privacy">عندما تفتح تقييمات حلقات مسلسل ولا تكون لدى إضافتك أي تقييمات، يُبحث عن رقمه في IMDb لدى TVmaze.</string>
     <string name="rating_season_short">م%1$d</string>
     <string name="download_season_short">تنزيل م%1$d</string>
     <string name="action_details">التفاصيل</string>

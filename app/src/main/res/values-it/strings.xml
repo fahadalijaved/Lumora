@@ -247,6 +247,10 @@
     <string name="hero_show_title">Mostra %1$s</string>
     <string name="episode_ratings">Voti degli episodi</string>
     <string name="episode_ratings_chip">Voti</string>
+    <string name="episode_ratings_tvmaze">Voti di TVmaze</string>
+    <string name="episode_ratings_none">Nessuno ha ancora votato questi episodi.</string>
+    <string name="episode_ratings_failed">Impossibile caricare i voti. Controlla la connessione e riprova.</string>
+    <string name="ratings_privacy">Quando apri i voti degli episodi di una serie e il tuo addon non ne ha, il suo numero IMDb viene cercato su TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Scarica S%1$d</string>
     <string name="action_details">Dettagli</string>

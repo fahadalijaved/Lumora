@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,24 +52,63 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fahadali.lumora.R
+import com.fahadali.lumora.app
 import com.fahadali.lumora.data.stremio.Video
 import com.fahadali.lumora.ui.m3e.LumoraTheme
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
 
 /** An episode and what it was rated, out of ten. */
 data class RatedEpisode(val season: Int, val number: Int, val title: String, val rating: Float)
 
-/** A show's episodes by their ratings, as its addon sends them with the episodes: nothing else is asked. */
+/**
+ * A show's episodes by their ratings: as its addon sends them with the episodes, else (the chart was opened, and there are none)
+ * from TVmaze, by the show's IMDb number. Opening a page asks nobody.
+ */
 object EpisodeRatings {
     /** Fewer say nothing about a show. */
     private const val ENOUGH = 4
 
     /** The rated episodes in order, specials left out; empty when there are too few to compare. */
     fun of(videos: List<Video>): List<RatedEpisode> = videos
-        .filter { it.season > 0 }
-        .mapNotNull { v -> v.rating?.replace(',', '.')?.toFloatOrNull()?.takeIf { it > 0f && it <= 10f }?.let { RatedEpisode(v.season, v.episode, v.title, it) } }
+        .mapNotNull { v -> v.rating?.replace(',', '.')?.toFloatOrNull()?.let { RatedEpisode(v.season, v.episode, v.title, it) } }.let(::told)
+
+    private fun told(list: List<RatedEpisode>): List<RatedEpisode> = list
+        .filter { it.season > 0 && it.number > 0 && it.rating > 0f && it.rating <= 10f }
         .distinctBy { it.season to it.number }
         .sortedWith(compareBy({ it.season }, { it.number }))
         .takeIf { it.size >= ENOUGH }.orEmpty()
+
+    /** [imdb]'s ratings at TVmaze: empty when it has none (or too few), null when it couldn't be asked. */
+    suspend fun fromTvMaze(http: OkHttpClient, imdb: String): List<RatedEpisode>? = withContext(Dispatchers.IO) {
+        fun ask(url: String): String? = http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            if (r.code == 404) "" else if (r.isSuccessful) r.body?.string() else null
+        }
+        try {
+            val show = ask("https://api.tvmaze.com/lookup/shows?imdb=$imdb") ?: return@withContext null
+            if (show.isEmpty()) return@withContext emptyList()
+            val id = JsonParser.parseString(show).asJsonObject.get("id").asLong
+            parse(ask("https://api.tvmaze.com/shows/$id/episodes") ?: return@withContext null)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    internal fun parse(episodes: String): List<RatedEpisode> = if (episodes.isEmpty()) emptyList() else told(
+        JsonParser.parseString(episodes).asJsonArray.mapNotNull { e ->
+            val o = e.asJsonObject
+            fun number(k: String) = o.get(k)?.takeIf { it.isJsonPrimitive }?.asInt
+            val rating = (o.get("rating") as? JsonObject)?.get("average")?.takeIf { it.isJsonPrimitive }?.asFloat ?: return@mapNotNull null
+            RatedEpisode(number("season") ?: return@mapNotNull null, number("number") ?: return@mapNotNull null, o.get("name")?.takeIf { it.isJsonPrimitive }?.asString.orEmpty(), rating)
+        },
+    )
 
     /** The best rated first, the earlier one first of two alike. */
     fun best(list: List<RatedEpisode>, count: Int = 3): List<RatedEpisode> = list.sortedByDescending { it.rating }.take(count)
@@ -84,8 +124,8 @@ object EpisodeRatings {
     fun said(rating: Float): String = "%.1f".format(java.util.Locale.ROOT, rating)
 
     /** The chart in a window of its own over [activity] (the TV: a season a line, for the remote). */
-    fun show(activity: ComponentActivity, list: List<RatedEpisode>, seed: Color?, onPick: (RatedEpisode) -> Unit) {
-        if (activity.isFinishing || activity.isDestroyed || list.isEmpty()) return
+    fun show(activity: ComponentActivity, list: List<RatedEpisode>, imdb: String?, seed: Color?, onPick: (RatedEpisode) -> Unit) {
+        if (activity.isFinishing || activity.isDestroyed || (list.isEmpty() && imdb == null)) return
         val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val view = ComposeView(activity)
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
@@ -101,7 +141,7 @@ object EpisodeRatings {
                         Modifier.padding(32.dp).widthIn(max = 860.dp),
                         shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
-                        RatingsChart(list, seasonsDown = true, Modifier.padding(vertical = 24.dp)) { close(); onPick(it) }
+                        Ratings(list, imdb, seasonsDown = true, Modifier.padding(vertical = 24.dp)) { close(); onPick(it) }
                     }
                 }
             }
@@ -110,12 +150,35 @@ object EpisodeRatings {
     }
 }
 
+/** The chart of [sent], or of what TVmaze has for [imdb] when the addon sent none. */
+@Composable
+internal fun Ratings(sent: List<RatedEpisode>, imdb: String?, seasonsDown: Boolean, modifier: Modifier = Modifier, onPick: (RatedEpisode) -> Unit) {
+    if (sent.isNotEmpty()) return RatingsChart(sent, seasonsDown, modifier, onPick = onPick)
+    val http = LocalContext.current.app.http
+    var asking by remember { mutableStateOf(true) }
+    var found by remember { mutableStateOf<List<RatedEpisode>?>(null) }
+    LaunchedEffect(imdb) {
+        found = imdb?.let { EpisodeRatings.fromTvMaze(http, it) }
+        asking = false
+    }
+    val list = found
+    if (!list.isNullOrEmpty()) return RatingsChart(list, seasonsDown, modifier, from = stringResource(R.string.episode_ratings_tvmaze), onPick = onPick)
+    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(stringResource(R.string.episode_ratings), style = MaterialTheme.typography.headlineSmall)
+        if (asking) LoadingIndicator(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 24.dp))
+        else Text(
+            stringResource(if (list == null) R.string.episode_ratings_failed else R.string.episode_ratings_none),
+            Modifier.padding(bottom = 24.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 /**
  * Every episode as a small tile with its rating, in the title's own colours: the better, the stronger. A season a column
  * (the phone), or a line ([seasonsDown]: a TV is wide). The best ones are named above it. A tap goes to the episode.
  */
 @Composable
-internal fun RatingsChart(list: List<RatedEpisode>, seasonsDown: Boolean, modifier: Modifier = Modifier, onPick: (RatedEpisode) -> Unit) {
+internal fun RatingsChart(list: List<RatedEpisode>, seasonsDown: Boolean, modifier: Modifier = Modifier, from: String? = null, onPick: (RatedEpisode) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val seasons = remember(list) { list.groupBy { it.season }.toSortedMap() }
     val numbers = remember(list) { (1..list.maxOf { it.number }).toList() }
@@ -143,6 +206,7 @@ internal fun RatingsChart(list: List<RatedEpisode>, seasonsDown: Boolean, modifi
                 }
             }
         }
+        if (from != null) Text(from, Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
     }
 }
 

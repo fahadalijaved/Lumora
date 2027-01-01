@@ -250,6 +250,10 @@
     <string name="hero_show_title">Pokaż: %1$s</string>
     <string name="episode_ratings">Oceny odcinków</string>
     <string name="episode_ratings_chip">Oceny</string>
+    <string name="episode_ratings_tvmaze">Oceny z TVmaze</string>
+    <string name="episode_ratings_none">Nikt jeszcze nie ocenił tych odcinków.</string>
+    <string name="episode_ratings_failed">Nie udało się wczytać ocen. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="ratings_privacy">Gdy otwierasz oceny odcinków serialu, a dodatek ich nie ma, jego numer IMDb jest wyszukiwany w TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Pobierz S%1$d</string>
     <string name="action_details">Szczegóły</string>

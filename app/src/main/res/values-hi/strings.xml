@@ -244,6 +244,10 @@
     <string name="hero_show_title">%1$s का पेज खोलें</string>
     <string name="episode_ratings">एपिसोड की रेटिंग</string>
     <string name="episode_ratings_chip">रेटिंग</string>
+    <string name="episode_ratings_tvmaze">रेटिंग TVmaze से</string>
+    <string name="episode_ratings_none">इन एपिसोड को अभी किसी ने रेट नहीं किया है।</string>
+    <string name="episode_ratings_failed">रेटिंग लोड नहीं हो सकीं। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="ratings_privacy">जब आप किसी सीरीज़ के एपिसोड की रेटिंग खोलते हैं और आपके ऐडऑन में कोई नहीं होती, तो उसका IMDb नंबर TVmaze पर खोजा जाता है।</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d डाउनलोड करें</string>
     <string name="action_details">जानकारी</string>

@@ -244,6 +244,10 @@
     <string name="hero_show_title">Bekijk %1$s</string>
     <string name="episode_ratings">Beoordelingen van afleveringen</string>
     <string name="episode_ratings_chip">Beoordelingen</string>
+    <string name="episode_ratings_tvmaze">Beoordelingen van TVmaze</string>
+    <string name="episode_ratings_none">Niemand heeft deze afleveringen nog beoordeeld.</string>
+    <string name="episode_ratings_failed">De beoordelingen konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="ratings_privacy">Als je de beoordelingen van de afleveringen van een serie opent en je add-on er geen heeft, wordt het IMDb-nummer opgezocht bij TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d downloaden</string>
     <string name="action_details">Details</string>

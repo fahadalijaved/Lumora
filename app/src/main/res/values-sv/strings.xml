@@ -244,6 +244,10 @@
     <string name="hero_show_title">Visa %1$s</string>
     <string name="episode_ratings">Avsnittens betyg</string>
     <string name="episode_ratings_chip">Betyg</string>
+    <string name="episode_ratings_tvmaze">Betyg från TVmaze</string>
+    <string name="episode_ratings_none">Ingen har betygsatt de här avsnitten än.</string>
+    <string name="episode_ratings_failed">Betygen kunde inte laddas. Kontrollera anslutningen och försök igen.</string>
+    <string name="ratings_privacy">När du öppnar betygen för en series avsnitt och ditt tillägg inte har några slås dess IMDb-nummer upp hos TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Ladda ner S%1$d</string>
     <string name="action_details">Detaljer</string>

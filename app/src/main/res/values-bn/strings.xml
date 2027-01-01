@@ -244,6 +244,10 @@
     <string name="hero_show_title">%1$s-এর পেজ খুলুন</string>
     <string name="episode_ratings">পর্বের রেটিং</string>
     <string name="episode_ratings_chip">রেটিং</string>
+    <string name="episode_ratings_tvmaze">রেটিং TVmaze থেকে</string>
+    <string name="episode_ratings_none">এই পর্বগুলোকে এখনো কেউ রেটিং দেয়নি।</string>
+    <string name="episode_ratings_failed">রেটিং লোড করা গেল না। সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="ratings_privacy">আপনি কোনো সিরিজের পর্বের রেটিং খুললে এবং আপনার অ্যাডঅনে কিছু না থাকলে, তার IMDb নম্বর TVmaze-এ খোঁজা হয়।</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d ডাউনলোড করুন</string>
     <string name="action_details">বিবরণ</string>

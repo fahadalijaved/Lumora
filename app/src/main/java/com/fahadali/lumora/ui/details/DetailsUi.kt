@@ -100,8 +100,10 @@ class DetailsUi {
     // ── Episodes ──
     var seasons by mutableStateOf<List<SeasonTab>>(emptyList())
     var seasonIndex by mutableIntStateOf(0)
-    /** The show's episodes with their ratings (empty: too few have one). */
+    /** The show's episodes with their ratings, as the addon sent them (empty: too few have one). */
     var ratings by mutableStateOf<List<RatedEpisode>>(emptyList())
+    /** There are some, or somewhere to ask for them. */
+    var ratingsShown by mutableStateOf(false)
     /** An episode picked in the ratings: the page goes to it (season, number), once. */
     var jumpTo by mutableStateOf<Pair<Int, Int>?>(null)
     /** The selected season's episodes on show (all of them, or what Find an episode matched). */
