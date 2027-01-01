@@ -1555,7 +1555,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             kotlinx.coroutines.withTimeoutOrNull(SOURCE_WAIT_MS) { while (sourceSetFor != ch.url) kotlinx.coroutines.delay(250) }
             if (current?.url != ch.url) return@launch
             val best = fileSubs.ranked(list).firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) } ?: return@launch
-            val lines = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(best.url, best.lang) } ?: return@launch
+            val lines = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(best.url, best.lang, ch.url) } ?: return@launch
             if (current?.url != ch.url) return@launch
             transcript.setFile(ch.url, lines)
             fillRecapLines()
@@ -1585,7 +1585,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             kotlinx.coroutines.withTimeoutOrNull(SOURCE_WAIT_MS) { while (sourceSetFor != ch.url) kotlinx.coroutines.delay(250) }
             if (current?.url != ch.url) return@launch
             val best = fileSubs.ranked(list).firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) }
-            val lines = best?.let { b -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(b.url, b.lang) } }
+            val lines = best?.let { b -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(b.url, b.lang, ch.url) } }
             if (current?.url != ch.url) return@launch
             if (lines == null) {
                 if (said) showBanner(getString(R.string.r2p_subs_none_in_lang, languageName(want)))
@@ -1605,13 +1605,13 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     }
 
     /** A subtitle file's lines: from the cache, else fetched, decoded and kept (the last 30). */
-    private fun transcriptLines(url: String, lang: String?): List<com.fahadali.lumora.data.Transcript.Line>? {
+    private fun transcriptLines(url: String, lang: String?, key: String?): List<com.fahadali.lumora.data.Transcript.Line>? {
         val dir = java.io.File(cacheDir, "transcripts").apply { mkdirs() }
-        val file = java.io.File(dir, "${url.hashCode().toUInt()}_${url.length}.txt")
+        val file = java.io.File(dir, "${SubtitleZip.copyName(url, key)}.txt")
         var text = if (file.exists()) runCatching { file.readText() }.getOrNull() else null
         if (text == null) {
             val bytes = runCatching {
-                app.http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r -> if (r.isSuccessful) r.body?.bytes() else null }
+                app.http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r -> if (r.isSuccessful) r.body?.bytes()?.let { SubtitleZip.open(it, key, lang).bytes } else null }
             }.getOrNull() ?: return null
             text = SubtitleShift.decode(bytes) { SubtitleShift.legacyCharset(lang) }
             runCatching { file.writeText(text) }
@@ -2649,7 +2649,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             val want = textLanguage()
             fileSubs.best(waiting, AUTO_SUBS_WAIT_MS) { com.fahadali.lumora.data.Lang.same(it.lang, want) }
                 ?.let { best ->
-                    subtitles.setAuto(subtitles.configFor(android.net.Uri.parse(best.url), best.lang, SubtitleController.AUTO + best.lang, default = false))
+                    val (uri, mime) = subtitles.prepared(android.net.Uri.parse(best.url), best.lang, AUTO_ZIP_WAIT_MS)
+                    if (current === ch) subtitles.setAuto(subtitles.configFor(uri, best.lang, SubtitleController.AUTO + best.lang, default = false, mime = mime), from = best.url)
                 }
         }
         return subtitles.configs()
@@ -7236,6 +7237,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val UNLOCK_SHOWN_MS = 3_000L
         /** How long a source that is ready waits for the addons' subtitles to go in with it. */
         private const val AUTO_SUBS_WAIT_MS = 1_500L
+        /** And for its first bytes: packed or plain. */
+        private const val AUTO_ZIP_WAIT_MS = 2_500L
         /** "What was that?" waits this long for the source before it takes a subtitle by the title alone. */
         private const val SOURCE_WAIT_MS = 30_000L
         /** The film has this much ahead before its link is read for seek pictures too. */

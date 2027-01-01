@@ -124,7 +124,7 @@ class TvSubtitleController(
     fun loadFromDevice() {
         // Many TVs have no file picker at all: it crashed there.
         try {
-            pickFile.launch(arrayOf("application/x-subrip", "text/vtt", "text/*", "application/octet-stream"))
+            pickFile.launch(arrayOf("application/x-subrip", "text/vtt", "text/*", "application/octet-stream", "application/zip"))
         } catch (e: android.content.ActivityNotFoundException) {
             toastText(activity.getString(R.string.tv_no_file_picker))
         }
@@ -137,9 +137,27 @@ class TvSubtitleController(
     var auto: MediaItem.SubtitleConfiguration? = null
         private set
 
-    fun setAuto(config: MediaItem.SubtitleConfiguration) {
+    /** [from]: its address on the web when what goes in is a copy out of an archive. */
+    fun setAuto(config: MediaItem.SubtitleConfiguration, from: String = config.uri.toString()) {
         auto = config
-        config.id?.let { origins[it] = config.uri.toString() }
+        config.id?.let { origins[it] = from }
+    }
+
+    /** The addons' file [url] as it goes in with the stream: itself, or a copy out of its archive ([SubtitleZip]); and what it is. */
+    suspend fun prepared(url: String, language: String?, waitMs: Long): Pair<Uri, String> {
+        val key = attachedFor
+        val uri = Uri.parse(url)
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                SubtitleZip.fromWeb(activity.app.http, url, key, language, waitMs)?.let { f ->
+                    val text = SubtitleShift.decode(f.bytes) { SubtitleShift.legacyCharset(language ?: activity.app.settings.subtitleLanguage) }
+                    val kind = f.mime ?: sniff(text) ?: mimeFor(uri)
+                    val file = File(subsDir, "${SubtitleZip.copyName(url, key)}.${extFor(kind)}")
+                    writeReplacing(file, text)
+                    Uri.fromFile(file) to kind
+                }
+            }.getOrNull()
+        } ?: (uri to mimeFor(uri))
     }
 
     /** Another source of the same title: the addons' pick was made for the other file. One moved by hand stays. */
@@ -273,7 +291,7 @@ class TvSubtitleController(
             try {
                 val text = read(uri, hint)
                 val kind = sniff(text) ?: mime
-                val file = File(subsDir, "${uri.toString().hashCode().toUInt()}.${extFor(kind)}")
+                val file = File(subsDir, "${SubtitleZip.copyName(uri.toString(), attachedFor)}.${extFor(kind)}")
                 writeReplacing(file, text)
                 Copy(Uri.fromFile(file), text, kind)
             } catch (e: CancellationException) {
@@ -299,7 +317,7 @@ class TvSubtitleController(
             activity.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw IOException("Unreadable")
         }
         if (bytes.isEmpty() || bytes.size > MAX_FILE_BYTES) throw IOException("Not a subtitle file (${bytes.size} bytes)")
-        return SubtitleShift.decode(bytes) { SubtitleShift.legacyCharset(languageHint) }
+        return SubtitleShift.decode(SubtitleZip.open(bytes, attachedFor, languageHint).bytes) { SubtitleShift.legacyCharset(languageHint) }
     }
 
     /** What the text says it is (addon links often have no file extension). */

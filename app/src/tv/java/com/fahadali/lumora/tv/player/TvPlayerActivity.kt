@@ -2873,8 +2873,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         if (subtitles.auto == null && waiting != null && wantsAutoSubs(ch)) {
             val want = textLanguage()
             fileSubs.best(waiting, AUTO_SUBS_WAIT_MS) { com.fahadali.lumora.data.Lang.same(it.lang, want) }?.let { best ->
-                subtitles.setAuto(
-                    subtitles.configFor(android.net.Uri.parse(best.url), best.lang, TvSubtitleController.AUTO + best.lang, default = false)
+                val (uri, mime) = subtitles.prepared(best.url, best.lang, AUTO_ZIP_WAIT_MS)
+                if (current === ch) subtitles.setAuto(
+                    subtitles.configFor(uri, best.lang, TvSubtitleController.AUTO + best.lang, default = false, mime = mime), from = best.url,
                 )
             }
         }
@@ -3072,6 +3073,12 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         setOnClickListener {
             handler.removeCallbacks(hideControls)
             onAction(a)
+        }
+        // Held: subtitles off and on again, without the panel.
+        if (a == TvPlayerActions.Action.AUDIO_SUBS) setOnLongClickListener {
+            toggleCaptions()
+            scheduleHide()
+            true
         }
         pillIcons.remove(a)
         bindPill(this, a)
@@ -4117,8 +4124,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     /**
-     * The remote's CC key: subtitles off, or on again in the language used last (the stream's own
-     * track, else an addon's file for a Stremio title), with a short banner either way.
+     * The remote's CC key, or OK held on Audio and subtitles: subtitles off, or on again with the track
+     * that was on (else one in the language used last, the stream's own, else an addon's file for a Stremio title), with a short banner either way.
      */
     private fun toggleCaptions() {
         val params = player.trackSelectionParameters
@@ -4131,7 +4138,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         }
         val want = textLanguage()
         val text = player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
-        val pick = text.firstNotNullOfOrNull { g -> (0 until g.length).firstOrNull { g.isTrackSupported(it) && com.fahadali.lumora.data.Lang.same(g.getTrackFormat(it).language, want) }?.let { g to it } }
+        val before = params.overrides.values.firstOrNull { o -> o.type == C.TRACK_TYPE_TEXT && o.trackIndices.isNotEmpty() && text.any { it.mediaTrackGroup == o.mediaTrackGroup } }
+        val pick = before?.let { o -> text.first { it.mediaTrackGroup == o.mediaTrackGroup } to o.trackIndices.first() }
+            ?: text.firstNotNullOfOrNull { g -> (0 until g.length).firstOrNull { g.isTrackSupported(it) && com.fahadali.lumora.data.Lang.same(g.getTrackFormat(it).language, want) }?.let { g to it } }
             ?: text.firstNotNullOfOrNull { g -> (0 until g.length).firstOrNull { g.isTrackSupported(it) }?.let { g to it } }
         if (pick != null) {
             val f = pick.first.getTrackFormat(pick.second)
@@ -5336,6 +5345,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         private const val GOOD_PLAY_MS = 60_000L
         /** How long a start waits for the addons' subtitles to go in with the stream. */
         private const val AUTO_SUBS_WAIT_MS = 1_500L
+        /** And for its first bytes: packed or plain. */
+        private const val AUTO_ZIP_WAIT_MS = 2_500L
         /** The addons' subtitles turn on by themselves (Settings; the phone's key, default on). */
         private const val KEY_SUBTITLES_AUTO = "subtitles_auto"
         /** Settings › Skip intros automatically (the phone's key), and how close to its start one must be reached. */

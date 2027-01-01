@@ -11,6 +11,7 @@ import com.fahadali.lumora.data.Transcript
 import com.fahadali.lumora.data.stremio.SubtitleItem
 import com.fahadali.lumora.player.SecondSubtitles
 import com.fahadali.lumora.player.SubtitleShift
+import com.fahadali.lumora.player.SubtitleZip
 import com.fahadali.lumora.tv.TvLight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,7 +65,7 @@ internal class TvSecondSubtitles(
         job?.cancel()
         job = act.lifecycleScope.launch {
             val best = files().firstOrNull { Lang.same(it.lang, want) } ?: return@launch
-            val lines = withContext(Dispatchers.IO) { read(best) } ?: return@launch
+            val lines = withContext(Dispatchers.IO) { read(best, url) } ?: return@launch
             if (of == url) layer().set(lines)
         }
     }
@@ -86,12 +87,12 @@ internal class TvSecondSubtitles(
         l.run(act.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
     }
 
-    private fun read(s: SubtitleItem): List<Transcript.Line>? {
+    private fun read(s: SubtitleItem, key: String?): List<Transcript.Line>? {
         val dir = File(act.cacheDir, "transcripts").apply { mkdirs() }
-        val file = File(dir, "${s.url.hashCode().toUInt()}_${s.url.length}.txt")
+        val file = File(dir, "${SubtitleZip.copyName(s.url, key)}.txt")
         val text = (if (file.exists()) runCatching { file.readText() }.getOrNull() else null) ?: run {
             val bytes = runCatching {
-                act.app.http.newCall(Request.Builder().url(s.url).build()).execute().use { r -> if (r.isSuccessful) r.body?.bytes() else null }
+                act.app.http.newCall(Request.Builder().url(s.url).build()).execute().use { r -> if (r.isSuccessful) r.body?.bytes()?.let { SubtitleZip.open(it, key, s.lang).bytes } else null }
             }.getOrNull() ?: return null
             SubtitleShift.decode(bytes) { SubtitleShift.legacyCharset(s.lang) }.also { t ->
                 runCatching { file.writeText(t) }

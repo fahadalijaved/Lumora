@@ -2,6 +2,8 @@
 ## New
 - **What's new, whenever you want.** Settings › About and updates › What's new has the notes of the version you have, also offline, with all earlier ones below. After an update they come up once by themselves.
 - **Updates offer themselves** when you open Lumora. Later keeps them quiet for a day.
+- **Hold OK on Audio and subtitles** in the player: subtitles off, hold again and the same ones are back.
+- **Subtitles in a zip file** work. Out of a whole season's file you get the episode you are watching.
 ## Better
 - **The series in order** on a film's page comes sooner.
 - **Long notes can be read with the remote:** Up and Down move the text before you install an update.
