@@ -30,6 +30,7 @@ import com.fahadali.lumora.ui.common.ResumeLabels
 import com.fahadali.lumora.ui.common.Titles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -320,6 +321,22 @@ object TvNav {
         )
     }
 
+    /** My List's states to put [ch] into, opened on the one it is in. */
+    private suspend fun pickListState(act: ComponentActivity, ch: com.fahadali.lumora.data.db.ChannelEntity) {
+        val app = act.app
+        val now = app.repository.observeListStates(ch.playlistId).first()[ch.url]
+        val states = com.fahadali.lumora.data.ListState.entries
+        TvMenu.show(act, Titles.clean(ch.name), null, states.map { state ->
+            val name = act.getString(listStateName(state))
+            TvMenu.Item(name, if (state == now) R.drawable.tv_ic_check else null) {
+                if (state != now) act.lifecycleScope.launch {
+                    app.repository.setListState(ch, state)
+                    TvNotice.show(act, act.getString(R.string.list_state_moved, name))
+                }
+            }
+        }, focus = states.indexOf(now).coerceAtLeast(0))
+    }
+
     fun menu(activity: Activity, card: TvCard) {
         val act = activity as ComponentActivity
         val repo = activity.app.repository
@@ -359,6 +376,7 @@ object TvNav {
                             }
                             TvNotice.show(activity, done)
                         })
+                        if (!live && fav) add(TvMenu.Item(activity.getString(R.string.list_state_move), R.drawable.tv_ic_list) { act.lifecycleScope.launch { pickListState(act, ch) } })
                         if (live) addAll(TvProgramme.own(act, ch))
                         if (ch.kind == Kind.MOVIE) {
                             val on = watched.isWatched(ch.url)

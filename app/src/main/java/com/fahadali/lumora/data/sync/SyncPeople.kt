@@ -218,7 +218,7 @@ internal class WatchingArea(private val app: LumoraApp, private val ids: SyncIds
         val things = read()
         val owners = before intersect app.syncOwners(ids).keys
         val profiles = people intersect app.syncProfiles(ids).keys
-        fun isTick(key: String) = SyncKey.parts(key).let { it.size == 4 && it[2] == TICK }
+        fun isTick(key: String) = SyncKey.parts(key).let { it.size == 4 && (it[2] == TICK || it[2] == LISTED) }
         return SyncRead(
             things,
             answers = { key -> SyncKey.parts(key)[1].let { if (isTick(key)) it.isEmpty() || it in profiles else it in owners } },
@@ -241,6 +241,10 @@ internal class WatchingArea(private val app: LumoraApp, private val ids: SyncIds
         }
         // The ticks: a profile's own, and one set for all the IPTV playlists (WatchedStores).
         for ((id, p) in app.syncProfiles(ids)) for (url in app.watchedFor(p.id).keys.value) if (url.startsWith("stremio:")) out[tick(id, url)] = ON
+        // Where My List's titles were put by hand (ListStates).
+        for ((id, p) in app.syncProfiles(ids)) for ((url, m) in app.listStates.of(p.id)) if (url.startsWith("stremio:")) {
+            out[SyncKey.of(name, id, LISTED, url)] = com.fahadali.lumora.data.ListStates.write(m)
+        }
         for (url in app.watchedFor(NOBODY).keys.value) if (!url.startsWith("stremio:")) out[tick("", url)] = ON
         return out
     }
@@ -270,12 +274,19 @@ internal class WatchingArea(private val app: LumoraApp, private val ids: SyncIds
 
     private companion object {
         const val TICK = "tick"
+        const val LISTED = "list"
         /** No profile: the ticks all IPTV playlists share. */
         const val NOBODY = 0L
     }
 
     override suspend fun put(key: String, value: String?): Boolean {
-        val (_, id, url) = SyncKey.parts(key).also { if (it.size < 3) return true }
+        val part = SyncKey.parts(key)
+        if (part.size == 4 && part[2] == LISTED) {
+            val whose = app.syncProfiles(ids)[part[1]] ?: return value == null
+            app.listStates.set(whose.id, part[3], value?.let { com.fahadali.lumora.data.ListStates.read(it) })
+            return true
+        }
+        val (_, id, url) = part.also { if (it.size < 3) return true }
         val p = app.syncOwners(ids)[id] ?: return value == null
         val rows = app.database.progress()
         if (value == null) { rows.clear(p.id, url); return true }

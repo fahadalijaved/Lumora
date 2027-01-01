@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.View
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
+import com.fahadali.lumora.data.ListState
 import com.fahadali.lumora.data.PerfLog
 import com.fahadali.lumora.data.PlaylistRepository
 import com.fahadali.lumora.data.SORT_DEFAULT
@@ -105,7 +106,11 @@ class TvRowsSource(private val context: Context) {
                 after = listOfNotNull(seeAllFavorites(p, Kind.LIVE, live.count, mixed = false))),
             TvRow("recent", s(R.string.home_recent_channels), TvStyle.LOGO, recent.map { TvCard.Live(it) }),
         ).filter { it.cards.isNotEmpty() }
-    }.let { own -> if (!p.isStremio) own else combine(own, newEpisodes(p), comingUp(p)) { rows, fresh, next ->
+    }.let { own -> combine(own, listStateRows(p)) { rows, states ->
+        // In more than one state: a row for each, instead of films and series.
+        val at = rows.indexOfFirst { it.key == "favM" || it.key == "favS" }
+        if (at < 0 || states.size < 2) rows else rows.take(at) + states + rows.drop(at).filterNot { it.key == "favM" || it.key == "favS" }
+    } }.let { own -> if (!p.isStremio) own else combine(own, newEpisodes(p), comingUp(p)) { rows, fresh, next ->
         val at = rows.indexOfFirst { it.key == "resume" } + 1
         rows.take(at) + listOfNotNull(fresh, next) + rows.drop(at)
     } }.let { own -> combine(own, watched(p), dropped(p)) { rows, seen, gone -> rows + listOfNotNull(seen, gone) } }
@@ -304,6 +309,16 @@ class TvRowsSource(private val context: Context) {
         quiet = true,
         owner = p.id,
     )
+
+    /** My List by where its titles stand: "My List · Watching", "My List · Plan to watch" ... */
+    private fun listStateRows(p: PlaylistEntity): Flow<List<TvRow>> = combine(
+        repo.observeMyList(p.id, Kind.MOVIE), repo.observeMyList(p.id, Kind.SERIES), repo.observeListStates(p.id).onStart { emit(emptyMap()) },
+    ) { films, shows, states ->
+        val by = (films + shows).groupBy { states[it.url] }
+        ListState.entries.mapNotNull { state ->
+            by[state]?.let { TvRow("fav:${state.name}", context.getString(R.string.cine_player_label_state, s(R.string.my_list), s(listStateName(state))), TvStyle.POSTER, titles(it.take(STATE_ROW_MAX))) }
+        }
+    }
 
     /** Films and series favourites together (newest of each first). */
     private fun myListRow(p: PlaylistEntity, movies: Favs, series: Favs) = TvRow(
@@ -776,6 +791,7 @@ class TvRowsSource(private val context: Context) {
         private const val SOURCE_TAG = "TvRowsSource"
         /** PlaylistRepository's HOME_ROW_LIMIT: a row shows at most this many titles. */
         private const val ROW_LIMIT = 24
+        private const val STATE_ROW_MAX = 120
         /** A channels-only playlist's Home: this many of its groups. */
         private const val LIVE_GROUPS = 12
         /** A related row with fewer titles than this isn't worth a row. */
@@ -798,4 +814,13 @@ class TvRowsSource(private val context: Context) {
         private const val GENRE_EXTRA = "genre"
         private val YEAR = Regex("""^\d{4}$""")
     }
+}
+
+/** What a state of My List is called. */
+internal fun listStateName(state: ListState): Int = when (state) {
+    ListState.WATCHING -> R.string.hub_watching
+    ListState.PLAN -> R.string.list_state_plan
+    ListState.HOLD -> R.string.list_state_hold
+    ListState.DONE -> R.string.list_state_done
+    ListState.DROPPED -> R.string.hub_dropped
 }
