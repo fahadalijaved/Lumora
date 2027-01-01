@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Trakt / Simkl per Stremio profile: the tokens (in the `secrets` file, out of backups), the
@@ -84,6 +85,22 @@ class TrackerSync(private val app: LumoraApp) {
         }
     }
 
+    private val rating = kotlinx.coroutines.sync.Mutex()
+
+    /** What was said of the title [key] when it ended, told to the linked accounts, in the order it was said; null: taken back. */
+    fun rated(profile: Long, key: String, said: com.fahadali.lumora.data.taste.Rating?) {
+        val (imdb, film) = ratedOf(key) ?: return
+        app.appScope.launch {
+            rating.withLock {
+                for (t in all) {
+                    if (!t.configured || !prefs.getBoolean(markKey(t), true)) continue
+                    val tk = fresh(t, profile) ?: continue
+                    runCatching { t.rate(tk, imdb, film, said?.let(::outOfTen)) }
+                }
+            }
+        }
+    }
+
     /** Once per run per title: a finish saved twice (credits, then the end) is one mark. */
     private val sent = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -100,6 +117,24 @@ class TrackerSync(private val app: LumoraApp) {
 
     companion object {
         private const val REFRESH_BEFORE_MS = 24 * 60 * 60 * 1000L
+
+        /** The three answers as both services count: out of ten. */
+        fun outOfTen(r: com.fahadali.lumora.data.taste.Rating): Int = when (r) {
+            com.fahadali.lumora.data.taste.Rating.LOVED -> 9
+            com.fahadali.lumora.data.taste.Rating.FINE -> 7
+            com.fahadali.lumora.data.taste.Rating.NOT_FOR_ME -> 3
+        }
+
+        /** A film's or a show's IMDb id from its key, and whether it is a film; null: it has none. */
+        fun ratedOf(key: String): Pair<String, Boolean>? {
+            val (type, id) = Stremio.parseKey(key) ?: return null
+            val imdb = id.substringBefore(':').takeIf { it.startsWith("tt") } ?: return null
+            return when (type) {
+                Stremio.TYPE_MOVIE -> imdb to true
+                Stremio.TYPE_SERIES -> imdb to false
+                else -> null
+            }
+        }
 
         /** A film / episode by IMDb id from its Stremio key ("stremio:movie:tt…", "stremio:series:tt…:1:3"). */
         fun watchedOf(url: String): Watched? {

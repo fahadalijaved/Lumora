@@ -5327,7 +5327,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             card.onClose = { closePostPlay() }
             card.onBack = { backToDetails() }
             card.onPick = { i, v -> openPostPlayPick(i, v) }
-            card.onRate = { r -> current?.let { ch -> rateKey(ch)?.let { com.fahadali.lumora.data.taste.TasteStore.of(this).rate(owner(ch), it, r) } } }
+            card.onRate = { r -> current?.let { ch -> rateKey(ch)?.let { com.fahadali.lumora.data.taste.TasteStore.of(this).rate(owner(ch), it, r); app.trackers.rated(owner(ch), it, r) } } }
             (binding.root as android.widget.FrameLayout).addView(card, android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL,
