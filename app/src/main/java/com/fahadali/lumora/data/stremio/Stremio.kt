@@ -309,6 +309,8 @@ data class StreamItem(
     val videoHash: String? = null,
     /** "hls" / "dash" for an address that doesn't show it (a plugin's); null: the player finds out. */
     val manifestType: String? = null,
+    /** Marked "Wrong video" for the title it was asked for ([WrongVideos]). */
+    val wrong: Boolean = false,
 ) {
     /** A direct link the player opens as-is. */
     val direct: Boolean get() = !url.isNullOrBlank() && !url.startsWith("magnet:")

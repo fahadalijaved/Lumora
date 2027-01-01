@@ -206,8 +206,11 @@ internal class ListsArea(private val app: LumoraApp, private val ids: SyncIds, p
     }
 }
 
-/** The plugin repositories and which of their plugins are on. Only the addresses: each device downloads the code itself. */
-internal class PluginsArea(private val store: () -> PluginStore?) : SyncArea {
+/**
+ * The plugin repositories and which of their plugins are on. Only the addresses: each device downloads the code itself.
+ * With them the sources marked "Wrong video" ([wrong]).
+ */
+internal class PluginsArea(private val wrong: com.fahadali.lumora.data.stremio.WrongVideos? = null, private val store: () -> PluginStore?) : SyncArea {
     override val name = "plugins"
 
     override suspend fun read(): Map<String, String>? {
@@ -218,10 +221,17 @@ internal class PluginsArea(private val store: () -> PluginStore?) : SyncArea {
             for (p in r.scrapers) s.switched[p.key]?.let { out[SyncKey.of(name, PLUGIN, r.url, p.id)] = if (it) ON else OFF }
         }
         if (!s.enabled) out[SyncKey.of(name, ALL)] = OFF
+        wrong?.all()?.forEach { (title, file) -> out[SyncKey.of(name, WRONG, title, file)] = ON }
         return out
     }
 
     override suspend fun put(key: String, value: String?): Boolean {
+        SyncKey.parts(key).let { p ->
+            if (p.getOrNull(1) == WRONG) {
+                if (p.size == 4) wrong?.put(p[2], p[3], value != null)
+                return true
+            }
+        }
         val store = store()?.also { it.ensureLoaded() } ?: return false
         val part = SyncKey.parts(key)
         when (part.getOrNull(1)) {

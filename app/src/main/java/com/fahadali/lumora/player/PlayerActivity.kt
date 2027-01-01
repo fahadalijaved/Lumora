@@ -15,6 +15,8 @@ import android.util.Rational
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -4043,10 +4045,23 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                 finish()
             }
         }
+        if (ch != null && isStremio && pickedStreams[ch.url] != null) {
+            add(ActionId.WRONG_VIDEO, Icons.Rounded.Block, getString(R.string.wrong_video), null, getString(R.string.wrong_video)) { wrongVideo() }
+        }
         val shape = getString(AspectMode.from(resizeModeIndex).label)
         add(ActionId.ASPECT, LumoraIcons.aspect, getString(R.string.cine_player_picture_shape), shape,
             said(getString(R.string.cine_player_picture_shape), shape)) { showPicture() }
         return out
+    }
+
+    /** What plays is another film or episode: hidden for this title from now on, and the other sources to pick from. */
+    private fun wrongVideo() {
+        val ch = current ?: return
+        val s = pickedStreams[ch.url] ?: return
+        stremioRepo.setWrong(ch.url, s, true)
+        deadSources += s.key()
+        showSources()
+        showBanner(getString(R.string.wrong_video_done))
     }
 
     /**

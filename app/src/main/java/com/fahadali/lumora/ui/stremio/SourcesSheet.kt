@@ -437,7 +437,7 @@ private class SourcesSession(
     private val asking = HashMap<String, Int>()
     private val failedAddons = LinkedHashMap<String, MutableList<Addon>>()
     /** Last time's pick for this title: listed first and marked. */
-    private val lastPlayed = repo.recall(Stremio.key(type, id))
+    private var lastPlayed = repo.recall(Stremio.key(type, id))
     var filter: String? = null
         private set
     private var showUnopenable = false
@@ -740,6 +740,17 @@ private class SourcesSession(
     }
 
     /** A row tapped: play it, open it outside (a web link), or say it can't be opened here. */
+    /** "Wrong video" on a row held, or taken back. */
+    fun setWrong(s: StreamItem, wrong: Boolean) {
+        repo.setWrong(Stremio.key(type, id), s, wrong)
+        val ids = com.fahadali.lumora.data.stremio.WrongVideos.ids(s)
+        results.entries.forEach { e ->
+            e.setValue(e.value.map { if (com.fahadali.lumora.data.stremio.WrongVideos.ids(it).any(ids::contains)) it.copy(wrong = wrong) else it })
+        }
+        lastPlayed = repo.recall(Stremio.key(type, id))
+        render()
+    }
+
     fun tap(s: StreamItem, view: View) {
         when {
             s.playable -> pick(s)
@@ -1177,8 +1188,10 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
     val info = row.info
     val torrent = !s.playable && s.externalUrl.isNullOrBlank()
     val onDownload = session.onDownload
+    var menu by remember { mutableStateOf(false) }
     SegmentedListItem(
         onClick = { session.tap(s, view) },
+        onLongClick = { menu = true },
         shapes = ListItemDefaults.segmentedShapes(index = row.index, count = row.count),
         modifier = modifier
             .padding(top = if (row.index > 0) ListItemDefaults.SegmentedGap else 0.dp)
@@ -1219,8 +1232,15 @@ private fun SourceRow(session: SourcesSession, row: SRow.Source, modifier: Modif
             }
         },
     ) {
+        LumoraDropMenu(expanded = menu, onDismiss = { menu = false }) {
+            LumoraDropMenuItem(
+                label = stringResource(if (s.wrong) R.string.wrong_video_undo else R.string.wrong_video),
+                onClick = { menu = false; session.setWrong(s, !s.wrong) },
+                index = 0, count = 1,
+            )
+        }
         Column {
-            SourceBadges(info, torrent, row.lastPlayed)
+            SourceBadges(info, torrent, row.lastPlayed, s.wrong)
             Text(
                 SourcesSheet.rowTitle(info.title),
                 modifier = Modifier.padding(top = 6.dp),
@@ -1303,10 +1323,11 @@ private val MetaGlyphs: Map<String, InlineTextContent> = mapOf(
 private enum class Mark { STRONG, QUALITY, LAST, INSTANT, WARN }
 
 @Composable
-private fun SourceBadges(info: StreamInfo, torrent: Boolean, lastPlayed: Boolean) {
+private fun SourceBadges(info: StreamInfo, torrent: Boolean, lastPlayed: Boolean, wrong: Boolean) {
     val cs = MaterialTheme.colorScheme
     val quality = info.quality ?: if (torrent) stringResource(R.string.sources_badge_torrent) else null
     val marks = buildList {
+        if (wrong) add(stringResource(R.string.wrong_video) to Mark.WARN)
         if (lastPlayed) add(stringResource(R.string.sources_last_played) to Mark.LAST)
         // Already in the debrid cache: plays at once.
         if (info.cached == true) add(stringResource(R.string.sources_instant) to Mark.INSTANT)

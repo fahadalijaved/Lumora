@@ -173,7 +173,8 @@ object SourcePrefs {
     fun visible(p: SharedPreferences, list: List<Pair<StreamItem, StreamInfo>>, metered: Boolean = false, reveal: Boolean = false): Pair<List<Pair<StreamItem, StreamInfo>>, Int> {
         val allowed = if (torrentsBlocked(p, metered)) list.filterNot { it.first.torrent } else list
         if (reveal) return allowed to 0
-        val eligible = if (hideCam(p)) allowed.filterNot { isCam(it.second) } else allowed
+        val right = allowed.filterNot { it.first.wrong }
+        val eligible = if (hideCam(p)) right.filterNot { isCam(it.second) } else right
         val kept = eligible.filterNot { (s, i) -> filteredOut(p, s, i) }.ifEmpty { eligible }
         return kept to (allowed.size - kept.size)
     }
@@ -183,7 +184,7 @@ object SourcePrefs {
         if (torrentsBlocked(p, metered)) list.count { it.first.torrent } else 0
 
     fun automatic(p: SharedPreferences, stream: StreamItem, metered: Boolean): Boolean {
-        if (!stream.playable || (stream.torrent && torrentsBlocked(p, metered))) return false
+        if (!stream.playable || stream.wrong || (stream.torrent && torrentsBlocked(p, metered))) return false
         val info = StreamInfo.of(stream)
         return fits(stream, info) && withinCap(info, maxResolution(p)) && !(hideCam(p) && isCam(info))
     }

@@ -432,6 +432,9 @@
     </plurals>
     <string name="all_sources">All</string>
     <string name="only_camera_recordings">Only camera recordings available</string>
+    <string name="wrong_video">Wrong video</string>
+    <string name="wrong_video_undo">Not a wrong video</string>
+    <string name="wrong_video_done">That source is hidden now. Pick another one.</string>
     <string name="stremio_show_torrents">Show them anyway</string>
     <plurals name="stremio_torrents_hidden">
         <item quantity="one">%d torrent-only result hidden. Lumora plays direct links: turn on a debrid service in that addon to play these.</item>

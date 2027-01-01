@@ -52,7 +52,7 @@ class SyncHub(private val app: LumoraApp, val tv: Boolean) {
             // The logins are in it: where no backup looks.
             File(app.noBackupFilesDir, "sync/ledger.json"), me.id,
             listOf(
-                ListsArea(app, ids) { RefreshScheduler.refreshNow(app, it, replace = true) }, PluginsArea { Plugins.store },
+                ListsArea(app, ids) { RefreshScheduler.refreshNow(app, it, replace = true) }, PluginsArea(app.wrongVideos) { Plugins.store },
                 ProfilesArea(app, ids), FavouritesArea(app, ids), WatchingArea(app, ids),
             ),
         )

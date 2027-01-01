@@ -11,7 +11,7 @@ import com.fahadali.lumora.data.stremio.Stremio
  * then More, which is always the last one and only there when it holds something.
  *
  * Priority is the order of [Id]: Next episode, Episodes / Channels, Subtitles, Audio, Sources, Guide,
- * Speed, Chapters, Quality, From start / Back to live, Last channel. Boost, Sleep timer, Stream info, Open in,
+ * Speed, Chapters, Quality, From start / Back to live, Last channel. Boost, Sleep timer, Stream info, Wrong video, Open in,
  * Multi-view and the picture shape are rarely needed (or a gesture does the same: pinch walks the
  * shapes), so they always go to More, room or not.
  *
@@ -24,7 +24,7 @@ object PlayerActions {
     enum class Id {
         NEXT, EPISODES, CHANNELS, SUBTITLES, AUDIO, SOURCES, GUIDE, SPEED, CHAPTERS, QUALITY,
         FROM_START, BACK_TO_LIVE, LAST_CHANNEL,
-        BOOST, SLEEP, STREAM_INFO, OPEN_IN, MULTIVIEW, ASPECT,
+        BOOST, SLEEP, STREAM_INFO, WRONG_VIDEO, OPEN_IN, MULTIVIEW, ASPECT,
     }
 
     /** [row]: the actions in the row, in order; [more]: the ones in More, in order (empty: no More). */
@@ -42,7 +42,7 @@ object PlayerActions {
     const val NARROW_SLOTS = 4
 
     /** Always in More, never in the row. */
-    val ALWAYS_MORE: Set<Id> = setOf(Id.BOOST, Id.SLEEP, Id.STREAM_INFO, Id.OPEN_IN, Id.MULTIVIEW, Id.ASPECT)
+    val ALWAYS_MORE: Set<Id> = setOf(Id.BOOST, Id.SLEEP, Id.STREAM_INFO, Id.WRONG_VIDEO, Id.OPEN_IN, Id.MULTIVIEW, Id.ASPECT)
 
     /** How many actions the row takes at [widthDp] (More not counted). */
     fun capacity(widthDp: Int): Int = if (widthDp >= WIDE_DP) WIDE_SLOTS else NARROW_SLOTS

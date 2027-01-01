@@ -171,6 +171,7 @@ open class LumoraApp : Application(), SingletonImageLoader.Factory {
 
     /** Hidden / pinned categories (every category list follows, see PlaylistRepository.observeGroups). */
     val channelNames: com.fahadali.lumora.data.ChannelNames by lazy { com.fahadali.lumora.data.ChannelNames(settings.prefs) }
+    val wrongVideos by lazy { com.fahadali.lumora.data.stremio.WrongVideos(settings.prefs) }
     val listParts: com.fahadali.lumora.data.ListParts by lazy { com.fahadali.lumora.data.ListParts(settings.prefs) }
     val categoryPrefs: com.fahadali.lumora.data.CategoryPrefs by lazy { com.fahadali.lumora.data.CategoryPrefs(settings.prefs) }
 
