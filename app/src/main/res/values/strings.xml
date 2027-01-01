@@ -397,6 +397,8 @@
     <string name="subs_preview_line">This is how your subtitles will look</string>
     <string name="subs_style_note">Applies to every video. You can also change it while watching: Subtitles › Style.</string>
     <string name="pref_subs_style_summary">Size, colour, background and position</string>
+    <string name="pref_subs_line_up">Line up subtitles by themselves</string>
+    <string name="pref_subs_line_up_summary">Lumora listens to the film for a few minutes and moves subtitles from your addons that come too early or too late. Nothing leaves your device.</string>
     <string name="pref_subs_auto">Load subtitles automatically</string>
     <string name="pref_subs_auto_summary">When subtitles are on and the video has none in your language, the best one from your addons is added for you</string>
     <string name="subs_auto_loaded">Subtitles: %1$s</string>

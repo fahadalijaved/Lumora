@@ -3,6 +3,7 @@
 - **What's new, whenever you want.** Settings › About and updates › What's new has the notes of the version you have, also offline, with all earlier ones below. After an update they come up once by themselves.
 - **Updates offer themselves** when you open Lumora. Later keeps them quiet for a day.
 - **Hold OK on Audio and subtitles** in the player: subtitles off, hold again and the same ones are back.
+- **Subtitles line themselves up.** An addon's subtitles that come too early or too late move to their place after a few minutes of listening. Not sure, and they stay as they are. A switch in Settings › Subtitles turns it off.
 - **My List in states:** Library has a row each for Watching, Plan to watch, On hold, Completed and Dropped. Titles move by themselves as you watch, or hold OK on one and choose Move to. Your paired phone has the same.
 - **See where you are going:** Left and Right show the film's picture at the new spot, as on the phone. A switch in Settings › Playback turns it off.
 - **Episode ratings:** a show's page has Ratings by its seasons. Every episode at a glance, the best three named, and OK takes you there.

@@ -18,16 +18,19 @@ object SubtitleShift {
     private val SSA_TIME = Regex("""(\d+):(\d{2}):(\d{2})\.(\d{2})""")
 
     /** [text] with every cue [ms] later (negative: earlier); times before 0 stop at 0. */
-    fun shift(text: String, mime: String?, ms: Long): String {
-        if (ms == 0L) return text
-        return if (mime == MimeTypes.TEXT_SSA) shiftSsa(text, ms) else shiftCues(text, ms)
-    }
+    fun shift(text: String, mime: String?, ms: Long): String = if (ms == 0L) text else retimed(text, mime) { it + ms }
 
-    private fun shiftCues(text: String, ms: Long): String = text.lineSequence().joinToString("\n") { line ->
+    /** [text], made for another frame rate, with every time divided by [scale]. */
+    fun stretch(text: String, mime: String?, scale: Double): String = if (scale == 1.0) text else retimed(text, mime) { (it / scale).toLong() }
+
+    private fun retimed(text: String, mime: String?, at: (Long) -> Long): String =
+        if (mime == MimeTypes.TEXT_SSA) retimedSsa(text, at) else retimedCues(text, at)
+
+    private fun retimedCues(text: String, at: (Long) -> Long): String = text.lineSequence().joinToString("\n") { line ->
         if ("-->" !in line) line
         else CUE_TIME.replace(line) { m ->
             val (h, mi, s, sep, milli) = m.destructured
-            val t = ((h.ifEmpty { "0" }.toLong() * 60 + mi.toLong()) * 60 + s.toLong()) * 1000 + milli.toLong() + ms
+            val t = at(((h.ifEmpty { "0" }.toLong() * 60 + mi.toLong()) * 60 + s.toLong()) * 1000 + milli.toLong())
             formatCue(t.coerceAtLeast(0), sep)
         }
     }
@@ -40,7 +43,7 @@ object SubtitleShift {
         return "%02d:%02d:%02d%s%03d".format(java.util.Locale.ROOT, h, m, s, sep, milli)
     }
 
-    private fun shiftSsa(text: String, ms: Long): String = text.lineSequence().joinToString("\n") { line ->
+    private fun retimedSsa(text: String, at: (Long) -> Long): String = text.lineSequence().joinToString("\n") { line ->
         if (!line.trimStart().startsWith("Dialogue:", ignoreCase = true)) line
         else {
             var n = 0
@@ -48,7 +51,7 @@ object SubtitleShift {
             SSA_TIME.replace(line) { m ->
                 if (n++ >= 2) return@replace m.value
                 val (h, mi, s, cs) = m.destructured
-                val t = (((h.toLong() * 60 + mi.toLong()) * 60 + s.toLong()) * 100 + cs.toLong()) * 10 + ms
+                val t = at((((h.toLong() * 60 + mi.toLong()) * 60 + s.toLong()) * 100 + cs.toLong()) * 10)
                 val c = t.coerceAtLeast(0) / 10
                 "%d:%02d:%02d.%02d".format(java.util.Locale.ROOT, c / 360_000, c / 6000 % 60, c / 100 % 60, c % 100)
             }

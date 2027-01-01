@@ -538,6 +538,7 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
     private fun subtitles() {
         flip(SettingsKeys.SUBTITLES_ON, R.string.pref_subtitles, null, R.drawable.tv_ic_subtitles)
         flip(SettingsKeys.SUBTITLES_AUTO, R.string.pref_subs_auto, R.string.pref_subs_auto_summary, R.drawable.tv_ic_text)
+        flip(SettingsKeys.SUBTITLES_LINE_UP, R.string.pref_subs_line_up, R.string.pref_subs_line_up_summary, R.drawable.tv_ic_swap)
         val subChoices = languages(Settings.KEY_SUB_LANG, listOf("" to act.getString(R.string.lang_same_as_audio)))
         row(act.getString(R.string.pref_subtitle_language), label(subChoices, Settings.KEY_SUB_LANG), R.drawable.tv_ic_translate) {
             pick(act.getString(R.string.pref_subtitle_language), Settings.KEY_SUB_LANG, subChoices)

@@ -2849,6 +2849,29 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private var addonSubsFor: String? = null
 
     /** The same, held against the file that plays: what was made for exactly it comes first. */
+    private val lineUp by lazy {
+        com.fahadali.lumora.player.SubtitleLineUp(lifecycleScope, sound.ear, settings.prefs, object : com.fahadali.lumora.player.SubtitleLineUp.Host {
+            override fun showing(): String? {
+                val ch = current ?: return null
+                if (isLive() || sourceSetFor != ch.url || playingErrorClip() || liveScrub.active || C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes) return null
+                val id = selectedFormat(C.TRACK_TYPE_TEXT)?.id
+                val from = subtitles.sourceOf(id)
+                // Made for exactly this file: in step already.
+                if (addonSubList.any { it.url == from && it.exact }) return null
+                return subtitles.unmoved(id)
+            }
+
+            override fun known(id: String): String? {
+                val ch = current ?: return null
+                val file = pickedStreams[ch.url]?.let { com.fahadali.lumora.data.stremio.WrongVideos.ids(it).first() } ?: ch.url
+                return com.fahadali.lumora.player.SubtitleLineUp.word(subtitles.sourceOf(id) ?: return null, ch.url, file)
+            }
+
+            override suspend fun lines(id: String) = subtitles.linesOf(id)
+            override fun move(id: String, laterMs: Long, scale: Double) = subtitles.lineUp(id, laterMs, scale)
+        })
+    }
+
     private val fileSubs by lazy { com.fahadali.lumora.player.FileSubtitles(lifecycleScope, app.http) { stremioRepo } }
 
     /** A subtitle's name in its list: why it fits this file, else the release it was made for, else the addon it is from. */
@@ -5035,6 +5058,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
     override fun onStart() {
         super.onStart()
+        lineUp.start()
         app.torrentsIfStarted?.resumeStream()
         scanForTvs(active = false)
         handler.removeCallbacks(partsTick)
@@ -5045,6 +5069,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     override fun onStop() {
+        lineUp.stop()
         second.run(false)
         // The TV home screen's Continue watching follows (after the resume point is saved).
         com.fahadali.lumora.tv.TvWatchNext.sync(applicationContext, delayMs = 1500)
@@ -5267,6 +5292,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** Reads [target]'s chapters once the film runs with something in hand, so it never competes with the start. */
     private fun findChapters(target: ChannelEntity) {
         playingUrl = target.url
+        lineUp.film(target.url)
         chaptersJob?.cancel()
         chapters = emptyList()
         binding.seekBar.foreground = null

@@ -722,7 +722,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
         isFocusable = true
         val bg = GradientDrawable().apply { cornerRadius = dp(22).toFloat() }
         background = bg
-        val icon = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.tv_ic_star)?.mutate()?.apply { setBounds(0, 0, dp(18), dp(18)) }
+        val icon = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.tv_ic_grid)?.mutate()?.apply { setBounds(0, 0, dp(18), dp(18)) }
         setCompoundDrawablesRelative(icon, null, null, null)
         TvHalo.attach(this, dp(22).toFloat(), dp(14).toFloat())
         fun style(focused: Boolean) {

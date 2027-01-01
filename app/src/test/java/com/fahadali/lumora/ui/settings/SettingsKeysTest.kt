@@ -87,6 +87,7 @@ class SettingsKeysTest {
         // settings_subtitles.xml
         "subtitles_on" to Old.Bool(false),
         "subtitles_auto" to Old.Bool(true),
+        "subtitles_line_up" to Old.Bool(true),
         "audio_language" to Old.Str(""),
         "subtitle_language" to Old.Str(""),
         "opensubtitles_api_key" to Old.Str(""),

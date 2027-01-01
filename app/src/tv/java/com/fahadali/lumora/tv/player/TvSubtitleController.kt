@@ -178,6 +178,7 @@ class TvSubtitleController(
         attached.clear()
         auto = null
         originals.clear()
+        stretched.clear()
         origins.clear()
         chooser?.let(player::removeListener)
         chooser = null
@@ -393,6 +394,26 @@ class TvSubtitleController(
     }
 
     /** The file the sync acts on: the text track showing when it's ours; none for an embedded one. */
+    /** The one showing, when nobody has moved it: its own id; null: not ours, or moved by hand. */
+    fun unmoved(formatId: String?): String? = configOf(formatId)?.id?.takeIf { (offsets[it] ?: 0L) == 0L }
+
+    /** What [id]'s file says, with its times. */
+    suspend fun linesOf(id: String): List<com.fahadali.lumora.data.Transcript.Line>? = withContext(Dispatchers.IO) {
+        val cfg = configs().firstOrNull { it.id == id } ?: return@withContext null
+        runCatching { com.fahadali.lumora.data.Transcript.parse(originals[id] ?: read(cfg.uri, cfg.language ?: activity.app.settings.subtitleLanguage)) }.getOrNull()
+    }
+
+    /** [id] moved to its place ([SubtitleLineUp]): made for another frame rate ([scale]), then [laterMs] later. By hand it goes on from there. */
+    fun lineUp(id: String, laterMs: Long, scale: Double) {
+        if (scale != 1.0) { originals.remove(id); applied.remove(id); stretched[id] = scale }
+        // (Never exactly nothing: that reads as "not moved".)
+        offsets[id] = if (laterMs == 0L) 1L else laterMs
+        applyDelay(id)
+        toastText(activity.getString(R.string.subs_sync_done, TvPanelRules.delayLabel(laterMs)))
+    }
+
+    private val stretched = HashMap<String, Double>()
+
     private fun target(): MediaItem.SubtitleConfiguration? {
         if (C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes) return null
         val shown = shownTextTrack()
@@ -434,7 +455,7 @@ class TvSubtitleController(
             val result = withContext(Dispatchers.IO) {
                 try {
                     // The first shift of the addons' pick reads it from the web (later ones from memory).
-                    val text = known ?: read(cfg.uri, hint)
+                    val text = known ?: SubtitleShift.stretch(read(cfg.uri, hint), mime, stretched[id] ?: 1.0)
                     val file = File(subsDir, "sync_${(title + "\u0000" + id).hashCode().toUInt()}.${extFor(mime)}")
                     writeReplacing(file, SubtitleShift.shift(text, mime, offset))
                     text to Uri.fromFile(file)

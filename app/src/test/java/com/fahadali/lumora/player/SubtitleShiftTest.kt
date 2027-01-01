@@ -19,6 +19,13 @@ class SubtitleShiftTest {
     }
 
     @Test
+    fun aFileForAnotherFrameRateIsStretched() {
+        val srt = "1\n01:00:00,000 --> 01:00:02,000\nHi"
+        assertEquals("1\n00:30:00,000 --> 00:30:01,000\nHi", SubtitleShift.stretch(srt, MimeTypes.APPLICATION_SUBRIP, 2.0))
+        assertEquals(srt, SubtitleShift.stretch(srt, MimeTypes.APPLICATION_SUBRIP, 1.0))
+    }
+
+    @Test
     fun vttKeepsItsDotAndShortTimes() {
         val vtt = "WEBVTT\n\n01:02.345 --> 01:04.000 align:middle\nHi"
         assertEquals("WEBVTT\n\n00:01:02.845 --> 00:01:04.500 align:middle\nHi", SubtitleShift.shift(vtt, MimeTypes.TEXT_VTT, 500))

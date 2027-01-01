@@ -135,6 +135,8 @@ class EvenSound(context: Context) {
 
     inner class Output internal constructor(private val wrap: (AudioSink) -> AudioSink) {
         internal val processor = EvenSoundProcessor { token, loudness -> main.post { measured(token, loudness) } }
+        /** Hears the voices, for subtitles out of step ([SubtitleLineUp]). */
+        val ear = SpeechEar()
         private var key: String? = null
         private var live = false
         private var token = 0
@@ -142,11 +144,11 @@ class EvenSound(context: Context) {
         /** The player's renderers, with Even sound in their audio sink. */
         val renderersFactory: DefaultRenderersFactory = object : DefaultRenderersFactory(app) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-                wrap(SoundDelay.Sink(DefaultAudioSink.Builder(context)
+                wrap(EarSink(SoundDelay.Sink(DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
                     .setAudioProcessors(arrayOf<AudioProcessor>(processor))
-                    .build()) { delayNow })
+                    .build()) { delayNow }, ear))
         }
 
         /** A new stream ([url]; levelled when it's a [live] channel). The same one again (a retry) carries on. */
