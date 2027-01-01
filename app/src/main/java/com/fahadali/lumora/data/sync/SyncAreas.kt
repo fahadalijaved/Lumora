@@ -252,6 +252,7 @@ internal class PluginsArea(private val wrong: com.fahadali.lumora.data.stremio.W
     }
 
     private companion object {
+        const val WRONG = "wrong"
         const val REPO = "repo"
         const val PLUGIN = "plugin"
         const val ALL = "all"
