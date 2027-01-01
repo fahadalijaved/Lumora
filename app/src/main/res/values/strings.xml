@@ -787,7 +787,6 @@
     <!-- Started and given up on. -->
     <string name="list_state_plan">Plan to watch</string>
     <string name="list_state_hold">On hold</string>
-    <string name="list_state_done">Completed</string>
     <string name="list_state_move">Move to…</string>
     <string name="list_state_moved">Moved to %1$s</string>
     <string name="hub_dropped">Dropped</string>

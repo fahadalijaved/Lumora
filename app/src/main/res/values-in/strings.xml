@@ -711,7 +711,6 @@
     <string name="hub_finished">Selesai</string>
     <string name="list_state_plan">Mau ditonton</string>
     <string name="list_state_hold">Ditunda</string>
-    <string name="list_state_done">Selesai</string>
     <string name="list_state_move">Pindahkan ke…</string>
     <string name="list_state_moved">Dipindahkan ke %1$s</string>
     <string name="hub_dropped">Ditinggalkan</string>

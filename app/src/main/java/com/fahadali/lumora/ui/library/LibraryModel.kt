@@ -419,7 +419,7 @@ internal val ListState.label: Int get() = when (this) {
     ListState.WATCHING -> com.fahadali.lumora.R.string.hub_watching
     ListState.PLAN -> com.fahadali.lumora.R.string.list_state_plan
     ListState.HOLD -> com.fahadali.lumora.R.string.list_state_hold
-    ListState.DONE -> com.fahadali.lumora.R.string.list_state_done
+    ListState.DONE -> com.fahadali.lumora.R.string.hub_finished
     ListState.DROPPED -> com.fahadali.lumora.R.string.hub_dropped
 }
 

@@ -718,7 +718,6 @@
     <string name="hub_finished">Klara</string>
     <string name="list_state_plan">Vill se</string>
     <string name="list_state_hold">Pausad</string>
-    <string name="list_state_done">Klar</string>
     <string name="list_state_move">Flytta till…</string>
     <string name="list_state_moved">Flyttad till %1$s</string>
     <string name="hub_dropped">Avbrutna</string>

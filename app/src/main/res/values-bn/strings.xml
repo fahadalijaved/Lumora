@@ -718,7 +718,6 @@
     <string name="hub_finished">শেষ</string>
     <string name="list_state_plan">দেখার পরিকল্পনা</string>
     <string name="list_state_hold">আপাতত বন্ধ</string>
-    <string name="list_state_done">শেষ হয়েছে</string>
     <string name="list_state_move">সরান…</string>
     <string name="list_state_moved">%1$s-এ সরানো হয়েছে</string>
     <string name="hub_dropped">বাদ দেওয়া</string>

@@ -746,7 +746,6 @@
     <string name="hub_finished">منتهية</string>
     <string name="list_state_plan">للمشاهدة لاحقًا</string>
     <string name="list_state_hold">مؤجّل</string>
-    <string name="list_state_done">مكتمل</string>
     <string name="list_state_move">نقل إلى…</string>
     <string name="list_state_moved">تم النقل إلى %1$s</string>
     <string name="hub_dropped">متروكة</string>

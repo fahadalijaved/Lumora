@@ -718,7 +718,6 @@
     <string name="hub_finished">पूरे</string>
     <string name="list_state_plan">देखना है</string>
     <string name="list_state_hold">रोका हुआ</string>
-    <string name="list_state_done">पूरा हुआ</string>
     <string name="list_state_move">यहाँ ले जाएँ…</string>
     <string name="list_state_moved">%1$s में ले जाया गया</string>
     <string name="hub_dropped">छोड़े हुए</string>
