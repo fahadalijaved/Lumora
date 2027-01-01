@@ -2,6 +2,7 @@
 
 package com.fahadali.lumora.ui.library
 
+import com.fahadali.lumora.data.ListState
 import com.fahadali.lumora.ui.common.tapHeard
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
@@ -802,7 +803,7 @@ private fun MyListSection(s: LibrarySection.MyList, ui: LibraryUi, host: Library
     Column {
         LumoraRowHeader(
             s.title, subtitle = s.subtitle, inset = m.inset, loading = s.skeleton,
-            onSeeAll = if (!s.skeleton) ({ host.seeAll(LibrarySection.KEY_MY_LIST) }) else null,
+            onSeeAll = if (!s.skeleton && s.state == null) ({ host.seeAll(LibrarySection.KEY_MY_LIST) }) else null,
             trailing = if (s.skeleton) null else {
                 {
                     Box {
@@ -817,9 +818,15 @@ private fun MyListSection(s: LibrarySection.MyList, ui: LibraryUi, host: Library
             Spacer(Modifier.height(8.dp))
             KindToggle(s.kind, loading = s.skeleton, m = m, onPick = host::pickMyList)
         }
+        if (s.states.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            StateChips(s.states, s.state, m, host::pickListState)
+        }
         Spacer(Modifier.height(HEADER_GAP + 2.dp))
         val columns = m.gridColumns
-        val shown = s.tiles.take(columns * GRID_ROWS)
+        // One state has no page of its own: the rest of it opens in place.
+        var whole by rememberSaveable(s.state, s.kind) { mutableStateOf(false) }
+        val shown = if (whole && s.state != null) s.tiles else s.tiles.take(columns * GRID_ROWS)
         shown.chunked(columns).forEach { row ->
             Row(
                 Modifier.padding(start = m.inset, end = m.inset, bottom = 14.dp),
@@ -834,12 +841,31 @@ private fun MyListSection(s: LibrarySection.MyList, ui: LibraryUi, host: Library
         }
         if (!s.skeleton && s.total > shown.size) {
             FilledTonalButton(
-                onClick = { host.seeAll(LibrarySection.KEY_MY_LIST) },
+                onClick = { if (s.state != null) whole = true else host.seeAll(LibrarySection.KEY_MY_LIST) },
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.padding(start = m.inset),
             ) {
                 Text(stringResource(R.string.m3l_see_all_n, s.total))
             }
+        }
+    }
+}
+
+/** All | Watching | Plan to watch ...: the states My List's titles are in. */
+@Composable
+private fun StateChips(states: List<ListState>, now: ListState?, m: LibraryMetrics, onPick: (ListState?) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = m.inset),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(listOf<ListState?>(null) + states, key = { it?.name ?: "all" }) { state ->
+            LumoraFilterChip(
+                selected = state == now,
+                onClick = { if (state != now) onPick(state) },
+                label = stringResource(state?.label ?: R.string.all_sources),
+                pill = true,
+                modifier = Modifier.height(LumoraChipDefaults.Height),
+            )
         }
     }
 }

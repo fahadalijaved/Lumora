@@ -3,6 +3,7 @@
 - **What's new, whenever you want.** Settings › About › What's new has the notes of the version you have, also offline, with all earlier ones below. After an update they come up once by themselves.
 - **Updates offer themselves** when you open Lumora. Later keeps them quiet for a day.
 - **Hold the subtitles button** in the player: subtitles off, hold again and the same ones are back.
+- **My List in states:** Watching, Plan to watch, On hold, Completed and Dropped, in Library. Titles move by themselves as you watch, or hold one and choose Move to. Your paired TV has the same.
 - **Wrong video?** Hold a source, or open More in the player, and it stays hidden for that film or episode, on your paired TV too. "Show them anyway" at the end of the list brings it back.
 - **Subtitles in a zip file** work, from an addon or from your phone. Out of a whole season's file you get the episode you are watching.
 ## Better

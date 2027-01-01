@@ -270,6 +270,8 @@ class PlaylistRepository(
 
     fun observeRecentlyAdded(playlistId: Long, kind: String, hideAdult: Boolean) =
         channels.observeRecentlyAdded(playlistId, kind, HOME_ROW_LIMIT, hideAdult)
+    /** My List, the whole of it (a row of Home shows its newest: [observeFavoriteRow]). */
+    fun observeMyList(playlistId: Long, kind: String) = channels.observeFavorites(playlistId, kind, MY_LIST_LIMIT)
     fun observeFavoriteRow(playlistId: Long, kind: String) = channels.observeFavorites(playlistId, kind, HOME_ROW_LIMIT)
     fun observeTopRated(playlistId: Long, kind: String, hideAdult: Boolean) =
         channels.observeTopRated(playlistId, kind, HOME_ROW_LIMIT, hideAdult)
@@ -1050,6 +1052,54 @@ class PlaylistRepository(
         val owner = ownerOf(playlistId)
         dropped(owner).record(e)
         com.fahadali.lumora.data.taste.TasteStore.of(context).dismiss(owner, tasteKey(e.key))
+    }
+
+    /** Where every film and series of [playlistId]'s My List stands ([ListStates]), by its url. */
+    fun observeListStates(playlistId: Long): Flow<Map<String, ListState>> = combine(
+        combine(observeMyList(playlistId, Kind.MOVIE), observeMyList(playlistId, Kind.SERIES)) { films, shows -> films + shows },
+        progress.observeContinueWatching(playlistId, CONTINUE_SCAN),
+        app.watchedFor(playlistId).keys,
+        dropped(playlistId).entries,
+        app.listStates.version,
+    ) { titles, resume, watched, gone, _ ->
+        val marks = app.listStates.of(ownerOf(playlistId))
+        val ticks = ListStates.ticks(watched)
+        val played = ListStates.Companion.Played(resume)
+        val out = gone.mapTo(HashSet()) { it.key }
+        titles.associate { ch ->
+            val n = ticks[ch.url] ?: 0
+            val at = played.at(ch.url, ch.id)
+            // (An episode list is only read for a show that could be seen to its end.)
+            val whole = n > 0 && at == null && (ch.kind != Kind.SERIES || seenWhole(playlistId, ch.url, watched))
+            ch.url to ListStates.state(marks[ch.url], ch.url in out, at, n, whole)
+        }
+    }.distinctUntilChanged().flowOn(Dispatchers.IO)
+
+    /** Every episode of [show] that is out is ticked, by the episode list kept here (none kept: no). */
+    private suspend fun seenWhole(playlistId: Long, show: String, watched: Set<String>): Boolean {
+        val (type, id) = Stremio.parseKey(show) ?: return false
+        val now = System.currentTimeMillis()
+        val out = app.stremioFor(playlistId).savedMeta(type, id)?.videos.orEmpty()
+            .filter { v -> v.season > 0 && !com.fahadali.lumora.data.AirDates.upcoming(com.fahadali.lumora.data.AirDates.parse(v.released), now) }
+        return out.isNotEmpty() && out.all { Stremio.key(Stremio.TYPE_SERIES, it.id) in watched }
+    }
+
+    /** [ch] of My List put into [state] by hand; it stays there until it is watched on. */
+    suspend fun setListState(ch: ChannelEntity, state: ListState) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val owner = ownerOf(ch.playlistId)
+        val gone = dropped(owner).loaded().any { it.key == ch.url }
+        if (state == ListState.DROPPED) {
+            app.listStates.set(owner, ch.url, null)
+            if (gone) return@withContext
+            val name = com.fahadali.lumora.ui.common.Titles.clean(ch.name)
+            val started = progress.allFor(owner).filter { (com.fahadali.lumora.data.stremio.EpisodeFeed.showKeyOf(it.url) ?: it.url) == ch.url }.maxByOrNull { it.updatedAt }
+            if (started != null) drop(started, name)
+            else dropAgain(owner, HistoryEntry(key = ch.url, name = name, poster = ch.logo, kind = ch.kind, lastEpisode = null, finishedAt = System.currentTimeMillis()))
+            return@withContext
+        }
+        if (gone) takeUp(owner, ch.url)
+        val ticks = ListStates.ticks(app.watchedFor(ch.playlistId).keys.value)[ch.url] ?: 0
+        app.listStates.set(owner, ch.url, ListStates.Marked(state, System.currentTimeMillis(), ticks))
     }
 
     private fun tasteKey(key: String) = com.fahadali.lumora.data.stremio.Related.titleKey(key) ?: key
@@ -2226,6 +2276,7 @@ class PlaylistRepository(
         /** A facts folder this old was left by a run that was killed (keepXtreamFacts). */
         private const val STALE_FACTS_MS = 60 * 60 * 1000L
         private const val HOME_ROW_LIMIT = 24
+        private const val MY_LIST_LIMIT = 2_000
         /** Resume rows looked at for Continue watching: one show can have many (one per episode). */
         const val CONTINUE_SCAN = 200
         /** Guide search (P34): programmes from this long ago (still on) to this far ahead. */

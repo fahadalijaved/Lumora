@@ -45,6 +45,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleCoroutineScope
+import com.fahadali.lumora.ui.library.label
+import com.fahadali.lumora.data.ListState
 import com.fahadali.lumora.R
 import com.fahadali.lumora.LumoraApp
 import com.fahadali.lumora.app
@@ -72,6 +74,7 @@ import com.fahadali.lumora.ui.m3e.LumoraTitleTheme
 import com.fahadali.lumora.ui.lumen.PaletteStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -172,7 +175,27 @@ object ItemActions {
             }
             add(Triple(label, icon) { toggleMyList(context, ch, was = fav) })
         }
-        return actions.map { (label, icon, run) -> Entry(context.getString(label), icon, run = run) }
+        val own = actions.map { (label, icon, run) -> Entry(context.getString(label), icon, run = run) }
+        if (ch.kind == Kind.LIVE || !fav) return own
+        return own + Entry(context.getString(R.string.list_state_move), LumoraIcons.Menu.reorder) { pickListState(context, ch) }
+    }
+
+    /** My List's states to put [ch] into; the one it is in is ticked. */
+    private fun pickListState(context: Context, ch: ChannelEntity) {
+        val app = context.app
+        app.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            val now = app.repository.observeListStates(ch.playlistId).first()[ch.url]
+            val states = ListState.entries.map { state ->
+                val name = context.getString(state.label)
+                Entry(name, if (state == now) LumoraIcons.Menu.check else null) {
+                    if (state != now) app.appScope.launch {
+                        quietly("list state") { app.repository.setListState(ch, state) }
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { Hud.show(context, context.getString(R.string.list_state_moved, name)) }
+                    }
+                }
+            }
+            show(context, Titles.clean(ch.name), states, null, SheetArt(PaletteStore.keyFor(ch.url), ch.logo, wide = false))
+        }
     }
 
     /**

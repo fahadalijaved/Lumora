@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.lumora.data.ListState
 import com.fahadali.lumora.R
 import com.fahadali.lumora.app
 import com.fahadali.lumora.data.HistoryEntry
@@ -165,6 +166,10 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
     private val myListKind = MutableStateFlow<String?>(null)
     /** My List's order (Library's sort menu), kept in the settings. */
     private val myListSort = MutableStateFlow(MyListSort.RECENT)
+    /** The one state of it shown (null: all). Kept across a fold. */
+    private val myListState = MutableStateFlow<ListState?>(null)
+
+    private class ListPick(val kind: String?, val sort: MyListSort, val state: ListState?, val states: Map<String, ListState>)
     private val look = MutableStateFlow(Look(hideSpoilers = false, day = 0L))
 
     /**
@@ -215,6 +220,9 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
             myListSort.value = sort
             requireContext().app.settings.prefs.edit().putString(KEY_MY_LIST_SORT, sort.name).apply()
         }
+        override fun pickListState(state: ListState?) {
+            myListState.value = state
+        }
         override fun openDownloads() {
             startActivity(DownloadsActivity.intent(requireContext()))
         }
@@ -239,6 +247,7 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         myListKind.value = savedInstanceState?.getString(STATE_MY_LIST)
+        myListState.value = savedInstanceState?.getString(STATE_MY_LIST_STATE)?.let { n -> ListState.entries.firstOrNull { it.name == n } }
         myListSort.value = MyListSort.of(requireContext().app.settings.prefs.getString(KEY_MY_LIST_SORT, null))
     }
 
@@ -516,6 +525,7 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         myListKind.value?.let { outState.putString(STATE_MY_LIST, it) }
+        myListState.value?.let { outState.putString(STATE_MY_LIST_STATE, it.name) }
     }
 
     override fun scrollToTop() {
@@ -598,8 +608,9 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
                 // The bells of Coming up follow reminders set or cancelled anywhere (the title page,
                 // the calendar, one that fired).
                 val reminders = if (p.stremio) EpisodeReminders.changes(ctx) else flowOf(Unit)
-                val myListPick = combine(myListKind, myListSort) { kind, sort -> kind to sort }
-                val ready: Flow<State> = combine(snapshots(p), myListPick, look, reminders, filmYears.years) { s, (kind, sort), l, _, y -> build(s, kind, sort, l, y) }
+                val states = ctx.app.repository.observeListStates(p.id).onStart { emit(emptyMap()) }
+                val myListPick = combine(myListKind, myListSort, myListState, states) { kind, sort, state, all -> ListPick(kind, sort, state, all) }
+                val ready: Flow<State> = combine(snapshots(p), myListPick, look, reminders, filmYears.years) { s, pick, l, _, y -> build(s, pick, l, y) }
                 ready.onStart { emit(State.Loading(p)) }
             }
         }
@@ -632,8 +643,8 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
         val hasDownloads: Flow<Boolean> = dl.items.map { all -> all.any { Downloads.isFor(it, p.id) } }.distinctUntilChanged()
         val historyAndDownloads = combine(historyFlow, hasDownloads) { h, d -> h to d }
         val favorites = combine(
-            repo.observeFavoriteRow(p.id, Kind.MOVIE),
-            repo.observeFavoriteRow(p.id, Kind.SERIES),
+            repo.observeMyList(p.id, Kind.MOVIE),
+            repo.observeMyList(p.id, Kind.SERIES),
             repo.observeFavoriteRow(p.id, Kind.LIVE),
         ) { movies, series, live -> Triple(movies, series, live) }
         // Stremio has no recent channels (its TV channels aren't zapped like a playlist's).
@@ -650,7 +661,7 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
     }
 
     /** The sections, in LibraryRules' order, each only when it has something. */
-    private fun build(s: Snapshot, askedKind: String?, sort: MyListSort, look: Look, years: Map<String, String>): State.Ready {
+    private fun build(s: Snapshot, pick: ListPick, look: Look, years: Map<String, String>): State.Ready {
         val now = System.currentTimeMillis()
         val today = startOfToday()
         val feed = s.feed?.takeIf { it.available }
@@ -681,7 +692,7 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
                         subtitle = newSubtitle(newByShow, today),
                     )
                 }
-                LibraryRules.Section.MY_LIST -> myList(s, askedKind, sort, newByShow)
+                LibraryRules.Section.MY_LIST -> myList(s, pick, newByShow)
                 LibraryRules.Section.COMING_UP -> feed?.let { f ->
                     val exclude = newByShow.values.flatten().mapTo(HashSet()) { it.episodeKey }
                     val eps = LibraryRules.comingUp(f.upcoming, today, exclude)
@@ -773,10 +784,15 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
      * My List: the kind asked for (or the one that has titles), Movies | Series only when both have
      * some, in the order picked ([MyListSort]); the grid shows the first of them, See all the rest.
      */
-    private fun myList(s: Snapshot, asked: String?, sort: MyListSort, newByShow: Map<String, List<FeedEpisode>>): LibrarySection.MyList? {
-        val kind = LibraryRules.myListKind(asked, s.movies.isNotEmpty(), s.series.isNotEmpty()) ?: return null
+    private fun myList(s: Snapshot, pick: ListPick, newByShow: Map<String, List<FeedEpisode>>): LibrarySection.MyList? {
+        val sort = pick.sort
+        val kind = LibraryRules.myListKind(pick.kind, s.movies.isNotEmpty(), s.series.isNotEmpty()) ?: return null
         val both = s.movies.isNotEmpty() && s.series.isNotEmpty()
-        val titles = sort.order(if (kind == Kind.SERIES) s.series else s.movies)
+        val all = sort.order(if (kind == Kind.SERIES) s.series else s.movies)
+        val states = all.mapNotNullTo(java.util.TreeSet<ListState>()) { pick.states[it.url] }.toList()
+        // The last one of a state moved on: all of them again.
+        val state = pick.state?.takeIf { it in states && states.size > 1 }
+        val titles = if (state == null) all else all.filter { pick.states[it.url] == state }
         return LibrarySection.MyList(
             title = getString(R.string.my_list),
             // How many titles of the kind shown ("12 titles"), what See all opens.
@@ -789,6 +805,8 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
                 LibraryTile.Poster(ch, newEpisode = show != null && !newByShow[show].isNullOrEmpty())
             },
             total = titles.size,
+            states = states.takeIf { it.size > 1 }.orEmpty(),
+            state = state,
         )
     }
 
@@ -1279,6 +1297,7 @@ class LibraryFragment : Fragment(), MainActivity.Section, OwnHeaderPage {
         const val KEY_MY_LIST_CHIPS = "r3_lib_my_list_chips_"
         /** My List's order (Library's sort menu). */
         const val KEY_MY_LIST_SORT = "m3l_my_list_sort"
+        const val STATE_MY_LIST_STATE = "my_list_state"
         const val STATE_MY_LIST = "library_my_list"
         const val MESSAGE_NO_PLAYLIST = "no_playlist"
         const val MESSAGE_EMPTY = "empty"

@@ -95,6 +95,8 @@ internal interface LibraryHost {
     fun seeAll(key: String)
     fun pickMyList(kind: String)
     fun sortMyList(sort: MyListSort)
+    /** One state of My List only; null: all of it. */
+    fun pickListState(state: com.fahadali.lumora.data.ListState?) {}
     fun openDownloads()
     /** A chip under the title: the page with that list open. */
     fun openHub(tab: HubTab) {}

@@ -1,5 +1,6 @@
 package com.fahadali.lumora.ui.library
 
+import com.fahadali.lumora.data.ListState
 import com.fahadali.lumora.data.HistoryEntry
 import com.fahadali.lumora.data.db.ChannelEntity
 import com.fahadali.lumora.data.db.Kind
@@ -413,6 +414,15 @@ internal data class LibraryCard(
     val description: String,
 )
 
+/** What a state is called. */
+internal val ListState.label: Int get() = when (this) {
+    ListState.WATCHING -> com.fahadali.lumora.R.string.hub_watching
+    ListState.PLAN -> com.fahadali.lumora.R.string.list_state_plan
+    ListState.HOLD -> com.fahadali.lumora.R.string.list_state_hold
+    ListState.DONE -> com.fahadali.lumora.R.string.list_state_done
+    ListState.DROPPED -> com.fahadali.lumora.R.string.hub_dropped
+}
+
 /** How My List's grid is ordered (Library's sort menu; kept per profile). */
 internal enum class MyListSort { RECENT, TITLE, RATING;
 
@@ -457,6 +467,9 @@ internal sealed interface LibrarySection {
         val tiles: List<LibraryTile>,
         val total: Int,
         val skeleton: Boolean = false,
+        /** The states its titles are in, when there is more than one; the one shown (null: all). */
+        val states: List<ListState> = emptyList(),
+        val state: ListState? = null,
     ) : LibrarySection {
         override val key get() = KEY_MY_LIST
     }
