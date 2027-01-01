@@ -1881,7 +1881,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         fun render() {
             if (!list.isOpen) return
             val playing = pickedStreams[ch.url]
-            val ranked = found.values.flatten().filter { it.playable && (torrentsOk || !it.torrent) }
+            val ranked = found.values.flatten().filter { it.playable && !it.wrong && (torrentsOk || !it.torrent) }
                 .map { it to infos.getOrPut(it) { StreamInfo.of(it) } }
                 .sortedWith(
                     compareBy<Pair<StreamItem, StreamInfo>> { if (it.first.addonName == mainAddon) 0 else 1 }
@@ -3152,7 +3152,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** [from]: the one of its menus Back came from. */
     private fun showMore(from: TvPlayerActions.MoreItem? = null) {
         val cast = com.fahadali.lumora.player.cast.Casting.context(this) != null
-        val items = TvPlayerActions.more(live = isLive(), cast = cast, page = titlePage() != null, chapters = chapters.isNotEmpty())
+        val items = TvPlayerActions.more(live = isLive(), cast = cast, page = titlePage() != null, chapters = chapters.isNotEmpty(), source = current?.let { pickedStreams[it.url] } != null)
         sheet.menu(getString(R.string.tv_r3pl_more), items.map(::moreChoice), start = items.indexOf(from).coerceAtLeast(0)) { i ->
             when (items[i]) {
                 TvPlayerActions.MoreItem.CHAPTERS -> showChapters()
@@ -3163,9 +3163,20 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 TvPlayerActions.MoreItem.PICTURE_SHAPE -> showPictureShape()
                 TvPlayerActions.MoreItem.SLEEP_TIMER -> showSleepTimer()
                 TvPlayerActions.MoreItem.STREAM_INFO -> showStreamInfo(back = { showMore(TvPlayerActions.MoreItem.STREAM_INFO) })
+                TvPlayerActions.MoreItem.WRONG_VIDEO -> wrongVideo()
                 TvPlayerActions.MoreItem.CAST -> showCastPanel()
             }
         }
+    }
+
+    /** What plays is another film or episode: hidden for this title from now on, and the other sources to pick from. */
+    private fun wrongVideo() {
+        val ch = current ?: return
+        val s = pickedStreams[ch.url] ?: return
+        stremioRepo.setWrong(ch.url, s, true)
+        deadSources += s.key()
+        showSources()
+        showBanner(getString(R.string.wrong_video_done))
     }
 
     private fun moreChoice(m: TvPlayerActions.MoreItem): TvPlayerSheet.Choice = when (m) {
@@ -3187,6 +3198,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         TvPlayerActions.MoreItem.SOUND -> TvPlayerSheet.Choice(getString(R.string.pref_even_sound), soundName(evenSound.mode), R.drawable.tv_ic_volume)
         TvPlayerActions.MoreItem.DETAILS -> TvPlayerSheet.Choice(getString(R.string.action_details), icon = R.drawable.tv_ic_info)
         TvPlayerActions.MoreItem.STREAM_INFO -> TvPlayerSheet.Choice(getString(R.string.stream_info), icon = R.drawable.tv_ic_video_file)
+        TvPlayerActions.MoreItem.WRONG_VIDEO -> TvPlayerSheet.Choice(getString(R.string.wrong_video), icon = R.drawable.tv_ic_close)
         TvPlayerActions.MoreItem.CAST -> TvPlayerSheet.Choice(castConnectedTo()?.let { getString(R.string.casting_to, it) } ?: getString(R.string.cast), icon = R.drawable.tv_ic_cast)
     }
 

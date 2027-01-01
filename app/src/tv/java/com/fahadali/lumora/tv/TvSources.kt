@@ -37,6 +37,7 @@ import com.fahadali.lumora.data.stremio.StreamInfo
 import com.fahadali.lumora.data.stremio.StreamItem
 import com.fahadali.lumora.data.stremio.Stremio
 import com.fahadali.lumora.data.stremio.StremioRepository
+import com.fahadali.lumora.data.stremio.WrongVideos
 import com.fahadali.lumora.ui.common.ArtPrefetch
 import com.fahadali.lumora.ui.common.Motion
 import kotlinx.coroutines.CancellationException
@@ -562,6 +563,9 @@ object TvSources {
 
         /** The tab the rows on screen were drawn for. */
         var saidFor: String? = null
+        /** The left out ones too (OK on the note that counts them). */
+        var showHidden = false
+        lateinit var recollate: () -> Unit
         lateinit var render: () -> Unit
         lateinit var cycle: (Int) -> Boolean
         lateinit var focusTab: () -> Unit
@@ -631,6 +635,20 @@ object TvSources {
                         else -> false
                     }
                 }
+                // Held: another film than it says ("Wrong video"), or not after all.
+                row.setOnLongClickListener {
+                    val s = (h.item as? Item.Source)?.s ?: return@setOnLongClickListener false
+                    TvMenu.show(ctx, StreamInfo.of(s).title, null, listOf(
+                        TvMenu.Item(ctx.getString(if (s.wrong) R.string.wrong_video_undo else R.string.wrong_video), R.drawable.tv_ic_close) {
+                            repo.setWrong(Stremio.key(type, id), s, !s.wrong)
+                            val ids = WrongVideos.ids(s)
+                            slots.forEach { slot -> slot.items = slot.items.map { if (WrongVideos.ids(it).any(ids::contains)) it.copy(wrong = !s.wrong) else it } }
+                            recollate()
+                            render()
+                        },
+                    ))
+                    true
+                }
                 row.setOnClickListener {
                     when (val it = h.item) {
                         is Item.Note -> it.action?.invoke()
@@ -657,6 +675,7 @@ object TvSources {
                     is Item.Source -> h.row.source(
                         item.s, item.info,
                         listOfNotNull(
+                            if (item.s.wrong) TvSourceRow.Mark(ctx.getString(R.string.wrong_video), lit = false) else null,
                             if (item.best) TvSourceRow.Mark(ctx.getString(R.string.tv_best), lit = true) else null,
                             if (item.last) TvSourceRow.Mark(ctx.getString(R.string.tv_last_used), lit = false) else null,
                             if (!SourcePrefs.fits(item.s, item.info)) TvSourceRow.Mark(ctx.getString(R.string.sources_too_big), lit = false) else null,
@@ -692,6 +711,8 @@ object TvSources {
                 if (!something) troubled[name] = phase
             }
         }
+
+        recollate = ::collate
 
         /** The addons with a tab of sources: something to show, or asked again and answered. */
         fun visibleAddons(): List<String> {
@@ -923,7 +944,7 @@ object TvSources {
                     // The rules every automatic pick uses (camera copies and the user's filters out unless
                     // nothing else is left; within the quality cap, pins, the chosen order), so "Best" here
                     // is what Instant play would choose.
-                    val (pool, hidden) = SourcePrefs.visible(prefs, all, metered)
+                    val (pool, hidden) = SourcePrefs.visible(prefs, all, metered, reveal = showHidden)
                     leftOut = hidden
                     val shown = pool.filter { (s, i) -> matches(s, i) }
                         .sortedWith(SourcePrefs.comparator(prefs, SourcePrefs.pinned(prefs, repo.profileId), metered, main))
@@ -978,7 +999,7 @@ object TvSources {
                     }
                 }
             }
-            if (leftOut > 0) out += Item.Note(ctx.resources.getQuantityString(R.plurals.sources_filtered_hidden, leftOut, leftOut), "filtered", null)
+            if (leftOut > 0) out += Item.Note(ctx.resources.getQuantityString(R.plurals.sources_filtered_hidden, leftOut, leftOut) + "\n" + ctx.getString(R.string.stremio_show_torrents), "filtered") { showHidden = true; render() }
             if (torrents > 0 && !showTorrents && !notOut) {
                 out += Item.Note(
                     ctx.resources.getQuantityString(R.plurals.stremio_torrents_hidden, torrents, torrents) + "\n" + ctx.getString(R.string.stremio_show_torrents),

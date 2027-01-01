@@ -973,7 +973,18 @@ class StremioRepository(
      * One attempt at an addon's streams. Null means it failed or timed out (as opposed to an empty
      * list, which means it answered and had nothing). Cancellation is never swallowed.
      */
-    private suspend fun tryStreams(a: Addon, type: String, id: String): List<StreamItem>? {
+    private suspend fun tryStreams(a: Addon, type: String, id: String, title: String): List<StreamItem>? =
+        answer(a, type, id)?.let { wrongVideos.flag(Stremio.key(type, title), it) }
+
+    private val wrongVideos = WrongVideos(prefs)
+
+    /** "Wrong video" on [s] (or not any more): left out of every list and never picked by itself, for this title. */
+    fun setWrong(titleKey: String, s: StreamItem, wrong: Boolean) {
+        wrongVideos.mark(titleKey, s, wrong)
+        if (wrong && recall(titleKey)?.let { it.sameAs(s) || WrongVideos.ids(it).any(WrongVideos.ids(s)::contains) } == true) forget(titleKey)
+    }
+
+    private suspend fun answer(a: Addon, type: String, id: String): List<StreamItem>? {
         // A plugin runs in Lumora's own sandbox, on its own clock (PluginRuntime.TIMEOUT_MS).
         if (com.fahadali.lumora.data.plugins.Plugins.isPlugin(a)) {
             return com.fahadali.lumora.data.plugins.Plugins.streams(a, type, id, ::tmdbIdOf)
@@ -998,11 +1009,11 @@ class StremioRepository(
      * looked it up (what Nuvio's refresh does by hand). Null only when it FAILED both times; an
      * addon that answered once (with nothing) and then failed answered: an empty list.
      */
-    private suspend fun streamsOrFailed(a: Addon, type: String, id: String): List<StreamItem>? {
-        val first = tryStreams(a, type, id)
+    private suspend fun streamsOrFailed(a: Addon, type: String, id: String, title: String): List<StreamItem>? {
+        val first = tryStreams(a, type, id, title)
         if (!first.isNullOrEmpty()) return first
         delay(STREAM_RETRY_DELAY_MS)
-        return tryStreams(a, type, id) ?: first
+        return tryStreams(a, type, id, title) ?: first
     }
 
     /** One worker's answer in [autoPickOutcome]: [items] null = that addon failed. */
@@ -1016,13 +1027,13 @@ class StremioRepository(
         targets("stream", type, id, plugins = plugins).forEach { (a, useId) ->
             launch {
                 if (useId == null) { send(AddonResult.Ok(a, emptyList())); return@launch }
-                val first = tryStreams(a, type, useId)
+                val first = tryStreams(a, type, useId, id)
                 if (first == null) { send(AddonResult.Failed(a)); return@launch }
                 // A plugin isn't asked twice: a scraper's run is long, and its answer is its answer.
                 if (com.fahadali.lumora.data.plugins.Plugins.isPlugin(a)) { send(AddonResult.Ok(a, first)); return@launch }
                 if (first.isNotEmpty()) { send(AddonResult.Ok(a, first)); return@launch }
                 delay(STREAM_RETRY_DELAY_MS)
-                val again = tryStreams(a, type, useId)
+                val again = tryStreams(a, type, useId, id)
                 send(if (again == null) AddonResult.Failed(a) else AddonResult.Ok(a, again))
             }
         }
@@ -1032,7 +1043,7 @@ class StremioRepository(
     suspend fun streamResultFrom(a: Addon, type: String, id: String): AddonResult {
         val useId = targets("stream", type, id, plugins = true).firstOrNull { it.first === a }?.second
             ?: return AddonResult.Ok(a, emptyList())
-        return tryStreams(a, type, useId)?.let { AddonResult.Ok(a, it) } ?: AddonResult.Failed(a)
+        return tryStreams(a, type, useId, id)?.let { AddonResult.Ok(a, it) } ?: AddonResult.Failed(a)
     }
 
     /**
@@ -1124,7 +1135,7 @@ class StremioRepository(
             // and close it — a worker finishing in that window would throw on a closed channel and
             // take the whole scope down with it.
             // A plugin isn't asked twice: its run is long, and its answer is its answer.
-            launch { val answer = if (plugins) tryStreams(a, type, useId) else streamsOrFailed(a, type, useId); answers.trySend(PickAnswer(answer)) }
+            launch { val answer = if (plugins) tryStreams(a, type, useId, id) else streamsOrFailed(a, type, useId, id); answers.trySend(PickAnswer(answer)) }
         }
         // With nothing remembered this is a fresh "play the best one": wait a little longer, so the
         // choice isn't made from whichever addon happened to be quickest.

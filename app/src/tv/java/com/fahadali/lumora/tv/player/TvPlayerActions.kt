@@ -61,11 +61,11 @@ object TvPlayerActions {
     }
 
     /** What More's panel offers, in order. */
-    enum class MoreItem { CHAPTERS, QUALITY, SOUND, SPEED, PICTURE_SHAPE, SLEEP_TIMER, DETAILS, STREAM_INFO, CAST }
+    enum class MoreItem { CHAPTERS, QUALITY, SOUND, SPEED, PICTURE_SHAPE, SLEEP_TIMER, DETAILS, STREAM_INFO, WRONG_VIDEO, CAST }
 
     /** More's rows: no speed for live TV (it can't play faster than it airs); Cast when the TV can cast ([cast]); the title's page when it has
      * one ([page]: a film gone on with from Home never passed it); first of all the film's [chapters], when it has them. */
-    fun more(live: Boolean, cast: Boolean, page: Boolean = false, chapters: Boolean = false): List<MoreItem> = buildList {
+    fun more(live: Boolean, cast: Boolean, page: Boolean = false, chapters: Boolean = false, source: Boolean = false): List<MoreItem> = buildList {
         if (chapters) add(MoreItem.CHAPTERS)
         add(MoreItem.QUALITY)
         add(MoreItem.SOUND)
@@ -74,6 +74,8 @@ object TvPlayerActions {
         add(MoreItem.SLEEP_TIMER)
         if (page) add(MoreItem.DETAILS)
         add(MoreItem.STREAM_INFO)
+        // Picked among others ([source]): it can turn out to be another film.
+        if (source) add(MoreItem.WRONG_VIDEO)
         if (cast) add(MoreItem.CAST)
     }
 
