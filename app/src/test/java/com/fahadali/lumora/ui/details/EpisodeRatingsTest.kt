@@ -28,6 +28,14 @@ class EpisodeRatingsTest {
     }
 
     @Test
+    fun whatTvMazeSends() {
+        fun ep(season: Int, number: String, rating: String) = "{\"season\":$season,\"number\":$number,\"name\":\"N\",\"rating\":{\"average\":$rating}}"
+        val list = EpisodeRatings.parse("[" + listOf(ep(1, "1", "8.2"), ep(1, "2", "8"), ep(1, "null", "9"), ep(1, "3", "null"), ep(2, "1", "7.5"), ep(2, "2", "6.1")).joinToString(",") + "]")
+        assertEquals(listOf(1 to 1, 1 to 2, 2 to 1, 2 to 2), list.map { it.season to it.number })
+        assertTrue(EpisodeRatings.parse("").isEmpty())
+    }
+
+    @Test
     fun levels() {
         assertEquals(listOf(0, 1, 2, 3), listOf(6.4f, 7.4f, 8.4f, 8.5f).map(EpisodeRatings::level))
     }

@@ -107,6 +107,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private var seasonNumbers: List<Int> = emptyList()
     /** The show's rated episodes (empty: too few are). */
     private var ratings: List<com.fahadali.lumora.ui.details.RatedEpisode> = emptyList()
+    private var ratingsImdb: String? = null
     private var selectedSeason = 0
     private var progress: Map<String, WatchProgressEntity> = emptyMap()
     private var favorite = false
@@ -543,6 +544,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             }.groupBy { it.season }
         stremioVideoIds = ids
         ratings = com.fahadali.lumora.ui.details.EpisodeRatings.of(meta.videos)
+        ratingsImdb = (meta.imdbId ?: m.id).takeIf { it.startsWith("tt") }
         series = SeriesInfo(
             name = m.name, poster = m.poster, backdrop = m.background, plot = m.description,
             cast = null, director = null, genre = null, releaseDate = m.releaseInfo, rating = m.imdbRating,
@@ -704,7 +706,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             }
             seasonsBar.addView(pill, LinearLayout.LayoutParams(-2, dp(44)).apply { marginEnd = dp(8) })
         }
-        if (ratings.isNotEmpty()) seasonsBar.addView(ratingsPill(), LinearLayout.LayoutParams(-2, dp(44)).apply { marginEnd = dp(8) })
+        if (ratings.isNotEmpty() || ratingsImdb != null) seasonsBar.addView(ratingsPill(), LinearLayout.LayoutParams(-2, dp(44)).apply { marginEnd = dp(8) })
         updateSeasonTicks()
         showSeason()
         revealPill(selectedSeason)
@@ -738,7 +740,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             v.animate().scaleX(if (has) 1.06f else 1f).scaleY(if (has) 1.06f else 1f).setDuration(160).start()
         }
         setOnClickListener {
-            com.fahadali.lumora.ui.details.EpisodeRatings.show(this@TvDetailsActivity, ratings, androidx.compose.ui.graphics.Color(TvLight.accent)) { e ->
+            com.fahadali.lumora.ui.details.EpisodeRatings.show(this@TvDetailsActivity, ratings, ratingsImdb, androidx.compose.ui.graphics.Color(TvLight.accent)) { e ->
                 series?.episodes?.get(e.season)?.firstOrNull { it.number == e.number }?.let { anchorTo(it, focusCard = true) }
             }
         }

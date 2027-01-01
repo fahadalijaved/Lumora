@@ -244,6 +244,10 @@
     <string name="hero_show_title">Göster: %1$s</string>
     <string name="episode_ratings">Bölüm puanları</string>
     <string name="episode_ratings_chip">Puanlar</string>
+    <string name="episode_ratings_tvmaze">Puanlar TVmaze\'den</string>
+    <string name="episode_ratings_none">Bu bölümleri henüz kimse puanlamadı.</string>
+    <string name="episode_ratings_failed">Puanlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</string>
+    <string name="ratings_privacy">Bir dizinin bölüm puanlarını açtığınızda eklentinizde puan yoksa, dizinin IMDb numarası TVmaze\'de aranır.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d indir</string>
     <string name="action_details">Ayrıntılar</string>

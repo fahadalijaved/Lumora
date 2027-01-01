@@ -241,6 +241,10 @@
     <string name="hero_show_title">切换到 %1$s</string>
     <string name="episode_ratings">各集评分</string>
     <string name="episode_ratings_chip">评分</string>
+    <string name="episode_ratings_tvmaze">评分来自 TVmaze</string>
+    <string name="episode_ratings_none">还没有人给这些剧集评分。</string>
+    <string name="episode_ratings_failed">无法加载评分。请检查网络连接后重试。</string>
+    <string name="ratings_privacy">当您打开某部剧集的各集评分而插件没有评分时，会在 TVmaze 查询它的 IMDb 编号。</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">下载第 %1$d 季</string>
     <string name="action_details">详情</string>

@@ -247,6 +247,10 @@
     <string name="hero_show_title">Arată %1$s</string>
     <string name="episode_ratings">Notele episoadelor</string>
     <string name="episode_ratings_chip">Note</string>
+    <string name="episode_ratings_tvmaze">Note de la TVmaze</string>
+    <string name="episode_ratings_none">Nimeni nu a notat încă aceste episoade.</string>
+    <string name="episode_ratings_failed">Notele nu au putut fi încărcate. Verifică conexiunea și încearcă din nou.</string>
+    <string name="ratings_privacy">Când deschizi notele episoadelor unui serial și addonul tău nu are, numărul lui IMDb este căutat la TVmaze.</string>
     <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Descarcă S%1$d</string>
     <string name="action_details">Detalii</string>

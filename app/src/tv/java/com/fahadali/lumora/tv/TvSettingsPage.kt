@@ -673,7 +673,7 @@ internal object TvAbout {
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = act.dp(8) })
         header(act, panel, act.getString(R.string.pref_privacy))
         panel.addView(act.tvText(15f, TvColors.TEXT2, lines = 10).apply {
-            text = act.getString(R.string.tv_r1_pages_privacy) + " " + act.getString(R.string.people_privacy) + " " + act.getString(R.string.devices_privacy)
+            text = act.getString(R.string.tv_r1_pages_privacy) + " " + act.getString(R.string.people_privacy) + " " + act.getString(R.string.ratings_privacy) + " " + act.getString(R.string.devices_privacy)
             setLineSpacing(act.dp(4).toFloat(), 1f)
         }, LinearLayout.LayoutParams(-1, -2))
         header(act, panel, act.getString(R.string.licences))
