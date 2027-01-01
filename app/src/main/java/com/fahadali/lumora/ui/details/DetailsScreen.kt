@@ -489,7 +489,8 @@ fun DetailsScreen(ui: DetailsUi, host: DetailsHost) {
             ui.jumpTo = null
             // Not pinned yet, the tabs' row will be by then: as tall as it stands in the list.
             val tabs = ui.pinnedPx.takeIf { it > 0f }?.toInt() ?: list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == PageRow.Tabs.key }?.size ?: 0
-            land(at, -landingTop - tabs, animate = true)
+            // (And clear of the soft edge under them.)
+            land(at, -landingTop - tabs - with(density) { 28.dp.roundToPx() }, animate = true)
         }
         val onSection: (DetailsSection) -> Unit = { s -> host.onSection(s) }
         val onSeason: (Int, Boolean) -> Unit = { i, fromPinned ->
