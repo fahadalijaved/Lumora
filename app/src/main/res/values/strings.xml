@@ -237,6 +237,9 @@
     <string name="action_remove_continue">Remove from Continue watching</string>
     <string name="action_resume">Resume</string>
     <string name="hero_show_title">Show %1$s</string>
+    <string name="episode_ratings">Episode ratings</string>
+    <string name="episode_ratings_chip">Ratings</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Download S%1$d</string>
     <string name="action_details">Details</string>
 <string name="action_watch">Watch</string>

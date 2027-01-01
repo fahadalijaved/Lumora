@@ -105,6 +105,8 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
     private var stremioVideoIds: Map<Long, String> = emptyMap()
     private var series: SeriesInfo? = null
     private var seasonNumbers: List<Int> = emptyList()
+    /** The show's rated episodes (empty: too few are). */
+    private var ratings: List<com.fahadali.lumora.ui.details.RatedEpisode> = emptyList()
     private var selectedSeason = 0
     private var progress: Map<String, WatchProgressEntity> = emptyMap()
     private var favorite = false
@@ -540,6 +542,7 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
                 )
             }.groupBy { it.season }
         stremioVideoIds = ids
+        ratings = com.fahadali.lumora.ui.details.EpisodeRatings.of(meta.videos)
         series = SeriesInfo(
             name = m.name, poster = m.poster, backdrop = m.background, plot = m.description,
             cast = null, director = null, genre = null, releaseDate = m.releaseInfo, rating = m.imdbRating,
@@ -701,9 +704,44 @@ class TvDetailsActivity : AppCompatActivity(), FocusRing.Exempt {
             }
             seasonsBar.addView(pill, LinearLayout.LayoutParams(-2, dp(44)).apply { marginEnd = dp(8) })
         }
+        if (ratings.isNotEmpty()) seasonsBar.addView(ratingsPill(), LinearLayout.LayoutParams(-2, dp(44)).apply { marginEnd = dp(8) })
         updateSeasonTicks()
         showSeason()
         revealPill(selectedSeason)
+    }
+
+    /** After the seasons: every episode's rating at a glance; a pick goes to its episode. */
+    private fun ratingsPill() = TextView(this).apply {
+        text = getString(R.string.episode_ratings_chip)
+        textSize = 15f
+        typeface = TV_BOLD
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setPadding(dp(18), 0, dp(22), 0)
+        compoundDrawablePadding = dp(8)
+        isFocusable = true
+        val bg = GradientDrawable().apply { cornerRadius = dp(22).toFloat() }
+        background = bg
+        val icon = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.tv_ic_star)?.mutate()?.apply { setBounds(0, 0, dp(18), dp(18)) }
+        setCompoundDrawablesRelative(icon, null, null, null)
+        TvHalo.attach(this, dp(22).toFloat(), dp(14).toFloat())
+        fun style(focused: Boolean) {
+            bg.setColor(if (focused) TvColors.FOCUS_FILL else 0x1FFFFFFF)
+            val ink = if (focused) TvColors.ON_FOCUS else TvColors.TEXT2
+            setTextColor(ink)
+            icon?.setTint(ink)
+            TvHalo.light(this, if (focused) 1f else 0f)
+        }
+        style(false)
+        setOnFocusChangeListener { v, has ->
+            style(has)
+            v.animate().scaleX(if (has) 1.06f else 1f).scaleY(if (has) 1.06f else 1f).setDuration(160).start()
+        }
+        setOnClickListener {
+            com.fahadali.lumora.ui.details.EpisodeRatings.show(this@TvDetailsActivity, ratings, androidx.compose.ui.graphics.Color(TvLight.accent)) { e ->
+                series?.episodes?.get(e.season)?.firstOrNull { it.number == e.number }?.let { anchorTo(it, focusCard = true) }
+            }
+        }
     }
 
     private var pendingSeason = -1
