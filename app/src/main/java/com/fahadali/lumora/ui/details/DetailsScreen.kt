@@ -75,6 +75,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
@@ -478,6 +479,15 @@ fun DetailsScreen(ui: DetailsUi, host: DetailsHost) {
                 }
             }
             landing.tabsIndex = tabsIndex
+        }
+        // An episode picked in the ratings: its card, under the bar and the tabs.
+        val jump = ui.jumpTo
+        LaunchedEffect(jump, rows) {
+            if (jump == null) return@LaunchedEffect
+            val at = rows.indexOfFirst { r -> r is PageRow.Episodes && r.eps.any { it.season == jump.first && it.number == jump.second } }
+            if (at < 0) return@LaunchedEffect
+            ui.jumpTo = null
+            land(at, -landingTop - ui.pinnedPx.toInt(), animate = true)
         }
         val onSection: (DetailsSection) -> Unit = { s -> host.onSection(s) }
         val onSeason: (Int, Boolean) -> Unit = { i, fromPinned ->
@@ -2267,7 +2277,7 @@ private fun SeasonChips(ui: DetailsUi, m: PageMetrics, onSeason: (Int) -> Unit, 
     val cs = MaterialTheme.colorScheme
     val colors = LumoraChipDefaults.colors(containerColor = cs.secondaryContainer, labelColor = cs.onSecondaryContainer)
     // "Any episode" comes before the seasons.
-    val lead = if (ui.showAny) 1 else 0
+    val lead = (if (ui.showAny) 1 else 0) + (if (ui.ratings.isNotEmpty()) 1 else 0)
     fun showing(season: Int) = if (season == 0) 0 else season - 1 + lead
     val state = rememberLazyListState(initialFirstVisibleItemIndex = showing(ui.seasonIndex))
     LaunchedEffect(ui.seasonIndex) {
@@ -2290,6 +2300,16 @@ private fun SeasonChips(ui: DetailsUi, m: PageMetrics, onSeason: (Int) -> Unit, 
                 onClick = host::onAnyEpisode,
                 label = stringResource(R.string.any_episode),
                 leadingIcon = Icons.Rounded.Casino,
+                colors = colors,
+                modifier = Modifier.height(LumoraChipDefaults.Height),
+            )
+        }
+        if (ui.ratings.isNotEmpty()) item(key = "ratings") {
+            LumoraFilterChip(
+                selected = false,
+                onClick = host::onRatings,
+                label = stringResource(R.string.episode_ratings_chip),
+                leadingIcon = Icons.Rounded.BarChart,
                 colors = colors,
                 modifier = Modifier.height(LumoraChipDefaults.Height),
             )

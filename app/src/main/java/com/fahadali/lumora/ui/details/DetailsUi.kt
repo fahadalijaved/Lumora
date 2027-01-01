@@ -100,6 +100,10 @@ class DetailsUi {
     // ── Episodes ──
     var seasons by mutableStateOf<List<SeasonTab>>(emptyList())
     var seasonIndex by mutableIntStateOf(0)
+    /** The show's episodes with their ratings (empty: too few have one). */
+    var ratings by mutableStateOf<List<RatedEpisode>>(emptyList())
+    /** An episode picked in the ratings: the page goes to it (season, number), once. */
+    var jumpTo by mutableStateOf<Pair<Int, Int>?>(null)
     /** The selected season's episodes on show (all of them, or what Find an episode matched). */
     var episodes by mutableStateOf<List<Episode>>(emptyList())
     var findShown by mutableStateOf(false)
@@ -270,6 +274,7 @@ interface DetailsHost {
     fun onDownload()
     fun onShare()
     fun onAnyEpisode()
+    fun onRatings() {}
     fun onNotify(on: Boolean)
     fun onRetry()
     fun onSection(s: DetailsSection)

@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.VisibleForTesting
@@ -787,6 +788,7 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
                 )
             }.groupBy { it.season }
         stremioVideoIds = ids
+        ui.ratings = EpisodeRatings.of(meta.videos)
         series = SeriesInfo(
             name = m.name, poster = m.poster, backdrop = m.background, plot = m.description,
             cast = null, director = null, genre = null, releaseDate = m.releaseInfo, rating = m.imdbRating,
@@ -1518,6 +1520,19 @@ class DetailsActivity : AppCompatActivity(), DetailsHost {
     }
 
     override fun onSeason(index: Int) = pickSeason(index, user = true)
+
+    override fun onRatings() {
+        val list = ui.ratings
+        if (list.isEmpty()) return
+        ComposeSheet.show(this) { close ->
+            RatingsChart(list, seasonsDown = false, androidx.compose.ui.Modifier.navigationBarsPadding()) { e ->
+                close {
+                    pickSeason(seasonNumbers.indexOf(e.season), user = true)
+                    ui.jumpTo = e.season to e.number
+                }
+            }
+        }
+    }
 
     private fun pickSeason(index: Int, user: Boolean) {
         if (index !in seasonNumbers.indices) return

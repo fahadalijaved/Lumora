@@ -4,6 +4,7 @@
 - **Updates offer themselves** when you open Lumora. Later keeps them quiet for a day.
 - **Hold the subtitles button** in the player: subtitles off, hold again and the same ones are back.
 - **My List in states:** Watching, Plan to watch, On hold, Completed and Dropped, in Library. Titles move by themselves as you watch, or hold one and choose Move to. Your paired TV has the same.
+- **Episode ratings:** a show's page has Ratings by its seasons. Every episode at a glance, the best three named, and a tap takes you there.
 - **Wrong video?** Hold a source, or open More in the player, and it stays hidden for that film or episode, on your paired TV too. "Show them anyway" at the end of the list brings it back.
 - **Subtitles in a zip file** work, from an addon or from your phone. Out of a whole season's file you get the episode you are watching.
 ## Better
