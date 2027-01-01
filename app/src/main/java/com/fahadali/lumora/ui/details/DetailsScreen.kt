@@ -487,7 +487,9 @@ fun DetailsScreen(ui: DetailsUi, host: DetailsHost) {
             val at = rows.indexOfFirst { r -> r is PageRow.Episodes && r.eps.any { it.season == jump.first && it.number == jump.second } }
             if (at < 0) return@LaunchedEffect
             ui.jumpTo = null
-            land(at, -landingTop - ui.pinnedPx.toInt(), animate = true)
+            // Not pinned yet, the tabs' row will be by then: as tall as it stands in the list.
+            val tabs = ui.pinnedPx.takeIf { it > 0f }?.toInt() ?: list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == PageRow.Tabs.key }?.size ?: 0
+            land(at, -landingTop - tabs, animate = true)
         }
         val onSection: (DetailsSection) -> Unit = { s -> host.onSection(s) }
         val onSeason: (Int, Boolean) -> Unit = { i, fromPinned ->

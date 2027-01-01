@@ -638,6 +638,7 @@ private class SourcesSession(
         // Camera copies left out until explicitly revealed; THE best order, with the pinned
         // addons first only when that switch is on (the list always did it, the picks didn't).
         val (pool, cams) = SourcePrefs.visible(prefs, everything, metered, reveal = showCam)
+        val wrong = if (showCam) 0 else everything.count { it.first.wrong }
         // Torrents left out by the torrent rules (off, or Wi-Fi only on mobile data): said below.
         val blockedTorrents = SourcePrefs.torrentsLeftOut(prefs, everything, metered)
         val pins = if (prefs.getBoolean(SourcePrefs.KEY_PREFER_PINNED, true)) favorites.toSet() else emptySet()
@@ -703,8 +704,12 @@ private class SourcesSession(
             // Camera copies and the user's filters (Source filters): shown again on a tap.
             rows += SRow.Note(
                 "note:cams",
-                if (pool.isEmpty() && answered >= total) activity.getString(R.string.only_camera_recordings)
-                else activity.resources.getQuantityString(R.plurals.sources_filtered_hidden, cams, cams),
+                if (pool.isEmpty() && answered >= total && wrong == 0) activity.getString(R.string.only_camera_recordings)
+                else listOfNotNull(
+                    (cams - wrong).takeIf { it > 0 }?.let { activity.resources.getQuantityString(R.plurals.sources_filtered_hidden, it, it) },
+                    // Marked by the user: said apart, they are no camera copies.
+                    wrong.takeIf { it > 0 }?.let { activity.getString(R.string.cine_player_label_state, activity.getString(R.string.wrong_video), "$it") },
+                ).joinToString("\n"),
                 activity.getString(R.string.stremio_show_torrents),
             ) { showCam = true; render() }
         }
