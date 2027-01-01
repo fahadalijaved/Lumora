@@ -242,6 +242,9 @@
     <string name="action_remove_continue">\"دیکھنا جاری رکھیں\" سے ہٹائیں</string>
     <string name="action_resume">جاری رکھیں</string>
     <string name="hero_show_title">%1$s دکھائیں</string>
+    <string name="episode_ratings">اقساط کی درجہ بندی</string>
+    <string name="episode_ratings_chip">درجہ بندی</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d ڈاؤن لوڈ کریں</string>
     <string name="action_details">تفصیلات</string>
     <string name="action_watch">دیکھیں</string>
@@ -381,6 +384,8 @@
     <string name="subs_preview_line">آپ کے سب ٹائٹلز ایسے نظر آئیں گے</string>
     <string name="subs_style_note">ہر ویڈیو پر لاگو ہوتا ہے۔ آپ اسے دیکھتے ہوئے بھی بدل سکتے ہیں: سب ٹائٹلز › انداز۔</string>
     <string name="pref_subs_style_summary">سائز، رنگ، بیک گراؤنڈ اور جگہ</string>
+    <string name="pref_subs_line_up">سب ٹائٹلز خود ملائیں</string>
+    <string name="pref_subs_line_up_summary">Lumora چند منٹ فلم سنتا ہے اور آپ کے ایڈ آنز کے جو سب ٹائٹلز جلدی یا دیر سے آتے ہیں انہیں صحیح جگہ لے آتا ہے۔ آپ کے آلے سے کچھ باہر نہیں جاتا۔</string>
     <string name="pref_subs_auto">سب ٹائٹلز خود لوڈ کریں</string>
     <string name="pref_subs_auto_summary">جب سب ٹائٹلز آن ہوں اور ویڈیو میں آپ کی زبان کے نہ ہوں، تو آپ کے ایڈ آنز سے بہترین سب ٹائٹلز شامل کر دیے جاتے ہیں</string>
     <string name="subs_auto_loaded">سب ٹائٹلز: %1$s</string>
@@ -419,6 +424,9 @@
     </plurals>
     <string name="all_sources">تمام</string>
     <string name="only_camera_recordings">صرف کیمرہ پرنٹ دستیاب ہیں</string>
+    <string name="wrong_video">غلط ویڈیو</string>
+    <string name="wrong_video_undo">غلط ویڈیو نہیں</string>
+    <string name="wrong_video_done">یہ سورس اب چھپا ہوا ہے۔ کوئی اور چنیں۔</string>
     <string name="stremio_show_torrents">پھر بھی دکھائیں</string>
     <string name="torrent_finding_peers">پیئرز تلاش ہو رہے ہیں…</string>
     <string name="torrent_progress">%1$d پیئرز · %2$s/s · %3$d%%</string>
@@ -704,6 +712,11 @@
     <string name="hub_watching">دیکھ رہے ہیں</string>
     <string name="hub_saved">محفوظ</string>
     <string name="hub_finished">مکمل</string>
+    <string name="list_state_plan">دیکھنا ہے</string>
+    <string name="list_state_hold">روکا ہوا</string>
+    <string name="list_state_done">مکمل</string>
+    <string name="list_state_move">یہاں منتقل کریں…</string>
+    <string name="list_state_moved">%1$s میں منتقل کیا گیا</string>
     <string name="hub_dropped">چھوڑے ہوئے</string>
     <string name="hub_drop">چھوڑ دیں</string>
     <string name="hub_drop_done">%1$s اب چھوڑے ہوئے میں ہے</string>

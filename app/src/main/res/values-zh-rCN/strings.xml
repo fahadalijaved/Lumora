@@ -239,6 +239,9 @@
     <string name="action_remove_continue">从“继续观看”中移除</string>
     <string name="action_resume">继续播放</string>
     <string name="hero_show_title">切换到 %1$s</string>
+    <string name="episode_ratings">各集评分</string>
+    <string name="episode_ratings_chip">评分</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">下载第 %1$d 季</string>
     <string name="action_details">详情</string>
     <string name="action_watch">观看</string>
@@ -377,6 +380,8 @@
     <string name="subs_preview_line">你的字幕会是这个样子</string>
     <string name="subs_style_note">适用于所有视频。观看时也可以更改：字幕 › 样式。</string>
     <string name="pref_subs_style_summary">大小、颜色、背景和位置</string>
+    <string name="pref_subs_line_up">自动对齐字幕</string>
+    <string name="pref_subs_line_up_summary">Lumora 会听几分钟影片，把插件提供的过早或过晚的字幕移到正确位置。任何内容都不会离开您的设备。</string>
     <string name="pref_subs_auto">自动加载字幕</string>
     <string name="pref_subs_auto_summary">字幕已开启但视频没有你的语言时，自动从插件中添加最合适的字幕</string>
     <string name="subs_auto_loaded">字幕：%1$s</string>
@@ -414,6 +419,9 @@
     </plurals>
     <string name="all_sources">全部</string>
     <string name="only_camera_recordings">目前只有枪版</string>
+    <string name="wrong_video">视频不对</string>
+    <string name="wrong_video_undo">视频没有错</string>
+    <string name="wrong_video_done">已隐藏该片源，请另选一个。</string>
     <string name="stremio_show_torrents">仍然显示</string>
     <string name="torrent_finding_peers">正在查找节点…</string>
     <string name="torrent_progress">%1$d 个节点 · %2$s/秒 · %3$d%%</string>
@@ -697,6 +705,11 @@
     <string name="hub_watching">在看</string>
     <string name="hub_saved">已保存</string>
     <string name="hub_finished">看完</string>
+    <string name="list_state_plan">想看</string>
+    <string name="list_state_hold">搁置</string>
+    <string name="list_state_done">已看完</string>
+    <string name="list_state_move">移动到…</string>
+    <string name="list_state_moved">已移动到“%1$s”</string>
     <string name="hub_dropped">弃看</string>
     <string name="hub_drop">不看了</string>
     <string name="hub_drop_done">%1$s 已移到弃看</string>

@@ -248,6 +248,9 @@
     <string name="action_remove_continue">Убрать из «Продолжить просмотр»</string>
     <string name="action_resume">Продолжить</string>
     <string name="hero_show_title">Показать: %1$s</string>
+    <string name="episode_ratings">Оценки серий</string>
+    <string name="episode_ratings_chip">Оценки</string>
+    <string name="rating_season_short">С%1$d</string>
     <string name="download_season_short">Скачать S%1$d</string>
     <string name="action_details">Подробнее</string>
     <string name="action_watch">Смотреть</string>
@@ -389,6 +392,8 @@
     <string name="subs_preview_line">Так будут выглядеть ваши субтитры</string>
     <string name="subs_style_note">Действует для всех видео. Изменить можно и во время просмотра: «Субтитры» › «Стиль».</string>
     <string name="pref_subs_style_summary">Размер, цвет, фон и положение</string>
+    <string name="pref_subs_line_up">Подгонять субтитры автоматически</string>
+    <string name="pref_subs_line_up_summary">Lumora несколько минут слушает фильм и сдвигает субтитры из аддонов, если они появляются раньше или позже. Ничего не покидает устройство.</string>
     <string name="pref_subs_auto">Загружать субтитры автоматически</string>
     <string name="pref_subs_auto_summary">Если субтитры включены, а в видео их нет на вашем языке, добавим лучшие из ваших аддонов</string>
     <string name="subs_auto_loaded">Субтитры: %1$s</string>
@@ -429,6 +434,9 @@
     </plurals>
     <string name="all_sources">Все</string>
     <string name="only_camera_recordings">Пока есть только экранки</string>
+    <string name="wrong_video">Не то видео</string>
+    <string name="wrong_video_undo">Это то самое видео</string>
+    <string name="wrong_video_done">Этот источник теперь скрыт. Выберите другой.</string>
     <string name="stremio_show_torrents">Всё равно показать</string>
     <string name="torrent_finding_peers">Поиск пиров…</string>
     <string name="torrent_progress">Пиры: %1$d · %2$s/с · %3$d%%</string>
@@ -718,6 +726,11 @@
     <string name="hub_watching">Смотрю</string>
     <string name="hub_saved">Сохранено</string>
     <string name="hub_finished">Просмотрено</string>
+    <string name="list_state_plan">Буду смотреть</string>
+    <string name="list_state_hold">Отложено</string>
+    <string name="list_state_done">Просмотрено</string>
+    <string name="list_state_move">Переместить в…</string>
+    <string name="list_state_moved">Перемещено: %1$s</string>
     <string name="hub_dropped">Брошено</string>
     <string name="hub_drop">Бросить</string>
     <string name="hub_drop_done">%1$s теперь в «Брошено»</string>

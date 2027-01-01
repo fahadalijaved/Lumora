@@ -239,6 +239,9 @@
     <string name="action_remove_continue">Hapus dari Lanjutkan menonton</string>
     <string name="action_resume">Lanjutkan</string>
     <string name="hero_show_title">Tampilkan %1$s</string>
+    <string name="episode_ratings">Nilai tiap episode</string>
+    <string name="episode_ratings_chip">Nilai</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Unduh S%1$d</string>
     <string name="action_details">Detail</string>
     <string name="action_watch">Tonton</string>
@@ -377,6 +380,8 @@
     <string name="subs_preview_line">Beginilah tampilan subtitle kamu</string>
     <string name="subs_style_note">Berlaku untuk semua video. Bisa juga diubah sambil menonton: Subtitle › Gaya.</string>
     <string name="pref_subs_style_summary">Ukuran, warna, latar belakang, dan posisi</string>
+    <string name="pref_subs_line_up">Paskan subtitle otomatis</string>
+    <string name="pref_subs_line_up_summary">Lumora mendengarkan film beberapa menit lalu menggeser subtitle dari addon yang muncul terlalu cepat atau terlambat. Tidak ada yang keluar dari perangkatmu.</string>
     <string name="pref_subs_auto">Muat subtitle otomatis</string>
     <string name="pref_subs_auto_summary">Saat subtitle aktif dan video tidak punya yang berbahasamu, yang terbaik dari addon kamu ditambahkan otomatis</string>
     <string name="subs_auto_loaded">Subtitle: %1$s</string>
@@ -414,6 +419,9 @@
     </plurals>
     <string name="all_sources">Semua</string>
     <string name="only_camera_recordings">Hanya ada rekaman kamera</string>
+    <string name="wrong_video">Video salah</string>
+    <string name="wrong_video_undo">Bukan video salah</string>
+    <string name="wrong_video_done">Sumber itu sekarang disembunyikan. Pilih yang lain.</string>
     <string name="stremio_show_torrents">Tetap tampilkan</string>
     <string name="torrent_finding_peers">Mencari peer…</string>
     <string name="torrent_progress">%1$d peer · %2$s/dtk · %3$d%%</string>
@@ -697,6 +705,11 @@
     <string name="hub_watching">Ditonton</string>
     <string name="hub_saved">Disimpan</string>
     <string name="hub_finished">Selesai</string>
+    <string name="list_state_plan">Mau ditonton</string>
+    <string name="list_state_hold">Ditunda</string>
+    <string name="list_state_done">Selesai</string>
+    <string name="list_state_move">Pindahkan ke…</string>
+    <string name="list_state_moved">Dipindahkan ke %1$s</string>
     <string name="hub_dropped">Ditinggalkan</string>
     <string name="hub_drop">Tinggalkan</string>
     <string name="hub_drop_done">%1$s kini ada di Ditinggalkan</string>

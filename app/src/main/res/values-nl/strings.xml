@@ -242,6 +242,9 @@
     <string name="action_remove_continue">Verwijderen uit Verder kijken</string>
     <string name="action_resume">Hervatten</string>
     <string name="hero_show_title">Bekijk %1$s</string>
+    <string name="episode_ratings">Beoordelingen van afleveringen</string>
+    <string name="episode_ratings_chip">Beoordelingen</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d downloaden</string>
     <string name="action_details">Details</string>
     <string name="action_watch">Kijken</string>
@@ -381,6 +384,8 @@
     <string name="subs_preview_line">Zo ziet je ondertiteling eruit</string>
     <string name="subs_style_note">Geldt voor elke video. Je kunt het ook tijdens het kijken aanpassen: Ondertiteling › Stijl.</string>
     <string name="pref_subs_style_summary">Grootte, kleur, achtergrond en positie</string>
+    <string name="pref_subs_line_up">Ondertitels vanzelf gelijkzetten</string>
+    <string name="pref_subs_line_up_summary">Lumora luistert een paar minuten naar de film en verschuift ondertitels van je add-ons die te vroeg of te laat komen. Niets verlaat je apparaat.</string>
     <string name="pref_subs_auto">Ondertiteling automatisch laden</string>
     <string name="pref_subs_auto_summary">Staat ondertiteling aan en heeft de video niets in jouw taal, dan wordt de beste uit je add-ons toegevoegd</string>
     <string name="subs_auto_loaded">Ondertiteling: %1$s</string>
@@ -419,6 +424,9 @@
     </plurals>
     <string name="all_sources">Alle</string>
     <string name="only_camera_recordings">Alleen bioscoopopnames beschikbaar</string>
+    <string name="wrong_video">Verkeerde video</string>
+    <string name="wrong_video_undo">Toch de goede video</string>
+    <string name="wrong_video_done">Deze bron is nu verborgen. Kies een andere.</string>
     <string name="stremio_show_torrents">Toch tonen</string>
     <string name="torrent_finding_peers">Peers zoeken…</string>
     <string name="torrent_progress">%1$d peers · %2$s/s · %3$d%%</string>
@@ -704,6 +712,11 @@
     <string name="hub_watching">Bezig</string>
     <string name="hub_saved">Bewaard</string>
     <string name="hub_finished">Klaar</string>
+    <string name="list_state_plan">Wil ik zien</string>
+    <string name="list_state_hold">Gepauzeerd</string>
+    <string name="list_state_done">Voltooid</string>
+    <string name="list_state_move">Verplaatsen naar…</string>
+    <string name="list_state_moved">Verplaatst naar %1$s</string>
     <string name="hub_dropped">Gestopt</string>
     <string name="hub_drop">Stoppen met kijken</string>
     <string name="hub_drop_done">%1$s staat nu bij Gestopt</string>

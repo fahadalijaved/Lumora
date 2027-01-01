@@ -242,6 +242,9 @@
     <string name="action_remove_continue">Aus „Weiterschauen“ entfernen</string>
     <string name="action_resume">Fortsetzen</string>
     <string name="hero_show_title">%1$s anzeigen</string>
+    <string name="episode_ratings">Bewertungen der Folgen</string>
+    <string name="episode_ratings_chip">Bewertungen</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d herunterladen</string>
     <string name="action_details">Details</string>
     <string name="action_watch">Ansehen</string>
@@ -381,6 +384,8 @@
     <string name="subs_preview_line">So sehen deine Untertitel aus</string>
     <string name="subs_style_note">Gilt für alle Videos. Du kannst es auch beim Schauen ändern: Untertitel › Stil.</string>
     <string name="pref_subs_style_summary">Größe, Farbe, Hintergrund und Position</string>
+    <string name="pref_subs_line_up">Untertitel von selbst angleichen</string>
+    <string name="pref_subs_line_up_summary">Lumora hört dem Film ein paar Minuten zu und verschiebt Untertitel aus deinen Add-ons, die zu früh oder zu spät kommen. Nichts verlässt dein Gerät.</string>
     <string name="pref_subs_auto">Untertitel automatisch laden</string>
     <string name="pref_subs_auto_summary">Wenn Untertitel an sind und das Video keine in deiner Sprache hat, werden die besten aus deinen Add-ons hinzugefügt</string>
     <string name="subs_auto_loaded">Untertitel: %1$s</string>
@@ -419,6 +424,9 @@
     </plurals>
     <string name="all_sources">Alle</string>
     <string name="only_camera_recordings">Nur Kinomitschnitte verfügbar</string>
+    <string name="wrong_video">Falsches Video</string>
+    <string name="wrong_video_undo">Doch das richtige Video</string>
+    <string name="wrong_video_done">Diese Quelle ist jetzt ausgeblendet. Wähle eine andere.</string>
     <string name="stremio_show_torrents">Trotzdem anzeigen</string>
     <string name="torrent_finding_peers">Peers werden gesucht…</string>
     <string name="torrent_progress">%1$d Peers · %2$s/s · %3$d%%</string>
@@ -704,6 +712,11 @@
     <string name="hub_watching">Läuft</string>
     <string name="hub_saved">Gemerkt</string>
     <string name="hub_finished">Fertig</string>
+    <string name="list_state_plan">Will ich sehen</string>
+    <string name="list_state_hold">Pausiert</string>
+    <string name="list_state_done">Abgeschlossen</string>
+    <string name="list_state_move">Verschieben nach…</string>
+    <string name="list_state_moved">Verschoben nach: %1$s</string>
     <string name="hub_dropped">Abgebrochen</string>
     <string name="hub_drop">Abbrechen und ablegen</string>
     <string name="hub_drop_done">%1$s ist jetzt unter Abgebrochen</string>

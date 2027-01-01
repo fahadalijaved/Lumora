@@ -242,6 +242,9 @@
     <string name="action_remove_continue">“देखना जारी रखें” से हटाएं</string>
     <string name="action_resume">जारी रखें</string>
     <string name="hero_show_title">%1$s का पेज खोलें</string>
+    <string name="episode_ratings">एपिसोड की रेटिंग</string>
+    <string name="episode_ratings_chip">रेटिंग</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d डाउनलोड करें</string>
     <string name="action_details">जानकारी</string>
     <string name="action_watch">देखें</string>
@@ -381,6 +384,8 @@
     <string name="subs_preview_line">आपके सबटाइटल ऐसे दिखेंगे</string>
     <string name="subs_style_note">यह हर वीडियो पर लागू होता है। देखते समय भी इसे बदल सकते हैं: सबटाइटल › स्टाइल।</string>
     <string name="pref_subs_style_summary">साइज़, रंग, बैकग्राउंड और जगह</string>
+    <string name="pref_subs_line_up">सबटाइटल अपने आप मिलाएँ</string>
+    <string name="pref_subs_line_up_summary">Lumora कुछ मिनट फ़िल्म सुनता है और आपके ऐडऑन के जो सबटाइटल जल्दी या देर से आते हैं उन्हें सही जगह ले आता है। आपके डिवाइस से कुछ बाहर नहीं जाता।</string>
     <string name="pref_subs_auto">सबटाइटल अपने-आप लोड करें</string>
     <string name="pref_subs_auto_summary">जब सबटाइटल चालू हों और वीडियो में आपकी भाषा के सबटाइटल न हों, तो आपके ऐड-ऑन से सबसे अच्छा सबटाइटल अपने-आप जोड़ दिया जाता है</string>
     <string name="subs_auto_loaded">सबटाइटल: %1$s</string>
@@ -419,6 +424,9 @@
     </plurals>
     <string name="all_sources">सभी</string>
     <string name="only_camera_recordings">सिर्फ़ कैमरा रिकॉर्डिंग उपलब्ध हैं</string>
+    <string name="wrong_video">ग़लत वीडियो</string>
+    <string name="wrong_video_undo">ग़लत वीडियो नहीं है</string>
+    <string name="wrong_video_done">यह सोर्स अब छिपा है। कोई दूसरा चुनें।</string>
     <string name="stremio_show_torrents">फिर भी दिखाएं</string>
     <string name="torrent_finding_peers">पीयर खोजे जा रहे हैं…</string>
     <string name="torrent_progress">%1$d पीयर · %2$s/से॰ · %3$d%%</string>
@@ -704,6 +712,11 @@
     <string name="hub_watching">देख रहे हैं</string>
     <string name="hub_saved">सेव किए</string>
     <string name="hub_finished">पूरे</string>
+    <string name="list_state_plan">देखना है</string>
+    <string name="list_state_hold">रोका हुआ</string>
+    <string name="list_state_done">पूरा हुआ</string>
+    <string name="list_state_move">यहाँ ले जाएँ…</string>
+    <string name="list_state_moved">%1$s में ले जाया गया</string>
     <string name="hub_dropped">छोड़े हुए</string>
     <string name="hub_drop">छोड़ दें</string>
     <string name="hub_drop_done">%1$s अब छोड़े हुए में है</string>

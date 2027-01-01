@@ -242,6 +242,9 @@
     <string name="action_remove_continue">Ta bort från Fortsätt titta</string>
     <string name="action_resume">Fortsätt</string>
     <string name="hero_show_title">Visa %1$s</string>
+    <string name="episode_ratings">Avsnittens betyg</string>
+    <string name="episode_ratings_chip">Betyg</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Ladda ner S%1$d</string>
     <string name="action_details">Detaljer</string>
     <string name="action_watch">Titta</string>
@@ -381,6 +384,8 @@
     <string name="subs_preview_line">Så här kommer dina undertexter att se ut</string>
     <string name="subs_style_note">Gäller alla videor. Du kan också ändra det medan du tittar: Undertexter › Stil.</string>
     <string name="pref_subs_style_summary">Storlek, färg, bakgrund och position</string>
+    <string name="pref_subs_line_up">Passa in undertexter automatiskt</string>
+    <string name="pref_subs_line_up_summary">Lumora lyssnar på filmen några minuter och flyttar undertexter från dina tillägg som kommer för tidigt eller för sent. Inget lämnar din enhet.</string>
     <string name="pref_subs_auto">Ladda undertexter automatiskt</string>
     <string name="pref_subs_auto_summary">När undertexter är på och videon saknar dem på ditt språk läggs de bästa från dina tillägg till åt dig</string>
     <string name="subs_auto_loaded">Undertexter: %1$s</string>
@@ -419,6 +424,9 @@
     </plurals>
     <string name="all_sources">Alla</string>
     <string name="only_camera_recordings">Bara bioinspelningar finns</string>
+    <string name="wrong_video">Fel video</string>
+    <string name="wrong_video_undo">Inte fel video</string>
+    <string name="wrong_video_done">Källan är dold nu. Välj en annan.</string>
     <string name="stremio_show_torrents">Visa dem ändå</string>
     <string name="torrent_finding_peers">Letar efter peers…</string>
     <string name="torrent_progress">%1$d peers · %2$s/s · %3$d%%</string>
@@ -704,6 +712,11 @@
     <string name="hub_watching">Tittar på</string>
     <string name="hub_saved">Sparade</string>
     <string name="hub_finished">Klara</string>
+    <string name="list_state_plan">Vill se</string>
+    <string name="list_state_hold">Pausad</string>
+    <string name="list_state_done">Klar</string>
+    <string name="list_state_move">Flytta till…</string>
+    <string name="list_state_moved">Flyttad till %1$s</string>
     <string name="hub_dropped">Avbrutna</string>
     <string name="hub_drop">Sluta titta</string>
     <string name="hub_drop_done">%1$s finns nu under Avbrutna</string>

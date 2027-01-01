@@ -242,6 +242,9 @@
     <string name="action_remove_continue">“দেখা চালিয়ে যান” থেকে সরান</string>
     <string name="action_resume">চালিয়ে যান</string>
     <string name="hero_show_title">%1$s-এর পেজ খুলুন</string>
+    <string name="episode_ratings">পর্বের রেটিং</string>
+    <string name="episode_ratings_chip">রেটিং</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">S%1$d ডাউনলোড করুন</string>
     <string name="action_details">বিবরণ</string>
     <string name="action_watch">দেখুন</string>
@@ -381,6 +384,8 @@
     <string name="subs_preview_line">আপনার সাবটাইটেল এমন দেখাবে</string>
     <string name="subs_style_note">সব ভিডিওতেই কাজ করে। দেখার সময়ও বদলাতে পারবেন: সাবটাইটেল › স্টাইল।</string>
     <string name="pref_subs_style_summary">সাইজ, রং, ব্যাকগ্রাউন্ড ও অবস্থান</string>
+    <string name="pref_subs_line_up">সাবটাইটেল নিজে থেকে মিলিয়ে নিন</string>
+    <string name="pref_subs_line_up_summary">Lumora কয়েক মিনিট ফিল্মটি শোনে এবং আপনার অ্যাডঅনের যে সাবটাইটেল আগে বা পরে আসে সেগুলো ঠিক জায়গায় সরায়। কিছুই আপনার ডিভাইসের বাইরে যায় না।</string>
     <string name="pref_subs_auto">সাবটাইটেল নিজে থেকে লোড করুন</string>
     <string name="pref_subs_auto_summary">সাবটাইটেল চালু থাকলে আর ভিডিওতে আপনার ভাষার সাবটাইটেল না থাকলে, আপনার অ্যাড-অন থেকে সেরাটি নিজে থেকেই যোগ হয়</string>
     <string name="subs_auto_loaded">সাবটাইটেল: %1$s</string>
@@ -419,6 +424,9 @@
     </plurals>
     <string name="all_sources">সব</string>
     <string name="only_camera_recordings">শুধু ক্যামেরা রেকর্ডিং পাওয়া যাচ্ছে</string>
+    <string name="wrong_video">ভুল ভিডিও</string>
+    <string name="wrong_video_undo">ভুল ভিডিও নয়</string>
+    <string name="wrong_video_done">এই উৎসটি এখন লুকানো। অন্য একটি বেছে নিন।</string>
     <string name="stremio_show_torrents">তবুও দেখান</string>
     <string name="torrent_finding_peers">পিয়ার খোঁজা হচ্ছে…</string>
     <string name="torrent_progress">%1$dটি পিয়ার · %2$s/সে. · %3$d%%</string>
@@ -704,6 +712,11 @@
     <string name="hub_watching">দেখছেন</string>
     <string name="hub_saved">সংরক্ষিত</string>
     <string name="hub_finished">শেষ</string>
+    <string name="list_state_plan">দেখার পরিকল্পনা</string>
+    <string name="list_state_hold">আপাতত বন্ধ</string>
+    <string name="list_state_done">শেষ হয়েছে</string>
+    <string name="list_state_move">সরান…</string>
+    <string name="list_state_moved">%1$s-এ সরানো হয়েছে</string>
     <string name="hub_dropped">বাদ দেওয়া</string>
     <string name="hub_drop">বাদ দিন</string>
     <string name="hub_drop_done">%1$s এখন বাদ দেওয়ার তালিকায়</string>

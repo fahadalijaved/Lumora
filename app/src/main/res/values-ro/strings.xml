@@ -245,6 +245,9 @@
     <string name="action_remove_continue">Elimină din „Continuă vizionarea”</string>
     <string name="action_resume">Reia</string>
     <string name="hero_show_title">Arată %1$s</string>
+    <string name="episode_ratings">Notele episoadelor</string>
+    <string name="episode_ratings_chip">Note</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Descarcă S%1$d</string>
     <string name="action_details">Detalii</string>
     <string name="action_watch">Vezi</string>
@@ -385,6 +388,8 @@
     <string name="subs_preview_line">Așa vor arăta subtitrările tale</string>
     <string name="subs_style_note">Se aplică la toate videoclipurile. Îl poți schimba și în timp ce te uiți: Subtitrări › Stil.</string>
     <string name="pref_subs_style_summary">Dimensiune, culoare, fundal și poziție</string>
+    <string name="pref_subs_line_up">Potrivește singur subtitrările</string>
+    <string name="pref_subs_line_up_summary">Lumora ascultă filmul câteva minute și mută subtitrările din addonurile tale care apar prea devreme sau prea târziu. Nimic nu părăsește dispozitivul.</string>
     <string name="pref_subs_auto">Încarcă automat subtitrările</string>
     <string name="pref_subs_auto_summary">Când subtitrările sunt activate și videoclipul nu are în limba ta, primești automat cele mai bune subtitrări din addonurile tale</string>
     <string name="subs_auto_loaded">Subtitrări: %1$s</string>
@@ -424,6 +429,9 @@
     </plurals>
     <string name="all_sources">Toate</string>
     <string name="only_camera_recordings">Sunt disponibile doar filmări din cinema</string>
+    <string name="wrong_video">Video greșit</string>
+    <string name="wrong_video_undo">Nu e video greșit</string>
+    <string name="wrong_video_done">Sursa este ascunsă acum. Alege alta.</string>
     <string name="stremio_show_torrents">Arată-le oricum</string>
     <string name="torrent_finding_peers">Se caută parteneri…</string>
     <string name="torrent_progress">Parteneri: %1$d · %2$s/s · %3$d%%</string>
@@ -711,6 +719,11 @@
     <string name="hub_watching">În curs</string>
     <string name="hub_saved">Salvate</string>
     <string name="hub_finished">Terminate</string>
+    <string name="list_state_plan">De văzut</string>
+    <string name="list_state_hold">În așteptare</string>
+    <string name="list_state_done">Terminate</string>
+    <string name="list_state_move">Mută în…</string>
+    <string name="list_state_moved">Mutat în %1$s</string>
     <string name="hub_dropped">Abandonate</string>
     <string name="hub_drop">Abandonează</string>
     <string name="hub_drop_done">%1$s este acum la Abandonate</string>

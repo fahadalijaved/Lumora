@@ -245,6 +245,9 @@
     <string name="action_remove_continue">Retirer de « Continuer à regarder »</string>
     <string name="action_resume">Reprendre</string>
     <string name="hero_show_title">Afficher %1$s</string>
+    <string name="episode_ratings">Notes des épisodes</string>
+    <string name="episode_ratings_chip">Notes</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">Télécharger S%1$d</string>
     <string name="action_details">Détails</string>
     <string name="action_watch">Regarder</string>
@@ -385,6 +388,8 @@
     <string name="subs_preview_line">Voilà à quoi ressembleront vos sous-titres</string>
     <string name="subs_style_note">S\'applique à toutes les vidéos. Vous pouvez aussi le changer pendant la lecture : Sous-titres › Style.</string>
     <string name="pref_subs_style_summary">Taille, couleur, arrière-plan et position</string>
+    <string name="pref_subs_line_up">Caler les sous-titres tout seuls</string>
+    <string name="pref_subs_line_up_summary">Lumora écoute le film quelques minutes et déplace les sous-titres de vos addons qui arrivent trop tôt ou trop tard. Rien ne quitte votre appareil.</string>
     <string name="pref_subs_auto">Charger les sous-titres automatiquement</string>
     <string name="pref_subs_auto_summary">Quand les sous-titres sont activés et que la vidéo n\'en a pas dans votre langue, les meilleurs de vos addons sont ajoutés pour vous</string>
     <string name="subs_auto_loaded">Sous-titres : %1$s</string>
@@ -424,6 +429,9 @@
     </plurals>
     <string name="all_sources">Tout</string>
     <string name="only_camera_recordings">Uniquement des copies filmées en salle</string>
+    <string name="wrong_video">Mauvaise vidéo</string>
+    <string name="wrong_video_undo">Ce n\'est pas une mauvaise vidéo</string>
+    <string name="wrong_video_done">Cette source est maintenant masquée. Choisissez-en une autre.</string>
     <string name="stremio_show_torrents">Les afficher quand même</string>
     <string name="torrent_finding_peers">Recherche de pairs…</string>
     <string name="torrent_progress">%1$d pairs · %2$s/s · %3$d %%</string>
@@ -711,6 +719,11 @@
     <string name="hub_watching">En cours</string>
     <string name="hub_saved">Enregistrés</string>
     <string name="hub_finished">Terminés</string>
+    <string name="list_state_plan">À voir</string>
+    <string name="list_state_hold">En pause</string>
+    <string name="list_state_done">Terminé</string>
+    <string name="list_state_move">Déplacer vers…</string>
+    <string name="list_state_moved">Déplacé vers %1$s</string>
     <string name="hub_dropped">Abandonnés</string>
     <string name="hub_drop">Abandonner</string>
     <string name="hub_drop_done">%1$s est maintenant dans Abandonnés</string>

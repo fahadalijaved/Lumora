@@ -239,6 +239,9 @@
     <string name="action_remove_continue">계속 시청하기에서 삭제</string>
     <string name="action_resume">이어보기</string>
     <string name="hero_show_title">%1$s 보기</string>
+    <string name="episode_ratings">에피소드 평점</string>
+    <string name="episode_ratings_chip">평점</string>
+    <string name="rating_season_short">S%1$d</string>
     <string name="download_season_short">시즌 %1$d 다운로드</string>
     <string name="action_details">상세정보</string>
     <string name="action_watch">시청</string>
@@ -377,6 +380,8 @@
     <string name="subs_preview_line">자막이 이렇게 표시돼요</string>
     <string name="subs_style_note">모든 동영상에 적용돼요. 시청 중에도 자막 › 스타일에서 바꿀 수 있어요.</string>
     <string name="pref_subs_style_summary">크기, 색상, 배경, 위치</string>
+    <string name="pref_subs_line_up">자막 자동 맞춤</string>
+    <string name="pref_subs_line_up_summary">Lumora가 몇 분 동안 영화 소리를 듣고, 너무 빠르거나 늦게 나오는 애드온 자막을 제자리로 옮깁니다. 기기 밖으로 나가는 것은 없습니다.</string>
     <string name="pref_subs_auto">자막 자동으로 불러오기</string>
     <string name="pref_subs_auto_summary">자막이 켜져 있는데 동영상에 원하는 언어가 없으면 애드온에서 가장 알맞은 자막을 추가해요</string>
     <string name="subs_auto_loaded">자막: %1$s</string>
@@ -414,6 +419,9 @@
     </plurals>
     <string name="all_sources">전체</string>
     <string name="only_camera_recordings">캠버전만 있어요</string>
+    <string name="wrong_video">잘못된 영상</string>
+    <string name="wrong_video_undo">잘못된 영상 아님</string>
+    <string name="wrong_video_done">이 소스를 숨겼습니다. 다른 소스를 고르세요.</string>
     <string name="stremio_show_torrents">그래도 보기</string>
     <string name="torrent_finding_peers">피어를 찾는 중…</string>
     <string name="torrent_progress">피어 %1$d명 · %2$s/초 · %3$d%%</string>
@@ -697,6 +705,11 @@
     <string name="hub_watching">시청 중</string>
     <string name="hub_saved">저장됨</string>
     <string name="hub_finished">완료</string>
+    <string name="list_state_plan">볼 예정</string>
+    <string name="list_state_hold">보류</string>
+    <string name="list_state_done">완료</string>
+    <string name="list_state_move">이동…</string>
+    <string name="list_state_moved">%1$s(으)로 이동함</string>
     <string name="hub_dropped">중단함</string>
     <string name="hub_drop">그만 보기</string>
     <string name="hub_drop_done">%1$s: 중단함으로 옮겼어요</string>
