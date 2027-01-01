@@ -10,6 +10,7 @@
 - **Wrong video?** Hold OK on a source, or open More in the player, and it stays hidden for that film or episode, on your paired phone too. "Show them anyway" at the end of the list brings it back.
 - **Subtitles in a zip file** work. Out of a whole season's file you get the episode you are watching.
 ## Better
+- **The glow can be switched off:** Settings › Appearance › Glow around controls.
 - **The series in order** on a film's page comes sooner.
 - **Long notes can be read with the remote:** Up and Down move the text before you install an update.
 ## Fixed
