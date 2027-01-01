@@ -21,6 +21,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -1127,6 +1128,7 @@ private fun ActionButton(
         width = width,
         interaction = src,
         onClick = { listener.onAction(slot) },
+        onHold = slot.hold?.let { { listener.onActionHeld(slot) } },
         modifier = Modifier.then(rise).focusRequester(requester),
         // The deck's look over the picture too: one player action component, its tonal pill at rest.
         restLit = 1f,
@@ -1152,6 +1154,8 @@ internal fun LabelledAction(
     restLit: Float = 0f,
     /** 2: the label is too wide for one line in the slot and wraps (never cut mid-word). */
     labelLines: Int = 1,
+    /** Held (the subtitles button: off and on again). */
+    onHold: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
@@ -1168,7 +1172,10 @@ internal fun LabelledAction(
         modifier
             .width(width)
             .heightIn(min = ACTION_MIN_H)
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button) { onClick() }
+            .then(
+                if (onHold == null) Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button) { onClick() }
+                else Modifier.combinedClickable(interactionSource = interaction, indication = null, role = Role.Button, onLongClick = onHold) { onClick() },
+            )
             .semantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

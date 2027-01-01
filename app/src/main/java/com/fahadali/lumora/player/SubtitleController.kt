@@ -121,7 +121,7 @@ class SubtitleController(
         }
     }
 
-    fun loadFromDevice() = pickFile.launch(arrayOf("application/x-subrip", "text/vtt", "text/*", "application/octet-stream"))
+    fun loadFromDevice() = pickFile.launch(arrayOf("application/x-subrip", "text/vtt", "text/*", "application/octet-stream", "application/zip"))
 
     private val attached = ArrayList<MediaItem.SubtitleConfiguration>()
     private var attachedFor: String? = null
@@ -130,7 +130,35 @@ class SubtitleController(
     var auto: MediaItem.SubtitleConfiguration? = null
         private set
 
-    fun setAuto(config: MediaItem.SubtitleConfiguration) { auto = config }
+    /** [from]: its address on the web when what goes in is a copy out of an archive. */
+    fun setAuto(config: MediaItem.SubtitleConfiguration, from: String? = null) {
+        auto = config
+        if (from != null && from != config.uri.toString()) cameFrom[config.id] = from else cameFrom.remove(config.id)
+    }
+
+    /**
+     * What goes in for [uri]: the file itself, or a copy when it has to be read first (one on the phone; one in an
+     * archive, [SubtitleZip]), and what it is. [waitMs]: for the web's answer.
+     */
+    suspend fun prepared(uri: Uri, language: String?, waitMs: Long = ZIP_WAIT_MS): Pair<Uri, String> {
+        val mime = mimeFor(uri)
+        if (uri.scheme == "content" || uri.scheme == "file") return normalized(uri, mime, language) ?: (uri to mime)
+        val key = attachedFor
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                SubtitleZip.fromWeb(activity.app.http, uri.toString(), key, language, waitMs)?.let { keep(uri, it, mime, language, key) }
+            }.getOrNull()
+        } ?: (uri to mime)
+    }
+
+    private fun keep(uri: Uri, f: SubtitleZip.Found, mime: String, language: String?, key: String?): Pair<Uri, String> {
+        val kind = f.mime ?: mime
+        val file = java.io.File(subsDir, "${SubtitleZip.copyName(uri.toString(), key)}.${extFor(kind)}")
+        file.writeText(SubtitleShift.decode(f.bytes) { SubtitleShift.legacyCharset(hint(language)) })
+        return Uri.fromFile(file) to kind
+    }
+
+    private fun hint(language: String?) = language ?: activity.app.settings.subtitleLanguage ?: java.util.Locale.getDefault().language
 
     /** Another source of the same title: the addons' pick was made for the other file. One moved by hand stays. */
     fun dropAuto() { if (offsetMs == 0L) auto = null }
@@ -190,9 +218,11 @@ class SubtitleController(
         activity.lifecycleScope.launch {
             // A file on the phone: read once, kept as UTF-8 (Media3 reads every file as UTF-8, so
             // a CP-1256 Arabic or Latin-1 one came out as gibberish).
-            val mime = mimeFor(uri)
-            val use = if (uri.scheme == "content" || uri.scheme == "file") normalized(uri, mime, language) ?: uri else uri
+            val title = attachedFor
+            val (use, mime) = prepared(uri, language)
+            if (attachedFor != title) return@launch
             val id = "$SIDELOADED${attached.size}"
+            if (use != uri) cameFrom[id] = uri.toString()
             attached += configFor(use, language, id, default = true, mime = mime)
             reload(language, id)
             if (!quiet) toast(R.string.subs_loaded)
@@ -237,11 +267,11 @@ class SubtitleController(
     private val subsDir get() = java.io.File(activity.cacheDir, "subtitles").apply { mkdirs() }
 
     /** The file read and decoded, as a UTF-8 copy in the cache (null: it couldn't be read). */
-    private suspend fun normalized(uri: Uri, mime: String, language: String?): Uri? = withContext(Dispatchers.IO) {
-        val text = runCatching { read(uri, language) }.getOrNull() ?: return@withContext null
-        val file = java.io.File(subsDir, "${uri.toString().hashCode().toUInt()}.${extFor(mime)}")
-        runCatching { file.writeText(text) }.getOrNull() ?: return@withContext null
-        Uri.fromFile(file)
+    private suspend fun normalized(uri: Uri, mime: String, language: String?): Pair<Uri, String>? {
+        val key = attachedFor
+        return withContext(Dispatchers.IO) {
+            runCatching { keep(uri, SubtitleZip.open(bytesOf(uri), key, language), mime, language, key) }.getOrNull()
+        }
     }
 
     /**
@@ -249,8 +279,11 @@ class SubtitleController(
      * it's read in the old encoding of its [language] (else the subtitle language in Settings, else
      * the phone's).
      */
-    private fun read(uri: Uri, language: String?): String {
-        val bytes = if (uri.scheme == "http" || uri.scheme == "https") {
+    private fun read(uri: Uri, language: String?): String =
+        SubtitleShift.decode(SubtitleZip.open(bytesOf(uri), attachedFor, language).bytes) { SubtitleShift.legacyCharset(hint(language)) }
+
+    private fun bytesOf(uri: Uri): ByteArray =
+        if (uri.scheme == "http" || uri.scheme == "https") {
             activity.app.http.newCall(okhttp3.Request.Builder().url(uri.toString()).build()).execute().use { r ->
                 if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
                 r.body?.bytes() ?: throw java.io.IOException("Empty")
@@ -258,9 +291,6 @@ class SubtitleController(
         } else {
             activity.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw java.io.IOException("Unreadable")
         }
-        val hint = language ?: activity.app.settings.subtitleLanguage ?: java.util.Locale.getDefault().language
-        return SubtitleShift.decode(bytes) { SubtitleShift.legacyCharset(hint) }
-    }
 
     private fun extFor(mime: String?) = when (mime) {
         MimeTypes.TEXT_VTT -> "vtt"
@@ -397,6 +427,7 @@ class SubtitleController(
         const val KEY_LANG = "subtitle_languages"
         /** A sync is applied this long after the last tap. */
         private const val SYNC_SETTLE_MS = 600L
+        private const val ZIP_WAIT_MS = 10_000L
         private const val MAX_OFFSET_MS = 60_000L
         /** Track ids: a file the user added, and the addons' pick put in with the stream. */
         const val SIDELOADED = "sideloaded:"

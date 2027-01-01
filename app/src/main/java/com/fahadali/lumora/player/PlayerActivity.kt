@@ -1260,7 +1260,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             if (id == ActionId.EPISODES && episodesRow) continue
             val a = all.firstOrNull { it.id == id } ?: continue
             val label = a.state?.let { getString(R.string.cine_player_label_state, a.name, it) } ?: a.name
-            add(TabletopDeck.Action(a.icon, label, a.run))
+            add(TabletopDeck.Action(a.icon, label, a.hold, a.run))
         }
         if (split.more.isNotEmpty()) add(TabletopDeck.Action(LumoraIcons.more, getString(R.string.cine_player_more)) { showMore() })
     }
@@ -1594,7 +1594,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             kotlinx.coroutines.withTimeoutOrNull(SOURCE_WAIT_MS) { while (sourceSetFor != ch.url) kotlinx.coroutines.delay(250) }
             if (current?.url != ch.url) return@launch
             val best = fileSubs.ranked(list).firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) } ?: return@launch
-            val lines = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(best.url, best.lang) } ?: return@launch
+            val lines = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(best.url, best.lang, ch.url) } ?: return@launch
             if (current?.url != ch.url) return@launch
             transcript.setFile(ch.url, lines)
             fillRecapLines()
@@ -1624,7 +1624,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             kotlinx.coroutines.withTimeoutOrNull(SOURCE_WAIT_MS) { while (sourceSetFor != ch.url) kotlinx.coroutines.delay(250) }
             if (current?.url != ch.url) return@launch
             val best = fileSubs.ranked(list).firstOrNull { com.fahadali.lumora.data.Lang.same(it.lang, want) }
-            val lines = best?.let { b -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(b.url, b.lang) } }
+            val lines = best?.let { b -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { transcriptLines(b.url, b.lang, ch.url) } }
             if (current?.url != ch.url) return@launch
             if (lines == null) {
                 if (said) showBanner(getString(R.string.r2p_subs_none_in_lang, languageName(want)))
@@ -1644,13 +1644,13 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
     }
 
     /** A subtitle file's lines: from the cache, else fetched, decoded and kept (the last 30). */
-    private fun transcriptLines(url: String, lang: String?): List<com.fahadali.lumora.data.Transcript.Line>? {
+    private fun transcriptLines(url: String, lang: String?, key: String?): List<com.fahadali.lumora.data.Transcript.Line>? {
         val dir = java.io.File(cacheDir, "transcripts").apply { mkdirs() }
-        val file = java.io.File(dir, "${url.hashCode().toUInt()}_${url.length}.txt")
+        val file = java.io.File(dir, "${SubtitleZip.copyName(url, key)}.txt")
         var text = if (file.exists()) runCatching { file.readText() }.getOrNull() else null
         if (text == null) {
             val bytes = runCatching {
-                app.http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r -> if (r.isSuccessful) r.body?.bytes() else null }
+                app.http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r -> if (r.isSuccessful) r.body?.bytes()?.let { SubtitleZip.open(it, key, lang).bytes } else null }
             }.getOrNull() ?: return null
             text = SubtitleShift.decode(bytes) { SubtitleShift.legacyCharset(lang) }
             runCatching { file.writeText(text) }
@@ -2688,7 +2688,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             val want = textLanguage()
             fileSubs.best(waiting, AUTO_SUBS_WAIT_MS) { com.fahadali.lumora.data.Lang.same(it.lang, want) }
                 ?.let { best ->
-                    subtitles.setAuto(subtitles.configFor(android.net.Uri.parse(best.url), best.lang, SubtitleController.AUTO + best.lang, default = false))
+                    val (uri, mime) = subtitles.prepared(android.net.Uri.parse(best.url), best.lang, AUTO_ZIP_WAIT_MS)
+                    if (current === ch) subtitles.setAuto(subtitles.configFor(uri, best.lang, SubtitleController.AUTO + best.lang, default = false, mime = mime), from = best.url)
                 }
         }
         return subtitles.configs()
@@ -3769,6 +3770,11 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             slot.run()
         }
 
+        override fun onActionHeld(slot: PlayerControlsState.ActionSlot) {
+            slot.hold?.invoke()
+            scheduleHide()
+        }
+
         override fun onPill() {
             if (!pillShown) return
             when (val a = pillAction) {
@@ -3906,6 +3912,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val state: String?,
         val value: String?,
         val description: String,
+        val hold: (() -> Unit)? = null,
         val run: () -> Unit,
     )
 
@@ -3963,8 +3970,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val ch = current
         val off = getString(R.string.off)
         val out = ArrayList<PlayerAction>(ActionId.entries.size)
-        fun add(id: ActionId, icon: ImageVector, name: String, state: String?, description: String, value: String? = state, run: () -> Unit) {
-            out += PlayerAction(id, icon, name, state, value, description, run)
+        fun add(id: ActionId, icon: ImageVector, name: String, state: String?, description: String, value: String? = state, hold: (() -> Unit)? = null, run: () -> Unit) {
+            out += PlayerAction(id, icon, name, state, value, description, hold, run)
         }
         fun said(what: String, state: String?) = state?.let { getString(R.string.cine_player_desc_state, what, it) } ?: what
 
@@ -3985,7 +3992,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         val subs = text?.let { shortLanguage(it.language) ?: getString(R.string.subs_on_short) }
         val subsWords = text?.let { languageName(it.language).ifEmpty { null } ?: subs } ?: off
         add(ActionId.SUBTITLES, LumoraIcons.subtitles, getString(R.string.subtitles), subs,
-            said(getString(R.string.subtitles), subsWords), value = subs ?: off) { showSubtitleTracks() }
+            said(getString(R.string.subtitles), subsWords), value = subs ?: off, hold = ::toggleSubtitles) { showSubtitleTracks() }
         // Audio: its language and surround ("EN 5.1"), when the stream says.
         val a = selectedAudio()
         val audio = a?.let { f -> listOfNotNull(shortLanguage(f.language), channelLayout(f.channelCount)).joinToString(" ").ifEmpty { null } }
@@ -4067,7 +4074,7 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
                         state != null -> listOf(getString(R.string.cine_player_label_state, a.name, state), a.name)
                         else -> listOf(a.name)
                     }
-                    PlayerControlsState.ActionSlot(a.id, a.icon, labels, a.description, a.run)
+                    PlayerControlsState.ActionSlot(a.id, a.icon, labels, a.description, a.hold, a.run)
                 }
                 PlayerActions.Slot.More -> PlayerControlsState.ActionSlot(
                     null, LumoraIcons.more, listOf(getString(R.string.cine_player_more)), getString(R.string.more_options),
@@ -6648,6 +6655,41 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
             .build()
     }
 
+    /**
+     * The subtitles button held: off, or on again with the track that was on (else your language's, else
+     * the first; none in the video: the addons' best, as at the start). Kept for the next title, like Off.
+     */
+    private fun toggleSubtitles() {
+        endWhatWasThat()
+        fun say(what: String) = showBanner(getString(R.string.cine_player_label_state, getString(R.string.subtitles), what))
+        val params = player.trackSelectionParameters
+        if (C.TRACK_TYPE_TEXT !in params.disabledTrackTypes && selectedText() != null) {
+            subtitlesOff()
+            say(getString(R.string.off))
+            return
+        }
+        if (textTracksAvailable()) {
+            forceSubtitlesOn()
+            val lang = player.trackSelectionParameters.overrides.values.firstOrNull { o ->
+                o.type == C.TRACK_TYPE_TEXT && player.currentTracks.groups.any { it.mediaTrackGroup == o.mediaTrackGroup }
+            }?.let { it.mediaTrackGroup.getFormat(it.trackIndices.first()).language }
+            sessionSubs = true
+            if (lang != null) sessionText = lang
+            settings.rememberSubtitles(true, lang)
+            say(languageName(lang).ifEmpty { getString(R.string.subs_on_short) })
+            return
+        }
+        if (current?.url?.let(Stremio::parseKey) == null) {
+            showBanner(getString(R.string.lumora_no_subtitles))
+            return
+        }
+        sessionSubs = true
+        settings.rememberSubtitles(true, null)
+        player.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
+        autoSubsFor = null
+        maybeAutoSubtitles()
+    }
+
     /** An addon's subtitle file, in next to the stream at this point (its language is kept for next time). */
     private fun attachOnlineSubtitles(s: com.fahadali.lumora.data.stremio.SubtitleItem) {
         sessionSubs = true
@@ -7286,6 +7328,8 @@ class PlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadali.
         private const val UNLOCK_SHOWN_MS = 3_000L
         /** How long a source that is ready waits for the addons' subtitles to go in with it. */
         private const val AUTO_SUBS_WAIT_MS = 1_500L
+        /** And for its first bytes: packed or plain. */
+        private const val AUTO_ZIP_WAIT_MS = 2_500L
         /** "What was that?" waits this long for the source before it takes a subtitle by the title alone. */
         private const val SOURCE_WAIT_MS = 30_000L
         /** The film has this much ahead before its link is read for seek pictures too. */

@@ -2,6 +2,8 @@
 ## New
 - **What's new, whenever you want.** Settings › About › What's new has the notes of the version you have, also offline, with all earlier ones below. After an update they come up once by themselves.
 - **Updates offer themselves** when you open Lumora. Later keeps them quiet for a day.
+- **Hold the subtitles button** in the player: subtitles off, hold again and the same ones are back.
+- **Subtitles in a zip file** work, from an addon or from your phone. Out of a whole season's file you get the episode you are watching.
 ## Better
 - **More like this** starts with the film's own other parts: open Scary Movie and parts 2, 3, 4 come first. On mobile data too.
 - **Notes you can read:** what is new, better and fixed, in plain words, before you install an update as well.

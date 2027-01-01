@@ -91,7 +91,7 @@ import com.fahadali.lumora.ui.m3e.components.lumoraGlow
 @Stable
 class DeckState {
     /** One labelled action ("Audio", "Subtitles", "Speed", "Sources", "Sleep timer"). */
-    class Action(val icon: ImageVector, val label: String, val run: () -> Unit)
+    class Action(val icon: ImageVector, val label: String, val hold: (() -> Unit)? = null, val run: () -> Unit)
 
     /** "10 s" on the skip buttons; null: nothing to seek in (no skips, no scrubber, no "What was that?"). */
     var seekLabel by mutableStateOf<String?>(null)
@@ -309,6 +309,7 @@ private fun Actions(s: DeckState) {
                     description = a.label,
                     width = slot,
                     onClick = { a.run() },
+                    onHold = a.hold,
                     restLit = 1f,
                 )
             }

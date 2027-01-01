@@ -189,6 +189,8 @@ class PlayerControlsState {
         val icon: ImageVector,
         val labels: List<String>,
         val description: String,
+        /** What holding it does (null: nothing). */
+        val hold: (() -> Unit)? = null,
         val run: () -> Unit,
     ) {
         /** Who it is across rebuilds (an action keeps its place and its entrance). */
@@ -243,6 +245,7 @@ interface PlayerControlsListener {
     fun onLock()
     fun onUnlock()
     fun onAction(slot: PlayerControlsState.ActionSlot)
+    fun onActionHeld(slot: PlayerControlsState.ActionSlot) {}
     fun onPill()
 }
 

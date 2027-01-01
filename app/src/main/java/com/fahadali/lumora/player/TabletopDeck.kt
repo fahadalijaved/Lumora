@@ -35,7 +35,7 @@ import com.fahadali.lumora.ui.m3e.LumoraTheme
  * controls over the picture keep their top bar only (PlayerControlsState.tabletop).
  */
 class TabletopDeck(private val host: FrameLayout) {
-    class Action(val icon: ImageVector, val label: CharSequence, val run: () -> Unit)
+    class Action(val icon: ImageVector, val label: CharSequence, val hold: (() -> Unit)? = null, val run: () -> Unit)
 
     private val ctx = host.context
     private val d = ctx.resources.displayMetrics.density
@@ -139,7 +139,7 @@ class TabletopDeck(private val host: FrameLayout) {
         ui.onSeekSide = onSeek
         ui.onPlayPause = onPlayPause
         ui.onEpisode = onEpisode
-        ui.actions = actions.map { DeckState.Action(it.icon, it.label.toString(), it.run) }
+        ui.actions = actions.map { DeckState.Action(it.icon, it.label.toString(), it.hold, it.run) }
         ui.episodes = episodeNames.map { it.toString() }
         ui.current = current
     }
