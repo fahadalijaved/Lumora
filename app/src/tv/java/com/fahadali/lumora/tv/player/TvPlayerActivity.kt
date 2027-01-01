@@ -322,7 +322,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
     /** What R3-09's parts ask about the playing item (read on the main thread, when needed). */
     private val probe = object : TvPlaybackProbe {
-        override val positionMs: Long get() = player.currentPosition
+        override val positionMs: Long get() = placeNow()
         override val durationMs: Long get() = player.duration.let { if (it == C.TIME_UNSET || it <= 0) -1L else it }
         override val bufferedMs: Long get() = player.bufferedPosition
         override val isPlaying: Boolean get() = player.isPlaying
@@ -468,14 +468,16 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         // Each part adds its view on top of what is there: these go under the channel list, the
         // sheet, the panels and the cards, which are made later.
         scrubber = TvScrubber(root, probe) { ms ->
-            player.seekTo(ms)
+            if (liveScrub.active) endScrub(ms) else player.seekTo(ms)
             handler.post {
                 updateProgress()
                 syncParts()
             }
         }
         // With the controls up the marker is drawn on the seek bar itself.
-        scrubber.onChange = {
+        scrubber.onDrop = { endScrub(null) }
+        scrubber.onChange = { to ->
+            if (to != null && canScrubLive()) liveScrub.to(to)
             if (controlsShown) updateProgress()
             syncParts()
         }
@@ -667,7 +669,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             scrubber.isActive || nextCard.isOffered || postShown() || typedNumber.isNotEmpty() || isInPip()
         ) null else {
             val queued = (queueMode && index < channels.lastIndex) || postPicks.isNotEmpty()
-            TvPlayerRules.skipSegmentAt(TvPlayerRules.skippable(segmentsHere(), queued), player.currentPosition)
+            TvPlayerRules.skipSegmentAt(TvPlayerRules.skippable(segmentsHere(), queued), placeNow())
                 ?.takeIf { it != skippedSegment }
         }
         val label = seg?.let { TvSkipPill.labelFor(this, it.type) }
@@ -676,7 +678,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             return
         }
         // By itself, when that is on and it was reached from its start (not moved into). Credits stay: something may follow them.
-        if (settings.prefs.getBoolean(KEY_SKIP_AUTO, false) && seg.type != SkipSegments.Type.CREDITS && player.currentPosition < seg.startMs + AUTO_SKIP_WINDOW_MS) {
+        if (settings.prefs.getBoolean(KEY_SKIP_AUTO, false) && seg.type != SkipSegments.Type.CREDITS && placeNow() < seg.startMs + AUTO_SKIP_WINDOW_MS) {
             skippedSegment = seg
             player.seekTo(seg.endMs)
             showBanner(getString(if (seg.type == SkipSegments.Type.RECAP) R.string.recap_skipped else R.string.intro_skipped))
@@ -702,7 +704,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val ch = current
         val hasNext = queueMode && index < channels.lastIndex
         val dur = player.duration
-        val pos = player.currentPosition
+        val pos = placeNow()
         val credits = if (hasNext) creditsStart(dur) else null
         val offerAt = if (hasNext && dur > 0 && dur != C.TIME_UNSET) TvPlayerRules.nextOfferAt(dur, credits) else Long.MAX_VALUE
         val due = ch != null && hasNext && mineOnScreen(ch) && !isLive() && pos >= offerAt &&
@@ -1005,7 +1007,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val picksHere = postPicks.isNotEmpty() && postPicksFor == ch.url && postDismissedFor != ch.url
         val dur = player.duration
         val offerAt = if (dur > 0 && dur != C.TIME_UNSET) TvPlayerRules.nextOfferAt(dur, creditsStart(dur)) else Long.MAX_VALUE
-        val inCredits = player.playbackState == Player.STATE_ENDED || player.currentPosition >= offerAt
+        val inCredits = player.playbackState == Player.STATE_ENDED || placeNow() >= offerAt
         if (postShown()) {
             if ((!picksHere || !inCredits) && !postHolding) {
                 postCard?.hide()
@@ -1284,7 +1286,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     kbps(f.bitrate),
                 ).joinToString("  ·  ").takeIf { it.isNotEmpty() }?.let { getString(R.string.info_audio, it) }
             },
-            getString(R.string.info_buffer, ((player.bufferedPosition - player.currentPosition) / 1000).coerceAtLeast(0)),
+            getString(R.string.info_buffer, ((player.bufferedPosition - placeNow()) / 1000).coerceAtLeast(0)),
             (resolved ?: current)?.url?.substringBefore('?')?.substringAfterLast('.')?.takeIf { it.length in 2..4 }?.uppercase()?.let { getString(R.string.info_format, it) },
         )
         sheet.message(getString(R.string.stream_info), lines.joinToString("\n"), back = back)
@@ -1411,7 +1413,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val ch = resolved ?: current ?: return
         val ok = com.fahadali.lumora.player.cast.Casting.load(
             session, ch.url, current?.name ?: ch.name, binding.subtitle.text?.toString(), current?.logo ?: ch.logo,
-            live = isLive(), positionMs = player.currentPosition.coerceAtLeast(0),
+            live = isLive(), positionMs = placeNow().coerceAtLeast(0),
         )
         if (!ok) {
             com.fahadali.lumora.ui.common.Hud.show(this, R.string.cast_failed)
@@ -1679,7 +1681,37 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     /** Where the film is: a dead source's clip isn't the film, so the point it was started at counts. */
-    private fun filmPosition(): Long = if (playingErrorClip()) startedAtMs ?: 0L else player.currentPosition
+    /**
+     * Left and Right move the film itself ([com.fahadali.lumora.player.LiveScrub], as a finger on the phone's timeline does):
+     * the picture at the spot before it is chosen. Not for a playlist in pieces, a torrent or an IPTV film (one connection),
+     * nor over mobile data.
+     */
+    private val liveScrub by lazy { com.fahadali.lumora.player.LiveScrub(player) }
+
+    /** Where the title is: while the remote looks through it, where that began. */
+    private fun placeNow(): Long = if (!::player.isInitialized) 0L else liveScrub.from ?: player.currentPosition
+
+    private fun canScrubLive(): Boolean {
+        val ch = current ?: return false
+        val url = playingUrl ?: return false
+        if (isLive() || sourceSetFor != ch.url || !firstFrameShown || coverFor != null || !settings.prefs.getBoolean(KEY_SEEK_PREVIEW, true)) return false
+        val local = url.startsWith("/") || url.startsWith("file:") || url.startsWith("content:")
+        return local || (isStremio && com.fahadali.lumora.player.ScrubText.framesFrom(url) && !app.isMetered())
+    }
+
+    /** The remote stopped at [atMs] (null: Back, the film goes on from where it was). The states meanwhile were kept from the screen. */
+    private fun endScrub(atMs: Long?) {
+        if (!liveScrub.active) return
+        liveScrub.end(atMs)
+        val waits = player.playbackState == Player.STATE_BUFFERING
+        setSpinner(waits)
+        playButtonHidden = waits
+        binding.btnPlayPause.alpha = if (waits) 0f else 1f
+        handler.removeCallbacks(stuckCheck)
+        if (waits) handler.postDelayed(stuckCheck, PlayerRules.STUCK_AFTER_MS)
+    }
+
+    private fun filmPosition(): Long = if (playingErrorClip()) startedAtMs ?: 0L else placeNow()
 
     /**
      * [playingErrorClip]: that source is dead. The next one starts where this one was meant to.
@@ -2247,7 +2279,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         if (ch.kind == Kind.LIVE || player.isCurrentMediaItemLive || sourceSetFor != ch.url) return
         if ((coverFor != null && !coverMedia) || playingErrorClip()) return
         val dur = player.duration
-        val pos = player.currentPosition
+        val pos = placeNow()
         if (dur == C.TIME_UNSET || !PlayerRules.keepsPlace(pos, dur, creditsStart(dur))) return
         val item = queueItems.getOrNull(index)
         val meta = WatchProgressEntity(
@@ -2284,7 +2316,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         if (playingErrorClip()) return null
         val dur = player.duration
         if (dur == C.TIME_UNSET) return null
-        val pos = PlayerRules.savedPosition(player.currentPosition, dur, dozing)
+        val pos = PlayerRules.savedPosition(placeNow(), dur, dozing)
         val credits = if (dozing) null else creditsStart(dur)
         val atCredits = TvPlayerActions.savesAsFinished(pos, dur, credits, finished, dozing)
         val item = queueItems.getOrNull(index)
@@ -2359,6 +2391,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                 skipErrorClip()
                 return
             }
+            if (liveScrub.active) return
             // Loading cover: this item's own stream is ready (short fade), or ended before it was.
             // Sound handed over raw (a soundbar) is started twice behind it (WarmSound); decoded here it is in step as it is.
             if (coverMedia && state == Player.STATE_READY) warmSound.begin({ rawSound }) { hideCover(fade = true) }
@@ -2491,7 +2524,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
                     val ch = current!!
                     pickedStreams.remove(ch.url)?.let { markDead(ch, it) }
                     expiredFor = ch.url
-                    pendingSeekMs = player.currentPosition.takeIf { it > 0 && !isLive() }
+                    pendingSeekMs = placeNow().takeIf { it > 0 && !isLive() }
                     play()
                 }
                 // Extension-less HLS URLs (common with tokens) get sniffed as progressive and fail.
@@ -2545,7 +2578,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
             // Direct links of a film or an episode only: a torrent says how it is doing, live has its own rescue.
             val s = pickedStreams[ch.url]?.takeIf { it.direct } ?: return
             if (!isStremio || isLive() || sourceSetFor != ch.url || binding.error.isVisible) return
-            val waiting = player.playWhenReady && !offline() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+            val waiting = player.playWhenReady && !liveScrub.active && !offline() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
             val received = android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid())
             if (stall.tick(android.os.SystemClock.elapsedRealtime(), player.bufferedPosition, received, waiting, firstFrameShown)) moveOn(ch, s)
             else handler.postDelayed(this, 1000)
@@ -2558,7 +2591,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** The spinner turns although enough is loaded: the player starts again where it is (same source, same subtitles). */
     private val stuckCheck = Runnable {
         val ch = current ?: return@Runnable
-        if (player.playbackState != Player.STATE_BUFFERING || !player.playWhenReady || sourceSetFor != ch.url) return@Runnable
+        if (player.playbackState != Player.STATE_BUFFERING || !player.playWhenReady || sourceSetFor != ch.url || liveScrub.active) return@Runnable
         val tries = stuckTries?.takeIf { it.first == ch.url }?.second ?: 0
         if (!PlayerRules.stuckLoaded(player.totalBufferedDuration, tries)) return@Runnable
         stuckTries = ch.url to tries + 1
@@ -2576,7 +2609,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
     /** Nothing came from [s] for too long: the next source, from the same place. After a few in a row, the list. */
     private fun moveOn(ch: ChannelEntity, s: StreamItem) {
-        val at = player.currentPosition.takeIf { it > 0 } ?: startedAtMs
+        val at = placeNow().takeIf { it > 0 } ?: startedAtMs
         com.fahadali.lumora.data.PerfLog.log("source stalled at ${at ?: 0} ms: the next one")
         player.stop()
         pickedStreams.remove(ch.url)
@@ -2999,8 +3032,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val target = if (partsReady()) scrubber.targetMs else null
         binding.tvButtonHint.text = when {
             focused !== binding.seekBar -> ""
-            target != null -> getString(R.string.tv_r3pl_scrub_hint, listOfNotNull(TvPlayerRules.delta(target - player.currentPosition), chapterAt(target)).joinToString(" · "))
-            else -> listOfNotNull(chapterAt(player.currentPosition), getString(R.string.tv_r3pl_seek_hint)).joinToString(" · ")
+            target != null -> getString(R.string.tv_r3pl_scrub_hint, listOfNotNull(TvPlayerRules.delta(target - placeNow()), chapterAt(target)).joinToString(" · "))
+            else -> listOfNotNull(chapterAt(placeNow()), getString(R.string.tv_r3pl_seek_hint)).joinToString(" · ")
         }
     }
 
@@ -3180,7 +3213,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     }
 
     private fun moreChoice(m: TvPlayerActions.MoreItem): TvPlayerSheet.Choice = when (m) {
-        TvPlayerActions.MoreItem.CHAPTERS -> TvPlayerSheet.Choice(getString(R.string.chapters), chapterAt(player.currentPosition), R.drawable.tv_ic_list)
+        TvPlayerActions.MoreItem.CHAPTERS -> TvPlayerSheet.Choice(getString(R.string.chapters), chapterAt(placeNow()), R.drawable.tv_ic_list)
         TvPlayerActions.MoreItem.QUALITY -> {
             val playing = player.videoFormat?.let { qualityName(it.width, it.height) }.orEmpty()
             val auto = !player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_VIDEO }
@@ -3507,7 +3540,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     private fun updateClock() {
         val now = System.currentTimeMillis()
         binding.tvClock.text = clockFormat.format(java.util.Date(now))
-        val left = player.duration - player.currentPosition
+        val left = player.duration - placeNow()
         binding.tvEndsAt.text = if (!isLive() && player.duration > 0 && left > 0) {
             getString(R.string.tv_ends_at, clockFormat.format(java.util.Date(now + (left / player.playbackParameters.speed).toLong())))
         } else ""
@@ -4489,7 +4522,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         val duration = player.duration.coerceAtLeast(1)
         // The scrub marker (T40) while it moves: the bar and the time show where it will land.
         val target = if (partsReady()) scrubber.targetMs else null
-        val shown = target ?: player.currentPosition
+        val shown = target ?: placeNow()
         binding.seekBar.progress = (shown * 1000 / duration).toInt()
         binding.seekBar.secondaryProgress = (player.bufferedPosition * 1000 / duration).toInt()
         binding.position.text = formatTime(shown)
@@ -4570,7 +4603,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         seekStreakAt = now
         val step = settings.seekStepMs
         seekStreakMs += step
-        val target = if (forward) player.currentPosition + step else (player.currentPosition - step).coerceAtLeast(0)
+        val target = if (forward) placeNow() + step else (placeNow() - step).coerceAtLeast(0)
         player.seekTo(if (player.duration > 0) target.coerceAtMost(player.duration) else target)
         com.fahadali.lumora.ui.common.Motion.tick(binding.gestureLayer)
         seekRipple.show(forward, (if (forward) "+" else "-") + "${seekStreakMs / 1000}s", tapX, tapY)
@@ -4607,9 +4640,9 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         if (player.duration == C.TIME_UNSET || player.duration <= 0) return
         // Full-width swipe = 2 minutes, scaled down for short content.
         val range = minOf(120_000L, player.duration)
-        val target = (player.currentPosition + (total * range).toLong()).coerceIn(0, player.duration)
+        val target = (placeNow() + (total * range).toLong()).coerceIn(0, player.duration)
         seekPreviewMs = target
-        val diff = (target - player.currentPosition) / 1000
+        val diff = (target - placeNow()) / 1000
         val sign = if (diff >= 0) "+" else "-"
         showIndicator(R.drawable.tv_ic_swap, "${formatTime(target)}  ($sign${abs(diff)}s)", null)
     }
@@ -5224,6 +5257,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
     /** The film's own chapters (its file's); empty: none, or not read yet. */
     private var chapters: List<com.fahadali.lumora.player.Chapter> = emptyList()
     private var chaptersJob: Job? = null
+    /** The address of what plays (a source's own link). */
+    private var playingUrl: String? = null
 
     private fun chapterName(i: Int): String? = chapters.getOrNull(i)?.let { it.name ?: getString(R.string.chapter_n, i + 1) }
 
@@ -5231,13 +5266,14 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
     /** Reads [target]'s chapters once the film runs with something in hand, so it never competes with the start. */
     private fun findChapters(target: ChannelEntity) {
+        playingUrl = target.url
         chaptersJob?.cancel()
         chapters = emptyList()
         binding.seekBar.foreground = null
         if (partsReady()) scrubber.cuts = emptyList()
         val bytes = TvChapters.bytes(target.url, isStremio, sources, sources.headersOf(target, playlistUserAgent)) ?: return
         chaptersJob = lifecycleScope.launch {
-            while (!firstFrameShown || player.duration <= 0 || player.totalBufferedDuration < minOf(10_000L, player.duration - player.currentPosition - 1000)) kotlinx.coroutines.delay(1000)
+            while (!firstFrameShown || player.duration <= 0 || player.totalBufferedDuration < minOf(10_000L, player.duration - placeNow() - 1000)) kotlinx.coroutines.delay(1000)
             val found = TvChapters.read(bytes).filter { it.startMs < player.duration }
             if (found.size < 2) return@launch
             chapters = found
@@ -5253,7 +5289,7 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
 
     /** More › Chapters: OK goes there. */
     private fun showChapters() {
-        val at = com.fahadali.lumora.player.Chapters.at(chapters, player.currentPosition)
+        val at = com.fahadali.lumora.player.Chapters.at(chapters, placeNow())
         val list = chapters
         sheet.list(getString(R.string.chapters), list.mapIndexed { i, c -> "${formatTime(c.startMs)}  ·  ${chapterName(i)}" }, at, back = { showMore(TvPlayerActions.MoreItem.CHAPTERS) }) { i ->
             player.seekTo(list[i].startMs)
@@ -5361,6 +5397,8 @@ class TvPlayerActivity : AppCompatActivity(), GestureLayer.Listener, com.fahadal
         private const val AUTO_ZIP_WAIT_MS = 2_500L
         /** The addons' subtitles turn on by themselves (Settings; the phone's key, default on). */
         private const val KEY_SUBTITLES_AUTO = "subtitles_auto"
+        /** Settings: the picture while moving along the film. */
+        const val KEY_SEEK_PREVIEW = "tv_seek_preview"
         /** Settings › Skip intros automatically (the phone's key), and how close to its start one must be reached. */
         const val KEY_SKIP_AUTO = "skip_intros_auto"
         private const val AUTO_SKIP_WINDOW_MS = 4_000L

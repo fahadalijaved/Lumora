@@ -20,8 +20,8 @@ import kotlin.math.abs
 /**
  * D-pad scrubbing for films and episodes (R3-09, T40; Netflix TV style): Left / Right move a
  * TARGET, not the player, and ONE seek happens [TvPlayerRules.SCRUB_SETTLE_MS] after the last key
- * (or at once on OK, [commit]). Back drops the target ([cancel]): no seek. The video keeps playing
- * meanwhile; nothing buffers until the seek.
+ * (or at once on OK, [commit]). Back drops the target ([cancel]): no seek. Where the file allows it the
+ * picture follows the target meanwhile (the player's LiveScrub, by [onChange]); else the video plays on.
  *
  * The first key starts the target at the playing position; each key ([nudge]) moves it by
  * [TvPlayerRules.scrubStep] (the user's seek step, faster as the key is held), clamped to the file
@@ -74,6 +74,9 @@ class TvScrubber(
 
     /** Called with the new target on every move, and with null when the scrub ends (seek, cancel). */
     var onChange: ((Long?) -> Unit)? = null
+
+    /** Called when a scrub ends without a seek (Back, a panel, another item, back where it began). */
+    var onDrop: (() -> Unit)? = null
 
     /**
      * False while the controls are up: no band (it would sit over the pills); the visible seek bar
@@ -144,6 +147,8 @@ class TvScrubber(
         handler.removeCallbacksAndMessages(null)
         target = null
         forUrl = null
+        onDrop?.invoke()
+        onDrop = null
         onChange = null
         strip.animate().cancel()
         host.removeView(strip)
@@ -154,6 +159,7 @@ class TvScrubber(
         target = null
         forUrl = null
         lingerMs = null
+        onDrop?.invoke()
         onChange?.invoke(null)
     }
 
@@ -170,7 +176,7 @@ class TvScrubber(
         if (url == probe.currentUrl && moved) {
             PerfLog.log("tv scrub: one seek to ${TvPlayerRules.clock(t)} after $keys keys (${TvPlayerRules.delta(t - anchorMs)})")
             onSeek(t)
-        }
+        } else onDrop?.invoke()
         lingerMs = t
         strip.invalidate()
         handler.postDelayed(fadeOut, FADE_AFTER_MS)

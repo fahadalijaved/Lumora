@@ -4,6 +4,7 @@
 - **Updates offer themselves** when you open Lumora. Later keeps them quiet for a day.
 - **Hold OK on Audio and subtitles** in the player: subtitles off, hold again and the same ones are back.
 - **My List in states:** Library has a row each for Watching, Plan to watch, On hold, Completed and Dropped. Titles move by themselves as you watch, or hold OK on one and choose Move to. Your paired phone has the same.
+- **See where you are going:** Left and Right show the film's picture at the new spot, as on the phone. A switch in Settings › Playback turns it off.
 - **Episode ratings:** a show's page has Ratings by its seasons. Every episode at a glance, the best three named, and OK takes you there.
 - **Wrong video?** Hold OK on a source, or open More in the player, and it stays hidden for that film or episode, on your paired phone too. "Show them anyway" at the end of the list brings it back.
 - **Subtitles in a zip file** work. Out of a whole season's file you get the episode you are watching.

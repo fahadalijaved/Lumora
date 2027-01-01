@@ -524,6 +524,12 @@ class TvSettingsPage(private val act: TvMainActivity) : TvPage {
         flip(SettingsKeys.SKIP_INTROS_AUTO, R.string.pref_skip_auto, R.string.r1_player_pref_skip_auto_summary, R.drawable.tv_ic_skip)
         flip(SettingsKeys.HIDE_SPOILERS, R.string.pref_hide_spoilers, R.string.pref_hide_spoilers_summary, R.drawable.tv_ic_locked)
         oneOf(SettingsKeys.SEEK_STEP, R.string.tv_set_seek_step, R.drawable.tv_ic_speed)
+        val preview = com.fahadali.lumora.tv.player.TvPlayerActivity.KEY_SEEK_PREVIEW
+        val shows = prefs.getBoolean(preview, true)
+        row(act.getString(R.string.tv_seek_preview), act.getString(R.string.tv_seek_preview_summary), R.drawable.tv_ic_video, shows) {
+            prefs.edit().putBoolean(preview, !shows).apply()
+            refresh()
+        }
         oneOf(SettingsKeys.DEFAULT_ASPECT, R.string.tv_r3pl_picture_shape, R.drawable.tv_ic_aspect)
         oneOf(SettingsKeys.BUFFER_SECONDS, R.string.pref_buffer, R.drawable.tv_ic_wifi)
         flip(SettingsKeys.SOFTWARE_DECODING, R.string.pref_sw_decode, R.string.pref_sw_decode_summary, R.drawable.tv_ic_tune)
